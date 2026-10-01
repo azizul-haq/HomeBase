@@ -8,7 +8,7 @@ module.exports = {
   JWT_SECRET: process.env.JWT_SECRET || 'ams-dev-secret-key-1234567890',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',
   CLIENT_URL: process.env.CLIENT_URL || 'http://localhost:5173',
-  UPLOAD_DIR: process.env.UPLOAD_DIR || path.join(__dirname, '../../uploads'),
+  UPLOAD_DIR: process.env.UPLOAD_DIR || (process.env.NODE_ENV === 'production' ? '/tmp/uploads' : path.join(__dirname, '../../uploads')),
   // Supabase Configuration
   SUPABASE_URL: process.env.SUPABASE_URL || 'https://exhlclppqeyarzuzygvr.supabase.co',
   SUPABASE_ANON_KEY: process.env.SUPABASE_ANON_KEY || '',

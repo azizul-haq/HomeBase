@@ -10,8 +10,12 @@ const { checkHealth } = require('./config/db');
 const { AppError, errorHandler } = require('./middleware/error');
 
 // Ensure uploads directory exists
-if (!fs.existsSync(UPLOAD_DIR)) {
-  fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+try {
+  if (!fs.existsSync(UPLOAD_DIR)) {
+    fs.mkdirSync(UPLOAD_DIR, { recursive: true });
+  }
+} catch (err) {
+  console.warn('Could not create UPLOAD_DIR (this is expected in serverless read-only environments):', err.message);
 }
 
 const app = express();

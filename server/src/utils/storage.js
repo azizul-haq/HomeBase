@@ -52,8 +52,12 @@ async function uploadFile(file, folder = 'documents') {
 
 function saveLocalFile(file, folder) {
   const targetDir = path.join(UPLOAD_DIR, folder);
-  if (!fs.existsSync(targetDir)) {
-    fs.mkdirSync(targetDir, { recursive: true });
+  try {
+    if (!fs.existsSync(targetDir)) {
+      fs.mkdirSync(targetDir, { recursive: true });
+    }
+  } catch (err) {
+    console.warn('Could not create targetDir:', err.message);
   }
 
   const filename = `${Date.now()}_${file.originalname.replace(/[^a-zA-Z0-9.-]/g, '_')}`;
