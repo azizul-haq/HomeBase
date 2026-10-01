@@ -1,0 +1,98 @@
+const staffService = require('./staff.service');
+
+async function getPermissions(req, res, next) {
+  try {
+    const permissions = await staffService.getPermissions();
+    res.status(200).json({
+      success: true,
+      data: permissions,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function listStaff(req, res, next) {
+  try {
+    const staff = await staffService.getStaffList(req.user.owner_id);
+    res.status(200).json({
+      success: true,
+      data: staff,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function createStaff(req, res, next) {
+  try {
+    const staff = await staffService.createStaff(req.user.owner_id, req.body);
+    res.status(201).json({
+      success: true,
+      message: 'Staff manager created successfully',
+      data: staff,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateStaff(req, res, next) {
+  try {
+    const staff = await staffService.updateStaff(
+      req.params.id,
+      req.user.owner_id,
+      req.body
+    );
+    res.status(200).json({
+      success: true,
+      message: 'Staff profile updated successfully',
+      data: staff,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updatePermissions(req, res, next) {
+  try {
+    const staff = await staffService.updateStaffPermissions(
+      req.params.id,
+      req.user.owner_id,
+      req.body.permission_codes
+    );
+    res.status(200).json({
+      success: true,
+      message: 'Staff permissions updated successfully',
+      data: staff,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function toggleStatus(req, res, next) {
+  try {
+    const staff = await staffService.toggleStaffStatus(
+      req.params.id,
+      req.user.owner_id,
+      req.body.is_active
+    );
+    res.status(200).json({
+      success: true,
+      message: `Staff account ${staff.is_active ? 'activated' : 'deactivated'} successfully`,
+      data: staff,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+module.exports = {
+  getPermissions,
+  listStaff,
+  createStaff,
+  updateStaff,
+  updatePermissions,
+  toggleStatus,
+};

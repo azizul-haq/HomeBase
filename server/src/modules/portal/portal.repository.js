@@ -1,0 +1,421 @@
+const { query, getClient } = require('../../config/db');
+
+async function getTenantProfileByUserId(userId) {
+  const sql = `
+    SELECT t.*, u.email as account_email
+    FROM tenants t
+    JOIN users u ON u.id = t.user_id
+    WHERE t.user_id = $1;
+  `;
+  const res = await query(sql, [userId]);
+  return res.rows[0] || null;
+}
+
+async function getTenantDashboard(userId) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) {
+    throw { statusCode: 404, message: 'Tenant profile not linked to this user account.' };
+  }
+
+  // 1. Fetch active lease agreement
+  const agRes = await query(
+    `SELECT 
+       a.*,
+       u.unit_no,
+       u.area_sqft,
+       b.name as building_name,
+       b.address as building_address,
+       (a.end_date - CURRENT_DATE) as days_until_expiry
+     FROM agreements a
+     JOIN units u ON u.id = a.unit_id
+     JOIN buildings b ON b.id = u.building_id
+     WHERE a.tenant_id = $1 AND a.status = 'ACTIVE'
+     LIMIT 1`,
+    [tenant.id]
+  );
+
+  const agreement = agRes.rows[0] || null;
+
+  // 2. Fetch outstanding invoices & dues
+  const invRes = await query(
+    `SELECT 
+       id, invoice_no, billing_month, due_date, total, paid_amount, 
+       (total - paid_amount) as due_amount, status
+     FROM invoices
+     WHERE tenant_id = $1 AND status IN ('UNPAID', 'PARTIAL')
+     ORDER BY due_date ASC`,
+    [tenant.id]
+  );
+
+  const unpaidInvoices = invRes.rows;
+  const totalDues = unpaidInvoices.reduce((sum, inv) => sum + Number(inv.due_amount), 0);
+
+  // 3. Deposit balances
+  let advanceBalance = 0;
+  let securityBalance = 0;
+  if (agreement) {
+    const depRes = await query(
+      `SELECT kind, txn, SUM(amount) as sum_amt
+       FROM deposit_transactions
+       WHERE agreement_id = $1
+       GROUP BY kind, txn`,
+      [agreement.id]
+    );
+
+    let advRec = 0, advAdj = 0, advRef = 0;
+    let secRec = 0, secDed = 0, secRef = 0;
+
+    depRes.rows.forEach((r) => {
+      const amt = Number(r.sum_amt) || 0;
+      if (r.kind === 'ADVANCE_RENT') {
+        if (r.txn === 'RECEIVED') advRec += amt;
+        else if (r.txn === 'ADJUSTED') advAdj += amt;
+        else if (r.txn === 'REFUNDED') advRef += amt;
+      } else if (r.kind === 'SECURITY') {
+        if (r.txn === 'RECEIVED') secRec += amt;
+        else if (r.txn === 'DEDUCTED') secDed += amt;
+        else if (r.txn === 'REFUNDED') secRef += amt;
+      }
+    });
+
+    advanceBalance = Math.max(0, advRec - advAdj - advRef);
+    securityBalance = Math.max(0, secRec - secDed - secRef);
+  }
+
+  // 4. Recent payments (last 5)
+  const payRes = await query(
+    `SELECT p.*, i.invoice_no
+     FROM payments p
+     JOIN invoices i ON i.id = p.invoice_id
+     WHERE p.tenant_id = $1 AND p.is_void = FALSE
+     ORDER BY p.paid_on DESC, p.id DESC
+     LIMIT 5`,
+    [tenant.id]
+  );
+
+  // 5. Active notices for their building or all buildings
+  const buildingId = agreement ? agreement.building_id : null;
+  const noticeRes = await query(
+    `SELECT * FROM notices
+     WHERE owner_id = $1
+       AND (building_id IS NULL OR building_id = $2)
+       AND (expires_on IS NULL OR expires_on >= CURRENT_DATE)
+     ORDER BY is_pinned DESC, publish_on DESC
+     LIMIT 5`,
+    [tenant.owner_id, buildingId]
+  );
+
+  return {
+    tenant: {
+      id: tenant.id,
+      full_name: tenant.full_name,
+      phone: tenant.phone,
+      email: tenant.email || tenant.account_email,
+      nid_verified: tenant.nid_verified,
+    },
+    lease: agreement,
+    financials: {
+      total_outstanding_dues: totalDues,
+      advance_balance: advanceBalance,
+      security_balance: securityBalance,
+      unpaid_invoices_count: unpaidInvoices.length,
+    },
+    unpaid_invoices: unpaidInvoices,
+    recent_payments: payRes.rows,
+    notices: noticeRes.rows,
+  };
+}
+
+async function getTenantInvoices(userId) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
+
+  const sql = `
+    SELECT 
+      i.*,
+      (i.total - i.paid_amount) as due_amount,
+      u.unit_no,
+      b.name as building_name
+    FROM invoices i
+    JOIN units u ON u.id = i.unit_id
+    JOIN buildings b ON b.id = i.building_id
+    WHERE i.tenant_id = $1
+    ORDER BY i.billing_month DESC, i.id DESC;
+  `;
+  const res = await query(sql, [tenant.id]);
+  return res.rows;
+}
+
+async function getTenantPayments(userId) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
+
+  const sql = `
+    SELECT 
+      p.*,
+      i.invoice_no,
+      i.billing_month
+    FROM payments p
+    JOIN invoices i ON i.id = p.invoice_id
+    WHERE p.tenant_id = $1
+    ORDER BY p.paid_on DESC, p.id DESC;
+  `;
+  const res = await query(sql, [tenant.id]);
+  return res.rows;
+}
+
+async function processOnlineMockPayment(userId, { invoice_id, amount, gateway = 'BKASH', reference_no = '' }) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
+
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
+
+    // 1. Lock invoice row
+    const invRes = await client.query(
+      `SELECT * FROM invoices WHERE id = $1 AND tenant_id = $2 FOR UPDATE`,
+      [invoice_id, tenant.id]
+    );
+
+    if (invRes.rows.length === 0) {
+      throw { statusCode: 404, message: 'Invoice not found or does not belong to you' };
+    }
+
+    const invoice = invRes.rows[0];
+    const dueAmount = Number(invoice.total) - Number(invoice.paid_amount);
+
+    if (dueAmount <= 0 || invoice.status === 'PAID') {
+      throw { statusCode: 400, message: 'Invoice is already fully paid' };
+    }
+
+    const payAmount = Number(amount);
+    if (payAmount <= 0) {
+      throw { statusCode: 400, message: 'Payment amount must be greater than zero' };
+    }
+
+    if (payAmount > dueAmount + 0.001) {
+      throw {
+        statusCode: 400,
+        message: `Amount exceeds current due balance of ৳${dueAmount.toFixed(2)}`,
+      };
+    }
+
+    // 2. Generate Receipt Number
+    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+    const randPart = Math.floor(1000 + Math.random() * 9000);
+    const receiptNo = `REC-MOCK-${dateStr}-${randPart}`;
+
+    // 3. Insert Payment record
+    const paySql = `
+      INSERT INTO payments (
+        owner_id, invoice_id, tenant_id, receipt_no, amount, method, reference_no, paid_on, received_by, note
+      ) VALUES ($1, $2, $3, $4, $5, 'ONLINE_MOCK', $6, CURRENT_DATE, NULL, $7)
+      RETURNING *;
+    `;
+    const payRes = await client.query(paySql, [
+      invoice.owner_id,
+      invoice.id,
+      tenant.id,
+      receiptNo,
+      payAmount,
+      reference_no || `${gateway}-${Date.now().toString().slice(-6)}`,
+      `Online Mock Payment via ${gateway}`,
+    ]);
+    const payment = payRes.rows[0];
+
+    // 4. Update Invoice
+    const newPaid = Number(invoice.paid_amount) + payAmount;
+    const isFullyPaid = newPaid >= Number(invoice.total) - 0.001;
+    const newStatus = isFullyPaid ? 'PAID' : 'PARTIAL';
+
+    await client.query(
+      `UPDATE invoices
+       SET paid_amount = $1, status = $2, updated_at = NOW()
+       WHERE id = $3`,
+      [newPaid, newStatus, invoice.id]
+    );
+
+    // 5. Activity Log
+    await client.query(
+      `INSERT INTO activity_logs (owner_id, user_id, action, entity, entity_id, details)
+       VALUES ($1, $2, 'ONLINE_PAYMENT_PROCESSED', 'payments', $3, $4)`,
+      [
+        invoice.owner_id,
+        userId,
+        payment.id,
+        JSON.stringify({
+          receipt_no: receiptNo,
+          invoice_no: invoice.invoice_no,
+          amount: payAmount,
+          gateway,
+          new_status: newStatus,
+        }),
+      ]
+    );
+
+    // 6. Notifications for Owner & Tenant
+    await client.query(
+      `INSERT INTO notifications (user_id, title, message, link)
+       VALUES ($1, $2, $3, $4)`,
+      [
+        invoice.owner_id,
+        `Online Payment: ৳${payAmount.toFixed(2)} received`,
+        `Tenant ${tenant.full_name} paid ৳${payAmount.toFixed(2)} for Invoice ${invoice.invoice_no} via ${gateway}.`,
+        `/billing/invoices/${invoice.id}`,
+      ]
+    );
+
+    await client.query(
+      `INSERT INTO notifications (user_id, title, message, link)
+       VALUES ($1, $2, $3, $4)`,
+      [
+        userId,
+        `Payment Confirmed: ৳${payAmount.toFixed(2)}`,
+        `Your payment for Invoice ${invoice.invoice_no} has been received. Receipt: ${receiptNo}.`,
+        `/portal/invoices`,
+      ]
+    );
+
+    await client.query('COMMIT');
+
+    return {
+      payment,
+      receipt_no: receiptNo,
+      invoice_status: newStatus,
+      paid_amount: newPaid,
+      remaining_due: Math.max(0, Number(invoice.total) - newPaid),
+    };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
+async function createTenantMaintenance(userId, { title, description, category, priority }) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
+
+  // Find tenant active agreement to get building and unit
+  const agRes = await query(
+    `SELECT u.building_id, a.unit_id 
+     FROM agreements a
+     JOIN units u ON u.id = a.unit_id
+     WHERE a.tenant_id = $1 AND a.status = 'ACTIVE' 
+     LIMIT 1`,
+    [tenant.id]
+  );
+  if (agRes.rows.length === 0) {
+    throw { statusCode: 400, message: 'You do not have an active lease agreement to open tickets for.' };
+  }
+
+  const { building_id, unit_id } = agRes.rows[0];
+
+  const sql = `
+    INSERT INTO maintenance_requests (
+      owner_id, building_id, unit_id, raised_by, title, description, category, priority, status
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'OPEN')
+    RETURNING *;
+  `;
+  const res = await query(sql, [
+    tenant.owner_id,
+    building_id,
+    unit_id,
+    userId,
+    title,
+    description || null,
+    category || 'General',
+    priority || 'MEDIUM',
+  ]);
+
+  // Notify owner
+  await query(
+    `INSERT INTO notifications (user_id, title, message, link)
+     VALUES ($1, $2, $3, $4)`,
+    [
+      tenant.owner_id,
+      `New Maintenance Request from Tenant: ${title}`,
+      `Tenant ${tenant.full_name} submitted a ${priority} maintenance request.`,
+      `/operations`,
+    ]
+  );
+
+  return res.rows[0];
+}
+
+async function createTenantComplaint(userId, { subject, description }) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
+
+  const sql = `
+    INSERT INTO complaints (owner_id, tenant_id, subject, description, status)
+    VALUES ($1, $2, $3, $4, 'OPEN')
+    RETURNING *;
+  `;
+  const res = await query(sql, [
+    tenant.owner_id,
+    tenant.id,
+    subject,
+    description,
+  ]);
+
+  // Notify owner
+  await query(
+    `INSERT INTO notifications (user_id, title, message, link)
+     VALUES ($1, $2, $3, $4)`,
+    [
+      tenant.owner_id,
+      `New Complaint Filed: ${subject}`,
+      `Tenant ${tenant.full_name} submitted a complaint for review.`,
+      `/operations`,
+    ]
+  );
+
+  return res.rows[0];
+}
+
+async function getTenantMaintenance(userId) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
+
+  const sql = `
+    SELECT m.*, b.name as building_name, u.unit_no, mec.name as mechanic_name, mec.phone as mechanic_phone
+    FROM maintenance_requests m
+    LEFT JOIN buildings b ON b.id = m.building_id
+    LEFT JOIN units u ON u.id = m.unit_id
+    LEFT JOIN mechanics mec ON mec.id = m.mechanic_id
+    WHERE m.raised_by = $1
+    ORDER BY m.created_at DESC;
+  `;
+  const res = await query(sql, [userId]);
+  return res.rows;
+}
+
+async function getTenantComplaints(userId) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
+
+  const sql = `
+    SELECT c.*
+    FROM complaints c
+    WHERE c.tenant_id = $1
+    ORDER BY c.created_at DESC;
+  `;
+  const res = await query(sql, [tenant.id]);
+  return res.rows;
+}
+
+module.exports = {
+  getTenantProfileByUserId,
+  getTenantDashboard,
+  getTenantInvoices,
+  getTenantPayments,
+  processOnlineMockPayment,
+  createTenantMaintenance,
+  createTenantComplaint,
+  getTenantMaintenance,
+  getTenantComplaints,
+};
+

@@ -1,0 +1,51 @@
+const { Router } = require('express');
+const invoicesController = require('./invoices.controller');
+const { validate } = require('../../middleware/validate');
+const { authenticate } = require('../../middleware/auth');
+const { rbac } = require('../../middleware/rbac');
+const {
+  generateInvoicesSchema,
+  cancelInvoiceSchema,
+} = require('./invoices.schema');
+
+const router = Router();
+
+router.use(authenticate);
+
+// Dues & Aging Buckets (AP-15)
+router.get('/dues', invoicesController.getAgingDues);
+
+// List & view
+router.get('/', invoicesController.listInvoices);
+router.get('/:id', invoicesController.getInvoice);
+router.get('/:id/pdf', invoicesController.downloadInvoicePdf);
+
+// Late fees (AP-15)
+router.post(
+  '/late-fees/run',
+  rbac(['invoice.manage']),
+  invoicesController.runLateFeeJob
+);
+
+router.post(
+  '/:id/waive-late-fee',
+  rbac(['invoice.manage']),
+  invoicesController.waiveLateFee
+);
+
+// Actions requiring invoice.manage
+router.post(
+  '/generate',
+  rbac(['invoice.manage']),
+  validate(generateInvoicesSchema),
+  invoicesController.generateInvoices
+);
+
+router.post(
+  '/:id/cancel',
+  rbac(['invoice.manage']),
+  validate(cancelInvoiceSchema),
+  invoicesController.cancelInvoice
+);
+
+module.exports = router;

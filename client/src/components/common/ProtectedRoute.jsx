@@ -1,0 +1,90 @@
+import React from 'react';
+import { Navigate, Outlet, useLocation, Link } from 'react-router-dom';
+import { useAuth } from '@/context/AuthContext';
+import { ShieldAlert, ArrowLeft } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
+import { Skeleton } from '@/components/ui/skeleton';
+
+export function ProtectedRoute({ roles, permission, children }) {
+  const { user, isAuthenticated, loading, hasPermission } = useAuth();
+  const location = useLocation();
+
+  if (loading) {
+    return (
+      <div className="p-8 max-w-4xl mx-auto space-y-4">
+        <Skeleton className="h-10 w-48" />
+        <Skeleton className="h-32 w-full" />
+        <Skeleton className="h-64 w-full" />
+      </div>
+    );
+  }
+
+  if (!isAuthenticated) {
+    return <Navigate to="/login" state={{ from: location }} replace />;
+  }
+
+  // Check role authorization
+  if (roles && !roles.includes(user.role)) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border-destructive/30">
+          <CardHeader>
+            <div className="flex items-center gap-2 text-destructive">
+              <ShieldAlert className="h-6 w-6" />
+              <CardTitle>403 Access Denied</CardTitle>
+            </div>
+            <CardDescription>
+              Your current role (<strong>{user.role}</strong>) does not have access to this page.
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              Please contact your property owner to grant appropriate permissions or return to your main dashboard.
+            </p>
+          </CardContent>
+          <CardFooter>
+            <Button asChild variant="outline" className="gap-2">
+              <Link to="/dashboard">
+                <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  // Check granular permission authorization
+  if (permission && !hasPermission(permission)) {
+    return (
+      <div className="min-h-[60vh] flex items-center justify-center p-4">
+        <Card className="max-w-md w-full border-destructive/30">
+          <CardHeader>
+            <div className="flex items-center gap-2 text-destructive">
+              <ShieldAlert className="h-6 w-6" />
+              <CardTitle>Permission Required</CardTitle>
+            </div>
+            <CardDescription>
+              Missing privilege: <code>{permission}</code>
+            </CardDescription>
+          </CardHeader>
+          <CardContent>
+            <p className="text-sm text-muted-foreground">
+              You need the <strong>{permission}</strong> permission code to view or perform operations on this section.
+            </p>
+          </CardContent>
+          <CardFooter>
+            <Button asChild variant="outline" className="gap-2">
+              <Link to="/dashboard">
+                <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+              </Link>
+            </Button>
+          </CardFooter>
+        </Card>
+      </div>
+    );
+  }
+
+  return children ? children : <Outlet />;
+}

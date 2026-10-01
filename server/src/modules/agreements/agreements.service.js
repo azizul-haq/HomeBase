@@ -1,0 +1,200 @@
+const agreementsRepository = require('./agreements.repository');
+const tenantsRepository = require('../tenants/tenants.repository');
+const unitsRepository = require('../units/units.repository');
+const { supabaseAdmin } = require('../../config/supabase');
+const { query } = require('../../config/db');
+const { AppError } = require('../../middleware/error');
+
+async function getAgreements(ownerId, queryParams) {
+  return agreementsRepository.listAgreements(ownerId, queryParams);
+}
+
+async function getAgreementById(id, ownerId) {
+  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
+  if (!agreement) {
+    throw new AppError('Agreement not found in your workspace', 404);
+  }
+  return agreement;
+}
+
+async function moveIn(ownerId, userId, data) {
+  // 1. Verify tenant belongs to owner
+  const tenant = await tenantsRepository.findTenantById(data.tenant_id, ownerId);
+  if (!tenant) {
+    throw new AppError('Tenant not found in your workspace', 404);
+  }
+
+  // 2. Verify unit belongs to owner
+  const unit = await unitsRepository.findUnitById(data.unit_id, ownerId);
+  if (!unit) {
+    throw new AppError('Apartment unit not found in your workspace', 404);
+  }
+
+  // 3. Execute atomic move-in transaction
+  try {
+    const agreement = await agreementsRepository.executeMoveInTransaction({
+      owner_id: ownerId,
+      user_id: userId,
+      ...data,
+    });
+    return agreementsRepository.findAgreementById(agreement.id, ownerId);
+  } catch (err) {
+    if (err.statusCode) {
+      throw new AppError(err.message, err.statusCode);
+    }
+    throw err;
+  }
+}
+
+async function updateAgreement(id, ownerId, data) {
+  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
+  if (!agreement) {
+    throw new AppError('Agreement not found in your workspace', 404);
+  }
+
+  return agreementsRepository.updateAgreement(id, ownerId, data);
+}
+
+async function getAgreementDeposits(id, ownerId) {
+  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
+  if (!agreement) {
+    throw new AppError('Agreement not found in your workspace', 404);
+  }
+
+  return agreementsRepository.getAgreementDeposits(id, ownerId);
+}
+
+async function addDepositTransaction(id, ownerId, userId, data) {
+  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
+  if (!agreement) {
+    throw new AppError('Agreement not found in your workspace', 404);
+  }
+
+  try {
+    const txn = await agreementsRepository.addDepositTransaction(ownerId, userId, id, data);
+    const deposits = await agreementsRepository.getAgreementDeposits(id, ownerId);
+    return {
+      transaction: txn,
+      summary: deposits.summary,
+    };
+  } catch (err) {
+    if (err.statusCode) {
+      throw new AppError(err.message, err.statusCode);
+    }
+    throw err;
+  }
+}
+
+async function moveOut(id, ownerId, userId, data) {
+  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
+  if (!agreement) {
+    throw new AppError('Agreement not found in your workspace', 404);
+  }
+
+  try {
+    return await agreementsRepository.executeMoveOutSettlement({
+      owner_id: ownerId,
+      user_id: userId,
+      agreement_id: id,
+      ...data,
+    });
+  } catch (err) {
+    if (err.statusCode) {
+      throw new AppError(err.message, err.statusCode);
+    }
+    throw err;
+  }
+}
+
+async function renewAgreement(id, ownerId, userId, data) {
+  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
+  if (!agreement) {
+    throw new AppError('Agreement not found in your workspace', 404);
+  }
+
+  try {
+    return await agreementsRepository.executeRenewalTransaction({
+      owner_id: ownerId,
+      user_id: userId,
+      agreement_id: id,
+      ...data,
+    });
+  } catch (err) {
+    if (err.statusCode) {
+      throw new AppError(err.message, err.statusCode);
+    }
+    throw err;
+  }
+}
+
+const notificationsRepo = require('../notifications/notifications.repository');
+
+async function checkLeaseExpiries(ownerId = null) {
+  const agreements = await agreementsRepository.getAgreementsForExpiryMonitoring(ownerId);
+  let remindersSent = 0;
+  let expiredCount = 0;
+
+  for (const ag of agreements) {
+    const daysLeft = parseInt(ag.days_left, 10);
+
+    // 1. Reminders at intervals: 30, 15, and 7 days
+    if ([30, 15, 7].includes(daysLeft)) {
+      const title = `Lease Expiring in ${daysLeft} Days: Unit ${ag.unit_no}`;
+      const hasRecent = await notificationsRepo.hasRecentNotification(ag.owner_id, title, `/agreements/${ag.id}`);
+      if (!hasRecent) {
+        await notificationsRepo.createNotification({
+          user_id: ag.owner_id,
+          title,
+          message: `Agreement for tenant ${ag.tenant_name} (Unit ${ag.unit_no}, ${ag.building_name}) is expiring in ${daysLeft} days on ${ag.end_date}.`,
+          link: `/agreements/${ag.id}`,
+        });
+        remindersSent++;
+
+        if (ag.tenant_user_id) {
+          await notificationsRepo.createNotification({
+            user_id: ag.tenant_user_id,
+            title: `Your Lease Expires in ${daysLeft} Days`,
+            message: `Your lease for Unit ${ag.unit_no} will expire on ${ag.end_date}. Contact management to discuss renewal.`,
+            link: `/portal/dashboard`,
+          });
+        }
+      }
+    }
+
+    // 2. Mark past end_date agreements as EXPIRED (BR-A5)
+    if (daysLeft < 0) {
+      await query(`UPDATE agreements SET status = 'EXPIRED', updated_at = NOW() WHERE id = $1`, [ag.id]);
+      expiredCount++;
+
+      const title = `Lease Expired: Unit ${ag.unit_no}`;
+      const hasRecent = await notificationsRepo.hasRecentNotification(ag.owner_id, title, `/agreements/${ag.id}`);
+      if (!hasRecent) {
+        await notificationsRepo.createNotification({
+          user_id: ag.owner_id,
+          title,
+          message: `Agreement for ${ag.tenant_name} (Unit ${ag.unit_no}) expired on ${ag.end_date} and is now marked EXPIRED.`,
+          link: `/agreements/${ag.id}`,
+        });
+      }
+    }
+  }
+
+  return {
+    checked: agreements.length,
+    reminders_sent: remindersSent,
+    expired_count: expiredCount,
+  };
+}
+
+module.exports = {
+  getAgreements,
+  getAgreementById,
+  moveIn,
+  updateAgreement,
+  getAgreementDeposits,
+  addDepositTransaction,
+  moveOut,
+  renewAgreement,
+  checkLeaseExpiries,
+};
+

@@ -1,0 +1,375 @@
+-- Apartment Management System (AMS) Database Schema
+-- Compatible with PostgreSQL 14+
+
+-- ENUM Types
+DO $$ BEGIN
+    CREATE TYPE user_role AS ENUM ('OWNER', 'MANAGER', 'TENANT');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+DO $$ BEGIN
+    CREATE TYPE unit_status AS ENUM ('VACANT', 'OCCUPIED', 'MAINTENANCE');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+DO $$ BEGIN
+    CREATE TYPE agreement_status AS ENUM ('ACTIVE', 'EXPIRED', 'TERMINATED');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+DO $$ BEGIN
+    CREATE TYPE invoice_status AS ENUM ('UNPAID', 'PARTIAL', 'PAID', 'CANCELLED');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+DO $$ BEGIN
+    CREATE TYPE payment_method AS ENUM ('CASH', 'BANK', 'BKASH', 'NAGAD', 'CHEQUE', 'ONLINE_MOCK', 'ADVANCE_ADJUST');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+DO $$ BEGIN
+    CREATE TYPE bill_calc AS ENUM ('FIXED', 'METERED', 'ONE_TIME');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+DO $$ BEGIN
+    CREATE TYPE deposit_kind AS ENUM ('ADVANCE_RENT', 'SECURITY');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+DO $$ BEGIN
+    CREATE TYPE deposit_txn AS ENUM ('RECEIVED', 'ADJUSTED', 'DEDUCTED', 'REFUNDED');
+EXCEPTION WHEN duplicate_object THEN null; END $$;
+
+-- 1. USERS & PERMISSIONS
+CREATE TABLE IF NOT EXISTS users (
+    id BIGSERIAL PRIMARY KEY,
+    auth_user_id UUID UNIQUE,            -- References Supabase auth.users(id)
+    owner_id BIGINT REFERENCES users(id), -- NULL for OWNER (self is workspace root)
+    name VARCHAR(120) NOT NULL,
+    email VARCHAR(150) UNIQUE NOT NULL,
+    phone VARCHAR(20),
+    password_hash TEXT,                  -- Optional when using Supabase Auth
+    role user_role NOT NULL,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS permissions (
+    id SERIAL PRIMARY KEY,
+    code VARCHAR(60) UNIQUE NOT NULL,
+    description TEXT
+);
+
+CREATE TABLE IF NOT EXISTS user_permissions (
+    user_id BIGINT REFERENCES users(id) ON DELETE CASCADE,
+    permission_id INT REFERENCES permissions(id) ON DELETE CASCADE,
+    PRIMARY KEY (user_id, permission_id)
+);
+
+-- 2. BUILDINGS, FLOORS & UNITS
+CREATE TABLE IF NOT EXISTS buildings (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    name VARCHAR(120) NOT NULL,
+    address TEXT,
+    division VARCHAR(60),
+    district VARCHAR(60),
+    upazila VARCHAR(60),
+    total_floors INT,
+    is_active BOOLEAN DEFAULT TRUE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (owner_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS floors (
+    id BIGSERIAL PRIMARY KEY,
+    building_id BIGINT NOT NULL REFERENCES buildings(id) ON DELETE CASCADE,
+    floor_no INT NOT NULL,
+    label VARCHAR(40),
+    UNIQUE (building_id, floor_no)
+);
+
+CREATE TABLE IF NOT EXISTS units (
+    id BIGSERIAL PRIMARY KEY,
+    floor_id BIGINT NOT NULL REFERENCES floors(id) ON DELETE CASCADE,
+    building_id BIGINT NOT NULL REFERENCES buildings(id),
+    unit_no VARCHAR(20) NOT NULL,
+    area_sqft NUMERIC(8,2),
+    bedrooms INT,
+    bathrooms INT,
+    base_rent NUMERIC(12,2) NOT NULL CHECK (base_rent >= 0),
+    status unit_status NOT NULL DEFAULT 'VACANT',
+    vacant_since DATE,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (building_id, unit_no)
+);
+
+-- 3. TENANTS & FAMILY
+CREATE TABLE IF NOT EXISTS tenants (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    user_id BIGINT UNIQUE REFERENCES users(id), -- Portal login link
+    full_name VARCHAR(120) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    email VARCHAR(150),
+    father_name VARCHAR(120),
+    occupation VARCHAR(100),
+    permanent_address TEXT,
+    nid_number VARCHAR(20),
+    nid_image_url TEXT,
+    photo_url TEXT,
+    nid_verified BOOLEAN DEFAULT FALSE,
+    nid_verified_by BIGINT REFERENCES users(id),
+    nid_verified_at TIMESTAMPTZ,
+    status VARCHAR(10) DEFAULT 'ACTIVE', -- ACTIVE | FORMER
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (owner_id, nid_number)
+);
+
+CREATE TABLE IF NOT EXISTS tenant_family_members (
+    id BIGSERIAL PRIMARY KEY,
+    tenant_id BIGINT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    name VARCHAR(120) NOT NULL,
+    relation VARCHAR(40),
+    age INT,
+    phone VARCHAR(20),
+    nid_number VARCHAR(20)
+);
+
+-- 4. AGREEMENTS & DEPOSITS
+CREATE TABLE IF NOT EXISTS agreements (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+    unit_id BIGINT NOT NULL REFERENCES units(id),
+    start_date DATE NOT NULL,
+    end_date DATE NOT NULL CHECK (end_date > start_date),
+    monthly_rent NUMERIC(12,2) NOT NULL CHECK (monthly_rent > 0),
+    service_charge NUMERIC(12,2) DEFAULT 0,
+    due_day INT NOT NULL DEFAULT 10 CHECK (due_day BETWEEN 1 AND 28),
+    grace_days INT DEFAULT 0,
+    late_fee_type VARCHAR(10) DEFAULT 'NONE', -- NONE | FIXED | PERCENT
+    late_fee_value NUMERIC(10,2) DEFAULT 0,
+    annual_increment_percent NUMERIC(5,2) DEFAULT 0,
+    advance_months INT DEFAULT 0,
+    security_deposit NUMERIC(12,2) DEFAULT 0,
+    status agreement_status NOT NULL DEFAULT 'ACTIVE',
+    terminated_at DATE,
+    termination_reason TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- Exactly one active agreement per unit
+CREATE UNIQUE INDEX IF NOT EXISTS uq_active_agreement_per_unit ON agreements(unit_id) WHERE status = 'ACTIVE';
+
+CREATE TABLE IF NOT EXISTS deposit_transactions (
+    id BIGSERIAL PRIMARY KEY,
+    agreement_id BIGINT NOT NULL REFERENCES agreements(id),
+    kind deposit_kind NOT NULL,
+    txn deposit_txn NOT NULL,
+    amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
+    invoice_id BIGINT,
+    note TEXT,
+    txn_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    created_by BIGINT REFERENCES users(id),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 5. BILLING & METERS
+CREATE TABLE IF NOT EXISTS bill_types (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    name VARCHAR(60) NOT NULL,
+    calc bill_calc NOT NULL,
+    default_amount NUMERIC(12,2) DEFAULT 0,
+    fixed_service_charge NUMERIC(12,2) DEFAULT 0,
+    is_system BOOLEAN DEFAULT FALSE,
+    is_active BOOLEAN DEFAULT TRUE,
+    UNIQUE (owner_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS agreement_bills (
+    agreement_id BIGINT REFERENCES agreements(id) ON DELETE CASCADE,
+    bill_type_id BIGINT REFERENCES bill_types(id),
+    override_amount NUMERIC(12,2),
+    PRIMARY KEY (agreement_id, bill_type_id)
+);
+
+CREATE TABLE IF NOT EXISTS meter_readings (
+    id BIGSERIAL PRIMARY KEY,
+    unit_id BIGINT NOT NULL REFERENCES units(id),
+    bill_type_id BIGINT NOT NULL REFERENCES bill_types(id),
+    billing_month DATE NOT NULL,
+    previous_reading NUMERIC(12,2) NOT NULL,
+    current_reading NUMERIC(12,2) NOT NULL,
+    units_consumed NUMERIC(12,2) GENERATED ALWAYS AS (current_reading - previous_reading) STORED,
+    recorded_by BIGINT REFERENCES users(id),
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    CHECK (current_reading >= previous_reading),
+    UNIQUE (unit_id, bill_type_id, billing_month)
+);
+
+CREATE TABLE IF NOT EXISTS invoices (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    invoice_no VARCHAR(30) UNIQUE NOT NULL,
+    agreement_id BIGINT NOT NULL REFERENCES agreements(id),
+    tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+    unit_id BIGINT NOT NULL REFERENCES units(id),
+    building_id BIGINT NOT NULL REFERENCES buildings(id),
+    billing_month DATE NOT NULL,
+    issue_date DATE NOT NULL DEFAULT CURRENT_DATE,
+    due_date DATE NOT NULL,
+    subtotal NUMERIC(12,2) NOT NULL DEFAULT 0,
+    late_fee NUMERIC(12,2) NOT NULL DEFAULT 0,
+    late_fee_applied BOOLEAN DEFAULT FALSE,
+    discount NUMERIC(12,2) NOT NULL DEFAULT 0,
+    total NUMERIC(12,2) NOT NULL DEFAULT 0,
+    paid_amount NUMERIC(12,2) NOT NULL DEFAULT 0,
+    status invoice_status NOT NULL DEFAULT 'UNPAID',
+    cancelled_reason TEXT,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW(),
+    UNIQUE (agreement_id, billing_month),
+    CHECK (paid_amount <= total)
+);
+
+CREATE TABLE IF NOT EXISTS invoice_items (
+    id BIGSERIAL PRIMARY KEY,
+    invoice_id BIGINT NOT NULL REFERENCES invoices(id) ON DELETE CASCADE,
+    item_type VARCHAR(20) NOT NULL, -- RENT | SERVICE_CHARGE | BILL | ADJUSTMENT
+    bill_type_id BIGINT REFERENCES bill_types(id),
+    description VARCHAR(200) NOT NULL,
+    quantity NUMERIC(12,2) DEFAULT 1,
+    unit_price NUMERIC(12,2) DEFAULT 0,
+    amount NUMERIC(12,2) NOT NULL
+);
+
+-- 6. PAYMENTS & RECEIPTS
+CREATE TABLE IF NOT EXISTS payments (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    invoice_id BIGINT NOT NULL REFERENCES invoices(id),
+    tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+    receipt_no VARCHAR(30) UNIQUE NOT NULL,
+    amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
+    method payment_method NOT NULL,
+    reference_no VARCHAR(80),
+    paid_on DATE NOT NULL DEFAULT CURRENT_DATE,
+    received_by BIGINT REFERENCES users(id),
+    note TEXT,
+    is_void BOOLEAN DEFAULT FALSE,
+    void_reason TEXT,
+    voided_by BIGINT REFERENCES users(id),
+    voided_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 7. EXPENSES
+CREATE TABLE IF NOT EXISTS expense_categories (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    name VARCHAR(60) NOT NULL,
+    UNIQUE (owner_id, name)
+);
+
+CREATE TABLE IF NOT EXISTS expenses (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    building_id BIGINT REFERENCES buildings(id),
+    category_id BIGINT NOT NULL REFERENCES expense_categories(id),
+    amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
+    expense_date DATE NOT NULL,
+    description TEXT,
+    paid_to VARCHAR(120),
+    maintenance_request_id BIGINT,
+    created_by BIGINT REFERENCES users(id),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- 8. OPERATIONS
+CREATE TABLE IF NOT EXISTS mechanics (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    name VARCHAR(120) NOT NULL,
+    skill VARCHAR(60) NOT NULL,
+    phone VARCHAR(20) NOT NULL,
+    address TEXT,
+    is_active BOOLEAN DEFAULT TRUE
+);
+
+CREATE TABLE IF NOT EXISTS maintenance_requests (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    building_id BIGINT NOT NULL REFERENCES buildings(id),
+    unit_id BIGINT REFERENCES units(id),
+    raised_by BIGINT NOT NULL REFERENCES users(id),
+    title VARCHAR(150) NOT NULL,
+    description TEXT,
+    category VARCHAR(40),
+    priority VARCHAR(10) DEFAULT 'MEDIUM', -- LOW | MEDIUM | HIGH | URGENT
+    status VARCHAR(15) DEFAULT 'OPEN',     -- OPEN | ASSIGNED | IN_PROGRESS | RESOLVED | CLOSED | CANCELLED
+    mechanic_id BIGINT REFERENCES mechanics(id),
+    cost NUMERIC(12,2),
+    resolved_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS complaints (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    tenant_id BIGINT NOT NULL REFERENCES tenants(id),
+    subject VARCHAR(150) NOT NULL,
+    description TEXT NOT NULL,
+    status VARCHAR(12) DEFAULT 'OPEN', -- OPEN | IN_REVIEW | RESOLVED | REJECTED
+    response TEXT,
+    responded_by BIGINT REFERENCES users(id),
+    responded_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS notices (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id),
+    building_id BIGINT REFERENCES buildings(id), -- NULL = all buildings
+    title VARCHAR(150) NOT NULL,
+    body TEXT NOT NULL,
+    is_pinned BOOLEAN DEFAULT FALSE,
+    publish_on DATE DEFAULT CURRENT_DATE,
+    expires_on DATE,
+    created_by BIGINT REFERENCES users(id),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS notifications (
+    id BIGSERIAL PRIMARY KEY,
+    user_id BIGINT NOT NULL REFERENCES users(id),
+    title VARCHAR(150) NOT NULL,
+    message TEXT,
+    link VARCHAR(200),
+    is_read BOOLEAN DEFAULT FALSE,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS activity_logs (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL,
+    user_id BIGINT REFERENCES users(id),
+    action VARCHAR(40) NOT NULL,
+    entity VARCHAR(40) NOT NULL,
+    entity_id BIGINT,
+    details JSONB,
+    ip VARCHAR(45),
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+-- INDEXES
+CREATE INDEX IF NOT EXISTS idx_units_building_status ON units(building_id, status);
+CREATE INDEX IF NOT EXISTS idx_invoices_owner_month ON invoices(owner_id, billing_month);
+CREATE INDEX IF NOT EXISTS idx_invoices_tenant_status ON invoices(tenant_id, status);
+CREATE INDEX IF NOT EXISTS idx_invoices_due ON invoices(due_date) WHERE status IN ('UNPAID', 'PARTIAL');
+CREATE INDEX IF NOT EXISTS idx_payments_invoice ON payments(invoice_id);
+CREATE INDEX IF NOT EXISTS idx_payments_owner_date ON payments(owner_id, paid_on);
+CREATE INDEX IF NOT EXISTS idx_expenses_owner_date ON expenses(owner_id, expense_date);
+CREATE INDEX IF NOT EXISTS idx_tenants_name ON tenants(owner_id, lower(full_name));

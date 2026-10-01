@@ -1,0 +1,84 @@
+const { supabaseAdmin } = require('../src/config/supabase');
+const { query, pool } = require('../src/config/db');
+
+async function provisionDemoAccounts() {
+  const OWNER_ID = 16;
+  console.log('Provisioning Manager and Tenant demo users for Owner:', OWNER_ID);
+
+  try {
+    // 1. Check or create Manager
+    let mgrUser = (await query('SELECT * FROM users WHERE email = $1', ['manager.azizul@ams.com'])).rows[0];
+    if (!mgrUser) {
+      let authId;
+      try {
+        const { data: authMgr, error: errMgr } = await supabaseAdmin.auth.admin.createUser({
+          email: 'manager.azizul@ams.com',
+          password: 'Password123!',
+          email_confirm: true,
+          user_metadata: { full_name: 'Rafiqul Manager', role: 'MANAGER', owner_id: OWNER_ID }
+        });
+        if (errMgr) throw errMgr;
+        authId = authMgr.user.id;
+      } catch (e) {
+        const list = await supabaseAdmin.auth.admin.listUsers();
+        authId = list.data.users.find(u => u.email === 'manager.azizul@ams.com')?.id;
+      }
+
+      const dbRes = await query(
+        'INSERT INTO users (auth_user_id, owner_id, name, email, phone, role, is_active) VALUES ($1, $2, $3, $4, $5, $6, true) RETURNING *',
+        [authId, OWNER_ID, 'Rafiqul Manager', 'manager.azizul@ams.com', '01811998877', 'MANAGER']
+      );
+      mgrUser = dbRes.rows[0];
+      console.log('✅ Created manager user:', mgrUser.id);
+    } else {
+      console.log('ℹ️ Manager user already exists:', mgrUser.id);
+    }
+
+    // Assign manager permissions
+    const perms = await query('SELECT id FROM permissions WHERE code != $1', ['staff.manage']);
+    for (const p of perms.rows) {
+      await query('INSERT INTO user_permissions (user_id, permission_id) VALUES ($1, $2) ON CONFLICT DO NOTHING', [mgrUser.id, p.id]);
+    }
+    console.log('✅ Assigned permissions to manager');
+
+    // 2. Check or create Tenant (Tanvir Ahmed)
+    let tUser = (await query('SELECT * FROM users WHERE email = $1', ['tanvir.ahmed@ams.com'])).rows[0];
+    if (!tUser) {
+      let authId;
+      try {
+        const { data: authTen, error: errTen } = await supabaseAdmin.auth.admin.createUser({
+          email: 'tanvir.ahmed@ams.com',
+          password: 'Password123!',
+          email_confirm: true,
+          user_metadata: { full_name: 'Tanvir Ahmed', role: 'TENANT', owner_id: OWNER_ID }
+        });
+        if (errTen) throw errTen;
+        authId = authTen.user.id;
+      } catch (e) {
+        const list = await supabaseAdmin.auth.admin.listUsers();
+        authId = list.data.users.find(u => u.email === 'tanvir.ahmed@ams.com')?.id;
+      }
+
+      const dbRes = await query(
+        'INSERT INTO users (auth_user_id, owner_id, name, email, phone, role, is_active) VALUES ($1, $2, $3, $4, $5, $6, true) RETURNING *',
+        [authId, OWNER_ID, 'Tanvir Ahmed', 'tanvir.ahmed@ams.com', '01711234501', 'TENANT']
+      );
+      tUser = dbRes.rows[0];
+      console.log('✅ Created tenant user:', tUser.id);
+    } else {
+      console.log('ℹ️ Tenant user already exists:', tUser.id);
+    }
+
+    // Link tenant in tenants table
+    await query('UPDATE tenants SET user_id = $1 WHERE nid_number = $2', [tUser.id, '19902692010001']);
+    console.log('✅ Linked tenant user to tenant Tanvir Ahmed (Unit A-101)');
+
+    console.log('🎉 Done provisioning demo users.');
+  } catch (err) {
+    console.error('Error:', err);
+  } finally {
+    await pool.end();
+  }
+}
+
+provisionDemoAccounts();
