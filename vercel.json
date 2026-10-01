@@ -23,5 +23,19 @@
         "service": "client"
       }
     }
+  ],
+  "crons": [
+    {
+      "path": "/api/v1/cron/monthly-invoices",
+      "schedule": "0 1 1 * *"
+    },
+    {
+      "path": "/api/v1/cron/late-fees",
+      "schedule": "0 2 * * *"
+    },
+    {
+      "path": "/api/v1/cron/lease-expiries",
+      "schedule": "0 8 * * *"
+    }
   ]
 }

@@ -115,6 +115,10 @@ app.use('/api/v1/portal', portalRoutes);
 app.use('/api/v1/dashboard', dashboardRoutes);
 app.use('/api/v1/reports', reportsRoutes);
 
+// Cron Jobs via Vercel Cron
+const cronRoutes = require('./modules/cron/cron.routes');
+app.use('/api/v1/cron', cronRoutes);
+
 // Root API response
 app.get('/api/v1', (req, res) => {
   res.json({
