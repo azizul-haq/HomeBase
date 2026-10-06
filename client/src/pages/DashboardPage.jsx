@@ -26,21 +26,6 @@ import {
   BarChart3,
   Percent,
 } from 'lucide-react';
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  Legend,
-  PieChart,
-  Pie,
-  Cell,
-} from 'recharts';
 import { formatDate, formatMoney } from '@/lib/utils';
 
 const PIE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b'];
@@ -408,95 +393,145 @@ export default function DashboardPage() {
         </Card>
       </div>
 
-      {/* BI Visualizations (Recharts) */}
+      {/* Financial & Expense Summary (Minimal & Clean) */}
       <div className="grid gap-6 lg:grid-cols-3">
-        {/* Chart 1: 6-Month Revenue & Cashflow Trend (2 Cols) */}
+        {/* Recent Monthly Cashflow (2 Cols) */}
         <Card className="lg:col-span-2">
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <BarChart3 className="h-5 w-5 text-primary" /> 6-Month Financial Cashflow Trend
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Comparison of total amounts billed, collected receipts, and operating expenses.
-            </CardDescription>
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <BarChart3 className="h-4 w-4 text-primary" /> Monthly Cashflow Performance
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Billed invoices, collected payments, and expenses over recent months.
+                </CardDescription>
+              </div>
+              <Button asChild variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground hover:text-foreground">
+                <Link to="/billing/invoices">View Invoices &rarr;</Link>
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             {loading ? (
-              <Skeleton className="h-72 w-full" />
+              <div className="space-y-3">
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+                <Skeleton className="h-10 w-full" />
+              </div>
             ) : revenueTrend.length === 0 ? (
-              <div className="h-72 flex items-center justify-center text-xs text-muted-foreground">
-                No financial history available yet.
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                No financial records available yet.
               </div>
             ) : (
-              <div className="h-72 w-full">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={revenueTrend} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
-                    <CartesianGrid strokeDasharray="3 3" opacity={0.2} />
-                    <XAxis dataKey="month" tick={{ fontSize: 11 }} />
-                    <YAxis tick={{ fontSize: 11 }} tickFormatter={(val) => `৳${(val / 1000).toFixed(0)}k`} />
-                    <Tooltip
-                      formatter={(value) => [formatMoney(value), '']}
-                      contentStyle={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)', borderRadius: '8px', fontSize: '12px' }}
-                    />
-                    <Legend wrapperStyle={{ fontSize: '11px', paddingTop: '10px' }} />
-                    <Bar dataKey="billed" name="Billed" fill="#3b82f6" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="collected" name="Collected" fill="#10b981" radius={[4, 4, 0, 0]} />
-                    <Bar dataKey="expenses" name="Expenses" fill="#f43f5e" radius={[4, 4, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
+              <div className="space-y-3">
+                {revenueTrend.slice(-5).reverse().map((item, idx) => {
+                  const billed = Number(item.billed) || 0;
+                  const collected = Number(item.collected) || 0;
+                  const expenses = Number(item.expenses) || 0;
+                  const collectionRate = billed > 0 ? Math.min(100, Math.round((collected / billed) * 100)) : 100;
+                  return (
+                    <div
+                      key={idx}
+                      className="p-3 rounded-lg border bg-card/60 hover:bg-muted/30 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                    >
+                      <div className="flex items-center gap-3 min-w-[120px]">
+                        <span className="font-semibold text-foreground">{item.month}</span>
+                        <Badge
+                          variant={collectionRate >= 90 ? 'success' : collectionRate >= 70 ? 'warning' : 'destructive'}
+                          className="text-[10px] py-0 px-1.5"
+                        >
+                          {collectionRate}% Collected
+                        </Badge>
+                      </div>
+
+                      <div className="flex-1 max-w-xs hidden md:block">
+                        <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden flex">
+                          <div
+                            className="bg-emerald-500 h-full rounded-full transition-all"
+                            style={{ width: `${collectionRate}%` }}
+                          />
+                        </div>
+                      </div>
+
+                      <div className="flex items-center gap-4 text-xs font-mono">
+                        <div>
+                          <span className="text-[10px] text-muted-foreground uppercase block font-sans">Billed</span>
+                          <span className="font-semibold text-blue-600 dark:text-blue-400">{formatMoney(billed)}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-muted-foreground uppercase block font-sans">Collected</span>
+                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">{formatMoney(collected)}</span>
+                        </div>
+                        <div>
+                          <span className="text-[10px] text-muted-foreground uppercase block font-sans">Expenses</span>
+                          <span className="font-semibold text-rose-600 dark:text-rose-400">{formatMoney(expenses)}</span>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             )}
           </CardContent>
         </Card>
 
-        {/* Chart 2: Operational Expense Distribution (1 Col) */}
+        {/* Operational Expense Breakdown (1 Col) */}
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <PieIcon className="h-5 w-5 text-primary" /> Expense Breakdown
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Operational expenses grouped by expenditure category.
-            </CardDescription>
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-semibold flex items-center gap-2">
+                  <PieIcon className="h-4 w-4 text-primary" /> Expense Breakdown
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Operational expenditure distribution.
+                </CardDescription>
+              </div>
+              <Button asChild variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground hover:text-foreground">
+                <Link to="/expenses">All &rarr;</Link>
+              </Button>
+            </div>
           </CardHeader>
           <CardContent>
             {loading ? (
-              <Skeleton className="h-72 w-full" />
+              <div className="space-y-3">
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+                <Skeleton className="h-8 w-full" />
+              </div>
             ) : expenseBreakdown.length === 0 ? (
-              <div className="h-72 flex items-center justify-center text-xs text-muted-foreground text-center px-4">
-                No expense records registered yet. Record expenses in the Operations hub.
+              <div className="py-8 text-center text-xs text-muted-foreground">
+                No expense records recorded yet.
               </div>
             ) : (
-              <div className="h-72 w-full flex flex-col items-center justify-center">
-                <ResponsiveContainer width="100%" height="80%">
-                  <PieChart>
-                    <Pie
-                      data={expenseBreakdown}
-                      cx="50%"
-                      cy="50%"
-                      innerRadius={50}
-                      outerRadius={80}
-                      paddingAngle={4}
-                      dataKey="value"
-                    >
-                      {expenseBreakdown.map((entry, index) => (
-                        <Cell key={`cell-${index}`} fill={PIE_COLORS[index % PIE_COLORS.length]} />
-                      ))}
-                    </Pie>
-                    <Tooltip
-                      formatter={(value) => [formatMoney(value), '']}
-                      contentStyle={{ backgroundColor: 'var(--card)', borderColor: 'var(--border)', borderRadius: '8px', fontSize: '12px' }}
-                    />
-                  </PieChart>
-                </ResponsiveContainer>
-                <div className="flex flex-wrap justify-center gap-x-3 gap-y-1 mt-2 text-[10px]">
-                  {expenseBreakdown.slice(0, 4).map((entry, idx) => (
-                    <div key={idx} className="flex items-center gap-1.5">
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: PIE_COLORS[idx % PIE_COLORS.length] }} />
-                      <span className="truncate max-w-[90px]">{entry.name}</span>
-                    </div>
-                  ))}
-                </div>
+              <div className="space-y-3">
+                {(() => {
+                  const totalExp = expenseBreakdown.reduce((sum, e) => sum + Number(e.value), 0);
+                  return expenseBreakdown.slice(0, 5).map((entry, idx) => {
+                    const pct = totalExp > 0 ? Math.round((Number(entry.value) / totalExp) * 100) : 0;
+                    return (
+                      <div key={idx} className="space-y-1.5">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="font-medium text-foreground truncate max-w-[140px]">{entry.name}</span>
+                          <div className="flex items-center gap-2 font-mono">
+                            <span className="text-muted-foreground text-[11px] font-sans">{pct}%</span>
+                            <span className="font-semibold text-foreground">{formatMoney(entry.value)}</span>
+                          </div>
+                        </div>
+                        <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
+                          <div
+                            className="h-full rounded-full transition-all"
+                            style={{
+                              width: `${pct}%`,
+                              backgroundColor: PIE_COLORS[idx % PIE_COLORS.length],
+                            }}
+                          />
+                        </div>
+                      </div>
+                    );
+                  });
+                })()}
               </div>
             )}
           </CardContent>
