@@ -63,7 +63,7 @@ export default function LoginPage() {
     try {
       const loggedUser = await login(email, password);
       if (loggedUser?.role === 'TENANT') {
-        if (loggedUser.tenant_status === 'PENDING' || loggedUser.tenant_status === 'REJECTED') {
+        if (loggedUser.tenant_status !== 'ACTIVE') {
           navigate('/portal/onboarding', { replace: true });
         } else {
           navigate('/portal/dashboard', { replace: true });

@@ -50,7 +50,7 @@ function RootRedirect() {
   }
   if (!isAuthenticated) return <Navigate to="/login" replace />;
   if (user?.role === 'TENANT') {
-    if (user.tenant_status === 'PENDING' || user.tenant_status === 'REJECTED') {
+    if (user.tenant_status !== 'ACTIVE') {
       return <Navigate to="/portal/onboarding" replace />;
     }
     return <Navigate to="/portal/dashboard" replace />;

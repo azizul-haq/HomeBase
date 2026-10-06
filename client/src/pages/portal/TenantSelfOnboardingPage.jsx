@@ -483,7 +483,7 @@ export default function TenantSelfOnboardingPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="building">Select Building / Property *</Label>
                   <Select
-                    value={formData.building_id}
+                    value={formData.building_id || undefined}
                     onValueChange={handleBuildingChange}
                   >
                     <SelectTrigger id="building">
@@ -502,7 +502,7 @@ export default function TenantSelfOnboardingPage() {
                 <div className="space-y-1.5">
                   <Label htmlFor="unit">Select Desired Unit</Label>
                   <Select
-                    value={formData.unit_id}
+                    value={formData.unit_id || undefined}
                     onValueChange={(val) => setFormData({ ...formData, unit_id: val })}
                     disabled={!formData.building_id || loadingUnits}
                   >

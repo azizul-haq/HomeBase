@@ -32,6 +32,11 @@ export default function TenantLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
+  const handleLogout = async () => {
+    await logout();
+    navigate('/login');
+  };
+
   const isVerified = user?.role === 'OWNER' || user?.tenant_status === 'ACTIVE';
 
   // If tenant is pending or unverified and trying to access portal dashboard/invoices/service-desk, redirect to onboarding
@@ -55,7 +60,7 @@ export default function TenantLayout() {
       {/* Top Header */}
       <header className="h-16 shrink-0 flex items-center justify-between px-4 sm:px-8 border-b bg-card z-30 shadow-sm">
         <div className="flex items-center gap-6">
-          <Link to="/portal/dashboard" className="flex items-center">
+          <Link to={isVerified ? "/portal/dashboard" : "/portal/onboarding"} className="flex items-center">
             <HomeBaseLogo className="h-7" />
           </Link>
 
