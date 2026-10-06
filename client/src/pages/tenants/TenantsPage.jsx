@@ -29,6 +29,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate } from '@/lib/utils';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
+import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
 import {
   Users,
   UserPlus,
@@ -41,6 +42,8 @@ import {
   Building2,
   Phone,
   Mail,
+  Clock,
+  XCircle,
 } from 'lucide-react';
 
 export default function TenantsPage() {
@@ -52,9 +55,17 @@ export default function TenantsPage() {
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [selectedTenant, setSelectedTenant] = useState(null);
 
+  const [verifyModalOpen, setVerifyModalOpen] = useState(false);
+  const [selectedForVerification, setSelectedForVerification] = useState(null);
+
   const handleOpenInvite = (tenant) => {
     setSelectedTenant(tenant);
     setInviteModalOpen(true);
+  };
+
+  const handleOpenVerification = (tenant) => {
+    setSelectedForVerification(tenant);
+    setVerifyModalOpen(true);
   };
 
   const search = searchParams.get('search') || '';
@@ -121,7 +132,62 @@ export default function TenantsPage() {
 
       {/* Filter Bar */}
       <Card>
-        <CardContent className="p-4">
+        <CardContent className="p-4 space-y-3">
+          {/* Quick Status Filter Pills */}
+          <div className="flex flex-wrap items-center gap-1.5 pb-2 border-b">
+            <Button
+              type="button"
+              variant={statusFilter === 'ALL' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => updateParam('status', 'ALL')}
+              className="h-7 text-xs"
+            >
+              All Directory
+            </Button>
+            <Button
+              type="button"
+              variant={statusFilter === 'PENDING' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => updateParam('status', 'PENDING')}
+              className={`h-7 text-xs gap-1.5 ${
+                statusFilter === 'PENDING' ? 'bg-amber-600 hover:bg-amber-700 text-white' : 'border-amber-500/30 text-amber-600 hover:bg-amber-500/10'
+              }`}
+            >
+              <Clock className="h-3.5 w-3.5" /> Pending Verification
+            </Button>
+            <Button
+              type="button"
+              variant={statusFilter === 'ACTIVE' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => updateParam('status', 'ACTIVE')}
+              className={`h-7 text-xs gap-1.5 ${
+                statusFilter === 'ACTIVE' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : 'border-emerald-500/30 text-emerald-600 hover:bg-emerald-500/10'
+              }`}
+            >
+              <CheckCircle2 className="h-3.5 w-3.5" /> Active Residents
+            </Button>
+            <Button
+              type="button"
+              variant={statusFilter === 'REJECTED' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => updateParam('status', 'REJECTED')}
+              className={`h-7 text-xs gap-1.5 ${
+                statusFilter === 'REJECTED' ? 'bg-destructive text-destructive-foreground' : 'text-muted-foreground'
+              }`}
+            >
+              <XCircle className="h-3.5 w-3.5" /> Rejected
+            </Button>
+            <Button
+              type="button"
+              variant={statusFilter === 'FORMER' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => updateParam('status', 'FORMER')}
+              className="h-7 text-xs text-muted-foreground"
+            >
+              Former
+            </Button>
+          </div>
+
           <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
             <div className="relative w-full sm:w-80">
               <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
@@ -150,7 +216,7 @@ export default function TenantsPage() {
                 </Select>
               </div>
 
-              <div className="w-36">
+              <div className="w-44">
                 <Select
                   value={statusFilter}
                   onValueChange={(val) => updateParam('status', val)}
@@ -160,7 +226,9 @@ export default function TenantsPage() {
                   </SelectTrigger>
                   <SelectContent>
                     <SelectItem value="ALL">All Status</SelectItem>
+                    <SelectItem value="PENDING">Pending Verification</SelectItem>
                     <SelectItem value="ACTIVE">Active</SelectItem>
+                    <SelectItem value="REJECTED">Rejected</SelectItem>
                     <SelectItem value="FORMER">Former</SelectItem>
                   </SelectContent>
                 </Select>
@@ -245,13 +313,31 @@ export default function TenantsPage() {
                     </TableCell>
 
                     <TableCell>
-                      {t.nid_verified ? (
-                        <Badge variant="success" className="gap-1">
+                      {t.status === 'PENDING' ? (
+                        <div className="flex flex-col items-start gap-1">
+                          <Badge variant="outline" className="gap-1 border-amber-500/40 text-amber-600 bg-amber-500/10 text-[11px]">
+                            <Clock className="h-3 w-3" /> Pending Review
+                          </Badge>
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-6 px-2 text-[11px] gap-1 border-amber-500/40 text-amber-700 dark:text-amber-400 hover:bg-amber-500/15"
+                            onClick={() => handleOpenVerification(t)}
+                          >
+                            <ShieldCheck className="h-3 w-3 text-amber-600" /> Validate
+                          </Button>
+                        </div>
+                      ) : t.status === 'REJECTED' ? (
+                        <Badge variant="destructive" className="gap-1 text-[11px]">
+                          <XCircle className="h-3 w-3" /> Rejected
+                        </Badge>
+                      ) : t.nid_verified ? (
+                        <Badge variant="success" className="gap-1 text-[11px]">
                           <CheckCircle2 className="h-3 w-3" /> Verified
                         </Badge>
                       ) : (
-                        <Badge variant="warning" className="gap-1">
-                          <AlertCircle className="h-3 w-3" /> Pending
+                        <Badge variant="warning" className="gap-1 text-[11px]">
+                          <AlertCircle className="h-3 w-3" /> Unverified
                         </Badge>
                       )}
                     </TableCell>
@@ -259,7 +345,7 @@ export default function TenantsPage() {
                     <TableCell>
                       {t.user_id ? (
                         <Badge variant="outline" className="gap-1 border-emerald-500/30 text-emerald-600 bg-emerald-500/10">
-                          <CheckCircle2 className="h-3 w-3" /> Active
+                          <CheckCircle2 className="h-3 w-3" /> Active Portal
                         </Badge>
                       ) : t.invite_status === 'PENDING' ? (
                         <button
@@ -290,8 +376,13 @@ export default function TenantsPage() {
                             {t.building_name}
                           </span>
                         </div>
+                      ) : t.building_name ? (
+                        <div className="text-xs">
+                          <span className="text-amber-600 font-medium block">Applied:</span>
+                          <span className="text-muted-foreground text-[11px]">{t.building_name}</span>
+                        </div>
                       ) : (
-                        <span className="text-xs text-muted-foreground italic">No active unit</span>
+                        <span className="text-xs text-muted-foreground italic">No unit assigned</span>
                       )}
                     </TableCell>
 
@@ -311,6 +402,12 @@ export default function TenantsPage() {
                             <Link to={`/tenants/${t.id}`} className="gap-2 cursor-pointer">
                               <ExternalLink className="h-4 w-4" /> View Full Profile
                             </Link>
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => handleOpenVerification(t)}
+                            className="gap-2 cursor-pointer text-emerald-600 focus:text-emerald-700 font-medium"
+                          >
+                            <ShieldCheck className="h-4 w-4" /> Validate & Verify
                           </DropdownMenuItem>
                           {!t.user_id && (
                             <DropdownMenuItem
@@ -365,6 +462,13 @@ export default function TenantsPage() {
         onClose={() => setInviteModalOpen(false)}
         tenant={selectedTenant}
         onInviteSuccess={fetchTenants}
+      />
+
+      <TenantVerificationModal
+        open={verifyModalOpen}
+        onOpenChange={setVerifyModalOpen}
+        tenant={selectedForVerification}
+        onSuccess={fetchTenants}
       />
     </div>
   );

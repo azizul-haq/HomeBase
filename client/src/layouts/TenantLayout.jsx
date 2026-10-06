@@ -1,5 +1,5 @@
 import React from 'react';
-import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
+import { Outlet, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import {
   Home,
   Receipt,
@@ -32,16 +32,23 @@ export default function TenantLayout() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  const handleLogout = async () => {
-    await logout();
-    navigate('/login');
-  };
+  const isVerified = user?.role === 'OWNER' || user?.tenant_status === 'ACTIVE';
 
-  const navLinks = [
-    { label: 'My Home', path: '/portal/dashboard', icon: Home },
-    { label: 'Invoices & Payments', path: '/portal/invoices', icon: Receipt },
-    { label: 'Service Desk', path: '/portal/service-desk', icon: Wrench },
-  ];
+  // If tenant is pending or unverified and trying to access portal dashboard/invoices/service-desk, redirect to onboarding
+  if (user?.role === 'TENANT' && !isVerified && location.pathname !== '/portal/onboarding') {
+    return <Navigate to="/portal/onboarding" replace />;
+  }
+
+  const navLinks = isVerified
+    ? [
+        { label: 'My Home', path: '/portal/dashboard', icon: Home },
+        { label: 'Invoices & Payments', path: '/portal/invoices', icon: Receipt },
+        { label: 'Service Desk', path: '/portal/service-desk', icon: Wrench },
+        { label: 'Verification Profile', path: '/portal/onboarding', icon: ShieldCheck },
+      ]
+    : [
+        { label: 'Onboarding & Verification', path: '/portal/onboarding', icon: ShieldCheck },
+      ];
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-muted/20">

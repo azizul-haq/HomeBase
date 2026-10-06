@@ -27,6 +27,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate, formatMoney } from '@/lib/utils';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
+import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
 import {
   Users,
   ArrowLeft,
@@ -45,6 +46,8 @@ import {
   Trash2,
   Loader2,
   ExternalLink,
+  Clock,
+  Building2,
 } from 'lucide-react';
 
 export default function TenantDetailPage() {
@@ -54,6 +57,7 @@ export default function TenantDetailPage() {
   const [tenant, setTenant] = useState(null);
   const [loading, setLoading] = useState(true);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
+  const [verificationModalOpen, setVerificationModalOpen] = useState(false);
 
   // Verification dialog
   const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
@@ -241,6 +245,31 @@ export default function TenantDetailPage() {
         </div>
       </div>
 
+      {/* Tenant Self-Onboarding Verification Banner */}
+      {tenant.status === 'PENDING' && (
+        <Card className="border-amber-500/40 bg-amber-500/10">
+          <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-start gap-3">
+              <Clock className="h-6 w-6 text-amber-600 shrink-0 mt-0.5 animate-pulse" />
+              <div>
+                <h4 className="font-semibold text-sm text-amber-800 dark:text-amber-300">
+                  Tenant Application Submitted by Resident &bull; Pending Validation
+                </h4>
+                <p className="text-xs text-muted-foreground mt-0.5">
+                  The resident submitted their self-onboarding details (NID, identity, and property choice) for your review.
+                </p>
+              </div>
+            </div>
+            <Button
+              className="bg-amber-600 hover:bg-amber-700 text-white gap-1.5 text-xs self-start sm:self-auto shrink-0"
+              onClick={() => setVerificationModalOpen(true)}
+            >
+              <ShieldCheck className="h-4 w-4" /> Review & Validate Application
+            </Button>
+          </CardContent>
+        </Card>
+      )}
+
       {/* Manual NID Verification Banner (BR-T2) */}
       <Card
         className={`border-l-4 ${
@@ -356,6 +385,24 @@ export default function TenantDetailPage() {
                     {tenant.permanent_address || '—'}
                   </span>
                 </div>
+                {tenant.emergency_contact_name && (
+                  <div>
+                    <span className="text-xs text-muted-foreground block">Emergency Contact</span>
+                    <span className="flex items-center gap-1.5 mt-0.5 font-medium">
+                      <Phone className="h-3.5 w-3.5 text-primary" />
+                      {tenant.emergency_contact_name} ({tenant.emergency_contact_relation || 'Family'}) &bull; {tenant.emergency_contact_phone || '—'}
+                    </span>
+                  </div>
+                )}
+                {tenant.building_name && !tenant.active_agreement_id && (
+                  <div>
+                    <span className="text-xs text-muted-foreground block">Applied Property & Unit</span>
+                    <span className="flex items-center gap-1.5 mt-0.5 font-medium text-amber-600">
+                      <Building2 className="h-3.5 w-3.5" />
+                      {tenant.building_name} {tenant.unit_no ? `(Unit ${tenant.unit_no})` : ''}
+                    </span>
+                  </div>
+                )}
                 <div>
                   <span className="text-xs text-muted-foreground block">Resident Portal Status</span>
                   <div className="flex items-center gap-2 mt-1">
@@ -622,6 +669,13 @@ export default function TenantDetailPage() {
         onClose={() => setInviteModalOpen(false)}
         tenant={tenant}
         onInviteSuccess={fetchTenant}
+      />
+
+      <TenantVerificationModal
+        open={verificationModalOpen}
+        onOpenChange={setVerificationModalOpen}
+        tenant={tenant}
+        onSuccess={fetchTenant}
       />
     </div>
   );

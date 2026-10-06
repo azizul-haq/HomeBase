@@ -7,6 +7,13 @@ const { authorize } = require('../../middleware/rbac');
 router.use(authenticate);
 router.use(authorize('TENANT', 'OWNER'));
 
+// Tenant Onboarding & Application
+router.get('/available-buildings', portalController.getAvailableBuildings);
+router.get('/available-units', portalController.getAvailableUnits);
+router.get('/onboarding-status', portalController.getOnboardingStatus);
+router.post('/submit-onboarding', portalController.submitOnboarding);
+
+// Active Tenancy Portal Features
 router.get('/dashboard', portalController.getDashboard);
 router.get('/invoices', portalController.getInvoices);
 router.get('/payments', portalController.getPayments);

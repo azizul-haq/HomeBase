@@ -73,6 +73,26 @@ async function getComplaints(userId) {
   }
 }
 
+async function getAvailableBuildings() {
+  return portalRepo.getAvailableBuildings();
+}
+
+async function getAvailableUnits(buildingId) {
+  if (!buildingId) throw new AppError('Building ID is required', 400);
+  return portalRepo.getAvailableUnits(buildingId);
+}
+
+async function getOnboardingStatus(userId) {
+  return portalRepo.getTenantOnboardingStatus(userId);
+}
+
+async function submitOnboarding(userId, data) {
+  if (!data.full_name || !data.phone) {
+    throw new AppError('Full name and phone are required', 400);
+  }
+  return portalRepo.submitTenantOnboarding(userId, data);
+}
+
 module.exports = {
   getDashboard,
   getInvoices,
@@ -82,5 +102,9 @@ module.exports = {
   submitComplaint,
   getMaintenance,
   getComplaints,
+  getAvailableBuildings,
+  getAvailableUnits,
+  getOnboardingStatus,
+  submitOnboarding,
 };
 

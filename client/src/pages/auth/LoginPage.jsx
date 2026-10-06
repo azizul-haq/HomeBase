@@ -5,7 +5,7 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { LogIn, Loader2, AlertCircle, Crown, Shield, Home, Sparkles } from 'lucide-react';
+import { LogIn, Loader2, AlertCircle, Crown, Shield, Home, Sparkles, Eye, EyeOff } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 
@@ -16,6 +16,7 @@ export default function LoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
@@ -27,7 +28,7 @@ export default function LoginPage() {
       email: 'azizul@ams.com',
       password: 'Password123!',
       icon: Crown,
-      badge: 'Full BI & Access',
+      badge: 'Full BI & Workspace',
       badgeClass: 'bg-primary/10 text-primary border-primary/20',
     },
     {
@@ -39,11 +40,11 @@ export default function LoginPage() {
       badgeClass: 'bg-amber-500/10 text-amber-600 border-amber-500/20',
     },
     {
-      role: 'Tenant / Resident',
+      role: 'Tenant Resident',
       email: 'tanvir.ahmed@ams.com',
       password: 'Password123!',
       icon: Home,
-      badge: 'Portal & Mock Pay',
+      badge: 'Portal & Services',
       badgeClass: 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20',
     },
   ];
@@ -62,7 +63,11 @@ export default function LoginPage() {
     try {
       const loggedUser = await login(email, password);
       if (loggedUser?.role === 'TENANT') {
-        navigate('/portal/dashboard', { replace: true });
+        if (loggedUser.tenant_status === 'PENDING' || loggedUser.tenant_status === 'REJECTED') {
+          navigate('/portal/onboarding', { replace: true });
+        } else {
+          navigate('/portal/dashboard', { replace: true });
+        }
       } else {
         navigate(from === '/dashboard' || from === '/' ? '/dashboard' : from, { replace: true });
       }
@@ -74,14 +79,14 @@ export default function LoginPage() {
   };
 
   return (
-    <Card className="shadow-lg border-muted">
-      <CardHeader className="space-y-1 text-center">
+    <Card className="shadow-lg border-muted w-full max-w-lg mx-auto">
+      <CardHeader className="space-y-1 text-center pb-3">
         <div className="mx-auto flex justify-center mb-2">
           <HomeBaseIcon className="h-12 w-12" />
         </div>
         <CardTitle className="text-2xl font-bold tracking-tight">Sign In to HomeBase</CardTitle>
         <CardDescription>
-          Enter your email and password to access your property management workspace.
+          Access your property management workspace or resident tenant portal.
         </CardDescription>
       </CardHeader>
 
@@ -95,10 +100,10 @@ export default function LoginPage() {
           )}
 
           {/* Quick Demo Credentials */}
-          <div className="rounded-lg border bg-muted/30 p-3 space-y-2">
+          <div className="rounded-xl border bg-muted/30 p-3 space-y-2">
             <div className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
               <Sparkles className="h-3.5 w-3.5 text-primary" />
-              <span>Quick Demo Logins (Click to Auto-fill)</span>
+              <span>Quick Demo Accounts (Click to Fill)</span>
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
               {demoAccounts.map((acc) => {
@@ -109,9 +114,9 @@ export default function LoginPage() {
                     key={acc.role}
                     type="button"
                     onClick={() => handleSelectDemo(acc)}
-                    className={`flex flex-col items-start p-2 rounded-md border text-left transition-all text-xs ${
+                    className={`flex flex-col items-start p-2 rounded-lg border text-left transition-all text-xs ${
                       isSelected
-                        ? 'border-primary bg-primary/5 shadow-sm ring-1 ring-primary'
+                        ? 'border-primary bg-primary/10 shadow-sm ring-1 ring-primary'
                         : 'border-border/60 bg-card hover:bg-accent hover:border-muted-foreground/30'
                     }`}
                   >
@@ -133,7 +138,7 @@ export default function LoginPage() {
             <Input
               id="email"
               type="email"
-              placeholder="owner@example.com"
+              placeholder="user@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -145,30 +150,43 @@ export default function LoginPage() {
             <div className="flex items-center justify-between">
               <Label htmlFor="password">Password</Label>
             </div>
-            <Input
-              id="password"
-              type="password"
-              placeholder="••••••••"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoComplete="current-password"
-            />
+            <div className="relative">
+              <Input
+                id="password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder="Enter your account password"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
+                required
+                autoComplete="current-password"
+                className="pr-9"
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
         </CardContent>
 
-        <CardFooter className="flex flex-col space-y-4">
+        <CardFooter className="flex flex-col space-y-4 pt-2">
           <Button type="submit" className="w-full gap-2" disabled={loading}>
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
             Sign In
           </Button>
 
-          <p className="text-xs text-center text-muted-foreground">
-            Don't have an owner workspace yet?{' '}
-            <Link to="/register" className="text-primary font-semibold hover:underline">
-              Create an account
-            </Link>
-          </p>
+          <div className="text-xs text-center text-muted-foreground space-y-1">
+            <p>
+              New here?{' '}
+              <Link to="/register" className="text-primary font-semibold hover:underline">
+                Create an account
+              </Link>{' '}
+              (Property Owner or Tenant)
+            </p>
+          </div>
         </CardFooter>
       </form>
     </Card>

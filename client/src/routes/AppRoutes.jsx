@@ -36,6 +36,7 @@ import TenantLayout from '@/layouts/TenantLayout';
 import TenantDashboardPage from '@/pages/portal/TenantDashboardPage';
 import TenantInvoicesPage from '@/pages/portal/TenantInvoicesPage';
 import TenantServiceDeskPage from '@/pages/portal/TenantServiceDeskPage';
+import TenantSelfOnboardingPage from '@/pages/portal/TenantSelfOnboardingPage';
 import { useAuth } from '@/context/AuthContext';
 
 function RootRedirect() {
@@ -48,7 +49,12 @@ function RootRedirect() {
     );
   }
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (user?.role === 'TENANT') return <Navigate to="/portal/dashboard" replace />;
+  if (user?.role === 'TENANT') {
+    if (user.tenant_status === 'PENDING' || user.tenant_status === 'REJECTED') {
+      return <Navigate to="/portal/onboarding" replace />;
+    }
+    return <Navigate to="/portal/dashboard" replace />;
+  }
   return <Navigate to="/dashboard" replace />;
 }
 
@@ -121,7 +127,8 @@ export default function AppRoutes() {
           </ProtectedRoute>
         }
       >
-        <Route index element={<Navigate to="/portal/dashboard" replace />} />
+        <Route index element={<RootRedirect />} />
+        <Route path="onboarding" element={<TenantSelfOnboardingPage />} />
         <Route path="dashboard" element={<TenantDashboardPage />} />
         <Route path="invoices" element={<TenantInvoicesPage />} />
         <Route path="service-desk" element={<TenantServiceDeskPage />} />

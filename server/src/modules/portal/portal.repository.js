@@ -408,6 +408,146 @@ async function getTenantComplaints(userId) {
   return res.rows;
 }
 
+async function getAvailableBuildings() {
+  const sql = `
+    SELECT b.id, b.name, b.address, b.total_floors, u.name as owner_name, b.owner_id
+    FROM buildings b
+    JOIN users u ON u.id = b.owner_id
+    WHERE b.is_active = true
+    ORDER BY b.name ASC;
+  `;
+  const res = await query(sql);
+  return res.rows;
+}
+
+async function getAvailableUnits(buildingId) {
+  const sql = `
+    SELECT id, building_id, unit_no, area_sqft, bedrooms, bathrooms, base_rent
+    FROM units
+    WHERE building_id = $1 AND status = 'VACANT'
+    ORDER BY unit_no ASC;
+  `;
+  const res = await query(sql, [buildingId]);
+  return res.rows;
+}
+
+async function getTenantOnboardingStatus(userId) {
+  const sql = `
+    SELECT 
+      t.*,
+      b.name as applied_building_name,
+      b.address as applied_building_address,
+      un.unit_no as applied_unit_no,
+      un.base_rent as applied_unit_rent
+    FROM tenants t
+    LEFT JOIN buildings b ON b.id = t.applied_building_id
+    LEFT JOIN units un ON un.id = t.applied_unit_id
+    WHERE t.user_id = $1
+    LIMIT 1;
+  `;
+  const res = await query(sql, [userId]);
+  return res.rows[0] || null;
+}
+
+async function submitTenantOnboarding(userId, data) {
+  const {
+    full_name,
+    phone,
+    father_name,
+    occupation,
+    permanent_address,
+    nid_number,
+    nid_image_url,
+    photo_url,
+    building_id,
+    unit_id,
+    emergency_contact_name,
+    emergency_contact_phone,
+    emergency_contact_relation,
+  } = data;
+
+  // Resolve building owner
+  let ownerId = null;
+  if (building_id) {
+    const bRes = await query('SELECT owner_id FROM buildings WHERE id = $1', [building_id]);
+    if (bRes.rows[0]) {
+      ownerId = bRes.rows[0].owner_id;
+    }
+  }
+
+  // Update user name and phone, and link owner_id
+  if (ownerId) {
+    await query(
+      `UPDATE users 
+       SET owner_id = $1, name = COALESCE($2, name), phone = COALESCE($3, phone), updated_at = NOW() 
+       WHERE id = $4`,
+      [ownerId, full_name, phone, userId]
+    );
+  } else {
+    await query(
+      `UPDATE users 
+       SET name = COALESCE($1, name), phone = COALESCE($2, phone), updated_at = NOW() 
+       WHERE id = $3`,
+      [full_name, phone, userId]
+    );
+  }
+
+  // Upsert into tenants table
+  const sql = `
+    INSERT INTO tenants (
+      user_id, owner_id, full_name, phone, father_name, occupation,
+      permanent_address, nid_number, nid_image_url, photo_url,
+      applied_building_id, applied_unit_id,
+      emergency_contact_name, emergency_contact_phone, emergency_contact_relation,
+      status, nid_verified, applied_at, updated_at
+    ) VALUES (
+      $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
+      'PENDING', FALSE, NOW(), NOW()
+    )
+    ON CONFLICT (user_id) DO UPDATE SET
+      owner_id = COALESCE(EXCLUDED.owner_id, tenants.owner_id),
+      full_name = EXCLUDED.full_name,
+      phone = EXCLUDED.phone,
+      father_name = EXCLUDED.father_name,
+      occupation = EXCLUDED.occupation,
+      permanent_address = EXCLUDED.permanent_address,
+      nid_number = EXCLUDED.nid_number,
+      nid_image_url = COALESCE(EXCLUDED.nid_image_url, tenants.nid_image_url),
+      photo_url = COALESCE(EXCLUDED.photo_url, tenants.photo_url),
+      applied_building_id = EXCLUDED.applied_building_id,
+      applied_unit_id = EXCLUDED.applied_unit_id,
+      emergency_contact_name = EXCLUDED.emergency_contact_name,
+      emergency_contact_phone = EXCLUDED.emergency_contact_phone,
+      emergency_contact_relation = EXCLUDED.emergency_contact_relation,
+      status = 'PENDING',
+      nid_verified = FALSE,
+      rejection_reason = NULL,
+      applied_at = NOW(),
+      updated_at = NOW()
+    RETURNING *;
+  `;
+
+  const res = await query(sql, [
+    userId,
+    ownerId,
+    full_name,
+    phone,
+    father_name || null,
+    occupation || null,
+    permanent_address || null,
+    nid_number || null,
+    nid_image_url || null,
+    photo_url || null,
+    building_id ? Number(building_id) : null,
+    unit_id ? Number(unit_id) : null,
+    emergency_contact_name || null,
+    emergency_contact_phone || null,
+    emergency_contact_relation || null,
+  ]);
+
+  return res.rows[0];
+}
+
 module.exports = {
   getTenantProfileByUserId,
   getTenantDashboard,
@@ -418,5 +558,9 @@ module.exports = {
   createTenantComplaint,
   getTenantMaintenance,
   getTenantComplaints,
+  getAvailableBuildings,
+  getAvailableUnits,
+  getTenantOnboardingStatus,
+  submitTenantOnboarding,
 };
 

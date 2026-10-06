@@ -57,6 +57,20 @@ router.patch(
   tenantsController.verifyNid
 );
 
+// Approve Tenant Verification & Tenancy Application
+router.patch(
+  '/:id/approve',
+  rbac(['tenant.manage']),
+  tenantsController.approveTenant
+);
+
+// Reject Tenant Application
+router.patch(
+  '/:id/reject',
+  rbac(['tenant.manage']),
+  tenantsController.rejectTenant
+);
+
 // Document / Photo upload to Supabase Storage
 router.post(
   '/:id/upload',

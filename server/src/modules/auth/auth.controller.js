@@ -13,6 +13,19 @@ async function register(req, res, next) {
   }
 }
 
+async function registerTenant(req, res, next) {
+  try {
+    const result = await authService.registerTenant(req.body);
+    res.status(201).json({
+      success: true,
+      message: 'Tenant resident account registered successfully. Please complete your onboarding verification.',
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function login(req, res, next) {
   try {
     const result = await authService.login(req.body);
@@ -80,6 +93,7 @@ async function acceptInvite(req, res, next) {
 
 module.exports = {
   register,
+  registerTenant,
   login,
   getMe,
   changePassword,

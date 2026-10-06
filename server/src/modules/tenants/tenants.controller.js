@@ -161,12 +161,48 @@ async function inviteTenant(req, res, next) {
   }
 }
 
+async function approveTenant(req, res, next) {
+  try {
+    const tenant = await tenantsService.approveTenant(
+      req.params.id,
+      req.user.owner_id,
+      req.user.id
+    );
+    res.status(200).json({
+      success: true,
+      message: `Tenant ${tenant.full_name} verification approved successfully.`,
+      data: tenant,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function rejectTenant(req, res, next) {
+  try {
+    const tenant = await tenantsService.rejectTenant(
+      req.params.id,
+      req.user.owner_id,
+      req.body.rejection_reason
+    );
+    res.status(200).json({
+      success: true,
+      message: `Tenant ${tenant.full_name} application marked as rejected.`,
+      data: tenant,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listTenants,
   getTenant,
   createTenant,
   updateTenant,
   verifyNid,
+  approveTenant,
+  rejectTenant,
   uploadDocument,
   deleteTenant,
   addFamilyMember,

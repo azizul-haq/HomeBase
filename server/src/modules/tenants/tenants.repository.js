@@ -21,11 +21,18 @@ async function listTenants(ownerId, queryParams = {}) {
       t.status, 
       t.created_at, 
       t.updated_at,
+      t.applied_building_id,
+      t.applied_unit_id,
+      t.applied_at,
+      t.rejection_reason,
+      t.emergency_contact_name,
+      t.emergency_contact_phone,
+      t.emergency_contact_relation,
       u_ver.name as verified_by_name,
-      b.id as building_id,
-      b.name as building_name,
-      un.id as unit_id,
-      un.unit_no,
+      COALESCE(b.id, app_b.id) as building_id,
+      COALESCE(b.name, app_b.name) as building_name,
+      COALESCE(un.id, app_un.id) as unit_id,
+      COALESCE(un.unit_no, app_un.unit_no) as unit_no,
       a.id as active_agreement_id,
       a.monthly_rent,
       COUNT(DISTINCT tfm.id) as family_count,
@@ -40,6 +47,8 @@ async function listTenants(ownerId, queryParams = {}) {
     LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
     LEFT JOIN units un ON un.id = a.unit_id
     LEFT JOIN buildings b ON b.id = un.building_id
+    LEFT JOIN buildings app_b ON app_b.id = t.applied_building_id
+    LEFT JOIN units app_un ON app_un.id = t.applied_unit_id
     LEFT JOIN tenant_family_members tfm ON tfm.tenant_id = t.id
     LEFT JOIN LATERAL (
       SELECT token, status, expires_at 
@@ -60,7 +69,7 @@ async function listTenants(ownerId, queryParams = {}) {
     filterMappings: {
       status: 't.status',
       nid_verified: 't.nid_verified',
-      building_id: 'b.id',
+      building_id: 'COALESCE(b.id, app_b.id)',
     },
     sortWhitelist: ['full_name', 'created_at', 'status', 'nid_verified'],
     defaultSort: 'lower(t.full_name)',
@@ -70,7 +79,7 @@ async function listTenants(ownerId, queryParams = {}) {
 
   // Append GROUP BY before ORDER BY
   const orderByIndex = sql.lastIndexOf('ORDER BY');
-  const groupedSql = `${sql.slice(0, orderByIndex)} GROUP BY t.id, u_ver.name, b.id, b.name, un.id, un.unit_no, a.id, a.monthly_rent, ti.token, ti.status, ti.expires_at ${sql.slice(orderByIndex)}`;
+  const groupedSql = `${sql.slice(0, orderByIndex)} GROUP BY t.id, u_ver.name, b.id, b.name, app_b.id, app_b.name, un.id, un.unit_no, app_un.id, app_un.unit_no, a.id, a.monthly_rent, ti.token, ti.status, ti.expires_at ${sql.slice(orderByIndex)}`;
 
   const [dataResult, countResult] = await Promise.all([
     query(groupedSql, params),
@@ -91,10 +100,10 @@ async function findTenantById(id, ownerId) {
       t.*,
       u_ver.name as verified_by_name,
       u_portal.email as portal_email,
-      b.id as building_id,
-      b.name as building_name,
-      un.id as unit_id,
-      un.unit_no,
+      COALESCE(b.id, app_b.id) as building_id,
+      COALESCE(b.name, app_b.name) as building_name,
+      COALESCE(un.id, app_un.id) as unit_id,
+      COALESCE(un.unit_no, app_un.unit_no) as unit_no,
       a.id as active_agreement_id,
       a.start_date as lease_start,
       a.end_date as lease_end,
@@ -108,6 +117,8 @@ async function findTenantById(id, ownerId) {
     LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
     LEFT JOIN units un ON un.id = a.unit_id
     LEFT JOIN buildings b ON b.id = un.building_id
+    LEFT JOIN buildings app_b ON app_b.id = t.applied_building_id
+    LEFT JOIN units app_un ON app_un.id = t.applied_unit_id
     LEFT JOIN LATERAL (
       SELECT token, status, expires_at 
       FROM tenant_invitations 
@@ -397,6 +408,36 @@ async function acceptInvitation({ invitationId, userId, tenantId, name, phone, p
   }
 }
 
+async function approveTenant(id, ownerId, approvedByUserId) {
+  const sql = `
+    UPDATE tenants
+    SET status = 'ACTIVE',
+        nid_verified = TRUE,
+        nid_verified_by = $1,
+        nid_verified_at = NOW(),
+        rejection_reason = NULL,
+        updated_at = NOW()
+    WHERE id = $2 AND owner_id = $3
+    RETURNING *;
+  `;
+  const res = await query(sql, [approvedByUserId, id, ownerId]);
+  return res.rows[0];
+}
+
+async function rejectTenant(id, ownerId, rejectionReason) {
+  const sql = `
+    UPDATE tenants
+    SET status = 'REJECTED',
+        nid_verified = FALSE,
+        rejection_reason = $1,
+        updated_at = NOW()
+    WHERE id = $2 AND owner_id = $3
+    RETURNING *;
+  `;
+  const res = await query(sql, [rejectionReason || 'Application details could not be verified.', id, ownerId]);
+  return res.rows[0];
+}
+
 module.exports = {
   listTenants,
   findTenantById,
@@ -404,6 +445,8 @@ module.exports = {
   createTenantWithFamily,
   updateTenant,
   setNidVerification,
+  approveTenant,
+  rejectTenant,
   updateDocumentUrls,
   countAgreementsForTenant,
   markTenantFormer,

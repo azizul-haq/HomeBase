@@ -106,6 +106,46 @@ export function AuthProvider({ children }) {
     throw new Error(res.message || 'Registration failed');
   };
 
+  const registerTenant = async ({ name, email, password, phone }) => {
+    const res = await api.post('/auth/register-tenant', { name, email, password, phone });
+    if (res.success && res.data) {
+      const { user: userData, session } = res.data;
+      const accessToken = session?.access_token;
+      setUser(userData);
+      setToken(accessToken);
+      localStorage.setItem('ams-user', JSON.stringify(userData));
+      if (accessToken) {
+        localStorage.setItem('ams-token', accessToken);
+      }
+      if (session?.access_token && session?.refresh_token) {
+        try {
+          await supabase.auth.setSession({
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+          });
+        } catch (e) {
+          console.warn('Failed to sync Supabase client session:', e);
+        }
+      }
+      return userData;
+    }
+    throw new Error(res.message || 'Tenant registration failed');
+  };
+
+  const refreshUser = async () => {
+    try {
+      const res = await api.get('/auth/me');
+      if (res.data) {
+        setUser(res.data);
+        localStorage.setItem('ams-user', JSON.stringify(res.data));
+        return res.data;
+      }
+    } catch (e) {
+      console.warn('Failed to refresh user:', e);
+    }
+    return null;
+  };
+
   const acceptInvite = async ({ token: inviteToken, name, password, phone, permanent_address }) => {
     const res = await api.post('/auth/accept-invite', {
       token: inviteToken,
@@ -171,6 +211,8 @@ export function AuthProvider({ children }) {
     isAuthenticated: !!user && !!token,
     login,
     register,
+    registerTenant,
+    refreshUser,
     acceptInvite,
     logout,
     changePassword,

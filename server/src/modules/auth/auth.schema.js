@@ -43,8 +43,11 @@ const acceptTenantInviteSchema = z.object({
   permanent_address: z.string().optional().or(z.literal('')),
 });
 
+const registerTenantSchema = registerSchema;
+
 module.exports = {
   registerSchema,
+  registerTenantSchema,
   loginSchema,
   changePasswordSchema,
   acceptTenantInviteSchema,

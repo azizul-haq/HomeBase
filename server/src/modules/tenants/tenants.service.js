@@ -173,12 +173,30 @@ async function inviteTenant(id, ownerId, invitedByUserId, data = {}) {
   };
 }
 
+async function approveTenant(id, ownerId, approvedByUserId) {
+  const tenant = await tenantsRepository.findTenantById(id, ownerId);
+  if (!tenant) {
+    throw new AppError('Tenant not found in your workspace', 404);
+  }
+  return tenantsRepository.approveTenant(id, ownerId, approvedByUserId);
+}
+
+async function rejectTenant(id, ownerId, rejectionReason) {
+  const tenant = await tenantsRepository.findTenantById(id, ownerId);
+  if (!tenant) {
+    throw new AppError('Tenant not found in your workspace', 404);
+  }
+  return tenantsRepository.rejectTenant(id, ownerId, rejectionReason);
+}
+
 module.exports = {
   getTenants,
   getTenantById,
   createTenant,
   updateTenant,
   setNidVerification,
+  approveTenant,
+  rejectTenant,
   uploadTenantDocument,
   deleteTenant,
   addFamilyMember,

@@ -1,4 +1,5 @@
 const { supabase, supabaseAdmin } = require('../../config/supabase');
+const { query } = require('../../config/db');
 const authRepository = require('./auth.repository');
 const tenantsRepository = require('../tenants/tenants.repository');
 const { AppError } = require('../../middleware/error');
@@ -74,6 +75,72 @@ async function registerOwner({ name, email, password, phone }) {
   };
 }
 
+async function registerTenant({ name, email, password, phone }) {
+  // Check if email already registered in DB
+  const existing = await authRepository.findUserByEmail(email);
+  if (existing) {
+    throw new AppError('An account with this email address already exists.', 409);
+  }
+
+  // Create user in Supabase Auth via Admin API with role TENANT
+  const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+    email,
+    password,
+    email_confirm: true,
+    user_metadata: {
+      full_name: name,
+      phone: phone || null,
+      role: 'TENANT',
+    },
+  });
+
+  if (authError) {
+    throw new AppError(authError.message || 'Failed to create tenant credentials', 400);
+  }
+
+  const authUser = authData.user;
+
+  // Insert into public.users as TENANT
+  const dbUser = await authRepository.createUser({
+    auth_user_id: authUser.id,
+    name,
+    email: authUser.email,
+    phone: phone || null,
+    role: 'TENANT',
+    owner_id: null,
+  });
+
+  // Create initial unverified tenant record
+  await query(
+    `INSERT INTO tenants (user_id, full_name, phone, email, status, nid_verified)
+     VALUES ($1, $2, $3, $4, 'PENDING', FALSE)
+     ON CONFLICT (user_id) DO NOTHING`,
+    [dbUser.id, name, phone || '', authUser.email]
+  );
+
+  // Sign in tenant immediately to return session tokens
+  const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+    email,
+    password,
+  });
+
+  return {
+    user: {
+      id: dbUser.id,
+      name: dbUser.name,
+      email: dbUser.email,
+      phone: dbUser.phone,
+      role: dbUser.role,
+      owner_id: null,
+      permissions: [],
+      tenant_status: 'PENDING',
+      nid_verified: false,
+      rejection_reason: null,
+    },
+    session: loginData?.session || null,
+  };
+}
+
 async function login({ email, password }) {
   // Authenticate against Supabase Auth
   const { data: authData, error: authError } = await supabase.auth.signInWithPassword({
@@ -100,7 +167,7 @@ async function login({ email, password }) {
         name: authUser.user_metadata?.full_name || authUser.email.split('@')[0],
         email: authUser.email,
         phone: authUser.user_metadata?.phone || null,
-        role: 'OWNER',
+        role: authUser.user_metadata?.role || 'OWNER',
         owner_id: null,
       });
     }
@@ -115,6 +182,23 @@ async function login({ email, password }) {
     permissions = await authRepository.getUserPermissions(dbUser.id);
   }
 
+  let tenantStatus = null;
+  let nidVerified = false;
+  let rejectionReason = null;
+  if (dbUser.role === 'TENANT') {
+    const tRes = await query(
+      `SELECT status, nid_verified, rejection_reason FROM tenants WHERE user_id = $1 LIMIT 1`,
+      [dbUser.id]
+    );
+    if (tRes.rows.length > 0) {
+      tenantStatus = tRes.rows[0].status;
+      nidVerified = tRes.rows[0].nid_verified;
+      rejectionReason = tRes.rows[0].rejection_reason;
+    } else {
+      tenantStatus = 'PENDING';
+    }
+  }
+
   return {
     user: {
       id: dbUser.id,
@@ -124,6 +208,9 @@ async function login({ email, password }) {
       role: dbUser.role,
       owner_id: dbUser.role === 'OWNER' ? dbUser.id : dbUser.owner_id,
       permissions,
+      tenant_status: tenantStatus,
+      nid_verified: nidVerified,
+      rejection_reason: rejectionReason,
     },
     session: authData.session,
   };
@@ -140,6 +227,23 @@ async function getMe(userId) {
     permissions = await authRepository.getUserPermissions(dbUser.id);
   }
 
+  let tenantStatus = null;
+  let nidVerified = false;
+  let rejectionReason = null;
+  if (dbUser.role === 'TENANT') {
+    const tRes = await query(
+      `SELECT status, nid_verified, rejection_reason FROM tenants WHERE user_id = $1 LIMIT 1`,
+      [dbUser.id]
+    );
+    if (tRes.rows.length > 0) {
+      tenantStatus = tRes.rows[0].status;
+      nidVerified = tRes.rows[0].nid_verified;
+      rejectionReason = tRes.rows[0].rejection_reason;
+    } else {
+      tenantStatus = 'PENDING';
+    }
+  }
+
   return {
     id: dbUser.id,
     name: dbUser.name,
@@ -148,6 +252,9 @@ async function getMe(userId) {
     role: dbUser.role,
     owner_id: dbUser.role === 'OWNER' ? dbUser.id : dbUser.owner_id,
     permissions,
+    tenant_status: tenantStatus,
+    nid_verified: nidVerified,
+    rejection_reason: rejectionReason,
   };
 }
 
@@ -311,6 +418,7 @@ async function acceptTenantInvite({ token, name, password, phone, permanent_addr
 
 module.exports = {
   registerOwner,
+  registerTenant,
   login,
   getMe,
   changePassword,

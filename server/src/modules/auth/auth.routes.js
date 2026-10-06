@@ -4,6 +4,7 @@ const { validate } = require('../../middleware/validate');
 const { authenticate } = require('../../middleware/auth');
 const {
   registerSchema,
+  registerTenantSchema,
   loginSchema,
   changePasswordSchema,
   acceptTenantInviteSchema,
@@ -13,6 +14,7 @@ const router = Router();
 
 // Public routes
 router.post('/register', validate(registerSchema), authController.register);
+router.post('/register-tenant', validate(registerTenantSchema), authController.registerTenant);
 router.post('/login', validate(loginSchema), authController.login);
 router.get('/invite/:token', authController.getInvite);
 router.post('/accept-invite', validate(acceptTenantInviteSchema), authController.acceptInvite);
