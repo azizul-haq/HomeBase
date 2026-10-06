@@ -82,14 +82,52 @@ async function getAvailableUnits(buildingId) {
   return portalRepo.getAvailableUnits(buildingId);
 }
 
+const { uploadFile } = require('../../utils/storage');
+
 async function getOnboardingStatus(userId) {
   return portalRepo.getTenantOnboardingStatus(userId);
+}
+
+async function uploadDocument(userId, file, docType = 'nid') {
+  const folder = docType === 'photo' ? 'tenant-photos' : 'tenant-nid';
+  const uploadResult = await uploadFile(file, folder);
+
+  const updates = {};
+  if (docType === 'photo') {
+    updates.photo_url = uploadResult.url;
+  } else {
+    updates.nid_image_url = uploadResult.url;
+  }
+
+  // Update tenant record if one already exists
+  await portalRepo.updateTenantDocument(userId, updates);
+
+  return {
+    url: uploadResult.url,
+    path: uploadResult.path,
+    provider: uploadResult.provider,
+  };
 }
 
 async function submitOnboarding(userId, data) {
   if (!data.full_name || !data.phone) {
     throw new AppError('Full name and phone are required', 400);
   }
+
+  // Verification document (NID / Passport) is strictly required
+  let nidImageUrl = data.nid_image_url;
+  if (!nidImageUrl) {
+    const existing = await portalRepo.getTenantOnboardingStatus(userId);
+    if (existing?.nid_image_url) {
+      nidImageUrl = existing.nid_image_url;
+      data.nid_image_url = existing.nid_image_url;
+    }
+  }
+
+  if (!nidImageUrl) {
+    throw new AppError('Verification document (National ID or Passport) upload is required', 400);
+  }
+
   return portalRepo.submitTenantOnboarding(userId, data);
 }
 
@@ -106,5 +144,6 @@ module.exports = {
   getAvailableUnits,
   getOnboardingStatus,
   submitOnboarding,
+  uploadDocument,
 };
 

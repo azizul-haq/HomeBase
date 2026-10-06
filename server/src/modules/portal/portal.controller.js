@@ -124,6 +124,26 @@ async function submitOnboarding(req, res, next) {
   }
 }
 
+async function uploadDocument(req, res, next) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No file was uploaded. Please select a valid document or image file.',
+      });
+    }
+    const docType = req.query.type === 'photo' ? 'photo' : 'nid';
+    const result = await portalService.uploadDocument(req.user.id, req.file, docType);
+    res.status(200).json({
+      success: true,
+      message: `${docType === 'photo' ? 'Photo' : 'Verification Document'} uploaded successfully`,
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getDashboard,
   getInvoices,
@@ -137,5 +157,6 @@ module.exports = {
   getAvailableUnits,
   getOnboardingStatus,
   submitOnboarding,
+  uploadDocument,
 };
 

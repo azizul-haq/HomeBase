@@ -3,6 +3,7 @@ const router = express.Router();
 const portalController = require('./portal.controller');
 const { authenticate } = require('../../middleware/auth');
 const { authorize } = require('../../middleware/rbac');
+const upload = require('../../middleware/upload');
 
 router.use(authenticate);
 router.use(authorize('TENANT', 'OWNER'));
@@ -11,6 +12,7 @@ router.use(authorize('TENANT', 'OWNER'));
 router.get('/available-buildings', portalController.getAvailableBuildings);
 router.get('/available-units', portalController.getAvailableUnits);
 router.get('/onboarding-status', portalController.getOnboardingStatus);
+router.post('/upload', upload.single('file'), portalController.uploadDocument);
 router.post('/submit-onboarding', portalController.submitOnboarding);
 
 // Active Tenancy Portal Features

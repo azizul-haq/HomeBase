@@ -29,6 +29,9 @@ const errorHandler = (err, req, res, next) => {
     statusCode = 422;
     message = 'Data check constraint violated.';
     errors = [{ detail: err.detail }];
+  } else if (err.code === 'LIMIT_FILE_SIZE') {
+    statusCode = 400;
+    message = 'File size exceeds the 2MB limit. Please upload a smaller file.';
   } else if (err.name === 'ZodError') {
     // Zod validation error
     statusCode = 400;

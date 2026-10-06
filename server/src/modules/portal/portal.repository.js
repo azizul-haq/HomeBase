@@ -548,6 +548,21 @@ async function submitTenantOnboarding(userId, data) {
   return res.rows[0];
 }
 
+async function updateTenantDocument(userId, { nid_image_url, photo_url }) {
+  if (nid_image_url) {
+    await query(
+      `UPDATE tenants SET nid_image_url = $1, updated_at = NOW() WHERE user_id = $2`,
+      [nid_image_url, userId]
+    );
+  }
+  if (photo_url) {
+    await query(
+      `UPDATE tenants SET photo_url = $1, updated_at = NOW() WHERE user_id = $2`,
+      [photo_url, userId]
+    );
+  }
+}
+
 module.exports = {
   getTenantProfileByUserId,
   getTenantDashboard,
@@ -562,5 +577,6 @@ module.exports = {
   getAvailableUnits,
   getTenantOnboardingStatus,
   submitTenantOnboarding,
+  updateTenantDocument,
 };
 

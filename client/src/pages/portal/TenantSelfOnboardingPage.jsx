@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/api/axios';
@@ -31,8 +31,26 @@ import {
   ArrowRight,
   Send,
   HelpCircle,
+  UploadCloud,
+  Upload,
+  Camera,
+  ExternalLink,
+  Trash2,
+  Image as ImageIcon,
+  FileCheck,
 } from 'lucide-react';
 import { formatDate, formatMoney } from '@/lib/utils';
+
+const getDocumentUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:')) return url;
+  const apiBase = import.meta.env.VITE_API_URL || '';
+  if (apiBase) {
+    const origin = apiBase.replace(/\/api\/v1\/?$/, '');
+    return `${origin}${url}`;
+  }
+  return url;
+};
 
 export default function TenantSelfOnboardingPage() {
   const { user, refreshUser } = useAuth();
@@ -51,6 +69,14 @@ export default function TenantSelfOnboardingPage() {
   const [buildings, setBuildings] = useState([]);
   const [units, setUnits] = useState([]);
   const [loadingUnits, setLoadingUnits] = useState(false);
+
+  // File upload states
+  const nidInputRef = useRef(null);
+  const photoInputRef = useRef(null);
+  const [uploadingNid, setUploadingNid] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [nidFileName, setNidFileName] = useState('');
+  const [photoFileName, setPhotoFileName] = useState('');
 
   // Form states
   const [formData, setFormData] = useState({
@@ -149,13 +175,74 @@ export default function TenantSelfOnboardingPage() {
     loadUnits(bId);
   };
 
+  const handleFileUpload = async (e, type) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    // Reset input so re-selecting same file triggers onChange
+    e.target.value = '';
+
+    // File size check: 2MB limit
+    if (file.size > 2 * 1024 * 1024) {
+      setError(`File "${file.name}" exceeds the 2MB size limit. Please upload a smaller file.`);
+      return;
+    }
+
+    const allowedMimeTypes = type === 'nid'
+      ? ['image/jpeg', 'image/png', 'image/webp', 'application/pdf']
+      : ['image/jpeg', 'image/png', 'image/webp'];
+
+    if (!allowedMimeTypes.includes(file.type)) {
+      setError(
+        type === 'nid'
+          ? 'Invalid document format. Allowed types: JPG, PNG, WEBP, and PDF only.'
+          : 'Invalid photo format. Allowed types: JPG, PNG, and WEBP only.'
+      );
+      return;
+    }
+
+    const uploadPayload = new FormData();
+    uploadPayload.append('file', file);
+
+    if (type === 'nid') {
+      setUploadingNid(true);
+      setNidFileName(file.name);
+    } else {
+      setUploadingPhoto(true);
+      setPhotoFileName(file.name);
+    }
+    setError('');
+
+    try {
+      const res = await api.post(`/portal/upload?type=${type}`, uploadPayload, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+
+      const uploadedUrl = res.data?.url || res.data;
+      if (type === 'nid') {
+        setFormData((prev) => ({ ...prev, nid_image_url: uploadedUrl }));
+      } else {
+        setFormData((prev) => ({ ...prev, photo_url: uploadedUrl }));
+      }
+    } catch (err) {
+      console.error(`Upload error for ${type}:`, err);
+      setError(err.message || `Failed to upload ${type === 'nid' ? 'document' : 'photo'}. Please try again.`);
+    } finally {
+      if (type === 'nid') {
+        setUploadingNid(false);
+      } else {
+        setUploadingPhoto(false);
+      }
+    }
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSuccessMsg('');
 
     if (!formData.full_name.trim()) {
-      setError('Please provide your full name');
+      setError('Please provide your full legal name');
       return;
     }
     if (!formData.phone.trim()) {
@@ -168,6 +255,10 @@ export default function TenantSelfOnboardingPage() {
     }
     if (!formData.building_id) {
       setError('Please select the property building you are applying for');
+      return;
+    }
+    if (!formData.nid_image_url) {
+      setError('Verification document upload is strictly mandatory. Please upload your National ID card or Passport file.');
       return;
     }
 
@@ -362,6 +453,40 @@ export default function TenantSelfOnboardingPage() {
                       ? `${tenantRecord.emergency_contact_name} (${tenantRecord.emergency_contact_relation || 'Family'})`
                       : 'None provided'}
                   </span>
+                </div>
+
+                {/* Attached Documents in Summary */}
+                <div className="sm:col-span-2 pt-2 border-t flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="text-muted-foreground block text-xs mb-1">Attached Verification Document:</span>
+                    {tenantRecord.nid_image_url ? (
+                      <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5 border-emerald-500/40 text-emerald-700 dark:text-emerald-400 bg-emerald-500/5">
+                        <a href={getDocumentUrl(tenantRecord.nid_image_url)} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="h-3.5 w-3.5" /> View Uploaded NID Document
+                        </a>
+                      </Button>
+                    ) : (
+                      <Badge variant="outline" className="border-amber-500/40 text-amber-600 bg-amber-500/5 text-xs">
+                        No Document Attached
+                      </Badge>
+                    )}
+                  </div>
+
+                  {tenantRecord.photo_url && (
+                    <div className="flex items-center gap-2">
+                      <span className="text-muted-foreground block text-xs">Photo:</span>
+                      <img
+                        src={getDocumentUrl(tenantRecord.photo_url)}
+                        alt="Resident"
+                        className="h-8 w-8 rounded-full object-cover border"
+                      />
+                      <Button asChild variant="ghost" size="sm" className="h-8 text-xs gap-1 px-2">
+                        <a href={getDocumentUrl(tenantRecord.photo_url)} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink className="h-3 w-3" /> View Photo
+                        </a>
+                      </Button>
+                    </div>
+                  )}
                 </div>
               </div>
             </div>
@@ -566,35 +691,264 @@ export default function TenantSelfOnboardingPage() {
             </CardContent>
           </Card>
 
-          {/* Section 3: Verification Attachments */}
-          <Card>
+          {/* Section 3: Verification Documents (Direct File/Photo Upload) */}
+          <Card className={!formData.nid_image_url ? 'border-primary/40' : ''}>
             <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <FileText className="h-4 w-4 text-primary" /> 3. Verification Documents (Optional)
-              </CardTitle>
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-base flex items-center gap-2">
+                  <FileCheck className="h-4 w-4 text-primary" /> 3. Verification Documents & Photo
+                </CardTitle>
+                <Badge variant="destructive" className="text-[11px] font-semibold">
+                  Required *
+                </Badge>
+              </div>
               <CardDescription className="text-xs">
-                Provide document links or image URLs for faster verification.
+                Upload clear files or photos for resident identity validation. Verification document is mandatory and cannot be skipped.
               </CardDescription>
             </CardHeader>
-            <CardContent className="space-y-4">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div className="space-y-1.5">
-                  <Label htmlFor="nid_url">NID Document Image URL</Label>
-                  <Input
-                    id="nid_url"
-                    value={formData.nid_image_url}
-                    onChange={(e) => setFormData({ ...formData, nid_image_url: e.target.value })}
-                    placeholder="https://... (or provide physical copy upon visit)"
+            <CardContent className="space-y-5">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+                {/* 1. National ID (NID) / Passport Document (MANDATORY) */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold flex items-center gap-1.5 text-foreground">
+                      <FileText className="h-3.5 w-3.5 text-primary" />
+                      National ID / Passport Document <span className="text-destructive">*</span>
+                    </Label>
+                    {formData.nid_image_url ? (
+                      <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 bg-emerald-500/10 text-[10px] gap-1">
+                        <CheckCircle2 className="h-3 w-3" /> Uploaded
+                      </Badge>
+                    ) : (
+                      <span className="text-[11px] text-destructive font-medium">Mandatory</span>
+                    )}
+                  </div>
+
+                  {/* Hidden Input */}
+                  <input
+                    ref={nidInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp,application/pdf"
+                    className="hidden"
+                    onChange={(e) => handleFileUpload(e, 'nid')}
                   />
+
+                  {!formData.nid_image_url ? (
+                    <div
+                      onClick={() => !uploadingNid && nidInputRef.current?.click()}
+                      className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
+                        uploadingNid
+                          ? 'bg-muted/40 border-muted-foreground/30 pointer-events-none'
+                          : 'border-muted-foreground/25 hover:border-primary/60 hover:bg-muted/30'
+                      }`}
+                    >
+                      {uploadingNid ? (
+                        <div className="space-y-2 py-3">
+                          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                          <p className="text-xs font-medium text-foreground">Uploading NID document...</p>
+                          <p className="text-[11px] text-muted-foreground">Uploading {nidFileName || 'file'} to secure cloud storage</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2 py-1">
+                          <div className="p-3 bg-primary/10 rounded-full w-fit mx-auto text-primary">
+                            <UploadCloud className="h-6 w-6" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium text-foreground">
+                              Click or drag & drop NID / Passport
+                            </p>
+                            <p className="text-[11px] text-muted-foreground mt-0.5">
+                              JPG, PNG, WEBP, or PDF &bull; Max 2MB
+                            </p>
+                          </div>
+                          <Button type="button" variant="outline" size="sm" className="mt-2 text-xs h-8 gap-1.5">
+                            <Upload className="h-3.5 w-3.5" /> Select File
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="border border-emerald-500/30 bg-emerald-500/5 rounded-xl p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="p-1 rounded-full bg-emerald-600 text-white">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          </div>
+                          <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 truncate max-w-[200px]">
+                            {nidFileName || 'NID Document Attached'}
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="border-emerald-500/40 text-emerald-700 bg-emerald-500/10 text-[10px]">
+                          Attached
+                        </Badge>
+                      </div>
+
+                      {/* Visual Preview */}
+                      <div className="rounded-lg overflow-hidden border bg-background flex items-center justify-center p-2 min-h-[110px]">
+                        {formData.nid_image_url.toLowerCase().endsWith('.pdf') ? (
+                          <div className="flex flex-col items-center gap-1.5 py-4 text-center">
+                            <FileText className="h-10 w-10 text-red-500" />
+                            <span className="text-xs font-medium text-foreground">PDF Document Attached</span>
+                          </div>
+                        ) : (
+                          <img
+                            src={getDocumentUrl(formData.nid_image_url)}
+                            alt="NID Document Preview"
+                            className="max-h-32 max-w-full object-contain rounded"
+                          />
+                        )}
+                      </div>
+
+                      {/* Action Row */}
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-emerald-500/20">
+                        <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+                          <a href={getDocumentUrl(formData.nid_image_url)} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="h-3.5 w-3.5" /> View File
+                          </a>
+                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-8 text-xs gap-1"
+                            onClick={() => nidInputRef.current?.click()}
+                          >
+                            <Upload className="h-3 w-3" /> Replace
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 text-xs text-destructive hover:bg-destructive/10 px-2"
+                            onClick={() => {
+                              setFormData((p) => ({ ...p, nid_image_url: '' }));
+                              setNidFileName('');
+                            }}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
-                <div className="space-y-1.5">
-                  <Label htmlFor="photo_url">Passport Photo URL</Label>
-                  <Input
-                    id="photo_url"
-                    value={formData.photo_url}
-                    onChange={(e) => setFormData({ ...formData, photo_url: e.target.value })}
-                    placeholder="https://..."
+
+                {/* 2. Resident Photo (Passport Style) */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between">
+                    <Label className="text-xs font-semibold flex items-center gap-1.5 text-foreground">
+                      <Camera className="h-3.5 w-3.5 text-primary" />
+                      Resident Photo <span className="text-muted-foreground font-normal">(Passport Style)</span>
+                    </Label>
+                    {formData.photo_url && (
+                      <Badge variant="outline" className="border-emerald-500/40 text-emerald-600 bg-emerald-500/10 text-[10px] gap-1">
+                        <CheckCircle2 className="h-3 w-3" /> Uploaded
+                      </Badge>
+                    )}
+                  </div>
+
+                  {/* Hidden Input */}
+                  <input
+                    ref={photoInputRef}
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    className="hidden"
+                    onChange={(e) => handleFileUpload(e, 'photo')}
                   />
+
+                  {!formData.photo_url ? (
+                    <div
+                      onClick={() => !uploadingPhoto && photoInputRef.current?.click()}
+                      className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
+                        uploadingPhoto
+                          ? 'bg-muted/40 border-muted-foreground/30 pointer-events-none'
+                          : 'border-muted-foreground/25 hover:border-primary/60 hover:bg-muted/30'
+                      }`}
+                    >
+                      {uploadingPhoto ? (
+                        <div className="space-y-2 py-3">
+                          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+                          <p className="text-xs font-medium text-foreground">Uploading resident photo...</p>
+                          <p className="text-[11px] text-muted-foreground">Uploading {photoFileName || 'photo'} to secure cloud storage</p>
+                        </div>
+                      ) : (
+                        <div className="space-y-2 py-1">
+                          <div className="p-3 bg-muted rounded-full w-fit mx-auto text-muted-foreground">
+                            <Camera className="h-6 w-6" />
+                          </div>
+                          <div>
+                            <p className="text-xs font-medium text-foreground">
+                              Click or choose passport / portrait photo
+                            </p>
+                            <p className="text-[11px] text-muted-foreground mt-0.5">
+                              JPG, PNG, WEBP &bull; Max 2MB
+                            </p>
+                          </div>
+                          <Button type="button" variant="outline" size="sm" className="mt-2 text-xs h-8 gap-1.5">
+                            <Upload className="h-3.5 w-3.5" /> Select Photo
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+                  ) : (
+                    <div className="border border-emerald-500/30 bg-emerald-500/5 rounded-xl p-4 space-y-3">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="p-1 rounded-full bg-emerald-600 text-white">
+                            <CheckCircle2 className="h-3.5 w-3.5" />
+                          </div>
+                          <p className="text-xs font-medium text-emerald-800 dark:text-emerald-300 truncate max-w-[200px]">
+                            {photoFileName || 'Resident Photo Attached'}
+                          </p>
+                        </div>
+                        <Badge variant="outline" className="border-emerald-500/40 text-emerald-700 bg-emerald-500/10 text-[10px]">
+                          Attached
+                        </Badge>
+                      </div>
+
+                      {/* Visual Preview */}
+                      <div className="rounded-lg overflow-hidden border bg-background flex items-center justify-center p-2 min-h-[110px]">
+                        <img
+                          src={getDocumentUrl(formData.photo_url)}
+                          alt="Resident Photo Preview"
+                          className="h-24 w-24 rounded-full object-cover border-2 border-emerald-500/40 shadow-sm"
+                        />
+                      </div>
+
+                      {/* Action Row */}
+                      <div className="flex items-center justify-between gap-2 pt-1 border-t border-emerald-500/20">
+                        <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5">
+                          <a href={getDocumentUrl(formData.photo_url)} target="_blank" rel="noopener noreferrer">
+                            <ExternalLink className="h-3.5 w-3.5" /> View Photo
+                          </a>
+                        </Button>
+                        <div className="flex items-center gap-1">
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            className="h-8 text-xs gap-1"
+                            onClick={() => photoInputRef.current?.click()}
+                          >
+                            <Upload className="h-3 w-3" /> Replace
+                          </Button>
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            className="h-8 text-xs text-destructive hover:bg-destructive/10 px-2"
+                            onClick={() => {
+                              setFormData((p) => ({ ...p, photo_url: '' }));
+                              setPhotoFileName('');
+                            }}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
                 </div>
               </div>
             </CardContent>
