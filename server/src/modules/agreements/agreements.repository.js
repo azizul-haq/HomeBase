@@ -589,7 +589,7 @@ async function executeMoveOutSettlement({
       advanceBalance -= advDuesApplied;
       remainingDues -= advDuesApplied;
 
-      // Apply to invoices
+      // Apply to invoices and record payment receipts
       let toApply = advDuesApplied;
       for (const inv of unpaidInvoices) {
         if (toApply <= 0) break;
@@ -600,6 +600,27 @@ async function executeMoveOutSettlement({
           `UPDATE invoices SET paid_amount = $1, status = $2, updated_at = NOW() WHERE id = $3`,
           [newPaid, newPaid >= Number(inv.total) ? 'PAID' : 'PARTIAL', inv.id]
         );
+
+        // Record payment in payments table
+        const dateStr = String(move_out_date || new Date().toISOString().slice(0, 10)).replace(/-/g, '').slice(0, 6);
+        const randId = Math.random().toString(36).substring(2, 7).toUpperCase();
+        const receiptNo = `MR-ADJ-${dateStr}-${inv.id}-${randId}`;
+        await client.query(
+          `INSERT INTO payments (
+            owner_id, invoice_id, tenant_id, receipt_no, amount, method, paid_on, received_by, note
+          ) VALUES ($1, $2, $3, $4, $5, 'ADVANCE_ADJUST', $6, $7, $8)`,
+          [
+            owner_id,
+            inv.id,
+            ag.tenant_id,
+            receiptNo,
+            p,
+            move_out_date,
+            user_id,
+            'Advance rent adjusted at move-out settlement',
+          ]
+        );
+
         inv.due_amount = d - p;
         toApply -= p;
       }
@@ -616,7 +637,7 @@ async function executeMoveOutSettlement({
       securityBalance -= secDuesApplied;
       remainingDues -= secDuesApplied;
 
-      // Apply to invoices
+      // Apply to invoices and record payment receipts
       let toApply = secDuesApplied;
       for (const inv of unpaidInvoices) {
         if (toApply <= 0) break;
@@ -627,6 +648,27 @@ async function executeMoveOutSettlement({
           `UPDATE invoices SET paid_amount = $1, status = $2, updated_at = NOW() WHERE id = $3`,
           [newPaid, newPaid >= Number(inv.total) ? 'PAID' : 'PARTIAL', inv.id]
         );
+
+        // Record payment in payments table
+        const dateStr = String(move_out_date || new Date().toISOString().slice(0, 10)).replace(/-/g, '').slice(0, 6);
+        const randId = Math.random().toString(36).substring(2, 7).toUpperCase();
+        const receiptNo = `MR-SEC-${dateStr}-${inv.id}-${randId}`;
+        await client.query(
+          `INSERT INTO payments (
+            owner_id, invoice_id, tenant_id, receipt_no, amount, method, paid_on, received_by, note
+          ) VALUES ($1, $2, $3, $4, $5, 'ADVANCE_ADJUST', $6, $7, $8)`,
+          [
+            owner_id,
+            inv.id,
+            ag.tenant_id,
+            receiptNo,
+            p,
+            move_out_date,
+            user_id,
+            'Security deposit deducted for unpaid dues at move-out settlement',
+          ]
+        );
+
         inv.due_amount = d - p;
         toApply -= p;
       }

@@ -77,6 +77,7 @@ export default function PaymentsPage() {
   const [fifoModalOpen, setFifoModalOpen] = useState(false);
   const [fifoSubmitting, setFifoSubmitting] = useState(false);
   const [tenants, setTenants] = useState([]);
+  const [pendingInvoices, setPendingInvoices] = useState([]);
   const [fifoForm, setFifoForm] = useState({
     tenant_id: '',
     amount: '',
@@ -115,6 +116,22 @@ export default function PaymentsPage() {
     }
   };
 
+  const fetchPendingInvoices = async () => {
+    try {
+      const [unpaidRes, partialRes] = await Promise.all([
+        api.get('/invoices?status=UNPAID&limit=50'),
+        api.get('/invoices?status=PARTIAL&limit=50'),
+      ]);
+      const list = [
+        ...(unpaidRes.data || unpaidRes.data?.data || []),
+        ...(partialRes.data || partialRes.data?.data || []),
+      ];
+      setPendingInvoices(list);
+    } catch (err) {
+      console.error('Failed to load pending invoices for payment modal:', err);
+    }
+  };
+
   const fetchTenants = async () => {
     try {
       const res = await api.get('/tenants');
@@ -126,6 +143,7 @@ export default function PaymentsPage() {
 
   useEffect(() => {
     fetchTenants();
+    fetchPendingInvoices();
   }, []);
 
   useEffect(() => {
@@ -432,6 +450,33 @@ export default function PaymentsPage() {
             </DialogHeader>
 
             <div className="grid gap-4 py-4 text-xs">
+              <div className="space-y-1.5">
+                <Label>Select Unpaid Invoice</Label>
+                <select
+                  className="w-full flex h-9 rounded-md border border-input bg-background px-3 py-1 text-xs shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  value={collectForm.invoice_id}
+                  onChange={(e) => {
+                    const selectedId = e.target.value;
+                    const inv = pendingInvoices.find((i) => String(i.id) === String(selectedId));
+                    setCollectForm((prev) => ({
+                      ...prev,
+                      invoice_id: selectedId,
+                      amount: inv ? (Number(inv.total) - Number(inv.paid_amount)).toFixed(2) : prev.amount,
+                    }));
+                  }}
+                >
+                  <option value="">-- Choose an unpaid/partial invoice --</option>
+                  {pendingInvoices.map((inv) => {
+                    const due = Number(inv.total) - Number(inv.paid_amount);
+                    return (
+                      <option key={inv.id} value={inv.id}>
+                        {inv.invoice_no} — Unit {inv.unit_no} ({inv.tenant_name || 'Tenant'}) — Due: ৳{due.toLocaleString()}
+                      </option>
+                    );
+                  })}
+                </select>
+              </div>
+
               <div className="space-y-1.5">
                 <Label>Target Invoice ID</Label>
                 <Input

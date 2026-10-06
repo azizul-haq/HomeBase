@@ -65,6 +65,16 @@ export function AuthProvider({ children }) {
       if (accessToken) {
         localStorage.setItem('ams-token', accessToken);
       }
+      if (session?.access_token && session?.refresh_token) {
+        try {
+          await supabase.auth.setSession({
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+          });
+        } catch (e) {
+          console.warn('Failed to sync Supabase client session:', e);
+        }
+      }
       return userData;
     }
     throw new Error(res.message || 'Login failed');
@@ -80,6 +90,16 @@ export function AuthProvider({ children }) {
       localStorage.setItem('ams-user', JSON.stringify(userData));
       if (accessToken) {
         localStorage.setItem('ams-token', accessToken);
+      }
+      if (session?.access_token && session?.refresh_token) {
+        try {
+          await supabase.auth.setSession({
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+          });
+        } catch (e) {
+          console.warn('Failed to sync Supabase client session:', e);
+        }
       }
       return userData;
     }
@@ -102,6 +122,16 @@ export function AuthProvider({ children }) {
       localStorage.setItem('ams-user', JSON.stringify(userData));
       if (accessToken) {
         localStorage.setItem('ams-token', accessToken);
+      }
+      if (session?.access_token && session?.refresh_token) {
+        try {
+          await supabase.auth.setSession({
+            access_token: session.access_token,
+            refresh_token: session.refresh_token,
+          });
+        } catch (e) {
+          console.warn('Failed to sync Supabase client session:', e);
+        }
       }
       return userData;
     }

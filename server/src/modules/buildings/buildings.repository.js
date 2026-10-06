@@ -42,6 +42,7 @@ async function listBuildings(ownerId, queryParams = {}) {
     sortWhitelist: ['name', 'created_at', 'total_floors'],
     defaultSort: 'b.name',
     defaultOrder: 'asc',
+    countColumn: 'b.id',
   });
 
   // Since baseSelect has aggregations, we must append GROUP BY b.id before ORDER BY

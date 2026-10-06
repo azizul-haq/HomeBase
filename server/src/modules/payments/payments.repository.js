@@ -2,6 +2,8 @@ const { query, getClient } = require('../../config/db');
 const { buildPaginatedQuery, buildPaginationMeta } = require('../../utils/pagination');
 
 async function getNextReceiptNo(client, yyyymm) {
+  // Use advisory lock scoped to this transaction to prevent concurrent duplicate receipt_no generation
+  await client.query(`SELECT pg_advisory_xact_lock(hashtext('seq_receipt_' || $1))`, [yyyymm]);
   const prefix = `MR-${yyyymm}-`;
   const lastRes = await client.query(
     `SELECT receipt_no FROM payments WHERE receipt_no LIKE $1 ORDER BY id DESC LIMIT 1`,

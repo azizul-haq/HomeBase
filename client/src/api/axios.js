@@ -29,7 +29,13 @@ api.interceptors.response.use(
         window.location.href = '/login';
       }
     }
-    return Promise.reject(error.response?.data || { message: error.message });
+    const errPayload = error.response?.data || {};
+    const message = errPayload.message || errPayload.error || error.message || 'An unexpected error occurred';
+    const enhancedError = new Error(message);
+    enhancedError.response = error.response;
+    enhancedError.data = errPayload;
+    enhancedError.status = error.response?.status;
+    return Promise.reject(enhancedError);
   }
 );
 

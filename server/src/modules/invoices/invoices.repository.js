@@ -148,6 +148,8 @@ async function findInvoiceById(id, ownerId) {
 }
 
 async function getNextInvoiceNo(client, yyyymm) {
+  // Use advisory lock scoped to this transaction to prevent concurrent duplicate invoice_no generation
+  await client.query(`SELECT pg_advisory_xact_lock(hashtext('seq_invoice_' || $1))`, [yyyymm]);
   const prefix = `INV-${yyyymm}-`;
   const lastRes = await client.query(
     `SELECT invoice_no FROM invoices WHERE invoice_no LIKE $1 ORDER BY id DESC LIMIT 1`,
@@ -165,6 +167,8 @@ async function getNextInvoiceNo(client, yyyymm) {
 }
 
 async function getNextReceiptNo(client, yyyymm) {
+  // Use advisory lock scoped to this transaction to prevent concurrent duplicate receipt_no generation
+  await client.query(`SELECT pg_advisory_xact_lock(hashtext('seq_receipt_' || $1))`, [yyyymm]);
   const prefix = `MR-${yyyymm}-`;
   const lastRes = await client.query(
     `SELECT receipt_no FROM payments WHERE receipt_no LIKE $1 ORDER BY id DESC LIMIT 1`,
@@ -689,13 +693,17 @@ async function waiveLateFee(id, ownerId, userId, reason) {
       [invoice.id, `Waived Late Fee: ${reason || 'Administrative waiver'}`, -lateFee]
     );
 
-    // 2. Update invoice total and zero out late_fee
-    const newTotal = Math.max(0, Number(invoice.total) - lateFee);
+    // 2. Update invoice total and zero out late_fee, ensuring paid_amount <= total check constraint is not violated
+    const paidAmount = Number(invoice.paid_amount) || 0;
+    const calculatedTotal = Math.max(0, Number(invoice.total) - lateFee);
+    const newTotal = Math.max(paidAmount, calculatedTotal);
+    const newStatus = paidAmount >= newTotal && newTotal > 0 ? 'PAID' : (paidAmount > 0 ? 'PARTIAL' : invoice.status);
+
     await client.query(
       `UPDATE invoices 
-       SET late_fee = 0, total = $1, late_fee_applied = TRUE, updated_at = NOW() 
-       WHERE id = $2`,
-      [newTotal, invoice.id]
+       SET late_fee = 0, total = $1, status = $2, late_fee_applied = TRUE, updated_at = NOW() 
+       WHERE id = $3`,
+      [newTotal, newStatus, invoice.id]
     );
 
     // 3. Log activity

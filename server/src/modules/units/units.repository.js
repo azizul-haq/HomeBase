@@ -200,19 +200,27 @@ async function bulkCreateUnits({
   }
 }
 
+const ALLOWED_UNIT_FIELDS = [
+  'unit_no', 'type', 'size_sqft', 'bedrooms', 'bathrooms', 'balconies',
+  'base_rent', 'service_charge', 'status', 'vacant_since', 'notes', 'is_active',
+];
+
 async function updateUnit(id, ownerId, fields) {
+  const existing = await findUnitById(id, ownerId);
+  if (!existing) return null;
+
   const updates = [];
   const values = [];
   let idx = 1;
 
   for (const [key, val] of Object.entries(fields)) {
-    if (val !== undefined) {
+    if (val !== undefined && ALLOWED_UNIT_FIELDS.includes(key)) {
       updates.push(`${key} = $${idx++}`);
       values.push(val);
     }
   }
 
-  if (updates.length === 0) return findUnitById(id, ownerId);
+  if (updates.length === 0) return existing;
 
   // If status changed to VACANT, update vacant_since = CURRENT_DATE
   if (fields.status === 'VACANT') {

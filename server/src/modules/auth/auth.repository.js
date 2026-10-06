@@ -62,12 +62,14 @@ async function getUserPermissions(userId) {
   return res.rows.map((r) => r.code);
 }
 
+const ALLOWED_USER_FIELDS = ['name', 'phone', 'avatar_url', 'is_active', 'role', 'auth_user_id', 'owner_id'];
+
 async function updateUser(userId, fields) {
   const updates = [];
   const values = [];
   let idx = 1;
   for (const [key, val] of Object.entries(fields)) {
-    if (val !== undefined) {
+    if (val !== undefined && ALLOWED_USER_FIELDS.includes(key)) {
       updates.push(`${key} = $${idx++}`);
       values.push(val);
     }

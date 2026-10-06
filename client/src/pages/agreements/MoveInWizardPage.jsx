@@ -94,7 +94,18 @@ export default function MoveInWizardPage() {
 
         // Preselect unit rent if preselectedUnitId exists
         if (preselectedUnitId) {
-          const match = loadedUnits.find((u) => String(u.id) === String(preselectedUnitId));
+          let match = loadedUnits.find((u) => String(u.id) === String(preselectedUnitId));
+          if (!match) {
+            try {
+              const directUnitRes = await api.get(`/units/${preselectedUnitId}`);
+              if (directUnitRes.data) {
+                match = directUnitRes.data;
+                setVacantUnits((prev) => [match, ...prev]);
+              }
+            } catch (e) {
+              console.warn('Could not fetch preselected unit:', e);
+            }
+          }
           if (match) {
             setFormData((prev) => ({
               ...prev,

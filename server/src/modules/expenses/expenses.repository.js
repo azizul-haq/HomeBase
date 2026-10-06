@@ -116,8 +116,10 @@ async function listExpenses(ownerId, queryParams = {}) {
     initialParams.push(queryParams.to);
   }
 
+  const sanitizedParams = { ...queryParams };
   if (queryParams.building_id === 'null' || queryParams.building_id === 'corporate') {
     whereClauses.push(`e.building_id IS NULL`);
+    delete sanitizedParams.building_id;
   }
 
   const { sql, countSql, params, countParams, page, limit } = buildPaginatedQuery({
@@ -125,7 +127,7 @@ async function listExpenses(ownerId, queryParams = {}) {
     fromClause,
     whereClauses,
     initialParams,
-    queryParams,
+    queryParams: sanitizedParams,
     searchColumns: ['e.description', 'e.paid_to', 'ec.name', 'b.name'],
     filterMappings: {
       category_id: 'e.category_id',

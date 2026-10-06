@@ -164,6 +164,14 @@ async function checkLeaseExpiries(ownerId = null) {
     // 2. Mark past end_date agreements as EXPIRED (BR-A5)
     if (daysLeft < 0) {
       await query(`UPDATE agreements SET status = 'EXPIRED', updated_at = NOW() WHERE id = $1`, [ag.id]);
+      // Update unit status to VACANT if no other active agreement exists for this unit
+      await query(
+        `UPDATE units 
+         SET status = 'VACANT', vacant_since = CURRENT_DATE, updated_at = NOW() 
+         WHERE id = $1 AND status = 'OCCUPIED' 
+           AND NOT EXISTS (SELECT 1 FROM agreements WHERE unit_id = $1 AND status = 'ACTIVE')`,
+        [ag.unit_id]
+      );
       expiredCount++;
 
       const title = `Lease Expired: Unit ${ag.unit_no}`;

@@ -88,6 +88,7 @@ async function getDashboardKPIs(ownerId) {
 async function getDashboardCharts(ownerId) {
   // 1. Historical 6 Months Income vs Expense
   const sixMonthsAgo = new Date();
+  sixMonthsAgo.setDate(1);
   sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
   const sixMonthsStr = sixMonthsAgo.toISOString().slice(0, 7) + '-01';
 
@@ -120,6 +121,7 @@ async function getDashboardCharts(ownerId) {
   const monthMap = {};
   for (let i = 5; i >= 0; i--) {
     const d = new Date();
+    d.setDate(1);
     d.setMonth(d.getMonth() - i);
     const mStr = d.toISOString().slice(0, 7);
     monthMap[mStr] = {

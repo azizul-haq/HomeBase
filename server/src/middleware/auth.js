@@ -2,6 +2,8 @@ const { supabaseAdmin } = require('../config/supabase');
 const { query } = require('../config/db');
 const { AppError } = require('./error');
 
+const tokenCache = new Map();
+
 /**
  * Authentication Middleware:
  * Validates Supabase JWT Bearer token and attaches authenticated user & workspace context.
@@ -18,13 +20,28 @@ async function authenticate(req, res, next) {
       throw new AppError('Authentication token missing', 401);
     }
 
-    // Verify token with Supabase Auth
-    const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(token);
-    if (authError || !authData.user) {
-      throw new AppError('Invalid or expired authentication session', 401);
-    }
+    // Verify token with Supabase Auth (cached for 60 seconds to eliminate remote network latency)
+    const now = Date.now();
+    let authUser = null;
+    const cached = tokenCache.get(token);
+    if (cached && cached.expiresAt > now) {
+      authUser = cached.user;
+    } else {
+      const { data: authData, error: authError } = await supabaseAdmin.auth.getUser(token);
+      if (authError || !authData.user) {
+        tokenCache.delete(token);
+        throw new AppError('Invalid or expired authentication session', 401);
+      }
+      authUser = authData.user;
+      tokenCache.set(token, { user: authUser, expiresAt: now + 60 * 1000 });
 
-    const authUser = authData.user;
+      // Periodically purge expired cache entries
+      if (tokenCache.size > 1000) {
+        for (const [k, v] of tokenCache.entries()) {
+          if (v.expiresAt <= now) tokenCache.delete(k);
+        }
+      }
+    }
 
     // Fetch matching user from application public.users table
     let userResult = await query(
@@ -42,17 +59,9 @@ async function authenticate(req, res, next) {
       dbUser.auth_user_id = authUser.id;
     }
 
-    // If user signed up via Supabase Auth but public.users row not yet created, auto-create as OWNER
+    // Reject unprovisioned users to prevent unauthorized privilege escalation to OWNER
     if (!dbUser) {
-      const name = authUser.user_metadata?.full_name || authUser.email.split('@')[0];
-      const phone = authUser.user_metadata?.phone || null;
-      const insertResult = await query(
-        `INSERT INTO users (auth_user_id, name, email, phone, role, is_active)
-         VALUES ($1, $2, $3, $4, 'OWNER', TRUE)
-         RETURNING id, auth_user_id, owner_id, name, email, phone, role, is_active`,
-        [authUser.id, name, authUser.email, phone]
-      );
-      dbUser = insertResult.rows[0];
+      throw new AppError('User profile not found. Please complete registration or contact your workspace administrator.', 401);
     }
 
     if (!dbUser.is_active) {

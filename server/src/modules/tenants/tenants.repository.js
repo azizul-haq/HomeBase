@@ -65,6 +65,7 @@ async function listTenants(ownerId, queryParams = {}) {
     sortWhitelist: ['full_name', 'created_at', 'status', 'nid_verified'],
     defaultSort: 'lower(t.full_name)',
     defaultOrder: 'asc',
+    countColumn: 't.id',
   });
 
   // Append GROUP BY before ORDER BY
@@ -198,13 +199,19 @@ async function createTenantWithFamily({
   }
 }
 
+const ALLOWED_TENANT_FIELDS = [
+  'full_name', 'email', 'phone', 'alt_phone', 'nid_number', 'nid_image_url', 'photo_url',
+  'emergency_contact_name', 'emergency_contact_relation', 'emergency_contact_phone',
+  'permanent_address', 'occupation', 'workplace', 'is_active',
+];
+
 async function updateTenant(id, ownerId, fields) {
   const updates = [];
   const values = [];
   let idx = 1;
 
   for (const [key, val] of Object.entries(fields)) {
-    if (val !== undefined && key !== 'family_members') {
+    if (val !== undefined && key !== 'family_members' && ALLOWED_TENANT_FIELDS.includes(key)) {
       updates.push(`${key} = $${idx++}`);
       values.push(val);
     }

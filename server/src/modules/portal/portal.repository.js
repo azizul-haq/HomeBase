@@ -1,3 +1,4 @@
+const crypto = require('crypto');
 const { query, getClient } = require('../../config/db');
 
 async function getTenantProfileByUserId(userId) {
@@ -201,10 +202,10 @@ async function processOnlineMockPayment(userId, { invoice_id, amount, gateway = 
       };
     }
 
-    // 2. Generate Receipt Number
+    // 2. Generate Receipt Number (Collision-safe)
     const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const randPart = Math.floor(1000 + Math.random() * 9000);
-    const receiptNo = `REC-MOCK-${dateStr}-${randPart}`;
+    const randPart = crypto.randomBytes(4).toString('hex').toUpperCase();
+    const receiptNo = `REC-MOCK-${dateStr}-${invoice_id}-${randPart}`;
 
     // 3. Insert Payment record
     const paySql = `

@@ -126,7 +126,10 @@ async function batchUpsertReadings(ownerId, userId, billTypeId, monthStr, readin
         }
       }
 
-      // Upsert meter reading
+      // Upsert meter reading - if meter was reset/replaced, previous reading baseline is 0
+      const prevReading = r.is_meter_reset ? 0 : Number(r.previous_reading);
+      const currReading = Number(r.current_reading);
+
       const upsertSql = `
         INSERT INTO meter_readings (
           unit_id, bill_type_id, billing_month, previous_reading, current_reading, recorded_by
@@ -143,8 +146,8 @@ async function batchUpsertReadings(ownerId, userId, billTypeId, monthStr, readin
         r.unit_id,
         billTypeId,
         billingMonth,
-        r.previous_reading,
-        r.current_reading,
+        prevReading,
+        currReading,
         userId,
       ]);
       saved.push(upsertRes.rows[0]);

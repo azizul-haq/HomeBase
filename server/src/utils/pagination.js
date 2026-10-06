@@ -25,6 +25,7 @@ function buildPaginatedQuery({
   sortWhitelist = [],
   defaultSort = 'id',
   defaultOrder = 'desc',
+  countColumn = null,
 }) {
   const params = [...initialParams];
   const conditions = [...whereClauses];
@@ -41,8 +42,10 @@ function buildPaginatedQuery({
     paramIndex++;
   }
 
-  // 2. Dynamic Filters
+  // 2. Dynamic Filters (ignore special configuration keys)
+  const SPECIAL_FILTER_KEYS = ['dateColumn', 'rentColumn', 'from', 'to', 'min_rent', 'max_rent', 'page', 'limit', 'sortBy', 'order', 'search'];
   for (const [filterKey, column] of Object.entries(filterMappings)) {
+    if (SPECIAL_FILTER_KEYS.includes(filterKey)) continue;
     const val = queryParams[filterKey];
     if (val !== undefined && val !== null && val !== '' && val !== 'ALL') {
       if (Array.isArray(val)) {
@@ -82,8 +85,9 @@ function buildPaginatedQuery({
 
   const whereString = conditions.length > 0 ? `WHERE ${conditions.join(' AND ')}` : '';
 
-  // Count query for total records
-  const countSql = `SELECT COUNT(*) as total ${fromClause} ${whereString};`;
+  // Count query for total records (supports DISTINCT to avoid Cartesian inflation)
+  const countTarget = countColumn ? `COUNT(DISTINCT ${countColumn})` : 'COUNT(*)';
+  const countSql = `SELECT ${countTarget} as total ${fromClause} ${whereString};`;
 
   // 5. Sorting (strictly whitelisted to prevent SQL injection)
   const sortBy = queryParams.sortBy && sortWhitelist.includes(queryParams.sortBy)
