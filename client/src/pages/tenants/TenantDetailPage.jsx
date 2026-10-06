@@ -26,6 +26,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate, formatMoney } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
 import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
 import {
@@ -53,11 +54,29 @@ import {
 export default function TenantDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { user, hasPermission } = useAuth();
+  const canDeleteTenant = user?.role === 'OWNER' || hasPermission('tenant.manage');
 
   const [tenant, setTenant] = useState(null);
   const [loading, setLoading] = useState(true);
   const [inviteModalOpen, setInviteModalOpen] = useState(false);
   const [verificationModalOpen, setVerificationModalOpen] = useState(false);
+
+  // Tenant Deletion State
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteTenant = async () => {
+    setDeleting(true);
+    try {
+      await api.delete(`/tenants/${id}`);
+      navigate('/tenants');
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to delete tenant');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   // Verification dialog
   const [verifyDialogOpen, setVerifyDialogOpen] = useState(false);
@@ -240,6 +259,17 @@ export default function TenantDetailPage() {
               <Link to={`/move-in?tenant_id=${tenant.id}`}>
                 <Home className="h-4 w-4" /> Assign Lease (Move-In)
               </Link>
+            </Button>
+          )}
+
+          {canDeleteTenant && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setDeleteAlertOpen(true)}
+              className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" /> Delete Tenant
             </Button>
           )}
         </div>
@@ -677,6 +707,28 @@ export default function TenantDetailPage() {
         tenant={tenant}
         onSuccess={fetchTenant}
       />
+
+      <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Tenant Record?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <span className="font-semibold text-foreground">{tenant.full_name}</span>?
+              If this tenant has existing tenancy or invoice records, their profile will be archived safely. If no history exists, the record will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteTenant}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? 'Deleting...' : 'Delete Tenant'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

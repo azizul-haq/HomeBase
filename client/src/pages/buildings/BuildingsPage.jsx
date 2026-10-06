@@ -14,7 +14,18 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/context/AuthContext';
 import {
   Building2,
   Plus,
@@ -26,13 +37,20 @@ import {
   Loader2,
   Search,
   ChevronRight,
+  Trash2,
 } from 'lucide-react';
 
 export default function BuildingsPage() {
+  const { user, hasPermission } = useAuth();
+  const canDeleteBuilding = user?.role === 'OWNER' || hasPermission('building.manage');
+
   const [buildings, setBuildings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [modalOpen, setModalOpen] = useState(false);
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [deletingBuilding, setDeletingBuilding] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
 
@@ -86,6 +104,21 @@ export default function BuildingsPage() {
       setFormError(err.message || 'Failed to create building');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDeleteBuilding = async () => {
+    if (!deletingBuilding) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/buildings/${deletingBuilding.id}`);
+      setDeleteAlertOpen(false);
+      setDeletingBuilding(null);
+      fetchBuildings();
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to delete building');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -152,9 +185,27 @@ export default function BuildingsPage() {
                 <CardHeader>
                   <div className="flex justify-between items-start gap-2">
                     <CardTitle className="text-lg font-bold">{b.name}</CardTitle>
-                    <Badge variant={b.is_active ? 'success' : 'secondary'}>
-                      {b.is_active ? 'Active' : 'Inactive'}
-                    </Badge>
+                    <div className="flex items-center gap-1.5">
+                      <Badge variant={b.is_active ? 'success' : 'secondary'}>
+                        {b.is_active ? 'Active' : 'Inactive'}
+                      </Badge>
+                      {canDeleteBuilding && (
+                        <Button
+                          variant="ghost"
+                          size="icon"
+                          className="h-7 w-7 text-muted-foreground hover:text-destructive"
+                          onClick={(e) => {
+                            e.preventDefault();
+                            e.stopPropagation();
+                            setDeletingBuilding(b);
+                            setDeleteAlertOpen(true);
+                          }}
+                          title="Delete Building"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </Button>
+                      )}
+                    </div>
                   </div>
                   <CardDescription className="flex items-center gap-1.5 text-xs text-muted-foreground pt-1">
                     <MapPin className="h-3.5 w-3.5 shrink-0" />
@@ -293,6 +344,28 @@ export default function BuildingsPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Property / Building?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete <span className="font-semibold text-foreground">{deletingBuilding?.name}</span>?
+              This action cannot be undone. Properties containing units cannot be deleted until all units are removed or reassigned.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteBuilding}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? 'Deleting...' : 'Delete Building'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -14,9 +14,20 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
+import { useAuth } from '@/context/AuthContext';
 import {
   Table,
   TableBody,
@@ -76,6 +87,23 @@ export default function AgreementDetailPage() {
   const [editableBills, setEditableBills] = useState([]);
 
   const navigate = useNavigate();
+  const { user, hasPermission } = useAuth();
+  const canDeleteAgreement = user?.role === 'OWNER' || hasPermission('agreement.manage');
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteAgreement = async () => {
+    setDeleting(true);
+    try {
+      await api.delete(`/agreements/${id}`);
+      toast.success('Lease agreement deleted successfully');
+      navigate('/agreements');
+    } catch (err) {
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete agreement');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   // Lease Renewal State (AP-17)
   const [renewModalOpen, setRenewModalOpen] = useState(false);
@@ -419,6 +447,16 @@ export default function AgreementDetailPage() {
           >
             <Printer className="h-4 w-4" /> Print Agreement
           </Button>
+          {canDeleteAgreement && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setDeleteAlertOpen(true)}
+              className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" /> Delete Agreement
+            </Button>
+          )}
         </div>
       </div>
 
@@ -1275,6 +1313,28 @@ export default function AgreementDetailPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Lease Agreement?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete this lease agreement for Unit <span className="font-semibold text-foreground">{agreement.unit_no}</span> ({agreement.tenant_name})?
+              Agreements with generated invoices cannot be deleted (they must be terminated or moved-out). If deleted, the unit status will automatically revert to VACANT.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteAgreement}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? 'Deleting...' : 'Delete Agreement'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -26,8 +26,19 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate, formatMoney } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import {
   FileText,
   UserCheck,
@@ -38,14 +49,20 @@ import {
   Calendar,
   Clock,
   Shield,
+  Trash2,
 } from 'lucide-react';
 
 export default function AgreementsPage() {
+  const { user, hasPermission } = useAuth();
+  const canDeleteAgreement = user?.role === 'OWNER' || hasPermission('agreement.manage');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [agreements, setAgreements] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [deletingAgreement, setDeletingAgreement] = useState(null);
+  const [deleting, setDeleting] = useState(false);
 
   const search = searchParams.get('search') || '';
   const statusFilter = searchParams.get('status') || 'ACTIVE';
@@ -84,6 +101,21 @@ export default function AgreementsPage() {
     }
     next.set('page', '1');
     setSearchParams(next);
+  };
+
+  const handleDeleteAgreement = async () => {
+    if (!deletingAgreement) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/agreements/${deletingAgreement.id}`);
+      setDeleteAlertOpen(false);
+      setDeletingAgreement(null);
+      fetchAgreements();
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to delete agreement');
+    } finally {
+      setDeleting(false);
+    }
   };
 
   return (
@@ -251,6 +283,17 @@ export default function AgreementsPage() {
                                 <ExternalLink className="h-4 w-4" /> View Agreement
                               </Link>
                             </DropdownMenuItem>
+                            {canDeleteAgreement && (
+                              <DropdownMenuItem
+                                onClick={() => {
+                                  setDeletingAgreement(a);
+                                  setDeleteAlertOpen(true);
+                                }}
+                                className="gap-2 cursor-pointer text-destructive focus:text-destructive font-medium"
+                              >
+                                <Trash2 className="h-4 w-4" /> Delete Agreement
+                              </DropdownMenuItem>
+                            )}
                           </DropdownMenuContent>
                         </DropdownMenu>
                       </TableCell>
@@ -291,6 +334,28 @@ export default function AgreementsPage() {
           )}
         </CardContent>
       </Card>
+
+      <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Lease Agreement?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete this lease agreement for Unit <span className="font-semibold text-foreground">{deletingAgreement?.unit_no}</span> ({deletingAgreement?.tenant_name})?
+              Agreements with generated invoices cannot be deleted (they must be terminated or moved-out). If deleted, the unit status will automatically revert to VACANT.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteAgreement}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? 'Deleting...' : 'Delete Agreement'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -141,11 +141,27 @@ async function checkExpiries(req, res, next) {
   }
 }
 
+async function deleteAgreement(req, res, next) {
+  try {
+    const result = await agreementsService.deleteAgreement(
+      req.params.id,
+      req.user.owner_id
+    );
+    res.status(200).json({
+      success: true,
+      message: result.message,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listAgreements,
   getAgreement,
   moveIn,
   updateAgreement,
+  deleteAgreement,
   getDeposits,
   recordDeposit,
   moveOut,

@@ -88,6 +88,21 @@ async function toggleStatus(req, res, next) {
   }
 }
 
+async function deleteStaff(req, res, next) {
+  try {
+    const result = await staffService.deleteStaff(
+      req.params.id,
+      req.user.owner_id
+    );
+    res.status(200).json({
+      success: true,
+      message: result.message,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getPermissions,
   listStaff,
@@ -95,4 +110,5 @@ module.exports = {
   updateStaff,
   updatePermissions,
   toggleStatus,
+  deleteStaff,
 };

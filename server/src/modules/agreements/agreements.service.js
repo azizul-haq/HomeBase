@@ -194,11 +194,42 @@ async function checkLeaseExpiries(ownerId = null) {
   };
 }
 
+async function deleteAgreement(id, ownerId) {
+  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
+  if (!agreement) {
+    throw new AppError('Agreement not found in your workspace', 404);
+  }
+
+  // Safety: If invoices exist for this agreement, block hard delete
+  const invRes = await query('SELECT COUNT(*) as count FROM invoices WHERE agreement_id = $1', [id]);
+  const invoiceCount = parseInt(invRes.rows[0]?.count || 0, 10);
+  if (invoiceCount > 0) {
+    throw new AppError(
+      `Cannot delete agreement: it has ${invoiceCount} linked invoice(s). Settle via Move-Out instead.`,
+      400
+    );
+  }
+
+  // Delete deposit transactions & agreement bills if any
+  await query('DELETE FROM deposit_transactions WHERE agreement_id = $1', [id]);
+  await query('DELETE FROM agreement_bills WHERE agreement_id = $1', [id]);
+  await query('DELETE FROM agreements WHERE id = $1 AND owner_id = $2', [id, ownerId]);
+
+  // If unit was OCCUPIED, free it to VACANT
+  await query(
+    "UPDATE units SET status = 'VACANT', vacant_since = CURRENT_DATE WHERE id = $1 AND status = 'OCCUPIED'",
+    [agreement.unit_id]
+  );
+
+  return { success: true, message: 'Lease agreement deleted successfully.' };
+}
+
 module.exports = {
   getAgreements,
   getAgreementById,
   moveIn,
   updateAgreement,
+  deleteAgreement,
   getAgreementDeposits,
   addDepositTransaction,
   moveOut,

@@ -73,5 +73,11 @@ router.post(
   agreementsController.renewAgreement
 );
 
+router.delete(
+  '/:id',
+  rbac(['agreement.manage']),
+  agreementsController.deleteAgreement
+);
+
 module.exports = router;
 

@@ -23,5 +23,6 @@ router.post('/', validate(createStaffSchema), staffController.createStaff);
 router.put('/:id', validate(updateStaffSchema), staffController.updateStaff);
 router.put('/:id/permissions', validate(updatePermissionsSchema), staffController.updatePermissions);
 router.patch('/:id/status', validate(updateStatusSchema), staffController.toggleStatus);
+router.delete('/:id', staffController.deleteStaff);
 
 module.exports = router;

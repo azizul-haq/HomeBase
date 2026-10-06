@@ -147,6 +147,25 @@ async function updateStaffStatus(staffId, ownerId, isActive) {
   return res.rows[0];
 }
 
+async function deleteStaff(staffId, ownerId) {
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
+    await client.query('DELETE FROM user_permissions WHERE user_id = $1', [staffId]);
+    const res = await client.query(
+      'DELETE FROM users WHERE id = $1 AND owner_id = $2 AND role = $3 RETURNING *',
+      [staffId, ownerId, 'MANAGER']
+    );
+    await client.query('COMMIT');
+    return res.rows[0];
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
+  }
+}
+
 module.exports = {
   getAllPermissions,
   listStaffByOwner,
@@ -155,4 +174,5 @@ module.exports = {
   syncStaffPermissions,
   updateStaffProfile,
   updateStaffStatus,
+  deleteStaff,
 };

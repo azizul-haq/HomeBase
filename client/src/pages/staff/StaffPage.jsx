@@ -51,6 +51,7 @@ import {
   AlertCircle,
   Building,
   Key,
+  Trash2,
 } from 'lucide-react';
 
 const PERMISSION_GROUPS = [
@@ -99,6 +100,8 @@ export default function StaffPage() {
   const [editPermsModalOpen, setEditPermsModalOpen] = useState(false);
   const [statusDialogTarget, setStatusDialogTarget] = useState(null);
   const [selectedStaff, setSelectedStaff] = useState(null);
+  const [deleteStaffTarget, setDeleteStaffTarget] = useState(null);
+  const [deletingStaff, setDeletingStaff] = useState(false);
 
   // New staff form state
   const [formData, setFormData] = useState({
@@ -130,6 +133,20 @@ export default function StaffPage() {
   useEffect(() => {
     fetchStaff();
   }, []);
+
+  const handleDeleteStaff = async () => {
+    if (!deleteStaffTarget) return;
+    setDeletingStaff(true);
+    try {
+      await api.delete(`/staff/${deleteStaffTarget.id}`);
+      setDeleteStaffTarget(null);
+      fetchStaff();
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to delete staff member');
+    } finally {
+      setDeletingStaff(false);
+    }
+  };
 
   const handleCreateStaff = async (e) => {
     e.preventDefault();
@@ -334,6 +351,12 @@ export default function StaffPage() {
                                 <UserCheck className="h-4 w-4" /> Activate Staff
                               </>
                             )}
+                          </DropdownMenuItem>
+                          <DropdownMenuItem
+                            onClick={() => setDeleteStaffTarget(staff)}
+                            className="gap-2 cursor-pointer text-destructive focus:text-destructive"
+                          >
+                            <Trash2 className="h-4 w-4" /> Delete Staff Member
                           </DropdownMenuItem>
                         </DropdownMenuContent>
                       </DropdownMenu>
@@ -597,6 +620,32 @@ export default function StaffPage() {
               className={statusDialogTarget?.is_active ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : ''}
             >
               Confirm {statusDialogTarget?.is_active ? 'Deactivation' : 'Activation'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      {/* 4. Confirm Delete Staff Account AlertDialog */}
+      <AlertDialog
+        open={!!deleteStaffTarget}
+        onOpenChange={(open) => !open && setDeleteStaffTarget(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Staff Member Account?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete <span className="font-semibold text-foreground">{deleteStaffTarget?.name}</span>?
+              This will immediately revoke all privileges and remove their account from your workspace. This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingStaff}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteStaff}
+              disabled={deletingStaff}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deletingStaff ? 'Deleting...' : 'Delete Staff Member'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

@@ -27,7 +27,18 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { formatDate } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
 import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
 import {
@@ -44,9 +55,12 @@ import {
   Mail,
   Clock,
   XCircle,
+  Trash2,
 } from 'lucide-react';
 
 export default function TenantsPage() {
+  const { user, hasPermission } = useAuth();
+  const canDeleteTenant = user?.role === 'OWNER' || hasPermission('tenant.manage');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [tenants, setTenants] = useState([]);
@@ -57,6 +71,26 @@ export default function TenantsPage() {
 
   const [verifyModalOpen, setVerifyModalOpen] = useState(false);
   const [selectedForVerification, setSelectedForVerification] = useState(null);
+
+  // Tenant Deletion State
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [deletingTenant, setDeletingTenant] = useState(null);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteTenant = async () => {
+    if (!deletingTenant) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/tenants/${deletingTenant.id}`);
+      setDeleteAlertOpen(false);
+      setDeletingTenant(null);
+      fetchTenants();
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to delete tenant');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   const handleOpenInvite = (tenant) => {
     setSelectedTenant(tenant);
@@ -417,6 +451,17 @@ export default function TenantsPage() {
                               <Mail className="h-4 w-4" /> {t.invite_token ? 'Resend Portal Link' : 'Invite to Portal'}
                             </DropdownMenuItem>
                           )}
+                          {canDeleteTenant && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setDeletingTenant(t);
+                                setDeleteAlertOpen(true);
+                              }}
+                              className="gap-2 cursor-pointer text-destructive focus:text-destructive font-medium"
+                            >
+                              <Trash2 className="h-4 w-4" /> Delete Tenant
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -470,6 +515,28 @@ export default function TenantsPage() {
         tenant={selectedForVerification}
         onSuccess={fetchTenants}
       />
+
+      <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Tenant Record?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete <span className="font-semibold text-foreground">{deletingTenant?.name}</span>?
+              If this tenant has existing tenancy or invoice records, their profile will be archived safely. If no history exists, the record will be permanently deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteTenant}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? 'Deleting...' : 'Delete Tenant'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

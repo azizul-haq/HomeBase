@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -15,6 +15,16 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Accordion,
   AccordionItem,
   AccordionTrigger,
@@ -22,6 +32,7 @@ import {
 } from '@/components/ui/accordion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import {
   Building2,
   ArrowLeft,
@@ -32,14 +43,35 @@ import {
   AlertCircle,
   Loader2,
   MapPin,
+  Trash2,
 } from 'lucide-react';
 
 export default function BuildingDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const { user, hasPermission } = useAuth();
+  const canDeleteBuilding = user?.role === 'OWNER' || hasPermission('building.manage');
+
   const [building, setBuilding] = useState(null);
   const [floors, setFloors] = useState([]);
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  // Building Deletion State
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+
+  const handleDeleteBuilding = async () => {
+    setDeleting(true);
+    try {
+      await api.delete(`/buildings/${id}`);
+      navigate('/buildings');
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to delete building');
+    } finally {
+      setDeleting(false);
+    }
+  };
 
   // Add floor modal
   const [floorModalOpen, setFloorModalOpen] = useState(false);
@@ -90,6 +122,16 @@ export default function BuildingDetailPage() {
     }
   };
 
+  const handleDeleteFloor = async (floor) => {
+    if (!confirm(`Delete ${floor.label || 'Floor ' + floor.floor_no}?`)) return;
+    try {
+      await api.delete(`/floors/${floor.id}`);
+      fetchData();
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to delete floor');
+    }
+  };
+
   if (loading) {
     return (
       <div className="space-y-6">
@@ -116,17 +158,32 @@ export default function BuildingDetailPage() {
   return (
     <div className="space-y-6">
       {/* Top Bar Navigation */}
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon">
-          <Link to="/buildings">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">{building.name}</h2>
-          <p className="text-xs text-muted-foreground flex items-center gap-1">
-            <MapPin className="h-3 w-3" /> {building.address || 'Address'}, {building.district}
-          </p>
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <Button asChild variant="ghost" size="icon">
+            <Link to="/buildings">
+              <ArrowLeft className="h-4 w-4" />
+            </Link>
+          </Button>
+          <div>
+            <h2 className="text-2xl font-bold tracking-tight">{building.name}</h2>
+            <p className="text-xs text-muted-foreground flex items-center gap-1">
+              <MapPin className="h-3 w-3" /> {building.address || 'Address'}, {building.district}
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2">
+          {canDeleteBuilding && (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setDeleteAlertOpen(true)}
+              className="gap-1.5 text-destructive border-destructive/30 hover:bg-destructive/10 hover:text-destructive"
+            >
+              <Trash2 className="h-4 w-4" /> Delete Building
+            </Button>
+          )}
         </div>
       </div>
 
@@ -237,11 +294,23 @@ export default function BuildingDetailPage() {
                       {floorUnits.length === 0 ? (
                         <div className="p-4 text-xs text-muted-foreground bg-muted/20 rounded-md flex justify-between items-center">
                           <span>No units configured on this floor yet.</span>
-                          <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-                            <Link to={`/units?building_id=${building.id}&floor_id=${floor.id}`}>
-                              Configure Units
-                            </Link>
-                          </Button>
+                          <div className="flex items-center gap-2">
+                            <Button asChild size="sm" variant="outline" className="h-7 text-xs">
+                              <Link to={`/units?building_id=${building.id}&floor_id=${floor.id}`}>
+                                Configure Units
+                              </Link>
+                            </Button>
+                            {canDeleteBuilding && (
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                className="h-7 text-xs text-destructive hover:bg-destructive/10 hover:text-destructive"
+                                onClick={() => handleDeleteFloor(floor)}
+                              >
+                                <Trash2 className="h-3.5 w-3.5 mr-1" /> Delete Floor
+                              </Button>
+                            )}
+                          </div>
                         </div>
                       ) : (
                         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-2">
@@ -352,6 +421,28 @@ export default function BuildingDetailPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Property / Building?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete <span className="font-semibold text-foreground">{building.name}</span>?
+              This action cannot be undone. Properties containing units cannot be deleted until all units are removed or reassigned.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteBuilding}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? 'Deleting...' : 'Delete Building'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

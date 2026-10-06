@@ -82,6 +82,24 @@ async function toggleStaffStatus(staffId, ownerId, isActive) {
   return staffRepository.updateStaffStatus(staffId, ownerId, isActive);
 }
 
+async function deleteStaff(staffId, ownerId) {
+  const staff = await staffRepository.findStaffById(staffId, ownerId);
+  if (!staff) {
+    throw new AppError('Staff member not found in your workspace', 404);
+  }
+
+  if (staff.auth_user_id) {
+    try {
+      await supabaseAdmin.auth.admin.deleteUser(staff.auth_user_id);
+    } catch (e) {
+      console.warn('Could not remove auth user from Supabase:', e.message);
+    }
+  }
+
+  await staffRepository.deleteStaff(staffId, ownerId);
+  return { success: true, message: `Staff member ${staff.name} removed successfully.` };
+}
+
 module.exports = {
   getPermissions,
   getStaffList,
@@ -89,4 +107,5 @@ module.exports = {
   updateStaff,
   updateStaffPermissions,
   toggleStaffStatus,
+  deleteStaff,
 };

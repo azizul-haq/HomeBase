@@ -30,6 +30,16 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -37,6 +47,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import {
   Home,
   Plus,
@@ -50,14 +61,20 @@ import {
   Clock,
   Loader2,
   Edit,
+  Trash2,
 } from 'lucide-react';
 
 export default function UnitsPage() {
+  const { user, hasPermission } = useAuth();
+  const canDeleteUnit = user?.role === 'OWNER' || hasPermission('unit.manage');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [units, setUnits] = useState([]);
   const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
+  const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
+  const [deletingUnit, setDeletingUnit] = useState(null);
+  const [deleting, setDeleting] = useState(false);
   const [buildings, setBuildings] = useState([]);
   const [floors, setFloors] = useState([]);
   const [vacantSummary, setVacantSummary] = useState(null);
@@ -257,6 +274,21 @@ export default function UnitsPage() {
       setModalError(err.message || 'Failed to update unit');
     } finally {
       setSaving(false);
+    }
+  };
+
+  const handleDeleteUnit = async () => {
+    if (!deletingUnit) return;
+    setDeleting(true);
+    try {
+      await api.delete(`/units/${deletingUnit.id}`);
+      setDeleteAlertOpen(false);
+      setDeletingUnit(null);
+      fetchUnits();
+    } catch (err) {
+      alert(err.response?.data?.message || err.message || 'Failed to delete unit');
+    } finally {
+      setDeleting(false);
     }
   };
 
@@ -485,6 +517,17 @@ export default function UnitsPage() {
                           >
                             <Edit className="h-4 w-4" /> Edit Specs
                           </DropdownMenuItem>
+                          {canDeleteUnit && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setDeletingUnit(unit);
+                                setDeleteAlertOpen(true);
+                              }}
+                              className="gap-2 cursor-pointer text-destructive focus:text-destructive font-medium"
+                            >
+                              <Trash2 className="h-4 w-4" /> Delete Unit
+                            </DropdownMenuItem>
+                          )}
                         </DropdownMenuContent>
                       </DropdownMenu>
                     </TableCell>
@@ -930,6 +973,28 @@ export default function UnitsPage() {
           </form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Unit Record?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete Unit <span className="font-semibold text-foreground">{deletingUnit?.unit_no}</span> ({deletingUnit?.building_name})?
+              This action cannot be undone. Units with active lease agreements or unpaid invoices cannot be deleted.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={handleDeleteUnit}
+              disabled={deleting}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+            >
+              {deleting ? 'Deleting...' : 'Delete Unit'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

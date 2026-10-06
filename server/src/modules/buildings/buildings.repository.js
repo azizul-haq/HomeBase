@@ -142,6 +142,7 @@ async function countUnitsInBuilding(buildingId) {
 }
 
 async function deleteBuilding(id, ownerId) {
+  await query(`DELETE FROM floors WHERE building_id = $1`, [id]);
   const res = await query(
     `DELETE FROM buildings WHERE id = $1 AND owner_id = $2 RETURNING id`,
     [id, ownerId]
