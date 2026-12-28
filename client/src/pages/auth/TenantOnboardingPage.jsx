@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
+import { formatMoney } from '@/lib/utils';
 import {
   CheckCircle2,
   AlertCircle,
@@ -176,9 +176,6 @@ export default function TenantOnboardingPage() {
   return (
     <Card className="shadow-lg border-muted">
       <CardHeader className="space-y-1 text-center pb-4">
-        <div className="mx-auto flex justify-center mb-1">
-          <HomeBaseIcon className="h-10 w-10" />
-        </div>
         <CardTitle className="text-2xl font-bold tracking-tight">Resident Portal Onboarding</CardTitle>
         <CardDescription>
           Complete your profile and set a secure password to access your resident portal.
@@ -220,7 +217,7 @@ export default function TenantOnboardingPage() {
               {inviteData?.monthly_rent && (
                 <div className="text-right">
                   <span className="text-muted-foreground">Rent: </span>
-                  <span className="font-semibold text-foreground">৳{Number(inviteData.monthly_rent).toLocaleString()}</span>
+                  <span className="font-semibold text-[#0F172A] tabular-nums">{formatMoney(inviteData.monthly_rent)}</span>
                 </div>
               )}
             </div>

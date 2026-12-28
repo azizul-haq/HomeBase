@@ -3,7 +3,7 @@ const operationsService = require('./operations.service');
 // Mechanics
 async function listMechanics(req, res, next) {
   try {
-    const list = await operationsService.getMechanics(req.user.owner_id);
+    const list = await operationsService.getMechanics(req.user.owner_id, req.query);
     res.json({ success: true, data: list });
   } catch (err) {
     next(err);
@@ -212,6 +212,16 @@ async function listActivityLogs(req, res, next) {
   }
 }
 
+// Scoped Complaint Targets (for Maintenance Staff / complaint.manage)
+async function listComplaintTargets(req, res, next) {
+  try {
+    const data = await operationsService.getComplaintTargets(req.user.owner_id);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listMechanics,
   getMechanic,
@@ -233,4 +243,5 @@ module.exports = {
   updateNotice,
   deleteNotice,
   listActivityLogs,
+  listComplaintTargets,
 };

@@ -22,19 +22,18 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatMoney, formatPaymentMethod } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod, formatHumanLabel } from '@/lib/utils';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { toast } from 'sonner';
 import {
   Receipt,
   CreditCard,
   Download,
   CheckCircle2,
-  AlertTriangle,
-  Clock,
   ArrowRight,
-  ShieldCheck,
   Smartphone,
   Wallet,
+  Eye,
 } from 'lucide-react';
 
 export default function TenantInvoicesPage() {
@@ -52,6 +51,7 @@ export default function TenantInvoicesPage() {
   const [pinCode, setPinCode] = useState('');
   const [processing, setProcessing] = useState(false);
   const [paymentReceipt, setPaymentReceipt] = useState(null);
+  const [breakdownInvoice, setBreakdownInvoice] = useState(null);
 
   const fetchData = async () => {
     try {
@@ -125,8 +125,8 @@ export default function TenantInvoicesPage() {
     setPayAmount(String(Number(inv.total) - Number(inv.paid_amount)));
     setGateway('BKASH');
     setSimStep(1);
-    setMobileNumber('01712345678');
-    setPinCode('1234');
+    setMobileNumber('');
+    setPinCode('');
     setPayModalOpen(true);
   };
 
@@ -228,25 +228,23 @@ export default function TenantInvoicesPage() {
                               {formatMoney(due)}
                             </TableCell>
                             <TableCell className="text-center">
-                              <Badge
-                                variant={
-                                  inv.status === 'PAID'
-                                    ? 'success'
-                                    : inv.status === 'PARTIAL'
-                                    ? 'secondary'
-                                    : 'destructive'
-                                }
-                                className="text-[10px]"
-                              >
-                                {inv.status}
-                              </Badge>
+                              <StatusBadge status={inv.status} />
                             </TableCell>
                             <TableCell className="text-right">
                               <div className="flex items-center justify-end gap-1.5">
                                 <Button
                                   variant="outline"
                                   size="sm"
-                                  className="h-7 text-xs gap-1"
+                                  className="h-7 text-xs gap-1 border-[#E5EAEB] text-[#334155]"
+                                  onClick={() => setBreakdownInvoice(inv)}
+                                  title="View itemized breakdown"
+                                >
+                                  <Eye className="h-3.5 w-3.5" /> Details
+                                </Button>
+                                <Button
+                                  variant="outline"
+                                  size="sm"
+                                  className="h-7 text-xs gap-1 border-[#E5EAEB] text-[#0F766E]"
                                   onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
                                   title="Download PDF statement"
                                 >
@@ -256,7 +254,7 @@ export default function TenantInvoicesPage() {
                                 {due > 0 && inv.status !== 'CANCELLED' && (
                                   <Button
                                     size="sm"
-                                    className="h-7 text-xs gap-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                                    className="h-7 text-xs gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
                                     onClick={() => handleOpenPayModal(inv)}
                                   >
                                     <CreditCard className="h-3.5 w-3.5" /> Pay
@@ -301,18 +299,7 @@ export default function TenantInvoicesPage() {
                           {formatDate(inv.billing_month)} · Due {formatDate(inv.due_date)}
                         </div>
                       </div>
-                      <Badge
-                        variant={
-                          inv.status === 'PAID'
-                            ? 'success'
-                            : inv.status === 'PARTIAL'
-                            ? 'secondary'
-                            : 'destructive'
-                        }
-                        className="text-[10px]"
-                      >
-                        {inv.status}
-                      </Badge>
+                      <StatusBadge status={inv.status} />
                     </div>
 
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E5EAEB] text-center">
@@ -337,6 +324,14 @@ export default function TenantInvoicesPage() {
                     </div>
 
                     <div className="space-y-2 pt-1">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full h-9 text-xs gap-1.5 border-[#E5EAEB] text-[#0F766E]"
+                        onClick={() => setBreakdownInvoice(inv)}
+                      >
+                        <Eye className="h-3.5 w-3.5" /> View Breakdown
+                      </Button>
                       {due > 0 && inv.status !== 'CANCELLED' && (
                         <Button
                           size="sm"
@@ -548,12 +543,12 @@ export default function TenantInvoicesPage() {
                     onClick={() => setGateway('BANK')}
                     className={`p-3 rounded-lg border text-center transition-all ${
                       gateway === 'BANK'
-                        ? 'border-blue-500 bg-blue-500/10 text-blue-700 dark:text-blue-300 font-bold ring-2 ring-blue-500/20'
-                        : 'border-border hover:bg-muted'
+                        ? 'border-[#147A6E] bg-[#E6F4F2] text-[#0F766E] font-bold ring-2 ring-[#147A6E]/20'
+                        : 'border-[#E5EAEB] hover:bg-[#F8FAFB]'
                     }`}
                   >
-                    <CreditCard className="h-5 w-5 mx-auto mb-1 text-blue-600" />
-                    Debit Card
+                    <CreditCard className="h-5 w-5 mx-auto mb-1 text-[#147A6E]" />
+                    Bank / Card
                   </button>
                 </div>
               </div>
@@ -607,11 +602,12 @@ export default function TenantInvoicesPage() {
 
               <div className="space-y-2">
                 <div className="space-y-1">
-                  <Label>{gateway === 'BANK' ? 'Card Number' : `${gateway} Wallet Number`}</Label>
+                  <Label>{gateway === 'BANK' ? 'Account / Card Number' : `${formatPaymentMethod(gateway)} Wallet Number`}</Label>
                   <Input
                     value={mobileNumber}
                     onChange={(e) => setMobileNumber(e.target.value)}
-                    className="font-mono text-xs"
+                    placeholder={gateway === 'BANK' ? 'Enter account or card number' : '017XXXXXXXX'}
+                    className="font-mono text-xs border-[#D4DCDF] focus:border-[#147A6E]"
                   />
                 </div>
 
@@ -622,7 +618,8 @@ export default function TenantInvoicesPage() {
                     maxLength={6}
                     value={pinCode}
                     onChange={(e) => setPinCode(e.target.value)}
-                    className="font-mono text-xs tracking-widest"
+                    placeholder="Enter 4-digit PIN"
+                    className="font-mono text-xs tracking-widest border-[#D4DCDF] focus:border-[#147A6E]"
                   />
                 </div>
               </div>
@@ -635,7 +632,7 @@ export default function TenantInvoicesPage() {
                   type="button"
                   onClick={handleProcessPayment}
                   disabled={processing}
-                  className="gap-1.5 bg-emerald-600 hover:bg-emerald-700 text-white"
+                  className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
                 >
                   {processing ? 'Processing...' : 'Confirm & Pay'}
                 </Button>
@@ -678,6 +675,131 @@ export default function TenantInvoicesPage() {
               </DialogFooter>
             </div>
           )}
+        </DialogContent>
+      </Dialog>
+      {/* INLINE INVOICE BREAKDOWN MODAL */}
+      <Dialog
+        open={Boolean(breakdownInvoice)}
+        onOpenChange={(open) => !open && setBreakdownInvoice(null)}
+      >
+        <DialogContent className="max-w-lg p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <div className="flex items-center justify-between gap-2 pr-6">
+              <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+                {breakdownInvoice?.invoice_no} Breakdown
+              </DialogTitle>
+              {breakdownInvoice && <StatusBadge status={breakdownInvoice.status} />}
+            </div>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              {breakdownInvoice?.building_name} · Unit {breakdownInvoice?.unit_no} · Month{' '}
+              {String(breakdownInvoice?.billing_month || '').slice(0, 7)}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="px-6 py-4 space-y-4 max-h-[60vh] overflow-y-auto text-[12px]">
+            {Array.isArray(breakdownInvoice?.items) && breakdownInvoice.items.length > 0 ? (
+              <div className="border border-[#E5EAEB] rounded-lg overflow-hidden">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[10px] font-bold uppercase text-[#64748B]">
+                      <th className="px-3 py-2">Charge</th>
+                      <th className="px-3 py-2 text-right">Qty</th>
+                      <th className="px-3 py-2 text-right">Rate</th>
+                      <th className="px-3 py-2 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E5EAEB]">
+                    {breakdownInvoice.items.map((item) => (
+                      <tr key={item.id}>
+                        <td className="px-3 py-2">
+                          <span className="font-medium text-[#0F172A] block">{item.description}</span>
+                          <span className="text-[10px] text-[#64748B]">{formatHumanLabel(item.item_type)}</span>
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums text-[#475569]">
+                          {Number(item.quantity || 0).toFixed(0)}
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums text-[#475569]">
+                          {formatMoney(item.unit_price)}
+                        </td>
+                        <td className="px-3 py-2 text-right font-semibold tabular-nums text-[#0F172A]">
+                          {formatMoney(item.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-[#64748B] text-center py-4">
+                No itemized lines attached. Download the PDF statement for details.
+              </p>
+            )}
+
+            <div className="rounded-lg bg-[#F8FAFB] border border-[#E5EAEB] p-3.5 space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-[#64748B]">Total Invoiced</span>
+                <span className="font-semibold text-[#0F172A] tabular-nums">
+                  {formatMoney(breakdownInvoice?.total)}
+                </span>
+              </div>
+              {Number(breakdownInvoice?.late_fee || 0) > 0 && (
+                <div className="flex justify-between text-[#D63333]">
+                  <span>Late Fee</span>
+                  <span className="tabular-nums">+{formatMoney(breakdownInvoice.late_fee)}</span>
+                </div>
+              )}
+              {Number(breakdownInvoice?.discount || 0) > 0 && (
+                <div className="flex justify-between text-[#059669]">
+                  <span>Discount</span>
+                  <span className="tabular-nums">-{formatMoney(breakdownInvoice.discount)}</span>
+                </div>
+              )}
+              <div className="flex justify-between text-[#059669]">
+                <span>Amount Paid</span>
+                <span className="tabular-nums">{formatMoney(breakdownInvoice?.paid_amount)}</span>
+              </div>
+              <div className="flex justify-between pt-1.5 border-t border-[#E5EAEB] text-[13px] font-bold text-[#0F172A]">
+                <span>Balance Due</span>
+                <span className="tabular-nums text-[#0F766E]">
+                  {formatMoney(
+                    Math.max(
+                      0,
+                      Number(breakdownInvoice?.total || 0) - Number(breakdownInvoice?.paid_amount || 0)
+                    )
+                  )}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              className="border-[#E5EAEB]"
+              onClick={() =>
+                breakdownInvoice &&
+                handleDownloadPdf(breakdownInvoice.id, breakdownInvoice.invoice_no)
+              }
+            >
+              <Download className="h-3.5 w-3.5 mr-1.5" /> PDF
+            </Button>
+            {breakdownInvoice &&
+              Number(breakdownInvoice.total) - Number(breakdownInvoice.paid_amount) > 0 &&
+              breakdownInvoice.status !== 'CANCELLED' && (
+                <Button
+                  type="button"
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  onClick={() => {
+                    const inv = breakdownInvoice;
+                    setBreakdownInvoice(null);
+                    handleOpenPayModal(inv);
+                  }}
+                >
+                  <CreditCard className="h-3.5 w-3.5 mr-1.5" /> Pay Now
+                </Button>
+              )}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
     </div>

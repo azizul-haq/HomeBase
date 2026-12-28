@@ -19,7 +19,6 @@ import {
   ShieldCheck,
   ArrowRight,
 } from 'lucide-react';
-import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 
 export default function RegisterPage() {
   const { register, registerTenant } = useAuth();
@@ -107,9 +106,6 @@ export default function RegisterPage() {
   return (
     <Card className="shadow-xl border-[#E5EAEB] bg-white rounded-[14px] w-full max-w-lg mx-auto">
       <CardHeader className="space-y-1 text-center pb-4">
-        <div className="mx-auto flex justify-center mb-2">
-          <HomeBaseIcon className="h-12 w-12" />
-        </div>
         <CardTitle className="text-2xl font-bold tracking-tight text-[#0F172A]">Create Your HomeBase Account</CardTitle>
         <CardDescription className="text-[#64748B]">
           Choose your account type below to get started with property management or resident services.

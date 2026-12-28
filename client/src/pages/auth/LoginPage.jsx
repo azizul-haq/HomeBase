@@ -7,7 +7,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { LogIn, Loader2, AlertCircle, Crown, Shield, Wrench, Home, Sparkles, Eye, EyeOff, ShieldCheck } from 'lucide-react';
 import { Badge } from '@/components/ui/badge';
-import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { getDefaultRouteForUser } from '@/lib/utils';
 
 export default function LoginPage() {
@@ -95,9 +94,6 @@ export default function LoginPage() {
   return (
     <Card className="shadow-xl border-[#E5EAEB] bg-white rounded-[14px] w-full max-w-lg mx-auto">
       <CardHeader className="space-y-1 text-center pb-3">
-        <div className="mx-auto flex justify-center mb-2">
-          <HomeBaseIcon className="h-12 w-12" />
-        </div>
         <CardTitle className="text-2xl font-bold tracking-tight text-[#0F172A]">
           Sign In to HomeBase
         </CardTitle>

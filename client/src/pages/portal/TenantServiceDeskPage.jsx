@@ -29,7 +29,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatHumanLabel } from '@/lib/utils';
+import { formatDate, formatHumanLabel, formatEntityId } from '@/lib/utils';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { toast } from 'sonner';
 import {
   Wrench,
@@ -145,31 +146,18 @@ export default function TenantServiceDeskPage() {
     switch (priority) {
       case 'URGENT':
       case 'EMERGENCY':
-        return <Badge variant="destructive" className="text-[10px]">Emergency</Badge>;
+        return <StatusBadge status="EMERGENCY" label="Emergency" />;
       case 'HIGH':
-        return <Badge className="text-[10px] bg-amber-500 hover:bg-amber-600 text-white">High</Badge>;
+        return <StatusBadge status="HIGH" label="High" />;
       case 'LOW':
-        return <Badge variant="outline" className="text-[10px]">Low</Badge>;
+        return <StatusBadge status="LOW" label="Low" />;
       default:
-        return <Badge variant="secondary" className="text-[10px]">Normal</Badge>;
+        return <StatusBadge status="NORMAL" label="Normal" />;
     }
   };
 
   const getStatusBadge = (status) => {
-    switch (status) {
-      case 'OPEN':
-        return <Badge variant="outline" className="text-[10px] border-amber-500 text-amber-600">Open</Badge>;
-      case 'ASSIGNED':
-        return <Badge variant="secondary" className="text-[10px] bg-blue-500/10 text-blue-600 border border-blue-500/20">Assigned</Badge>;
-      case 'IN_PROGRESS':
-        return <Badge variant="secondary" className="text-[10px] bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">In Progress</Badge>;
-      case 'RESOLVED':
-        return <Badge className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white">Resolved</Badge>;
-      case 'CLOSED':
-        return <Badge variant="outline" className="text-[10px]">Closed</Badge>;
-      default:
-        return <Badge variant="secondary" className="text-[10px]">{formatHumanLabel(status)}</Badge>;
-    }
+    return <StatusBadge status={status} label={formatHumanLabel(status)} />;
   };
 
   return (
@@ -237,7 +225,7 @@ export default function TenantServiceDeskPage() {
                       maintenanceTickets.map((m) => (
                         <TableRow key={m.id}>
                           <TableCell className="font-mono text-xs font-semibold text-primary">
-                            REQ-{String(m.id).padStart(4, '0')}
+                            {formatEntityId('maintenance', m.id)}
                           </TableCell>
                           <TableCell>
                             <div className="space-y-0.5">
@@ -297,7 +285,7 @@ export default function TenantServiceDeskPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-mono text-[10.5px] font-semibold text-[#64748B]">
-                        REQ-{String(m.id).padStart(4, '0')} · {m.category}
+                        {formatEntityId('maintenance', m.id)} · {m.category}
                       </div>
                       <h4 className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 leading-snug">
                         {m.title}
@@ -364,13 +352,24 @@ export default function TenantServiceDeskPage() {
                       complaints.map((c) => (
                         <TableRow key={c.id}>
                           <TableCell className="font-mono text-xs font-semibold text-primary">
-                            CMP-{String(c.id).padStart(4, '0')}
+                            {formatEntityId('complaint', c.id)}
                           </TableCell>
                           <TableCell className="font-semibold text-xs text-foreground">
                             {c.subject}
                           </TableCell>
-                          <TableCell className="text-xs text-muted-foreground max-w-sm truncate">
-                            {c.description}
+                          <TableCell className="text-xs text-muted-foreground max-w-sm">
+                            <p className="line-clamp-2">{c.description}</p>
+                            {c.response && (
+                              <div className="mt-2 rounded-md border border-[#147A6E]/20 bg-[#E6F4F2]/60 px-2.5 py-1.5 text-[11px] text-[#0F172A]">
+                                <span className="font-semibold text-[#0F766E]">Management Reply: </span>
+                                <span>{c.response}</span>
+                                {c.responded_at && (
+                                  <span className="block text-[10px] text-[#64748B] mt-0.5">
+                                    {formatDate(c.responded_at)}
+                                  </span>
+                                )}
+                              </div>
+                            )}
                           </TableCell>
                           <TableCell className="text-xs text-muted-foreground">{formatDate(c.created_at)}</TableCell>
                           <TableCell>
@@ -415,7 +414,7 @@ export default function TenantServiceDeskPage() {
                   <div className="flex items-start justify-between gap-2">
                     <div className="min-w-0">
                       <div className="font-mono text-[10.5px] font-semibold text-[#64748B]">
-                        CMP-{String(c.id).padStart(4, '0')} · {formatDate(c.created_at)}
+                        {formatEntityId('complaint', c.id)} · {formatDate(c.created_at)}
                       </div>
                       <h4 className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 leading-snug">
                         {c.subject}
@@ -435,6 +434,14 @@ export default function TenantServiceDeskPage() {
                     </Badge>
                   </div>
                   <p className="text-[11.5px] text-[#475569]">{c.description}</p>
+                  {c.response && (
+                    <div className="rounded-lg border border-[#147A6E]/20 bg-[#E6F4F2]/60 px-3 py-2 text-[11.5px] text-[#0F172A]">
+                      <span className="font-semibold text-[#0F766E] block text-[10.5px] uppercase tracking-[0.4px] mb-0.5">
+                        Management Reply{c.responded_at ? ` · ${formatDate(c.responded_at)}` : ''}
+                      </span>
+                      <p>{c.response}</p>
+                    </div>
+                  )}
                 </div>
               ))
             )}

@@ -15,7 +15,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatEntityId } from '@/lib/utils';
+import { KpiCard } from '@/components/ui/KpiCard';
 import { toast } from 'sonner';
 import {
   Gauge,
@@ -59,7 +60,7 @@ export default function MeterReadingsPage() {
           api.get('/bill-types'),
         ]);
 
-        const bList = bRes.data?.data || bRes.data || [];
+        const bList = bRes.data || [];
         setBuildings(bList);
         if (bList.length > 0) setSelectedBuildingId(String(bList[0].id));
 
@@ -92,7 +93,8 @@ export default function MeterReadingsPage() {
       });
 
       // Prepare local editable readings state
-      const readings = (res.data?.data?.readings || []).map((r) => ({
+      const readings = (res.data?.readings || []).map((r) => ({
+        reading_id: r.reading_id || null,
         unit_id: r.unit_id,
         unit_no: r.unit_no,
         floor_no: r.floor_no,
@@ -189,26 +191,66 @@ export default function MeterReadingsPage() {
 
   const selectedBillType = billTypes.find((b) => String(b.id) === String(selectedBillTypeId));
   const ratePerUnit = selectedBillType ? Number(selectedBillType.default_amount) : 0;
+  const lockedCount = gridData.filter((r) => r.is_locked).length;
+  const enteredCount = gridData.filter((r) => !r.is_new).length;
+  const totalEstimatedBill = gridData.reduce((sum, r) => {
+    const prev = Number(r.previous_reading) || 0;
+    const curr = r.current_reading === '' ? prev : Number(r.current_reading);
+    const consumed = r.is_meter_reset ? Math.max(0, curr) : Math.max(0, curr - prev);
+    return sum + consumed * ratePerUnit;
+  }, 0);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Meter Readings Entry Grid</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Bulk month-end capture of electric and metered utility consumption with automated prior-month continuity.
+          <h2 className="text-[16px] font-bold text-[#0F172A]">Meter Readings Entry Grid</h2>
+          <p className="text-[11px] text-[#64748B] mt-0.5">
+            Capture monthly utility readings with automatic previous-month continuity.
           </p>
         </div>
 
         <Button
           onClick={handleSaveAll}
           disabled={saving || gridData.length === 0}
-          className="gap-2"
+          className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
         >
           {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save All Readings
         </Button>
+      </div>
+
+      {/* KPI Strip */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <KpiCard
+          label="ACTIVE UNITS"
+          value={gridData.length}
+          subtitle="Metered leases in selected building"
+          icon={Building2}
+          accent="teal"
+        />
+        <KpiCard
+          label="READINGS SAVED"
+          value={enteredCount}
+          subtitle={`Recorded for ${selectedMonth}`}
+          icon={CheckCircle2}
+          accent="emerald"
+        />
+        <KpiCard
+          label="LOCKED UNITS"
+          value={lockedCount}
+          subtitle="Invoice already has payments"
+          icon={Lock}
+          accent="amber"
+        />
+        <KpiCard
+          label="ESTIMATED BILL"
+          value={formatMoney(totalEstimatedBill)}
+          subtitle={`Rate ${formatMoney(ratePerUnit)} / unit`}
+          icon={Zap}
+          accent="blue"
+        />
       </div>
 
       {/* Control Strip */}
@@ -223,7 +265,7 @@ export default function MeterReadingsPage() {
             >
               {buildings.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.name}
+                  {formatEntityId('building', b.id)} · {b.name}
                 </option>
               ))}
             </select>
@@ -238,7 +280,7 @@ export default function MeterReadingsPage() {
             >
               {billTypes.map((bt) => (
                 <option key={bt.id} value={bt.id}>
-                  {bt.name} (৳ {bt.default_amount}/unit)
+                  {bt.name} ({formatMoney(bt.default_amount)}/unit)
                 </option>
               ))}
             </select>
@@ -314,6 +356,10 @@ export default function MeterReadingsPage() {
                         Floor {row.floor_no}
                       </TableCell>
                       <TableCell className="font-bold text-xs text-foreground">
+                        <div className="font-mono text-[10.5px] font-medium text-muted-foreground">
+                          {formatEntityId('unit', row.unit_id)}
+                          {row.reading_id ? ` · ${formatEntityId('meter', row.reading_id)}` : ''}
+                        </div>
                         Unit {row.unit_no}
                       </TableCell>
                       <TableCell className="text-xs">{row.tenant_name}</TableCell>

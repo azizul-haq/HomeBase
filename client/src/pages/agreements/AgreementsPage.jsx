@@ -21,7 +21,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/context/AuthContext';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   FileText,
@@ -121,6 +121,7 @@ export default function AgreementsPage() {
   }, [agreements, meta.total]);
 
   const columns = [
+    { key: 'id', label: 'AGREEMENT ID' },
     { key: 'tenant', label: 'TENANT' },
     { key: 'unit', label: 'UNIT & BUILDING' },
     { key: 'rent', label: 'MONTHLY RENT' },
@@ -182,7 +183,7 @@ export default function AgreementsPage() {
         ]}
         searchValue={search}
         onSearchChange={(val) => updateParam('search', val)}
-        searchPlaceholder="Search tenant, unit #, building..."
+        searchPlaceholder="Search AGR-ID, tenant, unit #, building..."
         filters={
           <select
             value={statusFilter}
@@ -216,7 +217,7 @@ export default function AgreementsPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
               Loading agreements...
             </td>
           </tr>
@@ -231,6 +232,9 @@ export default function AgreementsPage() {
                 onClick={() => navigate(`/agreements/${a.id}`)}
                 className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
               >
+                <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                  {formatEntityId('agreement', a.id)}
+                </td>
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-[#0F172A]">{a.tenant_name}</div>
                   <div className="text-[11px] text-[#64748B] tabular-nums mt-0.5">

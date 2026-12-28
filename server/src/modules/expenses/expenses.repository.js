@@ -129,6 +129,10 @@ async function listExpenses(ownerId, queryParams = {}) {
     initialParams,
     queryParams: sanitizedParams,
     searchColumns: ['e.description', 'e.paid_to', 'ec.name', 'b.name'],
+    idSearch: [
+      { column: 'e.id', prefix: 'EXP' },
+      { column: 'b.id', prefix: 'BLD' },
+    ],
     filterMappings: {
       category_id: 'e.category_id',
       building_id: 'e.building_id',

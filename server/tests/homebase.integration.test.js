@@ -5,6 +5,7 @@ const http = require('node:http');
 const app = require('../src/app');
 const { pool, query } = require('../src/config/db');
 const { licenseGuard, invalidateLicenseCache } = require('../src/middleware/licenseGuard');
+const { formatEntityId } = require('../src/utils/entityId');
 
 let server;
 let baseUrl;
@@ -264,5 +265,129 @@ describe('5. SaaS License Guard Middleware', () => {
         await query('DELETE FROM users WHERE id = $1', [tempOwnerId]);
       }
     }
+  });
+});
+
+describe('6. Sprint 4-6 Security, Entity IDs & Portal Coverage', () => {
+  it('returns meter reading grid rows on GET /api/v1/meter-readings for Owner', async () => {
+    const headers = { Authorization: `Bearer ${tokens.owner}` };
+    const bJson = await (await fetch(`${baseUrl}/buildings`, { headers })).json();
+    const btJson = await (await fetch(`${baseUrl}/bill-types`, { headers })).json();
+    const bId = bJson.data?.[0]?.id;
+    const meteredBt = (btJson.data || []).find((x) => x.calc === 'METERED');
+    assert.ok(bId && meteredBt, 'Seeded building and metered bill type required');
+
+    const ym = new Date().toISOString().slice(0, 7);
+    const res = await fetch(
+      `${baseUrl}/meter-readings?building_id=${bId}&bill_type_id=${meteredBt.id}&billing_month=${ym}`,
+      { headers }
+    );
+    const json = await res.json();
+    assert.equal(res.status, 200);
+    assert.ok(Array.isArray(json.data?.readings) && json.data.readings.length > 0);
+  });
+
+  it('blocks TENANT with 403 on GET /api/v1/notices while allowing Owner and Manager', async () => {
+    const tRes = await fetch(`${baseUrl}/notices`, { headers: { Authorization: `Bearer ${tokens.tenant}` } });
+    assert.equal(tRes.status, 403);
+    const oRes = await fetch(`${baseUrl}/notices`, { headers: { Authorization: `Bearer ${tokens.owner}` } });
+    assert.equal(oRes.status, 200);
+    const mRes = await fetch(`${baseUrl}/notices`, { headers: { Authorization: `Bearer ${tokens.manager}` } });
+    assert.equal(mRes.status, 200);
+  });
+
+  it('matches exact records when searching by formatted Entity IDs', async () => {
+    const headers = { Authorization: `Bearer ${tokens.owner}` };
+    const checks = [
+      ['/buildings', 'building'],
+      ['/units', 'unit'],
+      ['/tenants', 'tenant'],
+      ['/agreements', 'agreement'],
+      ['/expenses', 'expense'],
+    ];
+
+    for (const [ep, type] of checks) {
+      const listJson = await (await fetch(`${baseUrl}${ep}?limit=1`, { headers })).json();
+      const first = listJson.data?.[0];
+      assert.ok(first, `Expected at least 1 row for ${ep}`);
+      const code = formatEntityId(type, first.id);
+      const searchRes = await fetch(`${baseUrl}${ep}?search=${encodeURIComponent(code)}`, { headers });
+      const searchJson = await searchRes.json();
+      assert.equal(searchRes.status, 200);
+      assert.ok(
+        (searchJson.data || []).some((row) => Number(row.id) === Number(first.id)),
+        `Expected ${ep}?search=${code} to return id=${first.id}`
+      );
+    }
+  });
+
+  it('prevents verified TENANT lockout and updates only safe profile fields', async () => {
+    const headers = {
+      Authorization: `Bearer ${tokens.tenant}`,
+      'Content-Type': 'application/json',
+    };
+    const origRow = (
+      await query('SELECT status, nid_verified, occupation FROM tenants WHERE user_id = $1 LIMIT 1', [tenantUserId])
+    ).rows[0];
+    assert.ok(origRow && origRow.status === 'ACTIVE');
+
+    const blockRes = await fetch(`${baseUrl}/portal/submit-onboarding`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ full_name: 'Lockout Attempt', phone: '01711234501' }),
+    });
+    assert.equal(blockRes.status, 400);
+
+    const patchRes = await fetch(`${baseUrl}/portal/profile`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({
+        occupation: 'Senior QA Engineer',
+        status: 'PENDING',
+        nid_verified: false,
+      }),
+    });
+    const patchJson = await patchRes.json();
+    assert.equal(patchRes.status, 200);
+    assert.equal(patchJson.data.occupation, 'Senior QA Engineer');
+    assert.equal(patchJson.data.status, 'ACTIVE');
+    assert.equal(patchJson.data.nid_verified, true);
+
+    // Restore original occupation
+    await fetch(`${baseUrl}/portal/profile`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ occupation: origRow.occupation || '' }),
+    });
+  });
+
+  it('serves lease details and meter reading history to verified TENANT', async () => {
+    const headers = { Authorization: `Bearer ${tokens.tenant}` };
+
+    const leaseRes = await fetch(`${baseUrl}/portal/lease-details`, { headers });
+    const leaseJson = await leaseRes.json();
+    assert.equal(leaseRes.status, 200);
+    assert.ok(leaseJson.data.lease && leaseJson.data.deposits && Array.isArray(leaseJson.data.utility_bills));
+
+    const mrRes = await fetch(`${baseUrl}/portal/meter-readings`, { headers });
+    const mrJson = await mrRes.json();
+    assert.equal(mrRes.status, 200);
+    assert.ok(Array.isArray(mrJson.data) && mrJson.data.length > 0);
+    assert.ok(mrJson.data[0].units_consumed !== undefined && mrJson.data[0].calculated_cost !== undefined);
+  });
+
+  it('allows Maintenance Staff scoped complaint-targets while blocking GET /tenants', async () => {
+    const headers = { Authorization: `Bearer ${tokens.maintenance}` };
+    const ctRes = await fetch(`${baseUrl}/operations/complaint-targets`, { headers });
+    const ctJson = await ctRes.json();
+    assert.equal(ctRes.status, 200);
+    assert.ok(Array.isArray(ctJson.data) && ctJson.data.length > 0);
+    assert.deepEqual(
+      Object.keys(ctJson.data[0]).sort(),
+      ['building_name', 'full_name', 'tenant_id', 'unit_no']
+    );
+
+    const tRes = await fetch(`${baseUrl}/tenants`, { headers });
+    assert.equal(tRes.status, 403);
   });
 });

@@ -23,7 +23,8 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatMoney, formatPaymentMethod } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod, formatEntityId } from '@/lib/utils';
+import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { toast } from 'sonner';
 import {
   Receipt,
@@ -156,7 +157,8 @@ export default function InvoiceDetailPage() {
             </Link>
           </Button>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <HomeBaseIcon className="h-7 w-7 shrink-0" />
               <h2 className="text-2xl font-bold tracking-tight">Invoice {invoice.invoice_no}</h2>
               <Badge
                 variant={
@@ -242,7 +244,9 @@ export default function InvoiceDetailPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
             <div className="p-2.5 bg-muted/40 rounded-lg">
-              <div className="font-bold text-sm text-foreground">Unit {invoice.unit_no}</div>
+              <div className="font-bold text-sm text-foreground">
+                {invoice.unit_id ? `${formatEntityId('unit', invoice.unit_id)} · ` : ''}Unit {invoice.unit_no}
+              </div>
               <p className="text-muted-foreground">{invoice.building_name}</p>
               <p className="text-muted-foreground">{invoice.building_address}</p>
             </div>
@@ -250,7 +254,7 @@ export default function InvoiceDetailPage() {
               <span className="text-muted-foreground">Lease Agreement</span>
               <Button asChild variant="link" className="p-0 h-auto text-xs text-primary font-mono">
                 <Link to={`/agreements/${invoice.agreement_id}`}>
-                  #{invoice.agreement_id} &rarr;
+                  {formatEntityId('agreement', invoice.agreement_id)} &rarr;
                 </Link>
               </Button>
             </div>
@@ -266,7 +270,9 @@ export default function InvoiceDetailPage() {
           </CardHeader>
           <CardContent className="space-y-2 text-xs">
             <div className="p-2.5 bg-muted/40 rounded-lg">
-              <div className="font-bold text-sm text-foreground">{invoice.tenant_name}</div>
+              <div className="font-bold text-sm text-foreground">
+                {invoice.tenant_id ? `${formatEntityId('tenant', invoice.tenant_id)} · ` : ''}{invoice.tenant_name}
+              </div>
               <p className="text-muted-foreground font-mono">{invoice.tenant_phone}</p>
               {invoice.tenant_email && (
                 <p className="text-muted-foreground">{invoice.tenant_email}</p>

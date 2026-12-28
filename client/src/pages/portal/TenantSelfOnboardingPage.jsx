@@ -40,6 +40,7 @@ import {
   FileCheck,
 } from 'lucide-react';
 import { formatDate, formatMoney } from '@/lib/utils';
+import { toast } from 'sonner';
 
 const getDocumentUrl = (url) => {
   if (!url) return '';
@@ -64,6 +65,17 @@ export default function TenantSelfOnboardingPage() {
   // Status data from backend
   const [tenantRecord, setTenantRecord] = useState(null);
   const [isEditing, setIsEditing] = useState(false);
+
+  // Safe profile update state for already-verified tenants
+  const [savingProfile, setSavingProfile] = useState(false);
+  const [profileForm, setProfileForm] = useState({
+    phone: '',
+    occupation: '',
+    permanent_address: '',
+    emergency_contact_name: '',
+    emergency_contact_phone: '',
+    emergency_contact_relation: 'Family',
+  });
 
   // Available buildings & units
   const [buildings, setBuildings] = useState([]);
@@ -124,14 +136,26 @@ export default function TenantSelfOnboardingPage() {
           emergency_contact_relation: record.emergency_contact_relation || 'Family',
         });
 
+        setProfileForm({
+          phone: record.phone || user?.phone || '',
+          occupation: record.occupation || '',
+          permanent_address: record.permanent_address || '',
+          emergency_contact_name: record.emergency_contact_name || '',
+          emergency_contact_phone: record.emergency_contact_phone || '',
+          emergency_contact_relation: record.emergency_contact_relation || 'Family',
+        });
+
         // Load units for building if already selected
         if (record.applied_building_id) {
           loadUnits(record.applied_building_id);
         }
 
-        // If no submission yet (no NID and status is null or drafted), set isEditing = true
-        if (!record.nid_number && !record.applied_building_id) {
+        // Only open full onboarding editor for non-verified / non-active records with no draft yet
+        const alreadyVerified = record.status === 'ACTIVE' || Boolean(record.nid_verified);
+        if (!alreadyVerified && !record.nid_number && !record.applied_building_id) {
           setIsEditing(true);
+        } else if (alreadyVerified) {
+          setIsEditing(false);
         }
       } else {
         // Pre-fill with user info from signup
@@ -276,6 +300,32 @@ export default function TenantSelfOnboardingPage() {
     }
   };
 
+  const handleProfileSave = async (e) => {
+    e.preventDefault();
+    if (!profileForm.phone.trim()) {
+      toast.error('Contact phone number is required');
+      return;
+    }
+    try {
+      setSavingProfile(true);
+      await api.patch('/portal/profile', {
+        phone: profileForm.phone.trim(),
+        occupation: profileForm.occupation.trim(),
+        permanent_address: profileForm.permanent_address.trim(),
+        emergency_contact_name: profileForm.emergency_contact_name.trim(),
+        emergency_contact_phone: profileForm.emergency_contact_phone.trim(),
+        emergency_contact_relation: profileForm.emergency_contact_relation.trim(),
+      });
+      toast.success('Contact and emergency details updated');
+      await refreshUser();
+      await fetchData();
+    } catch (err) {
+      toast.error(err.message || 'Failed to update contact details');
+    } finally {
+      setSavingProfile(false);
+    }
+  };
+
   if (loading) {
     return (
       <div className="max-w-3xl mx-auto space-y-6 py-8">
@@ -286,9 +336,10 @@ export default function TenantSelfOnboardingPage() {
     );
   }
 
-  const isApproved = tenantRecord?.status === 'ACTIVE' && tenantRecord?.nid_verified;
-  const isPending = tenantRecord?.status === 'PENDING' && !isEditing;
-  const isRejected = tenantRecord?.status === 'REJECTED' && !isEditing;
+  const isVerifiedTenant = tenantRecord?.status === 'ACTIVE' || Boolean(tenantRecord?.nid_verified);
+  const isApproved = isVerifiedTenant;
+  const isPending = tenantRecord?.status === 'PENDING' && !isEditing && !isVerifiedTenant;
+  const isRejected = tenantRecord?.status === 'REJECTED' && !isEditing && !isVerifiedTenant;
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 pb-12">
@@ -300,11 +351,13 @@ export default function TenantSelfOnboardingPage() {
             Resident Onboarding & Verification
           </h1>
           <p className="text-muted-foreground text-sm">
-            Submit your personal credentials and property details for landlord / property manager approval.
+            {isVerifiedTenant
+              ? 'View your verified residency status and safely update contact or emergency details.'
+              : 'Submit your personal credentials and property details for landlord / property manager approval.'}
           </p>
         </div>
 
-        {tenantRecord && !isEditing && (
+        {tenantRecord && !isEditing && !isVerifiedTenant && (
           <Button
             variant="outline"
             size="sm"
@@ -318,33 +371,133 @@ export default function TenantSelfOnboardingPage() {
 
       {/* State Banner 1: APPROVED */}
       {isApproved && (
-        <Card className="border-emerald-500/30 bg-emerald-500/10">
-          <CardHeader className="pb-3">
-            <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-emerald-600 text-white">
-                <CheckCircle2 className="h-6 w-6" />
+        <>
+          <Card className="border-emerald-500/30 bg-emerald-500/10">
+            <CardHeader className="pb-3">
+              <div className="flex items-center gap-3">
+                <div className="p-2 rounded-full bg-emerald-600 text-white">
+                  <CheckCircle2 className="h-6 w-6" />
+                </div>
+                <div>
+                  <CardTitle className="text-lg text-emerald-700 dark:text-emerald-400">
+                    Verification Approved & Active!
+                  </CardTitle>
+                  <CardDescription className="text-emerald-800/80 dark:text-emerald-300/80">
+                    Your tenant profile has been officially verified by property management.
+                  </CardDescription>
+                </div>
               </div>
-              <div>
-                <CardTitle className="text-lg text-emerald-700 dark:text-emerald-400">
-                  Verification Approved & Active!
-                </CardTitle>
-                <CardDescription className="text-emerald-800/80 dark:text-emerald-300/80">
-                  Your tenant profile has been officially verified by property management.
-                </CardDescription>
-              </div>
-            </div>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm">
-              You now have full access to view lease details, pay monthly invoices, report maintenance issues, and communicate with building administration.
-            </p>
-            <Button asChild className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
-              <Link to="/portal/dashboard">
-                Enter Resident Portal <ArrowRight className="h-4 w-4" />
-              </Link>
-            </Button>
-          </CardContent>
-        </Card>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <p className="text-sm">
+                You now have full access to view lease details, pay monthly invoices, report maintenance issues, and communicate with building administration. Identity fields (NID, full name, and unit assignment) are locked — use the form below to update your contact or emergency details safely.
+              </p>
+              <Button asChild className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
+                <Link to="/portal/dashboard">
+                  Enter Resident Portal <ArrowRight className="h-4 w-4" />
+                </Link>
+              </Button>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardHeader className="pb-3">
+              <CardTitle className="text-base flex items-center gap-2">
+                <Phone className="h-4 w-4 text-primary" /> Update Contact & Emergency Details
+              </CardTitle>
+              <CardDescription className="text-xs">
+                Changes here do not affect your verified status, NID, or active lease assignment.
+              </CardDescription>
+            </CardHeader>
+            <form onSubmit={handleProfileSave}>
+              <CardContent className="space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prof_phone">Contact Phone *</Label>
+                    <Input
+                      id="prof_phone"
+                      required
+                      value={profileForm.phone}
+                      onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
+                      placeholder="01712345678"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prof_occ">Occupation / Workplace</Label>
+                    <Input
+                      id="prof_occ"
+                      value={profileForm.occupation}
+                      onChange={(e) => setProfileForm({ ...profileForm, occupation: e.target.value })}
+                      placeholder="e.g. Software Engineer"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1.5">
+                  <Label htmlFor="prof_addr">Permanent Address</Label>
+                  <Textarea
+                    id="prof_addr"
+                    rows={2}
+                    value={profileForm.permanent_address}
+                    onChange={(e) =>
+                      setProfileForm({ ...profileForm, permanent_address: e.target.value })
+                    }
+                    placeholder="Permanent home address"
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prof_ec_name">Emergency Contact Name</Label>
+                    <Input
+                      id="prof_ec_name"
+                      value={profileForm.emergency_contact_name}
+                      onChange={(e) =>
+                        setProfileForm({ ...profileForm, emergency_contact_name: e.target.value })
+                      }
+                      placeholder="Contact person name"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prof_ec_phone">Emergency Contact Phone</Label>
+                    <Input
+                      id="prof_ec_phone"
+                      value={profileForm.emergency_contact_phone}
+                      onChange={(e) =>
+                        setProfileForm({ ...profileForm, emergency_contact_phone: e.target.value })
+                      }
+                      placeholder="017xxxxxxxx"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="prof_ec_rel">Relationship</Label>
+                    <Input
+                      id="prof_ec_rel"
+                      value={profileForm.emergency_contact_relation}
+                      onChange={(e) =>
+                        setProfileForm({
+                          ...profileForm,
+                          emergency_contact_relation: e.target.value,
+                        })
+                      }
+                      placeholder="Spouse / Parent / Sibling"
+                    />
+                  </div>
+                </div>
+              </CardContent>
+              <CardFooter className="border-t pt-4 flex justify-end">
+                <Button
+                  type="submit"
+                  disabled={savingProfile}
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                >
+                  {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
+                  Save Contact Details
+                </Button>
+              </CardFooter>
+            </form>
+          </Card>
+        </>
       )}
 
       {/* State Banner 2: REJECTED */}
@@ -495,7 +648,7 @@ export default function TenantSelfOnboardingPage() {
       )}
 
       {/* Editing / Submission Form */}
-      {isEditing && (
+      {isEditing && !isVerifiedTenant && (
         <form onSubmit={handleSubmit} className="space-y-6">
           {error && (
             <div className="p-3 rounded-lg bg-destructive/15 text-destructive border border-destructive/20 text-sm flex items-center gap-2">

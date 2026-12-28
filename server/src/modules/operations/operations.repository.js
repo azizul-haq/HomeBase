@@ -1,16 +1,31 @@
 const { query, getClient } = require('../../config/db');
 const { buildPaginatedQuery, buildPaginationMeta } = require('../../utils/pagination');
+const { parseEntityIdSearch } = require('../../utils/entityId');
 
 // 1. MECHANICS
-async function listMechanics(ownerId) {
+async function listMechanics(ownerId, queryParams = {}) {
+  let where = `WHERE m.owner_id = $1`;
+  const params = [ownerId];
+  const search = queryParams.search ? String(queryParams.search).trim() : '';
+  if (search) {
+    const mecId = parseEntityIdSearch(search, 'MEC');
+    params.push(`%${search}%`);
+    let cond = `(m.name ILIKE $${params.length} OR m.skill ILIKE $${params.length} OR m.phone ILIKE $${params.length}`;
+    if (mecId !== null) {
+      params.push(mecId);
+      cond += ` OR m.id = $${params.length}`;
+    }
+    cond += ')';
+    where += ` AND ${cond}`;
+  }
   const sql = `
     SELECT m.*, 
       (SELECT COUNT(*) FROM maintenance_requests mr WHERE mr.mechanic_id = m.id AND mr.status IN ('ASSIGNED', 'IN_PROGRESS')) as active_tasks_count
     FROM mechanics m
-    WHERE m.owner_id = $1
+    ${where}
     ORDER BY m.is_active DESC, m.name ASC;
   `;
-  const res = await query(sql, [ownerId]);
+  const res = await query(sql, params);
   return res.rows;
 }
 
@@ -130,6 +145,11 @@ async function listMaintenance(ownerId, queryParams = {}) {
     initialParams: [ownerId],
     queryParams,
     searchColumns: ['mr.title', 'mr.description', 'mr.category', 'b.name', 'u.unit_no', 'm.name'],
+    idSearch: [
+      { column: 'mr.id', prefix: 'MNT' },
+      { column: 'mr.unit_id', prefix: 'UNT' },
+      { column: 'mr.building_id', prefix: 'BLD' },
+    ],
     filterMappings: {
       status: 'mr.status',
       priority: 'mr.priority',
@@ -355,6 +375,10 @@ async function listComplaints(ownerId, queryParams = {}) {
     initialParams: [ownerId],
     queryParams,
     searchColumns: ['c.subject', 'c.description', 't.full_name'],
+    idSearch: [
+      { column: 'c.id', prefix: 'CMP' },
+      { column: 'c.tenant_id', prefix: 'TEN' },
+    ],
     filterMappings: {
       status: 'c.status',
       tenant_id: 'c.tenant_id',
@@ -461,6 +485,19 @@ async function listNotices(ownerId, queryParams = {}) {
 
   if (queryParams.active_only === 'true') {
     where += ` AND (n.expires_on IS NULL OR n.expires_on >= CURRENT_DATE)`;
+  }
+
+  const noticeSearch = queryParams.search ? String(queryParams.search).trim() : '';
+  if (noticeSearch) {
+    const ntcId = parseEntityIdSearch(noticeSearch, 'NTC');
+    params.push(`%${noticeSearch}%`);
+    let cond = `(n.title ILIKE $${params.length} OR n.body ILIKE $${params.length}`;
+    if (ntcId !== null) {
+      params.push(ntcId);
+      cond += ` OR n.id = $${params.length}`;
+    }
+    cond += ')';
+    where += ` AND ${cond}`;
   }
 
   const sql = `
@@ -591,6 +628,7 @@ async function listActivityLogs(ownerId, queryParams = {}) {
     initialParams: [ownerId],
     queryParams,
     searchColumns: ['al.action', 'al.entity', 'u.name', 'u.email'],
+    idSearch: [{ column: 'al.id', prefix: 'LOG' }],
     filterMappings: {
       action: 'al.action',
       entity: 'al.entity',
@@ -614,6 +652,25 @@ async function listActivityLogs(ownerId, queryParams = {}) {
   };
 }
 
+// 6. SCOPED COMPLAINT TARGETS (for complaint.manage staff without tenant.manage)
+async function listComplaintTargets(ownerId) {
+  const sql = `
+    SELECT
+      t.id AS tenant_id,
+      t.full_name,
+      u.unit_no,
+      b.name AS building_name
+    FROM tenants t
+    LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
+    LEFT JOIN units u ON u.id = a.unit_id
+    LEFT JOIN buildings b ON b.id = u.building_id
+    WHERE t.owner_id = $1 AND t.status = 'ACTIVE'
+    ORDER BY t.full_name ASC
+  `;
+  const res = await query(sql, [ownerId]);
+  return res.rows;
+}
+
 module.exports = {
   listMechanics,
   findMechanicById,
@@ -635,4 +692,5 @@ module.exports = {
   updateNotice,
   deleteNotice,
   listActivityLogs,
+  listComplaintTargets,
 };

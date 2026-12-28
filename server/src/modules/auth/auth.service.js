@@ -198,6 +198,16 @@ async function login({ email, password }) {
     permissions = await authRepository.getUserPermissions(dbUser.id);
   }
 
+  const resolvedOwnerId = dbUser.role === 'OWNER' ? dbUser.id : dbUser.owner_id;
+  let workspaceName = null;
+  if (resolvedOwnerId) {
+    const licRes = await query(
+      `SELECT workspace_name FROM owner_licenses WHERE owner_id = $1 LIMIT 1`,
+      [resolvedOwnerId]
+    );
+    workspaceName = licRes.rows[0]?.workspace_name || null;
+  }
+
   let tenantStatus = null;
   let nidVerified = false;
   let rejectionReason = null;
@@ -222,7 +232,8 @@ async function login({ email, password }) {
       email: dbUser.email,
       phone: dbUser.phone,
       role: dbUser.role,
-      owner_id: dbUser.role === 'OWNER' ? dbUser.id : dbUser.owner_id,
+      owner_id: resolvedOwnerId,
+      workspace_name: workspaceName,
       permissions,
       tenant_status: tenantStatus,
       nid_verified: nidVerified,
@@ -241,6 +252,16 @@ async function getMe(userId) {
   let permissions = [];
   if (dbUser.role === 'MANAGER') {
     permissions = await authRepository.getUserPermissions(dbUser.id);
+  }
+
+  const resolvedOwnerId = dbUser.role === 'OWNER' ? dbUser.id : dbUser.owner_id;
+  let workspaceName = null;
+  if (resolvedOwnerId) {
+    const licRes = await query(
+      `SELECT workspace_name FROM owner_licenses WHERE owner_id = $1 LIMIT 1`,
+      [resolvedOwnerId]
+    );
+    workspaceName = licRes.rows[0]?.workspace_name || null;
   }
 
   let tenantStatus = null;
@@ -266,7 +287,8 @@ async function getMe(userId) {
     email: dbUser.email,
     phone: dbUser.phone,
     role: dbUser.role,
-    owner_id: dbUser.role === 'OWNER' ? dbUser.id : dbUser.owner_id,
+    owner_id: resolvedOwnerId,
+    workspace_name: workspaceName,
     permissions,
     tenant_status: tenantStatus,
     nid_verified: nidVerified,

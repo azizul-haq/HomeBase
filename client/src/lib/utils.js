@@ -34,6 +34,70 @@ export function formatMoney(amount) {
   })}`;
 }
 
+const ENTITY_PREFIX_MAP = {
+  building: { prefix: 'BLD', pad: 3 },
+  floor: { prefix: 'FLR', pad: 3 },
+  unit: { prefix: 'UNT', pad: 4 },
+  tenant: { prefix: 'TEN', pad: 4 },
+  agreement: { prefix: 'AGR', pad: 4 },
+  meter: { prefix: 'MTR', pad: 4 },
+  maintenance: { prefix: 'MNT', pad: 4 },
+  complaint: { prefix: 'CMP', pad: 4 },
+  notice: { prefix: 'NTC', pad: 4 },
+  mechanic: { prefix: 'MEC', pad: 3 },
+  expense: { prefix: 'EXP', pad: 4 },
+  staff: { prefix: 'STF', pad: 3 },
+  license: { prefix: 'LIC', pad: 3 },
+  renewal: { prefix: 'RNW', pad: 4 },
+  log: { prefix: 'LOG', pad: 4 },
+};
+
+const ACTIVITY_ENTITY_TYPE_MAP = {
+  buildings: 'building',
+  building: 'building',
+  floors: 'floor',
+  floor: 'floor',
+  units: 'unit',
+  unit: 'unit',
+  tenants: 'tenant',
+  tenant: 'tenant',
+  agreements: 'agreement',
+  agreement: 'agreement',
+  meter_readings: 'meter',
+  meter_reading: 'meter',
+  maintenance_requests: 'maintenance',
+  maintenance: 'maintenance',
+  complaints: 'complaint',
+  complaint: 'complaint',
+  notices: 'notice',
+  notice: 'notice',
+  mechanics: 'mechanic',
+  mechanic: 'mechanic',
+  expenses: 'expense',
+  expense: 'expense',
+  users: 'staff',
+  staff: 'staff',
+  owner_licenses: 'license',
+  licenses: 'license',
+  license: 'license',
+  maintenance_payments: 'renewal',
+  renewals: 'renewal',
+};
+
+export function formatEntityId(type, id) {
+  if (id === null || id === undefined || id === '') return '—';
+  const cfg = ENTITY_PREFIX_MAP[String(type || '').toLowerCase()];
+  if (!cfg) return `#${id}`;
+  return `${cfg.prefix}-${String(id).padStart(cfg.pad, '0')}`;
+}
+
+export function formatActivityEntityId(entity, entityId) {
+  if (entityId === null || entityId === undefined || entityId === '') return '';
+  const mappedType = ACTIVITY_ENTITY_TYPE_MAP[String(entity || '').toLowerCase()];
+  if (!mappedType) return `#${entityId}`;
+  return formatEntityId(mappedType, entityId);
+}
+
 const PAYMENT_METHOD_LABELS = {
   CASH: 'Cash',
   BANK: 'Bank Transfer',

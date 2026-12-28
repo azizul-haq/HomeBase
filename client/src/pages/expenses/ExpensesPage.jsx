@@ -31,7 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Wallet,
@@ -40,6 +40,7 @@ import {
   Wrench,
   Plus,
   RefreshCw,
+  Pencil,
   Trash2,
   Loader2,
 } from 'lucide-react';
@@ -148,6 +149,19 @@ export default function ExpensesPage() {
     setExpenseModalOpen(true);
   };
 
+  const handleOpenEditModal = (exp) => {
+    setEditingExpenseId(exp.id);
+    setExpenseForm({
+      category_id: exp.category_id ? String(exp.category_id) : '',
+      building_id: exp.building_id ? String(exp.building_id) : 'corporate',
+      amount: exp.amount !== undefined && exp.amount !== null ? String(exp.amount) : '',
+      expense_date: exp.expense_date ? String(exp.expense_date).slice(0, 10) : '',
+      description: exp.description || '',
+      paid_to: exp.paid_to || '',
+    });
+    setExpenseModalOpen(true);
+  };
+
   const handleSaveExpense = async (e) => {
     e.preventDefault();
     try {
@@ -244,6 +258,7 @@ export default function ExpensesPage() {
   }, [summary, expenses, categories.length]);
 
   const columns = [
+    { key: 'id', label: 'EXPENSE ID' },
     { key: 'date', label: 'DATE' },
     { key: 'category', label: 'CATEGORY' },
     { key: 'property', label: 'PROPERTY' },
@@ -343,7 +358,7 @@ export default function ExpensesPage() {
               <option value="corporate">Corporate / General</option>
               {buildings.map((b) => (
                 <option key={b.id} value={String(b.id)}>
-                  {b.name}
+                  {formatEntityId('building', b.id)} · {b.name}
                 </option>
               ))}
             </select>
@@ -391,13 +406,16 @@ export default function ExpensesPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={6} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
               Loading expenses...
             </td>
           </tr>
         ) : (
           expenses.map((exp) => (
             <tr key={exp.id} className="hover:bg-[#F8FAFB] transition-colors">
+              <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                {formatEntityId('expense', exp.id)}
+              </td>
               <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
                 {formatDate(exp.expense_date)}
               </td>
@@ -413,7 +431,7 @@ export default function ExpensesPage() {
                   {exp.maintenance_request_id && (
                     <StatusBadge
                       status="MAINTENANCE"
-                      label={`Ticket #${exp.maintenance_request_id}`}
+                      label={formatEntityId('maintenance', exp.maintenance_request_id)}
                     />
                   )}
                 </div>
@@ -427,14 +445,24 @@ export default function ExpensesPage() {
                 {formatMoney(exp.amount)}
               </td>
               <td className="px-5 py-3.5 text-right">
-                <button
-                  type="button"
-                  onClick={() => handleDeleteExpense(exp.id)}
-                  title="Delete expense"
-                  className="h-7 w-7 rounded-md border border-[#FECACA] bg-white hover:bg-[#FEF2F2] inline-flex items-center justify-center text-[#D63333] transition-colors"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </button>
+                <div className="inline-flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleOpenEditModal(exp)}
+                    title="Edit expense"
+                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                  >
+                    <Pencil className="h-3.5 w-3.5" />
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteExpense(exp.id)}
+                    title="Delete expense"
+                    className="h-7 w-7 rounded-md border border-[#FECACA] bg-white hover:bg-[#FEF2F2] inline-flex items-center justify-center text-[#D63333] transition-colors"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </td>
             </tr>
           ))
@@ -446,7 +474,7 @@ export default function ExpensesPage() {
         <DialogContent className="max-w-xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
-              Record operational expense
+              {editingExpenseId ? 'Edit operational expense' : 'Record operational expense'}
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#64748B]">
               Enter financial details and recipient for this expenditure.
@@ -578,7 +606,7 @@ export default function ExpensesPage() {
                 className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
               >
                 {expenseSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save Expense
+                {editingExpenseId ? 'Update Expense' : 'Save Expense'}
               </Button>
             </DialogFooter>
           </form>

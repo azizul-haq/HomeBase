@@ -138,7 +138,7 @@ export default function TenantsPage() {
     const list = allTenantsForKpi;
     const active = list.filter((t) => String(t.status || '').toUpperCase() === 'ACTIVE').length;
     const pendingKyc = list.filter(
-      (t) => String(t.status || '').toUpperCase() === 'PENDING' || !t.nid_verified
+      (t) => String(t.status || '').toUpperCase() === 'PENDING'
     ).length;
     const withUnits = list.filter((t) => Boolean(t.unit_no)).length;
     const former = list.filter((t) => String(t.status || '').toUpperCase() === 'FORMER').length;

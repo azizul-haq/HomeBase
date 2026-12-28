@@ -20,6 +20,9 @@ const createTenantSchema = z.object({
   permanent_address: z.string().optional().or(z.literal('')),
   // BR-T1: Validate 10, 13, or 17 digits
   nid_number: z.string().regex(nidRegex, 'NID must be exactly 10, 13, or 17 digits').optional().or(z.literal('')),
+  emergency_contact_name: z.string().max(120).optional().or(z.literal('')),
+  emergency_contact_phone: z.string().max(120).optional().or(z.literal('')),
+  emergency_contact_relation: z.string().max(120).optional().or(z.literal('')),
   family_members: z.array(familyMemberSchema).optional().default([]),
 });
 
@@ -31,6 +34,9 @@ const updateTenantSchema = z.object({
   occupation: z.string().max(100).optional().or(z.literal('')),
   permanent_address: z.string().optional().or(z.literal('')),
   nid_number: z.string().regex(nidRegex, 'NID must be 10, 13, or 17 digits').optional().or(z.literal('')),
+  emergency_contact_name: z.string().max(120).optional().or(z.literal('')),
+  emergency_contact_phone: z.string().max(120).optional().or(z.literal('')),
+  emergency_contact_relation: z.string().max(120).optional().or(z.literal('')),
   status: z.enum(['ACTIVE', 'FORMER']).optional(),
 });
 

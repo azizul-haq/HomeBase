@@ -16,7 +16,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   AlertTriangle,
@@ -237,7 +237,7 @@ export default function DuesPage() {
             <option value="">All buildings</option>
             {buildings.map((b) => (
               <option key={b.id} value={b.id}>
-                {b.name}
+                {formatEntityId('building', b.id)} · {b.name}
               </option>
             ))}
           </select>

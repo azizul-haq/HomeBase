@@ -17,7 +17,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Receipt,
@@ -289,7 +289,7 @@ export default function InvoicesPage() {
               <option value="">All buildings</option>
               {buildings.map((b) => (
                 <option key={b.id} value={b.id}>
-                  {b.name}
+                  {formatEntityId('building', b.id)} · {b.name}
                 </option>
               ))}
             </select>

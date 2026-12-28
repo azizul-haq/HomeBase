@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { Outlet, Link, useLocation, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
+import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import {
   Building2,
   LayoutDashboard,
@@ -363,16 +364,14 @@ export default function DashboardLayout() {
             className="flex items-center gap-2.5 min-w-0"
             onClick={() => setSidebarOpen(false)}
           >
-            <div className="h-8 w-8 rounded-lg bg-[#DF7B22] flex items-center justify-center shrink-0 shadow-sm">
-              <Home className="h-4 w-4 text-white" strokeWidth={2.3} />
-            </div>
+            <HomeBaseIcon className="h-8 w-8 shrink-0" />
             {!sidebarCollapsed && (
               <div className="min-w-0">
                 <div className="text-[14px] font-bold text-white leading-tight tracking-[-0.01em] truncate">
                   HomeBase
                 </div>
                 <div className="text-[10px] text-[#84A7A7] leading-tight truncate">
-                  Apartment Management System
+                  {licenseInfo?.workspace_name || user?.workspace_name || 'Apartment Management System'}
                 </div>
               </div>
             )}
@@ -444,7 +443,7 @@ export default function DashboardLayout() {
               sidebarCollapsed && 'md:justify-center md:p-2'
             )}
           >
-            <div className="h-8 w-8 rounded-full bg-[#DF7B22] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
               {getInitials(user?.name)}
             </div>
             {!sidebarCollapsed && (

@@ -12,7 +12,8 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatEntityId } from '@/lib/utils';
+import { useAuth } from '@/context/AuthContext';
 import { Loader2 } from 'lucide-react';
 
 const REPORT_CARDS = [
@@ -106,7 +107,23 @@ const REPORT_CARDS = [
   },
 ];
 
+function flattenRecord(obj, prefix = '', out = {}) {
+  if (!obj || typeof obj !== 'object') return out;
+  for (const [k, v] of Object.entries(obj)) {
+    const key = prefix ? `${prefix}_${k}` : k;
+    if (Array.isArray(v)) {
+      out[key] = v.length === 0 ? 'None' : `${v.length} record(s)`;
+    } else if (v && typeof v === 'object') {
+      flattenRecord(v, key, out);
+    } else {
+      out[key] = v ?? '';
+    }
+  }
+  return out;
+}
+
 export default function ReportsPage() {
+  const { user } = useAuth();
   const [buildings, setBuildings] = useState([]);
   const [fromDate, setFromDate] = useState(() => {
     const d = new Date();
@@ -185,19 +202,24 @@ export default function ReportsPage() {
         return;
       }
 
-      // Fallback: fetch JSON and export CSV client-side
+      // Fallback: fetch JSON and export CSV client-side (flattened cleanly)
       const res = await api.get(report.endpoint, { params: buildParams(report) });
       const payload = res.data?.data || res.data || res;
-      const rows = Array.isArray(payload)
+      const rawRows = Array.isArray(payload)
         ? payload
         : Array.isArray(payload?.invoices)
           ? payload.invoices
-          : [payload];
+          : Array.isArray(payload?.vacant_units)
+            ? payload.vacant_units
+            : Array.isArray(payload?.by_category)
+              ? payload.by_category
+              : [payload];
+      const rows = rawRows.map((r) => flattenRecord(r));
       if (!rows.length) {
         toast.info('No rows to export');
         return;
       }
-      const headers = Object.keys(rows[0]);
+      const headers = Array.from(new Set(rows.flatMap((r) => Object.keys(r))));
       const csvLines = [
         headers.join(','),
         ...rows.map((row) =>
@@ -266,7 +288,7 @@ export default function ReportsPage() {
                 <option value="">All buildings</option>
                 {buildings.map((b) => (
                   <option key={b.id} value={b.id}>
-                    {b.name}
+                    {formatEntityId('building', b.id)} · {b.name}
                   </option>
                 ))}
               </select>
@@ -282,14 +304,16 @@ export default function ReportsPage() {
             }}
             className="h-9 px-3.5 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[12px] font-semibold text-[#0F172A] transition-colors self-start md:self-auto"
           >
-            Clear the range
+            Clear filters
           </button>
         </div>
       </div>
 
       {/* 3-Column Report Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {REPORT_CARDS.map((report) => (
+        {REPORT_CARDS.filter(
+          (report) => report.id !== 'activity-audit' || user?.role === 'OWNER'
+        ).map((report) => (
           <div
             key={report.id}
             className="bg-white rounded-[10px] border border-[#E5EAEB] p-5 flex flex-col justify-between gap-4"
@@ -381,10 +405,135 @@ export default function ReportsPage() {
                   </table>
                 </div>
               )
+            ) : previewData && typeof previewData === 'object' ? (
+              <div className="space-y-4">
+                {(() => {
+                  const entries = Object.entries(previewData);
+                  const scalars = entries.filter(
+                    ([, v]) => v === null || typeof v !== 'object'
+                  );
+                  const objects = entries.filter(
+                    ([, v]) => v && typeof v === 'object' && !Array.isArray(v)
+                  );
+                  const arrays = entries.filter(([, v]) => Array.isArray(v));
+
+                  const formatVal = (k, v) => {
+                    if (v === null || v === undefined || v === '') return '—';
+                    if (typeof v === 'number') {
+                      const lk = k.toLowerCase();
+                      if (lk.includes('rate') || lk.includes('percent')) return `${v}%`;
+                      if (
+                        lk.includes('amount') ||
+                        lk.includes('revenue') ||
+                        lk.includes('expense') ||
+                        lk.includes('income') ||
+                        lk.includes('due') ||
+                        lk.includes('billed') ||
+                        lk.includes('collected') ||
+                        lk.includes('loss') ||
+                        lk.includes('rent') ||
+                        lk.includes('bucket_') ||
+                        lk === 'current' ||
+                        lk.includes('outstanding')
+                      ) {
+                        return formatMoney(v);
+                      }
+                      return String(v);
+                    }
+                    return String(v);
+                  };
+
+                  return (
+                    <>
+                      {scalars.length > 0 && (
+                        <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                          {scalars.map(([k, v]) => (
+                            <div
+                              key={k}
+                              className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3"
+                            >
+                              <div className="text-[10px] font-bold uppercase tracking-[0.5px] text-[#64748B]">
+                                {k.replace(/_/g, ' ')}
+                              </div>
+                              <div className="text-[14px] font-bold text-[#0F172A] tabular-nums mt-0.5">
+                                {formatVal(k, v)}
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
+
+                      {objects.map(([sectionKey, sectionVal]) => (
+                        <div key={sectionKey} className="space-y-2">
+                          <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F766E]">
+                            {sectionKey.replace(/_/g, ' ')}
+                          </h4>
+                          <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            {Object.entries(sectionVal).map(([k, v]) => (
+                              <div
+                                key={k}
+                                className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3"
+                              >
+                                <div className="text-[10px] font-bold uppercase tracking-[0.5px] text-[#64748B]">
+                                  {k.replace(/_/g, ' ')}
+                                </div>
+                                <div className="text-[14px] font-bold text-[#0F172A] tabular-nums mt-0.5">
+                                  {formatVal(k, v)}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      ))}
+
+                      {arrays.map(([arrKey, arr]) => (
+                        <div key={arrKey} className="space-y-2">
+                          <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F766E]">
+                            {arrKey.replace(/_/g, ' ')} ({arr.length})
+                          </h4>
+                          {arr.length === 0 ? (
+                            <p className="text-xs text-[#64748B] italic">No records.</p>
+                          ) : (
+                            <div className="overflow-x-auto border border-[#E5EAEB] rounded-lg">
+                              <table className="w-full text-left border-collapse text-[11.5px]">
+                                <thead>
+                                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB]">
+                                    {Object.keys(arr[0])
+                                      .slice(0, 6)
+                                      .map((k) => (
+                                        <th
+                                          key={k}
+                                          className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.5px] text-[#64748B]"
+                                        >
+                                          {k.replace(/_/g, ' ')}
+                                        </th>
+                                      ))}
+                                  </tr>
+                                </thead>
+                                <tbody className="divide-y divide-[#E5EAEB]">
+                                  {arr.slice(0, 20).map((row, idx) => (
+                                    <tr key={idx} className="hover:bg-[#F8FAFB]">
+                                      {Object.keys(arr[0])
+                                        .slice(0, 6)
+                                        .map((k) => (
+                                          <td key={k} className="px-3 py-2 text-[#0F172A] tabular-nums">
+                                            {formatVal(k, row[k])}
+                                          </td>
+                                        ))}
+                                    </tr>
+                                  ))}
+                                </tbody>
+                              </table>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </>
+                  );
+                })()}
+              </div>
             ) : (
-              <pre className="p-3.5 bg-[#F8FAFB] border border-[#E5EAEB] rounded-lg text-xs font-mono overflow-x-auto text-[#0F172A]">
-                {JSON.stringify(previewData, null, 2)}
-              </pre>
+              <p className="text-xs text-[#64748B] text-center py-6">No preview data available.</p>
             )}
           </div>
 

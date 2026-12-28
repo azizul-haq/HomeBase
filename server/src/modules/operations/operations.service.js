@@ -2,8 +2,8 @@ const operationsRepo = require('./operations.repository');
 const { AppError } = require('../../middleware/error');
 
 // Mechanics
-async function getMechanics(ownerId) {
-  return operationsRepo.listMechanics(ownerId);
+async function getMechanics(ownerId, queryParams) {
+  return operationsRepo.listMechanics(ownerId, queryParams);
 }
 
 async function getMechanicById(id, ownerId) {
@@ -122,6 +122,11 @@ async function getActivityLogs(ownerId, queryParams) {
   return operationsRepo.listActivityLogs(ownerId, queryParams);
 }
 
+// Complaint Targets (scoped resident list)
+async function getComplaintTargets(ownerId) {
+  return operationsRepo.listComplaintTargets(ownerId);
+}
+
 module.exports = {
   getMechanics,
   getMechanicById,
@@ -143,4 +148,5 @@ module.exports = {
   updateNotice,
   deleteNotice,
   getActivityLogs,
+  getComplaintTargets,
 };

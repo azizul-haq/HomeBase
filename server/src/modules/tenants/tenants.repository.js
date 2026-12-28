@@ -66,6 +66,7 @@ async function listTenants(ownerId, queryParams = {}) {
     initialParams: [ownerId],
     queryParams,
     searchColumns: ['t.full_name', 't.phone', 't.nid_number', 't.email'],
+    idSearch: [{ column: 't.id', prefix: 'TEN' }],
     filterMappings: {
       status: 't.status',
       nid_verified: 't.nid_verified',
@@ -133,12 +134,27 @@ async function findTenantById(id, ownerId) {
 
   const tenant = tenantRes.rows[0];
 
-  // Fetch family members
-  const familyRes = await query(
-    `SELECT * FROM tenant_family_members WHERE tenant_id = $1 ORDER BY id ASC`,
-    [id]
-  );
+  // Fetch family members & past lease history
+  const [familyRes, pastAgRes] = await Promise.all([
+    query(
+      `SELECT * FROM tenant_family_members WHERE tenant_id = $1 ORDER BY id ASC`,
+      [id]
+    ),
+    query(
+      `SELECT
+         a.id, a.unit_id, a.start_date, a.end_date, a.monthly_rent,
+         a.status, a.terminated_at, a.termination_reason,
+         u.unit_no, b.name AS building_name
+       FROM agreements a
+       JOIN units u ON u.id = a.unit_id
+       JOIN buildings b ON b.id = u.building_id
+       WHERE a.tenant_id = $1 AND a.owner_id = $2 AND a.status != 'ACTIVE'
+       ORDER BY a.start_date DESC`,
+      [id, ownerId]
+    ),
+  ]);
   tenant.family_members = familyRes.rows;
+  tenant.past_agreements = pastAgRes.rows;
 
   return tenant;
 }
@@ -161,6 +177,9 @@ async function createTenantWithFamily({
   occupation,
   permanent_address,
   nid_number,
+  emergency_contact_name,
+  emergency_contact_phone,
+  emergency_contact_relation,
   family_members = [],
 }) {
   const client = await getClient();
@@ -169,8 +188,11 @@ async function createTenantWithFamily({
 
     const tenantSql = `
       INSERT INTO tenants (
-        owner_id, full_name, phone, email, father_name, occupation, permanent_address, nid_number, status
-      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'ACTIVE')
+        owner_id, full_name, phone, email, father_name, occupation,
+        permanent_address, nid_number,
+        emergency_contact_name, emergency_contact_phone, emergency_contact_relation,
+        status
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, 'ACTIVE')
       RETURNING *;
     `;
     const tenantRes = await client.query(tenantSql, [
@@ -182,6 +204,9 @@ async function createTenantWithFamily({
       occupation || null,
       permanent_address || null,
       nid_number || null,
+      emergency_contact_name || null,
+      emergency_contact_phone || null,
+      emergency_contact_relation || null,
     ]);
 
     const tenant = tenantRes.rows[0];
@@ -211,9 +236,9 @@ async function createTenantWithFamily({
 }
 
 const ALLOWED_TENANT_FIELDS = [
-  'full_name', 'email', 'phone', 'alt_phone', 'nid_number', 'nid_image_url', 'photo_url',
+  'full_name', 'email', 'phone', 'father_name', 'nid_number', 'nid_image_url', 'photo_url',
   'emergency_contact_name', 'emergency_contact_relation', 'emergency_contact_phone',
-  'permanent_address', 'occupation', 'workplace', 'is_active',
+  'permanent_address', 'occupation', 'status',
 ];
 
 async function updateTenant(id, ownerId, fields) {

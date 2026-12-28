@@ -1,15 +1,13 @@
 import React from 'react';
 import { Outlet, Link } from 'react-router-dom';
-import { Home } from 'lucide-react';
+import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 
 export default function AuthLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-[#F4F6F8]">
       <header className="h-[58px] flex justify-between items-center px-6 border-b border-[#234949] bg-[#122D2D] text-white">
         <Link to="/" className="flex items-center gap-2.5">
-          <div className="h-8 w-8 rounded-lg bg-[#DF7B22] flex items-center justify-center shrink-0">
-            <Home className="h-4 w-4 text-white" strokeWidth={2.3} />
-          </div>
+          <HomeBaseIcon className="h-8 w-8 shrink-0" />
           <div>
             <div className="text-[14px] font-bold text-white leading-tight">HomeBase</div>
             <div className="text-[10px] text-[#84A7A7] leading-tight">

@@ -24,7 +24,7 @@ export function NotificationsDropdown() {
     try {
       setLoading(true);
       const res = await api.get('/notifications?limit=10');
-      const notifList = res.data?.data || (Array.isArray(res.data) ? res.data : []);
+      const notifList = Array.isArray(res.data) ? res.data : [];
       const unread = res.unread_count ?? res.data?.unread_count ?? 0;
       setNotifications(notifList);
       setUnreadCount(unread);
@@ -78,12 +78,12 @@ export function NotificationsDropdown() {
           )}
         </Button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-80 p-0 shadow-lg">
-        <div className="flex items-center justify-between p-3 border-b bg-muted/40">
+      <DropdownMenuContent align="end" className="w-80 p-0 shadow-lg border border-[#E5EAEB] rounded-[12px] overflow-hidden">
+        <div className="flex items-center justify-between p-3 border-b border-[#E5EAEB] bg-[#F8FAFB]">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-semibold">Notifications</span>
+            <span className="text-[13px] font-bold text-[#0F172A]">Notifications</span>
             {unreadCount > 0 && (
-              <Badge variant="destructive" className="h-5 px-1.5 text-[10px]">
+              <Badge className="h-5 px-1.5 text-[10px] bg-[#147A6E] hover:bg-[#147A6E] text-white">
                 {unreadCount} new
               </Badge>
             )}
@@ -93,16 +93,16 @@ export function NotificationsDropdown() {
               variant="ghost"
               size="sm"
               onClick={handleMarkAllRead}
-              className="h-7 text-xs text-muted-foreground hover:text-foreground gap-1 px-2"
+              className="h-7 text-xs text-[#0F766E] hover:bg-[#E6F4F2] gap-1 px-2"
             >
               <CheckCheck className="h-3.5 w-3.5" /> Mark all read
             </Button>
           )}
         </div>
 
-        <div className="max-h-80 overflow-y-auto divide-y">
+        <div className="max-h-80 overflow-y-auto divide-y divide-[#E5EAEB]">
           {notifications.length === 0 ? (
-            <div className="p-6 text-center text-xs text-muted-foreground">
+            <div className="p-6 text-center text-xs text-[#64748B]">
               No notifications at this time
             </div>
           ) : (
@@ -110,28 +110,28 @@ export function NotificationsDropdown() {
               <div
                 key={n.id}
                 onClick={() => handleMarkAsRead(n.id, n.link)}
-                className={`p-3 text-left transition-colors cursor-pointer hover:bg-muted/50 ${
-                  !n.is_read ? 'bg-primary/5 font-medium' : 'opacity-80'
+                className={`p-3 text-left transition-colors cursor-pointer hover:bg-[#F8FAFB] ${
+                  !n.is_read ? 'bg-[#E6F4F2]/40 font-medium' : 'opacity-85'
                 }`}
               >
                 <div className="flex items-start justify-between gap-2">
-                  <h5 className="text-xs font-semibold text-foreground line-clamp-1">
+                  <h5 className="text-xs font-semibold text-[#0F172A] line-clamp-1">
                     {n.title}
                   </h5>
                   {!n.is_read && (
-                    <span className="h-2 w-2 rounded-full bg-primary flex-shrink-0 mt-0.5" />
+                    <span className="h-2 w-2 rounded-full bg-[#147A6E] flex-shrink-0 mt-1" />
                   )}
                 </div>
-                <p className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
+                <p className="text-[11px] text-[#475569] mt-0.5 line-clamp-2">
                   {n.message}
                 </p>
-                <div className="flex items-center justify-between mt-1.5 text-[10px] text-muted-foreground">
+                <div className="flex items-center justify-between mt-1.5 text-[10px] text-[#64748B]">
                   <span className="flex items-center gap-1">
                     <Clock className="h-3 w-3" />
                     {formatDate(n.created_at)}
                   </span>
                   {n.link && (
-                    <span className="flex items-center gap-0.5 text-primary hover:underline">
+                    <span className="flex items-center gap-0.5 text-[#0F766E] font-medium hover:underline">
                       View <ExternalLink className="h-2.5 w-2.5" />
                     </span>
                   )}

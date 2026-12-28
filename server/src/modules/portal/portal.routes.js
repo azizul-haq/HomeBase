@@ -14,9 +14,12 @@ router.get('/available-units', portalController.getAvailableUnits);
 router.get('/onboarding-status', portalController.getOnboardingStatus);
 router.post('/upload', upload.single('file'), portalController.uploadDocument);
 router.post('/submit-onboarding', portalController.submitOnboarding);
+router.patch('/profile', portalController.updateProfile);
 
 // Active Tenancy Portal Features
 router.get('/dashboard', portalController.getDashboard);
+router.get('/lease-details', portalController.getLeaseDetails);
+router.get('/meter-readings', portalController.getMeterReadings);
 router.get('/invoices', portalController.getInvoices);
 router.get('/payments', portalController.getPayments);
 router.post('/pay-mock', portalController.payMock);

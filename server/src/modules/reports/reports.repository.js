@@ -41,7 +41,7 @@ async function getDashboardKPIs(ownerId) {
 
   const monthBilled = Number(finRes.rows[0]?.current_month_billed || 0);
   const monthCollected = Number(finRes.rows[0]?.current_month_collected || 0);
-  const collectionRate = monthBilled > 0 ? Math.round((monthCollected / monthBilled) * 100) : 100;
+  const collectionRate = monthBilled > 0 ? Math.round((monthCollected / monthBilled) * 100) : 0;
 
   // 5. Total Outstanding Overdue Dues across ALL unpaid invoices
   const dueRes = await query(

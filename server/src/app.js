@@ -111,12 +111,14 @@ app.use('/api/v1/expenses', expensesRoutes);
 app.use('/api/v1/expense-categories', expenseCategoriesRoutes);
 
 // Operations Hub (AP-19)
+const operationsRoutes = require('./modules/operations/operations.routes');
 const mechanicsRoutes = require('./modules/operations/mechanics.routes');
 const maintenanceRoutes = require('./modules/operations/maintenance.routes');
 const complaintsRoutes = require('./modules/operations/complaints.routes');
 const noticesRoutes = require('./modules/operations/notices.routes');
 const activityLogsRoutes = require('./modules/operations/activityLogs.routes');
 
+app.use('/api/v1/operations', operationsRoutes);
 app.use('/api/v1/mechanics', mechanicsRoutes);
 app.use('/api/v1/maintenance', maintenanceRoutes);
 app.use('/api/v1/complaints', complaintsRoutes);

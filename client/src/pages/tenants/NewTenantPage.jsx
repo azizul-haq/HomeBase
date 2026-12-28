@@ -1,20 +1,18 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import api from '@/api/axios';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
-  UserPlus,
   ArrowLeft,
   Users,
   ShieldCheck,
+  Phone,
   Plus,
   Trash2,
   Loader2,
   AlertCircle,
-  FileText,
 } from 'lucide-react';
 
 export default function NewTenantPage() {
@@ -28,6 +26,9 @@ export default function NewTenantPage() {
     occupation: '',
     permanent_address: '',
     nid_number: '',
+    emergency_contact_name: '',
+    emergency_contact_phone: '',
+    emergency_contact_relation: 'Family',
   });
 
   const [familyMembers, setFamilyMembers] = useState([]);
@@ -58,13 +59,11 @@ export default function NewTenantPage() {
     e.preventDefault();
     setError('');
 
-    // NID length validation
     if (formData.nid_number && ![10, 13, 17].includes(formData.nid_number.length)) {
       setError('National ID (NID) must be exactly 10, 13, or 17 numeric digits.');
       return;
     }
 
-    // BD phone format validation
     if (!/^01[3-9]\d{8}$/.test(formData.phone)) {
       setError('Phone number must be a valid 11-digit Bangladesh mobile number (e.g. 01712345678).');
       return;
@@ -72,7 +71,6 @@ export default function NewTenantPage() {
 
     setSaving(true);
     try {
-      // 1. Create tenant profile and family members in DB
       const res = await api.post('/tenants', {
         ...formData,
         family_members: familyMembers.filter((m) => m.name.trim() !== ''),
@@ -80,7 +78,6 @@ export default function NewTenantPage() {
 
       const tenantId = res.data.id;
 
-      // 2. Upload NID document to Supabase Storage if attached
       if (nidFile) {
         const nidData = new FormData();
         nidData.append('file', nidFile);
@@ -89,7 +86,6 @@ export default function NewTenantPage() {
         });
       }
 
-      // 3. Upload Tenant Photo if attached
       if (photoFile) {
         const photoData = new FormData();
         photoData.append('file', photoFile);
@@ -100,52 +96,62 @@ export default function NewTenantPage() {
 
       navigate(`/tenants/${tenantId}`);
     } catch (err) {
-      setError(err.message || 'Failed to onboard tenant');
+      setError(err.message || 'Failed to register tenant');
     } finally {
       setSaving(false);
     }
   };
 
   return (
-    <div className="max-w-4xl mx-auto space-y-6">
-      {/* Back button */}
+    <div className="max-w-4xl mx-auto space-y-4 pb-8">
+      {/* Header */}
       <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon">
+        <Button
+          asChild
+          variant="outline"
+          size="icon"
+          className="h-8 w-8 border-[#E5EAEB] bg-white hover:bg-[#F8FAFB]"
+        >
           <Link to="/tenants">
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-4 w-4 text-[#334155]" />
           </Link>
         </Button>
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Onboard New Tenant</h2>
-          <p className="text-muted-foreground text-sm">
-            Record tenant identification, permanent contact, and emergency family members.
+          <h2 className="text-[18px] font-bold text-[#0F172A]">Register New Tenant</h2>
+          <p className="text-[12px] text-[#64748B]">
+            Record identity details, emergency contact, and household members.
           </p>
         </div>
       </div>
 
       {error && (
-        <div className="p-4 rounded-md bg-destructive/15 text-destructive border border-destructive/20 text-sm flex items-center gap-2">
+        <div className="p-3.5 rounded-[10px] bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] text-[12.5px] flex items-center gap-2">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
       )}
 
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* Card 1: Personal & Contact Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Users className="h-5 w-5 text-primary" /> Personal Information
-            </CardTitle>
-            <CardDescription>Primary profile and permanent communication coordinates.</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {/* Card 1: Personal Information */}
+        <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+            <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
+              <Users className="h-4 w-4 text-[#147A6E]" /> Personal Information
+            </h3>
+            <p className="text-[11px] text-[#64748B] mt-0.5">
+              Primary profile and permanent contact details.
+            </p>
+          </div>
+          <div className="p-5 space-y-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5">
-                <Label htmlFor="full_name">Full Legal Name *</Label>
+                <Label htmlFor="full_name" className="text-[12px] font-semibold text-[#0F172A]">
+                  Full Legal Name *
+                </Label>
                 <Input
                   id="full_name"
                   placeholder="e.g. Tariqul Islam"
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
                   value={formData.full_name}
                   onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                   required
@@ -153,10 +159,13 @@ export default function NewTenantPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="phone">Mobile Phone Number (11-digit BD) *</Label>
+                <Label htmlFor="phone" className="text-[12px] font-semibold text-[#0F172A]">
+                  Mobile Phone (11-digit BD) *
+                </Label>
                 <Input
                   id="phone"
                   placeholder="017XXXXXXXX"
+                  className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   required
@@ -164,41 +173,53 @@ export default function NewTenantPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="email">Email Address (Optional)</Label>
+                <Label htmlFor="email" className="text-[12px] font-semibold text-[#0F172A]">
+                  Email Address (Optional)
+                </Label>
                 <Input
                   id="email"
                   type="email"
                   placeholder="tenant@example.com"
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="occupation">Occupation / Workplace</Label>
+                <Label htmlFor="occupation" className="text-[12px] font-semibold text-[#0F172A]">
+                  Occupation / Workplace
+                </Label>
                 <Input
                   id="occupation"
                   placeholder="e.g. Banker, Engineer, Business"
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
                   value={formData.occupation}
                   onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="father_name">Father's Name</Label>
+                <Label htmlFor="father_name" className="text-[12px] font-semibold text-[#0F172A]">
+                  Father&apos;s Name
+                </Label>
                 <Input
                   id="father_name"
                   placeholder="Father's full name"
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
                   value={formData.father_name}
                   onChange={(e) => setFormData({ ...formData, father_name: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="photo">Profile Photo (Optional)</Label>
+                <Label htmlFor="photo" className="text-[12px] font-semibold text-[#0F172A]">
+                  Profile Photo (Optional)
+                </Label>
                 <Input
                   id="photo"
                   type="file"
+                  className="border-[#D4DCDF]"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => setPhotoFile(e.target.files[0] || null)}
                 />
@@ -206,134 +227,205 @@ export default function NewTenantPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="permanent_address">Permanent Home Address</Label>
+              <Label htmlFor="permanent_address" className="text-[12px] font-semibold text-[#0F172A]">
+                Permanent Home Address
+              </Label>
               <Input
                 id="permanent_address"
                 placeholder="Village / Town, Upazila, District"
+                className="border-[#D4DCDF] focus:border-[#147A6E]"
                 value={formData.permanent_address}
                 onChange={(e) => setFormData({ ...formData, permanent_address: e.target.value })}
               />
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
-        {/* Card 2: Identity & National ID (BR-T1) */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" /> National ID (NID) & Documents
-            </CardTitle>
-            <CardDescription>
-              Government-issued NID number (10, 13, or 17 numeric digits) and document scan.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="space-y-1.5">
-                <Label htmlFor="nid_number">National ID (NID) Number</Label>
-                <Input
-                  id="nid_number"
-                  placeholder="10, 13, or 17 digits"
-                  value={formData.nid_number}
-                  onChange={(e) => setFormData({ ...formData, nid_number: e.target.value })}
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  Smart NID: 10 digits &bull; Old NID: 13 or 17 digits
-                </p>
-              </div>
-
-              <div className="space-y-1.5">
-                <Label htmlFor="nid_file">Upload NID Copy (JPG, PNG or PDF, &le; 2MB)</Label>
-                <Input
-                  id="nid_file"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp,application/pdf"
-                  onChange={(e) => setNidFile(e.target.files[0] || null)}
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  Saved securely in Supabase Cloud Storage
-                </p>
-              </div>
+        {/* Card 2: Emergency Contact */}
+        <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+            <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
+              <Phone className="h-4 w-4 text-[#147A6E]" /> Emergency Contact
+            </h3>
+            <p className="text-[11px] text-[#64748B] mt-0.5">
+              Primary contact person to reach in case of urgent situations.
+            </p>
+          </div>
+          <div className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="ec_name" className="text-[12px] font-semibold text-[#0F172A]">
+                Contact Name
+              </Label>
+              <Input
+                id="ec_name"
+                placeholder="e.g. Nadia Sultana"
+                className="border-[#D4DCDF] focus:border-[#147A6E]"
+                value={formData.emergency_contact_name}
+                onChange={(e) =>
+                  setFormData({ ...formData, emergency_contact_name: e.target.value })
+                }
+              />
             </div>
-          </CardContent>
-        </Card>
+            <div className="space-y-1.5">
+              <Label htmlFor="ec_phone" className="text-[12px] font-semibold text-[#0F172A]">
+                Contact Phone
+              </Label>
+              <Input
+                id="ec_phone"
+                placeholder="017XXXXXXXX"
+                className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
+                value={formData.emergency_contact_phone}
+                onChange={(e) =>
+                  setFormData({ ...formData, emergency_contact_phone: e.target.value })
+                }
+              />
+            </div>
+            <div className="space-y-1.5">
+              <Label htmlFor="ec_rel" className="text-[12px] font-semibold text-[#0F172A]">
+                Relationship
+              </Label>
+              <Input
+                id="ec_rel"
+                placeholder="Spouse / Parent / Sibling"
+                className="border-[#D4DCDF] focus:border-[#147A6E]"
+                value={formData.emergency_contact_relation}
+                onChange={(e) =>
+                  setFormData({ ...formData, emergency_contact_relation: e.target.value })
+                }
+              />
+            </div>
+          </div>
+        </div>
 
-        {/* Card 3: Family Members & Dependents */}
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between">
+        {/* Card 3: Identity & National ID */}
+        <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+            <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#147A6E]" /> National ID (NID) &amp; Documents
+            </h3>
+            <p className="text-[11px] text-[#64748B] mt-0.5">
+              Government-issued NID number (10, 13, or 17 digits) and document scan.
+            </p>
+          </div>
+          <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="space-y-1.5">
+              <Label htmlFor="nid_number" className="text-[12px] font-semibold text-[#0F172A]">
+                National ID (NID) Number
+              </Label>
+              <Input
+                id="nid_number"
+                placeholder="10, 13, or 17 digits"
+                className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
+                value={formData.nid_number}
+                onChange={(e) => setFormData({ ...formData, nid_number: e.target.value })}
+              />
+              <p className="text-[11px] text-[#64748B]">
+                Smart NID: 10 digits · Old NID: 13 or 17 digits
+              </p>
+            </div>
+
+            <div className="space-y-1.5">
+              <Label htmlFor="nid_file" className="text-[12px] font-semibold text-[#0F172A]">
+                Upload NID Copy (JPG, PNG, or PDF, ≤ 2MB)
+              </Label>
+              <Input
+                id="nid_file"
+                type="file"
+                className="border-[#D4DCDF]"
+                accept="image/jpeg,image/png,image/webp,application/pdf"
+                onChange={(e) => setNidFile(e.target.files[0] || null)}
+              />
+              <p className="text-[11px] text-[#64748B]">
+                Stored securely on file for verification review
+              </p>
+            </div>
+          </div>
+        </div>
+
+        {/* Card 4: Family Members */}
+        <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between gap-2">
             <div>
-              <CardTitle className="text-base">Family Members & Dependents</CardTitle>
-              <CardDescription>Emergency contacts residing with the tenant.</CardDescription>
+              <h3 className="text-[14px] font-bold text-[#0F172A]">Family Members &amp; Dependents</h3>
+              <p className="text-[11px] text-[#64748B] mt-0.5">
+                Other household members residing in the apartment.
+              </p>
             </div>
             <Button
               type="button"
               variant="outline"
               size="sm"
               onClick={addFamilyMemberRow}
-              className="gap-1.5"
+              className="gap-1.5 border-[#D4DCDF] text-[#0F766E] hover:bg-[#E6F4F2]"
             >
-              <Plus className="h-4 w-4" /> Add Member
+              <Plus className="h-3.5 w-3.5" /> Add Member
             </Button>
-          </CardHeader>
-          <CardContent className="space-y-3">
+          </div>
+          <div className="p-5 space-y-3">
             {familyMembers.length === 0 ? (
-              <p className="text-xs text-muted-foreground italic py-2">
-                No family members recorded yet. Click "Add Member" if other relatives will live in the apartment.
+              <p className="text-xs text-[#64748B] italic py-2 text-center">
+                No family members added yet. Click &quot;Add Member&quot; if dependents will live in the unit.
               </p>
             ) : (
               familyMembers.map((member, index) => (
-                <div key={index} className="flex items-center gap-3 p-3 border rounded-lg bg-muted/20">
+                <div
+                  key={index}
+                  className="flex items-center gap-3 p-3 border border-[#E5EAEB] rounded-lg bg-[#F8FAFB]"
+                >
                   <div className="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <Input
                       placeholder="Name"
                       value={member.name}
                       onChange={(e) => updateFamilyMember(index, 'name', e.target.value)}
-                      className="h-8 text-xs"
+                      className="h-8 text-xs border-[#D4DCDF] bg-white"
                       required
                     />
                     <Input
                       placeholder="Relation (e.g. Spouse)"
                       value={member.relation}
                       onChange={(e) => updateFamilyMember(index, 'relation', e.target.value)}
-                      className="h-8 text-xs"
+                      className="h-8 text-xs border-[#D4DCDF] bg-white"
                     />
                     <Input
                       placeholder="Age"
                       type="number"
                       value={member.age}
                       onChange={(e) => updateFamilyMember(index, 'age', e.target.value)}
-                      className="h-8 text-xs"
+                      className="h-8 text-xs border-[#D4DCDF] bg-white"
                     />
                     <Input
                       placeholder="Phone (optional)"
                       value={member.phone}
                       onChange={(e) => updateFamilyMember(index, 'phone', e.target.value)}
-                      className="h-8 text-xs"
+                      className="h-8 text-xs border-[#D4DCDF] bg-white"
                     />
                   </div>
-                  <Button
+                  <button
                     type="button"
-                    variant="ghost"
-                    size="icon"
                     onClick={() => removeFamilyMemberRow(index)}
-                    className="text-destructive h-8 w-8 shrink-0"
+                    className="h-8 w-8 rounded-md border border-[#FECACA] bg-white hover:bg-[#FEF2F2] flex items-center justify-center text-[#D63333] shrink-0"
+                    title="Remove row"
                   >
-                    <Trash2 className="h-4 w-4" />
-                  </Button>
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
                 </div>
               ))
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Submit Actions */}
-        <div className="flex justify-end gap-3 pt-2">
-          <Button asChild variant="outline" disabled={saving}>
+        <div className="flex justify-end gap-2.5 pt-1">
+          <Button asChild variant="outline" disabled={saving} className="border-[#E5EAEB] bg-white">
             <Link to="/tenants">Cancel</Link>
           </Button>
-          <Button type="submit" disabled={saving} className="gap-2">
+          <Button
+            type="submit"
+            disabled={saving}
+            className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+          >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save & Onboard Tenant
+            Save &amp; Register Tenant
           </Button>
         </div>
       </form>

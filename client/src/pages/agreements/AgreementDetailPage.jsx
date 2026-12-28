@@ -36,7 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   FileText,
@@ -159,7 +159,7 @@ export default function AgreementDetailPage() {
       const res = await api.post(`/agreements/${id}/renew`, renewForm);
       toast.success('Lease agreement renewed successfully!');
       setRenewModalOpen(false);
-      const newAgId = res.data?.data?.new_agreement?.id || res.data?.new_agreement?.id || res.data?.id;
+      const newAgId = res.data?.new_agreement?.id || res.data?.id;
       if (newAgId) {
         navigate(`/agreements/${newAgId}`);
       } else {
@@ -221,7 +221,7 @@ export default function AgreementDetailPage() {
       const res = await api.post(`/agreements/${id}/move-out`, payload);
       toast.success('Move-out settlement processed successfully');
       setMoveOutModalOpen(false);
-      setSettlementSummary(res.data?.data);
+      setSettlementSummary(res.data);
       setSettlementResultOpen(true);
       fetchAgreement();
       fetchDeposits();
@@ -400,9 +400,12 @@ export default function AgreementDetailPage() {
             </Link>
           </Button>
           <div>
-            <div className="flex items-center gap-2">
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+                {formatEntityId('agreement', agreement.id)}
+              </span>
               <h2 className="text-2xl font-bold tracking-tight">
-                Lease: Unit {agreement.unit_no} &bull; {agreement.tenant_name}
+                Lease: {agreement.unit_id ? `${formatEntityId('unit', agreement.unit_id)} · ` : ''}Unit {agreement.unit_no} &bull; {agreement.tenant_id ? `${formatEntityId('tenant', agreement.tenant_id)} · ` : ''}{agreement.tenant_name}
               </h2>
               <Badge
                 variant={

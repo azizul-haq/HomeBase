@@ -2,14 +2,17 @@ import React from 'react';
 import { Outlet, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import {
   Home,
+  FileText,
   Receipt,
   Wrench,
+  User,
   LogOut,
   ShieldCheck,
   ArrowLeft,
   LayoutDashboard,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { Button } from '@/components/ui/button';
 import { NotificationsDropdown } from '@/components/common/NotificationsDropdown';
 import {
@@ -39,10 +42,11 @@ export default function TenantLayout() {
 
   const navLinks = isVerified
     ? [
-        { label: 'My Home', path: '/portal/dashboard', icon: Home },
-        { label: 'Invoices & Payments', path: '/portal/invoices', icon: Receipt },
+        { label: 'Dashboard', path: '/portal/dashboard', icon: Home },
+        { label: 'My Lease', path: '/portal/lease', icon: FileText },
+        { label: 'Bills & Receipts', path: '/portal/invoices', icon: Receipt },
         { label: 'Service Desk', path: '/portal/service-desk', icon: Wrench },
-        { label: 'Verification Profile', path: '/portal/onboarding', icon: ShieldCheck },
+        { label: 'Profile', path: '/portal/profile', icon: User },
       ]
     : [
         { label: 'Onboarding & Verification', path: '/portal/onboarding', icon: ShieldCheck },
@@ -57,12 +61,12 @@ export default function TenantLayout() {
             to={isVerified ? '/portal/dashboard' : '/portal/onboarding'}
             className="flex items-center gap-2.5"
           >
-            <div className="h-8 w-8 rounded-lg bg-[#DF7B22] flex items-center justify-center shrink-0">
-              <Home className="h-4 w-4 text-white" strokeWidth={2.3} />
-            </div>
+            <HomeBaseIcon className="h-8 w-8 shrink-0" />
             <div>
               <div className="text-[14px] font-bold text-white leading-tight">HomeBase</div>
-              <div className="text-[10px] text-[#84A7A7] leading-tight">Resident Portal</div>
+              <div className="text-[10px] text-[#84A7A7] leading-tight truncate max-w-[160px]">
+                {user?.workspace_name || 'Resident Portal'}
+              </div>
             </div>
           </Link>
 
@@ -113,7 +117,7 @@ export default function TenantLayout() {
                 type="button"
                 className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[#1A3E3E] transition-colors"
               >
-                <div className="h-8 w-8 rounded-full bg-[#DF7B22] text-white font-bold flex items-center justify-center text-xs">
+                <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white font-bold flex items-center justify-center text-xs">
                   {user?.name?.charAt(0)?.toUpperCase() || 'T'}
                 </div>
                 <div className="text-left hidden sm:block">
@@ -132,6 +136,13 @@ export default function TenantLayout() {
                 <p className="text-[11px] text-[#64748B] truncate">{user?.email}</p>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
+              {isVerified && (
+                <DropdownMenuItem asChild>
+                  <Link to="/portal/profile" className="gap-2 cursor-pointer text-xs">
+                    <User className="h-3.5 w-3.5 text-[#147A6E]" /> My Profile
+                  </Link>
+                </DropdownMenuItem>
+              )}
               {user?.role === 'OWNER' && (
                 <>
                   <DropdownMenuItem asChild>

@@ -6,6 +6,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import {
   Dialog,
   DialogContent,
@@ -31,7 +32,7 @@ import {
   AccordionContent,
 } from '@/components/ui/accordion';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -43,7 +44,9 @@ import {
   AlertCircle,
   Loader2,
   MapPin,
+  Pencil,
   Trash2,
+  Wrench,
 } from 'lucide-react';
 
 export default function BuildingDetailPage() {
@@ -67,6 +70,58 @@ export default function BuildingDetailPage() {
   const [floorLabel, setFloorLabel] = useState('');
   const [savingFloor, setSavingFloor] = useState(false);
   const [floorError, setFloorError] = useState('');
+
+  const [editModalOpen, setEditModalOpen] = useState(false);
+  const [savingBuilding, setSavingBuilding] = useState(false);
+  const [editError, setEditError] = useState('');
+  const [editForm, setEditForm] = useState({
+    name: '',
+    address: '',
+    division: '',
+    district: '',
+    upazila: '',
+    total_floors: 1,
+    is_active: true,
+  });
+
+  const handleOpenEditBuilding = () => {
+    if (!building) return;
+    setEditError('');
+    setEditForm({
+      name: building.name || '',
+      address: building.address || '',
+      division: building.division || '',
+      district: building.district || '',
+      upazila: building.upazila || '',
+      total_floors: Number(building.total_floors) || 1,
+      is_active: building.is_active !== false,
+    });
+    setEditModalOpen(true);
+  };
+
+  const handleUpdateBuilding = async (e) => {
+    e.preventDefault();
+    setEditError('');
+    setSavingBuilding(true);
+    try {
+      await api.put(`/buildings/${id}`, {
+        name: editForm.name.trim(),
+        address: editForm.address.trim(),
+        division: editForm.division.trim(),
+        district: editForm.district.trim(),
+        upazila: editForm.upazila.trim(),
+        total_floors: Number(editForm.total_floors) || 1,
+        is_active: Boolean(editForm.is_active),
+      });
+      toast.success('Building details updated');
+      setEditModalOpen(false);
+      fetchData();
+    } catch (err) {
+      setEditError(err.response?.data?.message || err.message || 'Failed to update building');
+    } finally {
+      setSavingBuilding(false);
+    }
+  };
 
   const fetchData = async () => {
     try {
@@ -170,6 +225,7 @@ export default function BuildingDetailPage() {
 
   const occupiedCount = units.filter((u) => u.status === 'OCCUPIED').length;
   const vacantCount = units.filter((u) => u.status === 'VACANT').length;
+  const maintenanceCount = units.filter((u) => u.status === 'MAINTENANCE').length;
 
   return (
     <div className="space-y-4">
@@ -188,6 +244,9 @@ export default function BuildingDetailPage() {
           </Button>
           <div>
             <div className="flex items-center gap-2">
+              <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+                {formatEntityId('building', building.id)}
+              </span>
               <h2 className="text-[16px] font-bold text-[#0F172A]">{building.name}</h2>
               <StatusBadge
                 status={building.is_active ? 'ACTIVE' : 'INACTIVE'}
@@ -202,14 +261,24 @@ export default function BuildingDetailPage() {
 
         <div className="flex items-center gap-2">
           {canDeleteBuilding && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setDeleteAlertOpen(true)}
-              className="gap-1.5 text-[#D63333] border-[#FECACA] bg-white hover:bg-[#FEF2F2] hover:text-[#D63333]"
-            >
-              <Trash2 className="h-3.5 w-3.5" /> Delete Building
-            </Button>
+            <>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleOpenEditBuilding}
+                className="gap-1.5 border-[#D4DCDF] bg-white hover:bg-[#F8FAFB] text-[#0F172A]"
+              >
+                <Pencil className="h-3.5 w-3.5" /> Edit Building
+              </Button>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => setDeleteAlertOpen(true)}
+                className="gap-1.5 text-[#D63333] border-[#FECACA] bg-white hover:bg-[#FEF2F2] hover:text-[#D63333]"
+              >
+                <Trash2 className="h-3.5 w-3.5" /> Delete Building
+              </Button>
+            </>
           )}
         </div>
       </div>
@@ -217,16 +286,9 @@ export default function BuildingDetailPage() {
       {/* Building Overview KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <KpiCard
-          label="CONFIGURED FLOORS"
-          value={floors.length}
-          subtitle={`Planned total: ${building.total_floors} floors`}
-          icon={Layers}
-          accent="teal"
-        />
-        <KpiCard
           label="TOTAL UNITS"
           value={units.length}
-          subtitle="Across all floors"
+          subtitle={`${floors.length} of ${building.total_floors} floors configured`}
           icon={Home}
           accent="blue"
         />
@@ -243,6 +305,13 @@ export default function BuildingDetailPage() {
           subtitle="Ready for tenant move-in"
           icon={AlertCircle}
           accent="amber"
+        />
+        <KpiCard
+          label="MAINTENANCE"
+          value={maintenanceCount}
+          subtitle="Temporarily off-market for repair"
+          icon={Wrench}
+          accent="purple"
         />
       </div>
 
@@ -290,6 +359,9 @@ export default function BuildingDetailPage() {
                         </div>
                         <div className="text-left">
                           <p className="font-semibold text-[13px] text-[#0F172A]">
+                            <span className="font-mono text-[11px] font-semibold text-[#0F766E] mr-1.5">
+                              {formatEntityId('floor', floor.id)}
+                            </span>
                             {floor.label || `Floor ${floor.floor_no}`}
                           </p>
                           <p className="text-[11px] text-[#64748B] tabular-nums">
@@ -330,9 +402,14 @@ export default function BuildingDetailPage() {
                               className="p-3.5 border border-[#E5EAEB] rounded-[10px] bg-white hover:bg-[#F8FAFB] transition-colors space-y-2"
                             >
                               <div className="flex justify-between items-start gap-2">
-                                <span className="font-bold text-[13px] text-[#0F172A]">
-                                  {unit.unit_no}
-                                </span>
+                                <div>
+                                  <span className="block font-mono text-[10px] font-medium text-[#64748B]">
+                                    {formatEntityId('unit', unit.id)}
+                                  </span>
+                                  <span className="font-bold text-[13px] text-[#0F172A]">
+                                    {unit.unit_no}
+                                  </span>
+                                </div>
                                 <StatusBadge status={unit.status} />
                               </div>
 
@@ -434,6 +511,142 @@ export default function BuildingDetailPage() {
               >
                 {savingFloor && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Floor
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Edit Building Modal */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="max-w-lg p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Edit building details
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Update property name, address, floor count, or active status.
+            </DialogDescription>
+          </DialogHeader>
+
+          <form onSubmit={handleUpdateBuilding} className="px-6 py-4 space-y-4">
+            {editError && (
+              <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
+                {editError}
+              </div>
+            )}
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="edit_b_name" className="text-[12px] font-semibold text-[#0F172A]">
+                  Building Name *
+                </Label>
+                <Input
+                  id="edit_b_name"
+                  required
+                  minLength={2}
+                  maxLength={120}
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  value={editForm.name}
+                  onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <Label htmlFor="edit_b_addr" className="text-[12px] font-semibold text-[#0F172A]">
+                  Street Address
+                </Label>
+                <Input
+                  id="edit_b_addr"
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  value={editForm.address}
+                  onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit_b_div" className="text-[12px] font-semibold text-[#0F172A]">
+                  Division
+                </Label>
+                <Input
+                  id="edit_b_div"
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  value={editForm.division}
+                  onChange={(e) => setEditForm({ ...editForm, division: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit_b_dist" className="text-[12px] font-semibold text-[#0F172A]">
+                  District
+                </Label>
+                <Input
+                  id="edit_b_dist"
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  value={editForm.district}
+                  onChange={(e) => setEditForm({ ...editForm, district: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit_b_upz" className="text-[12px] font-semibold text-[#0F172A]">
+                  Upazila / Area
+                </Label>
+                <Input
+                  id="edit_b_upz"
+                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  value={editForm.upazila}
+                  onChange={(e) => setEditForm({ ...editForm, upazila: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="edit_b_floors" className="text-[12px] font-semibold text-[#0F172A]">
+                  Planned Total Floors *
+                </Label>
+                <Input
+                  id="edit_b_floors"
+                  type="number"
+                  min={1}
+                  max={200}
+                  required
+                  className="border-[#D4DCDF] focus:border-[#147A6E] tabular-nums"
+                  value={editForm.total_floors}
+                  onChange={(e) => setEditForm({ ...editForm, total_floors: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg">
+              <div>
+                <p className="text-[12px] font-semibold text-[#0F172A]">Active Property</p>
+                <p className="text-[11px] text-[#64748B]">
+                  Show this building in active operations and billing selectors
+                </p>
+              </div>
+              <Switch
+                checked={editForm.is_active}
+                onCheckedChange={(checked) => setEditForm({ ...editForm, is_active: checked })}
+              />
+            </div>
+
+            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setEditModalOpen(false)}
+                disabled={savingBuilding}
+                className="border-[#E5EAEB] text-[#334155]"
+              >
+                Cancel
+              </Button>
+              <Button
+                type="submit"
+                disabled={savingBuilding}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+              >
+                {savingBuilding && <Loader2 className="h-4 w-4 animate-spin" />}
+                Save Changes
               </Button>
             </DialogFooter>
           </form>

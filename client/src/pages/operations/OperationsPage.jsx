@@ -44,7 +44,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Switch } from '@/components/ui/switch';
-import { formatDate, formatMoney, formatHumanLabel } from '@/lib/utils';
+import { formatDate, formatMoney, formatHumanLabel, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Wrench,
@@ -170,17 +170,17 @@ export default function OperationsPage() {
   const fetchCommonData = async () => {
     const [bRes, tRes, mRes] = await Promise.allSettled([
       api.get('/buildings?limit=100'),
-      api.get('/tenants?limit=100'),
+      api.get('/operations/complaint-targets'),
       api.get('/mechanics'),
     ]);
     if (bRes.status === 'fulfilled') {
-      setBuildings(bRes.value?.data?.data || bRes.value?.data || []);
+      setBuildings(bRes.value?.data || []);
     }
     if (tRes.status === 'fulfilled') {
-      setTenants(tRes.value?.data?.data || tRes.value?.data || []);
+      setTenants(tRes.value?.data || []);
     }
     if (mRes.status === 'fulfilled') {
-      setMechanics(mRes.value?.data?.data || mRes.value?.data || []);
+      setMechanics(mRes.value?.data || []);
     }
   };
 
@@ -534,7 +534,7 @@ export default function OperationsPage() {
                     <option value="ALL">All buildings</option>
                     {buildings.map((b) => (
                       <option key={b.id} value={String(b.id)}>
-                        {b.name}
+                        {formatEntityId('building', b.id)} · {b.name}
                       </option>
                     ))}
                   </select>
@@ -1016,12 +1016,17 @@ export default function OperationsPage() {
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <div className="space-y-1">
-                      {n.is_pinned && (
-                        <StatusBadge status="ACTIVE" label="Pinned" />
-                      )}
-                      <h4 className="font-bold text-[13.5px] text-[#0F172A] leading-snug">{n.title}</h4>
-                    </div>
+                      <div className="space-y-1">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="font-mono text-[10.5px] font-semibold text-[#0F766E]">
+                            {formatEntityId('notice', n.id)}
+                          </span>
+                          {n.is_pinned && (
+                            <StatusBadge status="ACTIVE" label="Pinned" />
+                          )}
+                        </div>
+                        <h4 className="font-bold text-[13.5px] text-[#0F172A] leading-snug">{n.title}</h4>
+                      </div>
                     <button
                       type="button"
                       className="h-7 w-7 rounded-md border border-[#E5EAEB] hover:bg-[#FEF2F2] hover:border-[#FECACA] flex items-center justify-center text-[#64748B] hover:text-[#D63333] shrink-0 transition-colors"
@@ -1055,6 +1060,7 @@ export default function OperationsPage() {
             const filteredMechs = mechanics.filter(
               (m) =>
                 !q ||
+                formatEntityId('mechanic', m.id).toLowerCase().includes(q) ||
                 String(m.name || '').toLowerCase().includes(q) ||
                 String(m.skill || '').toLowerCase().includes(q) ||
                 String(m.phone || '').toLowerCase().includes(q)
@@ -1088,6 +1094,7 @@ export default function OperationsPage() {
                 onSearchChange={setMechSearch}
                 searchPlaceholder="Search name, trade or phone..."
                 columns={[
+                  { key: 'id', label: 'MEC ID' },
                   { key: 'name', label: 'TECHNICIAN' },
                   { key: 'skill', label: 'TRADE / SPECIALTY' },
                   { key: 'phone', label: 'PHONE' },
@@ -1115,6 +1122,9 @@ export default function OperationsPage() {
               >
                 {filteredMechs.map((m) => (
                   <tr key={m.id} className="hover:bg-[#F8FAFB] transition-colors">
+                    <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                      {formatEntityId('mechanic', m.id)}
+                    </td>
                     <td className="px-5 py-3.5 font-semibold text-[#0F172A]">{m.name}</td>
                     <td className="px-5 py-3.5">
                       <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#E5EAEB] bg-[#F8FAFB] text-[11px] font-medium text-[#334155]">
@@ -1267,7 +1277,7 @@ export default function OperationsPage() {
               Assign Technician
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#64748B]">
-              Ticket #{selectedTicket?.id} · {selectedTicket?.title}
+              {selectedTicket ? formatEntityId('maintenance', selectedTicket.id) : '—'} · {selectedTicket?.title}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleAssignMechanic}>
@@ -1281,7 +1291,7 @@ export default function OperationsPage() {
                   <SelectContent>
                     {mechanics.map((m) => (
                       <SelectItem key={m.id} value={String(m.id)}>
-                        {m.name} ({m.skill})
+                        {formatEntityId('mechanic', m.id)} · {m.name} ({m.skill})
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1313,7 +1323,7 @@ export default function OperationsPage() {
               Update Repair Status
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#64748B]">
-              Ticket #{selectedTicket?.id} · {selectedTicket?.title}
+              {selectedTicket ? formatEntityId('maintenance', selectedTicket.id) : '—'} · {selectedTicket?.title}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleUpdateStatus}>
@@ -1405,8 +1415,11 @@ export default function OperationsPage() {
                   </SelectTrigger>
                   <SelectContent>
                     {tenants.map((t) => (
-                      <SelectItem key={t.id} value={String(t.id)}>
-                        {t.full_name} ({t.phone})
+                      <SelectItem key={t.tenant_id} value={String(t.tenant_id)}>
+                        {formatEntityId('tenant', t.tenant_id)} · {t.full_name}
+                        {t.unit_no
+                          ? ` — Unit ${t.unit_no}${t.building_name ? ` (${t.building_name})` : ''}`
+                          : ''}
                       </SelectItem>
                     ))}
                   </SelectContent>
@@ -1465,7 +1478,7 @@ export default function OperationsPage() {
               Respond to Complaint
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#64748B]">
-              {selectedComplaint?.subject}
+              {selectedComplaint ? `${formatEntityId('complaint', selectedComplaint.id)} · ` : ''}{selectedComplaint?.subject}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleRespondComplaint}>

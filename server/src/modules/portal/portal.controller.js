@@ -27,6 +27,24 @@ async function getPayments(req, res, next) {
   }
 }
 
+async function getLeaseDetails(req, res, next) {
+  try {
+    const data = await portalService.getLeaseDetails(req.user.id);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function getMeterReadings(req, res, next) {
+  try {
+    const data = await portalService.getMeterReadings(req.user.id);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function payMock(req, res, next) {
   try {
     const result = await portalService.payMock(req.user.id, req.body);
@@ -124,6 +142,19 @@ async function submitOnboarding(req, res, next) {
   }
 }
 
+async function updateProfile(req, res, next) {
+  try {
+    const data = await portalService.updateProfile(req.user.id, req.body);
+    res.status(200).json({
+      success: true,
+      message: 'Profile contact details updated successfully',
+      data,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function uploadDocument(req, res, next) {
   try {
     if (!req.file) {
@@ -148,6 +179,8 @@ module.exports = {
   getDashboard,
   getInvoices,
   getPayments,
+  getLeaseDetails,
+  getMeterReadings,
   payMock,
   submitMaintenance,
   submitComplaint,
@@ -157,6 +190,7 @@ module.exports = {
   getAvailableUnits,
   getOnboardingStatus,
   submitOnboarding,
+  updateProfile,
   uploadDocument,
 };
 

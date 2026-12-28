@@ -61,6 +61,11 @@ async function listInvoices(ownerId, queryParams = {}) {
     initialParams: [ownerId],
     queryParams,
     searchColumns: ['inv.invoice_no', 't.full_name', 'u.unit_no', 'b.name', 't.phone'],
+    idSearch: [
+      { column: 'inv.agreement_id', prefix: 'AGR' },
+      { column: 'inv.tenant_id', prefix: 'TEN' },
+      { column: 'inv.unit_id', prefix: 'UNT' },
+    ],
     filterMappings: {
       status: 'inv.status',
       building_id: 'inv.building_id',

@@ -1,5 +1,6 @@
 import React from 'react';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { RefreshCw, Home } from 'lucide-react';
+import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { Button } from '@/components/ui/button';
 
 export class ErrorBoundary extends React.Component {
@@ -34,9 +35,7 @@ export class ErrorBoundary extends React.Component {
           <div className="max-w-md w-full bg-white rounded-xl border border-[#E5EAEB] shadow-lg overflow-hidden">
             <div className="bg-[#122D2D] px-6 py-5 border-b-4 border-[#147A6E]">
               <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-lg bg-[#DF7B22] flex items-center justify-center shrink-0">
-                  <AlertTriangle className="h-5 w-5 text-white" />
-                </div>
+                <HomeBaseIcon className="h-9 w-9 shrink-0" />
                 <div>
                   <h1 className="text-[16px] font-bold text-white leading-tight">
                     Something went wrong

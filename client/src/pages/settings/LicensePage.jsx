@@ -45,27 +45,12 @@ import {
   SelectValue,
 } from '@/components/ui/select';
 import { Skeleton } from '@/components/ui/skeleton';
-
-const formatBDT = (amount) =>
-  `৳${Number(amount || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
-
-const statusBadgeClass = (status) => {
-  switch (status) {
-    case 'ACTIVE':
-    case 'APPROVED':
-      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
-    case 'GRACE':
-    case 'PENDING':
-      return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30';
-    case 'READ_ONLY':
-      return 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30';
-    case 'SUSPENDED':
-    case 'REJECTED':
-      return 'bg-destructive/15 text-destructive border-destructive/30';
-    default:
-      return '';
-  }
-};
+import {
+  formatEntityId,
+  formatMoney,
+  formatHumanLabel,
+  formatPaymentMethod,
+} from '@/lib/utils';
 
 export default function LicensePage() {
   const { user } = useAuth();
@@ -185,6 +170,11 @@ export default function LicensePage() {
         <div>
           <h1 className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
             Workspace License & Maintenance
+            {license.id && (
+              <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+                {formatEntityId('license', license.id)}
+              </span>
+            )}
           </h1>
           <p className="text-[11px] text-[#64748B]">
             View your maintenance subscription status, unit capacity, branding, and renewal history.
@@ -205,8 +195,8 @@ export default function LicensePage() {
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         <KpiCard
           label="LICENSE STATUS"
-          value={license.effective_status || 'ACTIVE'}
-          subtitle={`Cycle: ${license.billing_cycle || 'YEARLY'} (${formatBDT(license.maintenance_fee)})`}
+          value={formatHumanLabel(license.effective_status || 'ACTIVE')}
+          subtitle={`Cycle: ${formatHumanLabel(license.billing_cycle || 'YEARLY')} (${formatMoney(license.maintenance_fee)})`}
           icon={CheckCircle2}
           accent={license.effective_status === 'ACTIVE' ? 'emerald' : 'amber'}
         />
@@ -292,6 +282,7 @@ export default function LicensePage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Renewal ID</TableHead>
                   <TableHead>Date</TableHead>
                   <TableHead>Plan</TableHead>
                   <TableHead>Amount</TableHead>
@@ -303,30 +294,29 @@ export default function LicensePage() {
               <TableBody>
                 {payments.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
+                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
                       No maintenance renewal payments recorded yet.
                     </TableCell>
                   </TableRow>
                 ) : (
                   payments.map((p) => (
                     <TableRow key={p.id}>
+                      <TableCell className="font-mono text-xs font-medium text-[#475569] whitespace-nowrap">
+                        {formatEntityId('renewal', p.id)}
+                      </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {new Date(p.created_at).toLocaleDateString()}
                       </TableCell>
-                      <TableCell className="text-sm font-medium">{p.billing_cycle}</TableCell>
-                      <TableCell className="font-semibold">{formatBDT(p.amount)}</TableCell>
+                      <TableCell className="text-sm font-medium">{formatHumanLabel(p.billing_cycle)}</TableCell>
+                      <TableCell className="font-semibold tabular-nums">{formatMoney(p.amount)}</TableCell>
                       <TableCell>
                         <div className="flex items-center gap-1.5">
-                          <Badge variant="secondary" className="text-[10px]">
-                            {p.payment_method}
-                          </Badge>
+                          <StatusBadge status="ACTIVE" label={formatPaymentMethod(p.payment_method)} />
                           <span className="font-mono text-xs">{p.trx_id}</span>
                         </div>
                       </TableCell>
                       <TableCell>
-                        <Badge variant="outline" className={statusBadgeClass(p.status)}>
-                          {p.status}
-                        </Badge>
+                        <StatusBadge status={p.status} />
                       </TableCell>
                       <TableCell className="text-xs text-muted-foreground">
                         {p.admin_note || '—'}
@@ -342,14 +332,16 @@ export default function LicensePage() {
 
       {/* Renew Maintenance Modal */}
       <Dialog open={renewOpen} onOpenChange={setRenewOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Renew Maintenance License</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Renew Maintenance License
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Select a renewal plan, send payment via bKash/Nagad/Bank, and submit your Transaction ID.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleRenewSubmit} className="space-y-4">
+          <form onSubmit={handleRenewSubmit} className="px-6 py-4 space-y-4">
             {/* Plan Selection */}
             <div className="space-y-2">
               <Label>Select Plan</Label>
@@ -426,11 +418,11 @@ export default function LicensePage() {
               />
             </div>
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setRenewOpen(false)}>
+            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+              <Button type="button" variant="outline" onClick={() => setRenewOpen(false)} className="border-[#E5EAEB]">
                 Cancel
               </Button>
-              <Button type="submit" disabled={renewSubmitting}>
+              <Button type="submit" disabled={renewSubmitting} className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
                 {renewSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Submit {formatBDT(selectedAmount)} Renewal
               </Button>

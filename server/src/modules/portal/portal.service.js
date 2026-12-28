@@ -28,6 +28,24 @@ async function getPayments(userId) {
   }
 }
 
+async function getLeaseDetails(userId) {
+  try {
+    return await portalRepo.getTenantLeaseDetails(userId);
+  } catch (err) {
+    if (err.statusCode) throw new AppError(err.message, err.statusCode);
+    throw err;
+  }
+}
+
+async function getMeterReadings(userId) {
+  try {
+    return await portalRepo.getTenantMeterReadings(userId);
+  } catch (err) {
+    if (err.statusCode) throw new AppError(err.message, err.statusCode);
+    throw err;
+  }
+}
+
 async function payMock(userId, data) {
   try {
     return await portalRepo.processOnlineMockPayment(userId, data);
@@ -110,31 +128,65 @@ async function uploadDocument(userId, file, docType = 'nid') {
 }
 
 async function submitOnboarding(userId, data) {
+  // Check early so verified tenants get a clear 400 before validation/mutation
+  const existing = await portalRepo.getTenantOnboardingStatus(userId);
+  if (existing && (existing.status === 'ACTIVE' || existing.nid_verified === true)) {
+    throw new AppError(
+      'Your residency profile is already verified. Use the profile update option to edit contact details.',
+      400
+    );
+  }
+
   if (!data.full_name || !data.phone) {
     throw new AppError('Full name and phone are required', 400);
   }
 
   // Verification document (NID / Passport) is strictly required
   let nidImageUrl = data.nid_image_url;
-  if (!nidImageUrl) {
-    const existing = await portalRepo.getTenantOnboardingStatus(userId);
-    if (existing?.nid_image_url) {
-      nidImageUrl = existing.nid_image_url;
-      data.nid_image_url = existing.nid_image_url;
-    }
+  if (!nidImageUrl && existing?.nid_image_url) {
+    nidImageUrl = existing.nid_image_url;
+    data.nid_image_url = existing.nid_image_url;
   }
 
   if (!nidImageUrl) {
     throw new AppError('Verification document (National ID or Passport) upload is required', 400);
   }
 
-  return portalRepo.submitTenantOnboarding(userId, data);
+  try {
+    return await portalRepo.submitTenantOnboarding(userId, data);
+  } catch (err) {
+    if (err.statusCode) throw new AppError(err.message, err.statusCode);
+    throw err;
+  }
+}
+
+async function updateProfile(userId, data) {
+  if (data.phone !== undefined && String(data.phone).trim() === '') {
+    throw new AppError('Phone number cannot be empty', 400);
+  }
+  try {
+    const safePayload = {
+      phone: data.phone !== undefined ? String(data.phone).trim() : undefined,
+      occupation: data.occupation,
+      workplace: data.workplace,
+      permanent_address: data.permanent_address,
+      emergency_contact_name: data.emergency_contact_name,
+      emergency_contact_phone: data.emergency_contact_phone,
+      emergency_contact_relation: data.emergency_contact_relation,
+    };
+    return await portalRepo.updateTenantProfile(userId, safePayload);
+  } catch (err) {
+    if (err.statusCode) throw new AppError(err.message, err.statusCode);
+    throw err;
+  }
 }
 
 module.exports = {
   getDashboard,
   getInvoices,
   getPayments,
+  getLeaseDetails,
+  getMeterReadings,
   payMock,
   submitMaintenance,
   submitComplaint,
@@ -144,6 +196,7 @@ module.exports = {
   getAvailableUnits,
   getOnboardingStatus,
   submitOnboarding,
+  updateProfile,
   uploadDocument,
 };
 

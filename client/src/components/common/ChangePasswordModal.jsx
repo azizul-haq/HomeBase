@@ -58,63 +58,66 @@ export function ChangePasswordModal({ open, onOpenChange }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-md">
-        <DialogHeader>
-          <div className="flex items-center gap-2 text-primary">
+      <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+        <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <div className="flex items-center gap-2 text-[#147A6E]">
             <KeyRound className="h-5 w-5" />
-            <DialogTitle>Change Password</DialogTitle>
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">Change Password</DialogTitle>
           </div>
-          <DialogDescription>
+          <DialogDescription className="text-[12px] text-[#64748B]">
             Update your account password. You will use this new password for subsequent logins.
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit} className="space-y-4 py-2">
+        <form onSubmit={handleSubmit} className="px-6 py-4 space-y-4">
           {error && (
-            <div className="p-3 text-xs bg-destructive/15 text-destructive border border-destructive/20 rounded-md">
+            <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
               {error}
             </div>
           )}
           {success && (
-            <div className="p-3 text-xs bg-emerald-500/15 text-emerald-600 border border-emerald-500/20 rounded-md">
+            <div className="p-3 text-xs bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] rounded-lg">
               {success}
             </div>
           )}
 
-          <div className="space-y-1">
-            <Label htmlFor="new_password">New Password</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="new_password" className="text-[12px] font-semibold text-[#0F172A]">New Password</Label>
             <Input
               id="new_password"
               type="password"
               placeholder="Minimum 8 chars with letter & number"
+              className="border-[#D4DCDF] focus:border-[#147A6E]"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               required
             />
           </div>
 
-          <div className="space-y-1">
-            <Label htmlFor="confirm_password">Confirm New Password</Label>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm_password" className="text-[12px] font-semibold text-[#0F172A]">Confirm New Password</Label>
             <Input
               id="confirm_password"
               type="password"
               placeholder="Re-enter new password"
+              className="border-[#D4DCDF] focus:border-[#147A6E]"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
           </div>
 
-          <DialogFooter className="mt-4">
+          <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={loading}
+              className="border-[#E5EAEB]"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={loading} className="gap-2">
+            <Button type="submit" disabled={loading} className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2">
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Save New Password
             </Button>

@@ -1,3 +1,5 @@
+const { parseEntityIdSearch } = require('./entityId');
+
 /**
  * Standard Query Helper for Server-side Search, Filter, Sort & Pagination
  *
@@ -21,6 +23,7 @@ function buildPaginatedQuery({
   initialParams = [],
   queryParams = {},
   searchColumns = [],
+  idSearch = [],
   filterMappings = {},
   sortWhitelist = [],
   defaultSort = 'id',
@@ -31,15 +34,32 @@ function buildPaginatedQuery({
   const conditions = [...whereClauses];
   let paramIndex = params.length + 1;
 
-  // 1. Search term ILIKE across searchColumns
+  // 1. Search term ILIKE across searchColumns + formatted Entity ID matching
   const search = queryParams.search ? String(queryParams.search).trim() : '';
-  if (search && searchColumns.length > 0) {
-    const searchConditions = searchColumns.map(
-      (col) => `CAST(${col} AS TEXT) ILIKE $${paramIndex}`
-    );
-    conditions.push(`(${searchConditions.join(' OR ')})`);
-    params.push(`%${search}%`);
-    paramIndex++;
+  if (search && (searchColumns.length > 0 || idSearch)) {
+    const searchConditions = [];
+    if (searchColumns.length > 0) {
+      for (const col of searchColumns) {
+        searchConditions.push(`CAST(${col} AS TEXT) ILIKE $${paramIndex}`);
+      }
+      params.push(`%${search}%`);
+      paramIndex++;
+    }
+
+    const idRules = Array.isArray(idSearch) ? idSearch : idSearch ? [idSearch] : [];
+    for (const rule of idRules) {
+      if (!rule || !rule.column || !rule.prefix) continue;
+      const parsedId = parseEntityIdSearch(search, rule.prefix);
+      if (parsedId !== null) {
+        searchConditions.push(`${rule.column} = $${paramIndex}`);
+        params.push(parsedId);
+        paramIndex++;
+      }
+    }
+
+    if (searchConditions.length > 0) {
+      conditions.push(`(${searchConditions.join(' OR ')})`);
+    }
   }
 
   // 2. Dynamic Filters (ignore special configuration keys)

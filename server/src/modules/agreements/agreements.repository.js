@@ -57,6 +57,11 @@ async function listAgreements(ownerId, queryParams = {}) {
     initialParams,
     queryParams,
     searchColumns: ['t.full_name', 'u.unit_no', 'b.name', 't.phone'],
+    idSearch: [
+      { column: 'a.id', prefix: 'AGR' },
+      { column: 't.id', prefix: 'TEN' },
+      { column: 'u.id', prefix: 'UNT' },
+    ],
     filterMappings: {
       status: 'a.status',
       building_id: 'b.id',

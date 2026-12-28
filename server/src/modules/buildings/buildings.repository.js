@@ -41,6 +41,7 @@ async function listBuildings(ownerId, queryParams = {}) {
     initialParams: [ownerId],
     queryParams,
     searchColumns: ['b.name', 'b.address', 'b.district', 'b.upazila'],
+    idSearch: [{ column: 'b.id', prefix: 'BLD' }],
     filterMappings: {
       is_active: 'b.is_active',
       district: 'b.district',

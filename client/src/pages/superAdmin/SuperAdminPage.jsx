@@ -3,7 +3,8 @@ import { useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
-import { formatMoney, formatDate } from '@/lib/utils';
+import { formatMoney, formatDate, formatEntityId } from '@/lib/utils';
+import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import {
   Users,
   CheckCircle2,
@@ -297,6 +298,7 @@ export default function SuperAdminPage() {
     if (!q) return owners;
     return owners.filter(
       (o) =>
+        formatEntityId('license', o.license_id || o.id).toLowerCase().includes(q) ||
         o.name?.toLowerCase().includes(q) ||
         o.email?.toLowerCase().includes(q) ||
         o.workspace_name?.toLowerCase().includes(q) ||
@@ -315,6 +317,7 @@ export default function SuperAdminPage() {
         String(p.status || '').toUpperCase() === paymentStatusFilter;
       const matchesSearch =
         !q ||
+        formatEntityId('renewal', p.id).toLowerCase().includes(q) ||
         p.workspace_name?.toLowerCase().includes(q) ||
         p.owner_name?.toLowerCase().includes(q) ||
         p.owner_email?.toLowerCase().includes(q) ||
@@ -336,14 +339,12 @@ export default function SuperAdminPage() {
       {/* Top Navbar */}
       <header className="h-[58px] border-b border-[#234949] bg-[#122D2D] text-white px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <div className="h-8 w-8 rounded-lg bg-[#DF7B22] flex items-center justify-center shrink-0">
-            <Building2 className="h-4 w-4 text-white" />
-          </div>
+          <HomeBaseIcon className="h-8 w-8 shrink-0" />
           <div className="flex items-center gap-2">
             <span className="text-[14px] font-bold text-white">HomeBase</span>
             <span className="inline-flex items-center gap-1 rounded-full bg-[#147A6E] px-2.5 py-0.5 text-[10px] font-semibold text-white">
               <ShieldCheck className="h-3 w-3" />
-              Super Admin
+              Platform Admin
             </span>
           </div>
         </div>
@@ -484,8 +485,9 @@ export default function SuperAdminPage() {
                 setSearch(val);
                 setOwnerPage(1);
               }}
-              searchPlaceholder="Search owner, email, workspace..."
+              searchPlaceholder="Search LIC-ID, owner, email, workspace..."
               columns={[
+                { key: 'id', label: 'LICENSE ID' },
                 { key: 'workspace', label: 'WORKSPACE & OWNER' },
                 { key: 'units', label: 'UNITS' },
                 { key: 'plan', label: 'PLAN / FEE' },
@@ -515,6 +517,9 @@ export default function SuperAdminPage() {
                 const isSuspended = owner.effective_status === 'SUSPENDED';
                 return (
                   <tr key={owner.id} className="hover:bg-[#F8FAFB] transition-colors">
+                    <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                      {formatEntityId('license', owner.license_id || owner.id)}
+                    </td>
                     <td className="px-5 py-3.5">
                       <div className="font-semibold text-[#0F172A]">
                         {owner.workspace_name || `${owner.name}'s Workspace`}
@@ -637,6 +642,7 @@ export default function SuperAdminPage() {
                 </select>
               }
               columns={[
+                { key: 'id', label: 'RENEWAL ID' },
                 { key: 'owner', label: 'OWNER / WORKSPACE' },
                 { key: 'amount', label: 'CYCLE & AMOUNT' },
                 { key: 'method', label: 'METHOD & TRXID' },
@@ -664,6 +670,9 @@ export default function SuperAdminPage() {
             >
               {pagedPayments.map((p) => (
                 <tr key={p.id} className="hover:bg-[#F8FAFB] transition-colors">
+                  <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                    {formatEntityId('renewal', p.id)}
+                  </td>
                   <td className="px-5 py-3.5">
                     <div className="font-semibold text-[#0F172A]">
                       {p.workspace_name || p.owner_name}

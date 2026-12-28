@@ -1,4 +1,25 @@
 const PDFDocument = require('pdfkit');
+const { formatEntityId } = require('./entityId');
+
+// Official 4-leaf geometric HomeBase logogram (matches client/public/favicon.svg)
+const LOGO_PATHS = [
+  'M20.3018 10.27C20.3018 15.7928 15.8246 20.27 10.3018 20.27H0.301758V10.27C0.301758 4.74714 4.7789 0.269989 10.3018 0.269989C15.8246 0.269989 20.3018 4.74714 20.3018 10.27Z',
+  'M20.3018 30.27C20.3018 24.7471 24.7789 20.27 30.3018 20.27H40.3018V30.27C40.3018 35.7928 35.8246 40.27 30.3018 40.27C24.7789 40.27 20.3018 35.7928 20.3018 30.27Z',
+  'M0.301758 30.27C0.301758 35.7928 4.7789 40.27 10.3018 40.27H20.3018V30.27C20.3018 24.7471 15.8246 20.27 10.3018 20.27C4.7789 20.27 0.301758 24.7471 0.301758 30.27Z',
+  'M40.3018 10.27C40.3018 4.74714 35.8246 0.269989 30.3018 0.269989H20.3018V10.27C20.3018 15.7928 24.7789 20.27 30.3018 20.27C35.8246 20.27 40.3018 15.7928 40.3018 10.27Z',
+];
+
+function drawHomeBaseLogo(doc, x, y, size = 32) {
+  const scale = size / 41;
+  doc.save();
+  doc.translate(x, y);
+  doc.scale(scale);
+  doc.translate(0.2, 0.5);
+  for (const d of LOGO_PATHS) {
+    doc.path(d).fill('#17CF97');
+  }
+  doc.restore();
+}
 
 // Executive Teal Design System Palette
 const COLORS = {
@@ -62,26 +83,28 @@ function drawExecutiveHeader(doc, { brandName, buildingLine, docLabel, docNo, st
   // Crisp Executive Teal accent stripe
   doc.rect(0, 102, doc.page.width, 4).fill(COLORS.primary);
 
-  // Left side: Workspace Brand & Property
+  // Left side: Official Logo + Workspace Brand & Property
+  drawHomeBaseLogo(doc, 40, 30, 32);
+
   doc
     .fillColor(COLORS.white)
     .fontSize(20)
     .font('Helvetica-Bold')
-    .text(brandName || 'HomeBase', 40, 28, { width: 320, ellipsis: true });
+    .text(brandName || 'HomeBase', 82, 28, { width: 275, ellipsis: true });
 
   if (buildingLine) {
     doc
       .fillColor('#C2D8D8')
       .fontSize(9)
       .font('Helvetica')
-      .text(buildingLine, 40, 56, { width: 320, ellipsis: true });
+      .text(buildingLine, 82, 56, { width: 275, ellipsis: true });
   }
 
   doc
     .fillColor('#84A7A7')
     .fontSize(8)
     .font('Helvetica')
-    .text('Property Management & Billing Statement', 40, 72);
+    .text('Property Management & Billing Statement', 82, 72);
 
   // Right side: Document Type, No, Status
   doc
@@ -172,11 +195,20 @@ function generateInvoicePdf(invoice, stream) {
         .font('Helvetica-Bold')
         .text('BILLED TO / RESIDENT', 40, topY);
 
+      const tenantCode = invoice.tenant_id ? formatEntityId('tenant', invoice.tenant_id) : '';
+      const unitCode = invoice.unit_id ? formatEntityId('unit', invoice.unit_id) : '';
+      const agrCode = invoice.agreement_id ? formatEntityId('agreement', invoice.agreement_id) : '';
+
       doc
         .fillColor(COLORS.dark)
         .fontSize(12)
         .font('Helvetica-Bold')
-        .text(invoice.tenant_name || '—', 40, topY + 14);
+        .text(
+          `${tenantCode ? `${tenantCode} · ` : ''}${invoice.tenant_name || '—'}`,
+          40,
+          topY + 14,
+          { width: 275, ellipsis: true }
+        );
 
       doc
         .fillColor(COLORS.secondary)
@@ -195,16 +227,21 @@ function generateInvoicePdf(invoice, stream) {
 
       doc
         .fillColor(COLORS.dark)
-        .fontSize(11)
+        .fontSize(10.5)
         .font('Helvetica-Bold')
-        .text(`Unit ${invoice.unit_no} (${invoice.building_name})`, 330, topY + 14);
+        .text(
+          `${unitCode ? `${unitCode} · ` : ''}Unit ${invoice.unit_no} (${invoice.building_name})`,
+          330,
+          topY + 14,
+          { width: 225, ellipsis: true }
+        );
 
       doc
         .fillColor(COLORS.secondary)
         .fontSize(9)
         .font('Helvetica')
         .text(
-          `Billing Month: ${invoice.billing_month ? String(invoice.billing_month).slice(0, 7) : 'N/A'}`,
+          `${agrCode ? `Agreement: ${agrCode}  •  ` : ''}Month: ${invoice.billing_month ? String(invoice.billing_month).slice(0, 7) : 'N/A'}`,
           330,
           topY + 32
         )
@@ -459,11 +496,20 @@ function generateReceiptPdf(receipt, stream) {
         .font('Helvetica-Bold')
         .text('RECEIVED FROM', 40, infoY);
 
+      const rTenantCode = receipt.tenant_id ? formatEntityId('tenant', receipt.tenant_id) : '';
+      const rUnitCode = receipt.unit_id ? formatEntityId('unit', receipt.unit_id) : '';
+      const rAgrCode = receipt.agreement_id ? formatEntityId('agreement', receipt.agreement_id) : '';
+
       doc
         .fillColor(COLORS.dark)
         .fontSize(12)
         .font('Helvetica-Bold')
-        .text(receipt.tenant_name || '—', 40, infoY + 14);
+        .text(
+          `${rTenantCode ? `${rTenantCode} · ` : ''}${receipt.tenant_name || '—'}`,
+          40,
+          infoY + 14,
+          { width: 275, ellipsis: true }
+        );
 
       doc
         .fillColor(COLORS.secondary)
@@ -480,9 +526,14 @@ function generateReceiptPdf(receipt, stream) {
 
       doc
         .fillColor(COLORS.dark)
-        .fontSize(11)
+        .fontSize(10.5)
         .font('Helvetica-Bold')
-        .text(`Unit ${receipt.unit_no} (${receipt.building_name})`, 330, infoY + 14);
+        .text(
+          `${rUnitCode ? `${rUnitCode} · ` : ''}Unit ${receipt.unit_no} (${receipt.building_name})`,
+          330,
+          infoY + 14,
+          { width: 225, ellipsis: true }
+        );
 
       doc
         .fillColor(COLORS.secondary)
@@ -493,7 +544,11 @@ function generateReceiptPdf(receipt, stream) {
           330,
           infoY + 32
         )
-        .text(`Receipt Date: ${formatPdfDate(receipt.paid_on)}`, 330, infoY + 46);
+        .text(
+          `${rAgrCode ? `Agreement: ${rAgrCode}  •  ` : ''}Date: ${formatPdfDate(receipt.paid_on)}`,
+          330,
+          infoY + 46
+        );
 
       // 3. Invoice Allocation Breakdown
       let tblY = 300;

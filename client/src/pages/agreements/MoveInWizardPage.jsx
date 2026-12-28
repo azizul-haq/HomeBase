@@ -21,7 +21,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatEntityId } from '@/lib/utils';
 import {
   UserCheck,
   ArrowLeft,
@@ -247,9 +247,9 @@ export default function MoveInWizardPage() {
           </Link>
         </Button>
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Move-In Stepper Wizard</h2>
-          <p className="text-muted-foreground text-sm">
-            Execute atomic lease creation, flip unit to occupied, and record deposits into the ledger.
+          <h2 className="text-[18px] font-bold text-[#0F172A]">Move-In Wizard</h2>
+          <p className="text-[#64748B] text-[12px]">
+            Assign a vacant unit, set rent and deposit terms, and activate the tenancy.
           </p>
         </div>
       </div>
@@ -259,7 +259,7 @@ export default function MoveInWizardPage() {
         <div className="flex items-center gap-2 p-3 rounded-lg border border-primary/20 bg-primary/5 text-xs text-primary">
           <Info className="h-4 w-4 shrink-0" />
           <span>
-            Assigning lease for tenant: <strong>{selectedTenant.full_name}</strong> ({selectedTenant.phone})
+            Assigning lease for tenant: <strong>{formatEntityId('tenant', selectedTenant.id)} · {selectedTenant.full_name}</strong> ({selectedTenant.phone})
           </span>
         </div>
       )}
@@ -277,10 +277,10 @@ export default function MoveInWizardPage() {
             onClick={() => s.num < step && setStep(s.num)}
             className={`p-2.5 rounded-lg border transition-colors ${
               step === s.num
-                ? 'bg-primary text-primary-foreground border-primary shadow-sm'
+                ? 'bg-[#147A6E] text-white border-[#147A6E] shadow-sm'
                 : step > s.num
-                ? 'bg-muted/60 text-foreground border-border cursor-pointer hover:bg-muted'
-                : 'bg-muted/20 text-muted-foreground opacity-60'
+                ? 'bg-[#E6F4F2]/60 text-[#0F766E] border-[#147A6E]/25 cursor-pointer hover:bg-[#E6F4F2]'
+                : 'bg-white text-[#64748B] border-[#E5EAEB]'
             }`}
           >
             <div className="text-[10px] uppercase font-mono">Step {s.num}</div>
@@ -338,7 +338,7 @@ export default function MoveInWizardPage() {
                     <SelectContent>
                       {vacantUnits.map((u) => (
                         <SelectItem key={u.id} value={String(u.id)}>
-                          Unit {u.unit_no} &bull; {u.building_name} (Floor {u.floor_no}) &bull; {formatMoney(u.base_rent)}/mo
+                          {formatEntityId('unit', u.id)} · Unit {u.unit_no} &bull; {u.building_name} (Floor {u.floor_no}) &bull; {formatMoney(u.base_rent)}/mo
                         </SelectItem>
                       ))}
                     </SelectContent>
@@ -349,7 +349,9 @@ export default function MoveInWizardPage() {
                   <div className="p-4 bg-primary/5 border border-primary/20 rounded-lg space-y-2">
                     <div className="flex justify-between items-start">
                       <div>
-                        <h4 className="font-bold text-primary text-base">Unit {selectedUnit.unit_no}</h4>
+                        <h4 className="font-bold text-primary text-base">
+                          {formatEntityId('unit', selectedUnit.id)} · Unit {selectedUnit.unit_no}
+                        </h4>
                         <p className="text-xs text-muted-foreground">
                           {selectedUnit.building_name} &bull; Floor {selectedUnit.floor_no} {selectedUnit.floor_label ? `(${selectedUnit.floor_label})` : ''}
                         </p>
@@ -416,7 +418,7 @@ export default function MoveInWizardPage() {
                       </div>
                       {availableTenants.map((t) => (
                         <SelectItem key={t.id} value={String(t.id)}>
-                          {t.full_name} ({t.phone}) {t.nid_verified ? '✓ Verified' : ''}
+                          {formatEntityId('tenant', t.id)} · {t.full_name} ({t.phone}) {t.nid_verified ? '✓ Verified' : ''}
                         </SelectItem>
                       ))}
                     </>
@@ -429,7 +431,7 @@ export default function MoveInWizardPage() {
                       </div>
                       {assignedTenants.map((t) => (
                         <SelectItem key={t.id} value={String(t.id)}>
-                          {t.full_name} ({t.phone}) • Unit {t.unit_no || 'Occupied'}
+                          {formatEntityId('tenant', t.id)} · {t.full_name} ({t.phone}) • Unit {t.unit_no || 'Occupied'}
                         </SelectItem>
                       ))}
                     </>
@@ -442,7 +444,9 @@ export default function MoveInWizardPage() {
               <div className="p-4 bg-muted/40 border rounded-lg space-y-2">
                 <div className="flex justify-between items-start">
                   <div>
-                    <h4 className="font-bold text-foreground text-sm">{selectedTenant.full_name}</h4>
+                    <h4 className="font-bold text-foreground text-sm">
+                      {formatEntityId('tenant', selectedTenant.id)} · {selectedTenant.full_name}
+                    </h4>
                     <p className="text-xs text-muted-foreground font-mono">{selectedTenant.phone}</p>
                   </div>
                   <div className="flex gap-1.5">

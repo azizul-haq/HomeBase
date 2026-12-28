@@ -25,7 +25,8 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { formatDate, formatMoney, formatPaymentMethod } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod, formatEntityId } from '@/lib/utils';
+import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { toast } from 'sonner';
 import {
   Plus,
@@ -703,7 +704,7 @@ export default function PaymentsPage() {
                 <option value="">-- Select Tenant --</option>
                 {tenants.map((t) => (
                   <option key={t.id} value={t.id}>
-                    {t.full_name} ({t.phone})
+                    {formatEntityId('tenant', t.id)} · {t.full_name} ({t.phone})
                   </option>
                 ))}
               </select>
@@ -855,9 +856,12 @@ export default function PaymentsPage() {
             <div>
               <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
                 <div className="flex items-center justify-between pr-6">
-                  <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
-                    Official Money Receipt
-                  </DialogTitle>
+                  <div className="flex items-center gap-2.5">
+                    <HomeBaseIcon className="h-7 w-7 shrink-0" />
+                    <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+                      Official Money Receipt
+                    </DialogTitle>
+                  </div>
                   <StatusBadge status={activeReceipt.is_void ? 'VOID' : 'PAID'} />
                 </div>
                 <DialogDescription className="text-[12px] text-[#64748B]">
@@ -872,9 +876,11 @@ export default function PaymentsPage() {
                       RECEIVED FROM
                     </span>
                     <p className="font-bold text-[14px] text-[#0F172A] mt-0.5">
+                      {activeReceipt.tenant_id ? `${formatEntityId('tenant', activeReceipt.tenant_id)} · ` : ''}
                       {activeReceipt.tenant_name}
                     </p>
                     <p className="text-[#64748B]">
+                      {activeReceipt.unit_id ? `${formatEntityId('unit', activeReceipt.unit_id)} · ` : ''}
                       Unit {activeReceipt.unit_no} · {activeReceipt.building_name}
                     </p>
                   </div>

@@ -32,7 +32,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/context/AuthContext';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   ShieldCheck,
@@ -291,6 +291,7 @@ export default function StaffPage() {
       const q = search.trim().toLowerCase();
       const matchesSearch =
         !q ||
+        formatEntityId('staff', s.id).toLowerCase().includes(q) ||
         String(s.name || '').toLowerCase().includes(q) ||
         String(s.email || '').toLowerCase().includes(q) ||
         String(s.phone || '').toLowerCase().includes(q);
@@ -305,6 +306,7 @@ export default function StaffPage() {
   const disabledCount = staffList.length - activeCount;
 
   const columns = [
+    { key: 'id', label: 'STAFF ID' },
     { key: 'name', label: 'NAME' },
     { key: 'email', label: 'EMAIL' },
     { key: 'role', label: 'ROLE' },
@@ -406,7 +408,7 @@ export default function StaffPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
               Loading staff accounts...
             </td>
           </tr>
@@ -415,6 +417,9 @@ export default function StaffPage() {
             const roleKey = String(staff.role || 'MANAGER').toUpperCase();
             return (
               <tr key={staff.id} className="hover:bg-[#F8FAFB] transition-colors">
+                <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                  {formatEntityId('staff', staff.id)}
+                </td>
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-[#0F172A]">{staff.name}</div>
                   {staff.phone && (

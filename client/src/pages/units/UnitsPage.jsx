@@ -40,7 +40,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatMoney } from '@/lib/utils';
+import { formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -392,7 +392,7 @@ export default function UnitsPage() {
               <option value="ALL">All buildings</option>
               {buildings.map((b) => (
                 <option key={b.id} value={String(b.id)}>
-                  {b.name}
+                  {formatEntityId('building', b.id)} · {b.name}
                 </option>
               ))}
             </select>

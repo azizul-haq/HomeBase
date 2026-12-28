@@ -45,6 +45,10 @@ async function listUnits(ownerId, queryParams = {}) {
     initialParams: [ownerId],
     queryParams,
     searchColumns: ['u.unit_no', 'b.name', 't.full_name'],
+    idSearch: [
+      { column: 'u.id', prefix: 'UNT' },
+      { column: 'b.id', prefix: 'BLD' },
+    ],
     filterMappings: {
       status: 'u.status',
       building_id: 'u.building_id',

@@ -35,6 +35,8 @@ import ReportsPage from '@/pages/reports/ReportsPage';
 
 import TenantLayout from '@/layouts/TenantLayout';
 import TenantDashboardPage from '@/pages/portal/TenantDashboardPage';
+import TenantLeasePage from '@/pages/portal/TenantLeasePage';
+import TenantProfilePage from '@/pages/portal/TenantProfilePage';
 import TenantInvoicesPage from '@/pages/portal/TenantInvoicesPage';
 import TenantServiceDeskPage from '@/pages/portal/TenantServiceDeskPage';
 import TenantSelfOnboardingPage from '@/pages/portal/TenantSelfOnboardingPage';
@@ -308,8 +310,10 @@ export default function AppRoutes() {
         <Route index element={<RootRedirect />} />
         <Route path="onboarding" element={<TenantSelfOnboardingPage />} />
         <Route path="dashboard" element={<TenantDashboardPage />} />
+        <Route path="lease" element={<TenantLeasePage />} />
         <Route path="invoices" element={<TenantInvoicesPage />} />
         <Route path="service-desk" element={<TenantServiceDeskPage />} />
+        <Route path="profile" element={<TenantProfilePage />} />
       </Route>
 
       {/* Fallback */}
