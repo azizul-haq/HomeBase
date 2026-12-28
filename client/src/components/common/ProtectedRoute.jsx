@@ -21,7 +21,10 @@ export function ProtectedRoute({ roles, permission, children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    const loginPath = location.pathname.startsWith('/super-admin')
+      ? '/super-admin/login'
+      : '/login';
+    return <Navigate to={loginPath} state={{ from: location }} replace />;
   }
 
   // Check role authorization

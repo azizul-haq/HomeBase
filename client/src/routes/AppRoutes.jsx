@@ -38,6 +38,7 @@ import TenantInvoicesPage from '@/pages/portal/TenantInvoicesPage';
 import TenantServiceDeskPage from '@/pages/portal/TenantServiceDeskPage';
 import TenantSelfOnboardingPage from '@/pages/portal/TenantSelfOnboardingPage';
 import SuperAdminPage from '@/pages/superAdmin/SuperAdminPage';
+import SuperAdminLoginPage from '@/pages/superAdmin/SuperAdminLoginPage';
 import LicensePage from '@/pages/settings/LicensePage';
 import { useAuth } from '@/context/AuthContext';
 
@@ -123,6 +124,9 @@ export default function AppRoutes() {
         />
         <Route path="/settings/license" element={<LicensePage />} />
       </Route>
+
+      {/* Super Admin Dedicated Login */}
+      <Route path="/super-admin/login" element={<SuperAdminLoginPage />} />
 
       {/* Protected Super Admin Route */}
       <Route
