@@ -29,6 +29,7 @@ import {
   ShieldAlert,
   Printer,
   User,
+  BarChart3,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -83,6 +84,12 @@ const NAV_SECTIONS = [
       { label: 'Complaints', path: '/operations/complaints', icon: MessageSquareWarning, permission: 'complaint.manage' },
       { label: 'Notices', path: '/operations/notices', icon: Megaphone, permission: 'notice.manage' },
       { label: 'Expenses', path: '/expenses', icon: Wallet, permission: 'expense.manage' },
+    ],
+  },
+  {
+    title: 'INSIGHT',
+    items: [
+      { label: 'Reports', path: '/reports', icon: BarChart3, permission: 'report.view' },
     ],
   },
   {
@@ -195,6 +202,11 @@ const PAGE_META = [
     match: (p) => p.startsWith('/operations'),
     title: 'Maintenance & work orders',
     subtitle: 'Track resident tickets, mechanic assignments and auto-linked repair expenses',
+  },
+  {
+    match: (p) => p === '/reports',
+    title: 'Reports',
+    subtitle: 'Ready-made financial, collection, occupancy and audit reports with CSV & Print',
   },
   {
     match: (p) => p === '/staff',
@@ -364,7 +376,7 @@ export default function DashboardLayout() {
         </div>
 
         {/* Grouped Navigation */}
-        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4">
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4 hb-sidebar-scroll">
           {visibleSections.map((section) => (
             <div key={section.title}>
               {!sidebarCollapsed && (

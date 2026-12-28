@@ -2,6 +2,8 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/axios';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -74,12 +76,16 @@ export default function TenantDashboardPage() {
   return (
     <div className="space-y-6">
       {/* Welcome Banner */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Welcome, {tenant?.full_name || 'Resident'}</h2>
-          <p className="text-muted-foreground text-xs">
+          <h2 className="text-[18px] font-bold text-[#0F172A]">
+            Welcome, {tenant?.full_name || 'Resident'}
+          </h2>
+          <p className="text-[#64748B] text-[12px] mt-0.5">
             {lease ? (
-              <>Resident of Unit {lease.unit_no} &bull; {lease.building_name}</>
+              <>
+                Resident of Unit {lease.unit_no} · {lease.building_name}
+              </>
             ) : (
               'No active lease contract linked'
             )}
@@ -87,17 +93,49 @@ export default function TenantDashboardPage() {
         </div>
 
         <div className="flex items-center gap-2">
-          <Button asChild size="sm" className="gap-1.5">
+          <Button
+            asChild
+            size="sm"
+            className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+          >
             <Link to="/portal/invoices">
               <CreditCard className="h-4 w-4" /> View & Pay Invoices
             </Link>
           </Button>
-          <Button asChild variant="outline" size="sm" className="gap-1.5">
-            <Link to="/portal/service-desk">
-              Request Service
-            </Link>
+          <Button
+            asChild
+            variant="outline"
+            size="sm"
+            className="gap-1.5 border-[#E5EAEB] text-[#334155]"
+          >
+            <Link to="/portal/service-desk">Request Service</Link>
           </Button>
         </div>
+      </div>
+
+      {/* Top Resident KPIs */}
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+        <KpiCard
+          label="OUTSTANDING DUES"
+          value={formatMoney(financials?.total_outstanding_dues || 0)}
+          subtitle={hasDues ? `${unpaid_invoices.length} invoice(s) pending` : 'All dues cleared'}
+          icon={AlertTriangle}
+          accent={hasDues ? 'red' : 'emerald'}
+        />
+        <KpiCard
+          label="MONTHLY RENT"
+          value={formatMoney(lease?.monthly_rent || 0)}
+          subtitle={lease ? `Due day ${lease.due_day || 5} of month` : 'No active lease'}
+          icon={Receipt}
+          accent="teal"
+        />
+        <KpiCard
+          label="ADVANCE / DEPOSIT"
+          value={formatMoney(financials?.security_deposit_held || lease?.security_deposit || 0)}
+          subtitle="Held in trust under lease"
+          icon={ShieldCheck}
+          accent="blue"
+        />
       </div>
 
       {/* No Lease Alert Banner */}

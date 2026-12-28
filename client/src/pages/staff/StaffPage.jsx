@@ -1,16 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import api from '@/api/axios';
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from '@/components/ui/table';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { DataTableShell } from '@/components/ui/DataTableShell';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
@@ -38,20 +31,22 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Skeleton } from '@/components/ui/skeleton';
+import { useAuth } from '@/context/AuthContext';
 import { formatDate } from '@/lib/utils';
 import {
   ShieldCheck,
   UserPlus,
-  MoreVertical,
+  Users,
+  KeyRound,
   Shield,
   UserCheck,
   UserX,
   Loader2,
   AlertCircle,
-  Building,
-  Key,
   Trash2,
+  Pencil,
+  MoreHorizontal,
+  RefreshCw,
 } from 'lucide-react';
 
 const PERMISSION_GROUPS = [
@@ -90,12 +85,19 @@ const PERMISSION_GROUPS = [
   },
 ];
 
+const TOTAL_PERMISSION_CODES = PERMISSION_GROUPS.reduce(
+  (sum, g) => sum + g.permissions.length,
+  0
+);
+
 export default function StaffPage() {
+  const { user } = useAuth();
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+  const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
 
-  // Modals state
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [editPermsModalOpen, setEditPermsModalOpen] = useState(false);
   const [statusDialogTarget, setStatusDialogTarget] = useState(null);
@@ -103,7 +105,6 @@ export default function StaffPage() {
   const [deleteStaffTarget, setDeleteStaffTarget] = useState(null);
   const [deletingStaff, setDeletingStaff] = useState(false);
 
-  // New staff form state
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -113,8 +114,6 @@ export default function StaffPage() {
   });
   const [saving, setSaving] = useState(false);
   const [formError, setFormError] = useState('');
-
-  // Edit permissions state
   const [currentPerms, setCurrentPerms] = useState([]);
 
   const fetchStaff = async () => {
@@ -230,171 +229,253 @@ export default function StaffPage() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Page Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <ShieldCheck className="h-7 w-7 text-primary" />
-            Staff & Permissions
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            Recruit managers and delegate fine-grained operational roles across your properties.
-          </p>
-        </div>
+  const filteredStaff = useMemo(() => {
+    return staffList.filter((s) => {
+      const q = search.trim().toLowerCase();
+      const matchesSearch =
+        !q ||
+        String(s.name || '').toLowerCase().includes(q) ||
+        String(s.email || '').toLowerCase().includes(q) ||
+        String(s.phone || '').toLowerCase().includes(q);
+      const matchesStatus =
+        statusFilter === 'ALL' ||
+        (statusFilter === 'ACTIVE' ? s.is_active : !s.is_active);
+      return matchesSearch && matchesStatus;
+    });
+  }, [staffList, search, statusFilter]);
 
-        <Button onClick={() => setCreateModalOpen(true)} className="gap-2">
-          <UserPlus className="h-4 w-4" /> Add Manager
-        </Button>
+  const activeCount = staffList.filter((s) => s.is_active).length;
+  const disabledCount = staffList.length - activeCount;
+
+  const columns = [
+    { key: 'name', label: 'NAME' },
+    { key: 'email', label: 'EMAIL' },
+    { key: 'role', label: 'ROLE' },
+    { key: 'permissions', label: 'PERMISSIONS' },
+    { key: 'added', label: 'DATE ADDED' },
+    { key: 'status', label: 'STATUS' },
+    { key: 'actions', label: 'ACTIONS', align: 'right' },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* 4 Top KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <KpiCard
+          label="STAFF ACCOUNTS"
+          value={staffList.length}
+          subtitle={`${activeCount} active · ${disabledCount} disabled in workspace`}
+          icon={Users}
+          accent="teal"
+        />
+        <KpiCard
+          label="RBAC ROLES"
+          value={3}
+          subtitle="Owner, Manager (custom), Tenant"
+          icon={ShieldCheck}
+          accent="blue"
+        />
+        <KpiCard
+          label="PERMISSION CODES"
+          value={TOTAL_PERMISSION_CODES}
+          subtitle="Granular module-level access control"
+          icon={KeyRound}
+          accent="purple"
+        />
+        <KpiCard
+          label="YOUR ROLE"
+          value={user?.role === 'OWNER' ? 'Owner' : user?.role || 'Staff'}
+          subtitle="Full workspace & billing control"
+          icon={Shield}
+          accent="emerald"
+        />
       </div>
 
-      {/* Main Staff Card */}
-      <Card>
-        <CardHeader>
-          <CardTitle>Manager Accounts</CardTitle>
-          <CardDescription>
-            All staff members below operate within your workspace. Only the permissions you grant are accessible to them.
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          {error && (
-            <div className="p-4 mb-4 rounded-md bg-destructive/15 text-destructive border border-destructive/20 text-sm flex items-center gap-2">
-              <AlertCircle className="h-4 w-4" />
-              <span>{error}</span>
-            </div>
-          )}
+      {error && (
+        <div className="p-3.5 rounded-[10px] bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] text-xs flex items-center gap-2">
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span>{error}</span>
+        </div>
+      )}
 
-          {loading ? (
-            <div className="space-y-3">
-              <Skeleton className="h-10 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ) : staffList.length === 0 ? (
-            <div className="text-center py-12 border-2 border-dashed rounded-lg">
-              <Shield className="h-12 w-12 text-muted-foreground mx-auto mb-3" />
-              <h3 className="text-base font-semibold">No manager accounts yet</h3>
-              <p className="text-sm text-muted-foreground max-w-sm mx-auto mb-4">
-                Create a manager account to delegate building maintenance, rent collection, and meter entries.
-              </p>
-              <Button onClick={() => setCreateModalOpen(true)} variant="outline" className="gap-2">
-                <UserPlus className="h-4 w-4" /> Create First Staff Manager
-              </Button>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Staff Member</TableHead>
-                  <TableHead>Contact Phone</TableHead>
-                  <TableHead>Permissions</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Date Added</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {staffList.map((staff) => (
-                  <TableRow key={staff.id}>
-                    <TableCell>
-                      <div className="font-medium text-foreground">{staff.name}</div>
-                      <div className="text-xs text-muted-foreground">{staff.email}</div>
-                    </TableCell>
-                    <TableCell className="text-sm font-mono text-muted-foreground">
-                      {staff.phone || '—'}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="secondary" className="gap-1 font-normal">
-                        <Key className="h-3 w-3" />
-                        {staff.permission_codes?.length || 0} granted
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {staff.is_active ? (
-                        <Badge variant="success">Active</Badge>
-                      ) : (
-                        <Badge variant="secondary" className="opacity-70">
-                          Inactive
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-sm text-muted-foreground">
-                      {formatDate(staff.created_at)}
-                    </TableCell>
-                    <TableCell className="text-right">
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon">
-                            <MoreVertical className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem
-                            onClick={() => openEditPermissions(staff)}
-                            className="gap-2 cursor-pointer"
-                          >
-                            <Shield className="h-4 w-4" /> Edit Permissions
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setStatusDialogTarget(staff)}
-                            className={`gap-2 cursor-pointer ${
-                              staff.is_active ? 'text-destructive' : 'text-emerald-600'
-                            }`}
-                          >
-                            {staff.is_active ? (
-                              <>
-                                <UserX className="h-4 w-4" /> Deactivate Staff
-                              </>
-                            ) : (
-                              <>
-                                <UserCheck className="h-4 w-4" /> Activate Staff
-                              </>
-                            )}
-                          </DropdownMenuItem>
-                          <DropdownMenuItem
-                            onClick={() => setDeleteStaffTarget(staff)}
-                            className="gap-2 cursor-pointer text-destructive focus:text-destructive"
-                          >
-                            <Trash2 className="h-4 w-4" /> Delete Staff Member
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          )}
-        </CardContent>
-      </Card>
+      {/* Workspace Staff Table */}
+      <DataTableShell
+        title="Workspace staff"
+        subtitle="Toggle active status or customize any Manager's permission checkboxes"
+        primaryAction={{
+          label: 'New manager',
+          icon: UserPlus,
+          onClick: () => setCreateModalOpen(true),
+        }}
+        secondaryActions={[
+          {
+            label: 'Refresh',
+            icon: RefreshCw,
+            onClick: fetchStaff,
+          },
+        ]}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search by name, email or phone..."
+        filters={
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+          >
+            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active</option>
+            <option value="INACTIVE">Inactive</option>
+          </select>
+        }
+        columns={columns}
+        isEmpty={!loading && filteredStaff.length === 0}
+        emptyState={
+          <div className="py-6">
+            <p className="font-semibold text-[#0F172A]">No manager accounts yet</p>
+            <p className="text-[11px] text-[#64748B] mt-1">
+              Click &quot;New manager&quot; to delegate maintenance, rent collection, or meter entries.
+            </p>
+          </div>
+        }
+        pagination={{
+          from: filteredStaff.length === 0 ? 0 : 1,
+          to: filteredStaff.length,
+          total: filteredStaff.length,
+          page: 1,
+          totalPages: 1,
+          onPageChange: () => {},
+        }}
+      >
+        {loading ? (
+          <tr>
+            <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+              Loading staff accounts...
+            </td>
+          </tr>
+        ) : (
+          filteredStaff.map((staff) => {
+            const roleKey = String(staff.role || 'MANAGER').toUpperCase();
+            return (
+              <tr key={staff.id} className="hover:bg-[#F8FAFB] transition-colors">
+                <td className="px-5 py-3.5">
+                  <div className="font-semibold text-[#0F172A]">{staff.name}</div>
+                  {staff.phone && (
+                    <div className="text-[11px] text-[#64748B] tabular-nums">{staff.phone}</div>
+                  )}
+                </td>
+                <td className="px-5 py-3.5 text-[#334155]">{staff.email}</td>
+                <td className="px-5 py-3.5">
+                  <StatusBadge
+                    status={roleKey === 'OWNER' ? 'OWNER' : 'MANAGER'}
+                    label={roleKey === 'OWNER' ? 'Owner' : 'Manager'}
+                  />
+                </td>
+                <td className="px-5 py-3.5 font-semibold text-[#0F172A] tabular-nums">
+                  {roleKey === 'OWNER'
+                    ? `All ${TOTAL_PERMISSION_CODES} / ${TOTAL_PERMISSION_CODES}`
+                    : `${staff.permission_codes?.length || 0} of ${TOTAL_PERMISSION_CODES} codes`}
+                </td>
+                <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
+                  {formatDate(staff.created_at)}
+                </td>
+                <td className="px-5 py-3.5">
+                  <StatusBadge
+                    status={staff.is_active ? 'ACTIVE' : 'INACTIVE'}
+                    label={staff.is_active ? 'Active' : 'Inactive'}
+                  />
+                </td>
+                <td className="px-5 py-3.5 text-right">
+                  <div className="inline-flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEditPermissions(staff)}
+                      title="Edit permissions"
+                      className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          title="More actions"
+                          className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                        >
+                          <MoreHorizontal className="h-3.5 w-3.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem
+                          onClick={() => openEditPermissions(staff)}
+                          className="gap-2 cursor-pointer text-xs"
+                        >
+                          <Shield className="h-3.5 w-3.5" /> Edit Permissions
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => setStatusDialogTarget(staff)}
+                          className={`gap-2 cursor-pointer text-xs ${
+                            staff.is_active ? 'text-[#D63333]' : 'text-[#059669]'
+                          }`}
+                        >
+                          {staff.is_active ? (
+                            <>
+                              <UserX className="h-3.5 w-3.5" /> Deactivate Staff
+                            </>
+                          ) : (
+                            <>
+                              <UserCheck className="h-3.5 w-3.5" /> Activate Staff
+                            </>
+                          )}
+                        </DropdownMenuItem>
+                        <DropdownMenuItem
+                          onClick={() => setDeleteStaffTarget(staff)}
+                          className="gap-2 cursor-pointer text-xs text-[#D63333]"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" /> Delete Staff Member
+                        </DropdownMenuItem>
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </td>
+              </tr>
+            );
+          })
+        )}
+      </DataTableShell>
 
       {/* 1. Add Staff Modal */}
       <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <UserPlus className="h-5 w-5 text-primary" />
-              Add Manager Account
+        <DialogContent className="max-w-xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Add manager account
             </DialogTitle>
-            <DialogDescription>
-              Create credentials for your property staff and choose what modules they can access.
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Create credentials for property staff and choose their module permissions.
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleCreateStaff} className="space-y-4 py-2">
+          <form onSubmit={handleCreateStaff} className="px-6 py-4 space-y-4">
+            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+              MANAGER PROFILE
+            </div>
+
             {formError && (
-              <div className="p-3 text-xs bg-destructive/15 text-destructive border border-destructive/20 rounded-md">
+              <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
                 {formError}
               </div>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="staff_name">Full Name</Label>
+                <Label htmlFor="staff_name" className="text-[12px] font-semibold text-[#0F172A]">
+                  Full Name *
+                </Label>
                 <Input
                   id="staff_name"
                   placeholder="e.g. Tariqul Islam"
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
@@ -402,11 +483,14 @@ export default function StaffPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="staff_email">Email Address (Login)</Label>
+                <Label htmlFor="staff_email" className="text-[12px] font-semibold text-[#0F172A]">
+                  Email Address *
+                </Label>
                 <Input
                   id="staff_email"
                   type="email"
                   placeholder="manager@homebase.com"
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   required
@@ -414,21 +498,27 @@ export default function StaffPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="staff_phone">BD Phone Number</Label>
+                <Label htmlFor="staff_phone" className="text-[12px] font-semibold text-[#0F172A]">
+                  BD Phone Number
+                </Label>
                 <Input
                   id="staff_phone"
                   placeholder="017XXXXXXXX"
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="staff_password">Temporary Password</Label>
+                <Label htmlFor="staff_password" className="text-[12px] font-semibold text-[#0F172A]">
+                  Temporary Password *
+                </Label>
                 <Input
                   id="staff_password"
                   type="password"
                   placeholder="Min 8 chars, letter & number"
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   required
@@ -436,18 +526,20 @@ export default function StaffPage() {
               </div>
             </div>
 
-            <div className="space-y-3 pt-2">
+            <div className="space-y-2.5 pt-1">
               <div className="flex items-center justify-between">
-                <Label className="text-sm font-semibold">Assign Operational Permissions</Label>
-                <span className="text-xs text-muted-foreground">
-                  {formData.permission_codes.length} selected
+                <span className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+                  OPERATIONAL PERMISSIONS
+                </span>
+                <span className="text-[11px] font-semibold text-[#0F766E] tabular-nums">
+                  {formData.permission_codes.length} of {TOTAL_PERMISSION_CODES} selected
                 </span>
               </div>
 
-              <div className="space-y-4 border rounded-lg p-4 bg-muted/20">
+              <div className="space-y-3 border border-[#E5EAEB] rounded-[10px] p-3.5 bg-[#F8FAFB] max-h-60 overflow-y-auto">
                 {PERMISSION_GROUPS.map((group) => (
-                  <div key={group.category} className="space-y-2">
-                    <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                  <div key={group.category} className="space-y-1.5">
+                    <h4 className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B]">
                       {group.category}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -457,10 +549,10 @@ export default function StaffPage() {
                           <div
                             key={p.code}
                             onClick={() => togglePermission(p.code, true)}
-                            className={`flex items-start gap-2.5 p-2 rounded-md border text-xs cursor-pointer transition-colors ${
+                            className={`flex items-start gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
                               checked
-                                ? 'bg-primary/5 border-primary/40'
-                                : 'bg-card border-border hover:bg-muted/40'
+                                ? 'bg-[#F0FDFA] border-[#147A6E]/40'
+                                : 'bg-white border-[#E5EAEB] hover:bg-[#F8FAFB]'
                             }`}
                           >
                             <Checkbox
@@ -468,8 +560,8 @@ export default function StaffPage() {
                               onCheckedChange={() => togglePermission(p.code, true)}
                             />
                             <div className="space-y-0.5">
-                              <p className="font-medium text-foreground">{p.label}</p>
-                              <p className="text-[11px] text-muted-foreground leading-tight">
+                              <p className="font-semibold text-[#0F172A] text-[11.5px]">{p.label}</p>
+                              <p className="text-[10.5px] text-[#64748B] leading-tight">
                                 {p.desc}
                               </p>
                             </div>
@@ -482,18 +574,23 @@ export default function StaffPage() {
               </div>
             </div>
 
-            <DialogFooter className="mt-6">
+            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setCreateModalOpen(false)}
                 disabled={saving}
+                className="border-[#E5EAEB] text-[#334155]"
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={saving} className="gap-2">
+              <Button
+                type="submit"
+                disabled={saving}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+              >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                Create Staff Account
+                Create Manager
               </Button>
             </DialogFooter>
           </form>
@@ -502,20 +599,21 @@ export default function StaffPage() {
 
       {/* 2. Edit Permissions Modal */}
       <Dialog open={editPermsModalOpen} onOpenChange={setEditPermsModalOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Shield className="h-5 w-5 text-primary" />
-              Manage Permissions: {selectedStaff?.name}
+        <DialogContent className="max-w-xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Manage permissions: {selectedStaff?.name}
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Update operational privileges for this manager account.
             </DialogDescription>
           </DialogHeader>
 
-          <div className="space-y-4 py-2">
+          <div className="px-6 py-4 space-y-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="text-muted-foreground">{currentPerms.length} privileges active</span>
+              <span className="font-semibold text-[#0F766E] tabular-nums">
+                {currentPerms.length} of {TOTAL_PERMISSION_CODES} privileges active
+              </span>
               <div className="flex gap-2">
                 <Button
                   type="button"
@@ -542,10 +640,10 @@ export default function StaffPage() {
               </div>
             </div>
 
-            <div className="space-y-4 border rounded-lg p-4 bg-muted/20">
+            <div className="space-y-3 border border-[#E5EAEB] rounded-[10px] p-3.5 bg-[#F8FAFB] max-h-80 overflow-y-auto">
               {PERMISSION_GROUPS.map((group) => (
-                <div key={group.category} className="space-y-2">
-                  <h4 className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
+                <div key={group.category} className="space-y-1.5">
+                  <h4 className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B]">
                     {group.category}
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -555,10 +653,10 @@ export default function StaffPage() {
                         <div
                           key={p.code}
                           onClick={() => togglePermission(p.code, false)}
-                          className={`flex items-start gap-2.5 p-2 rounded-md border text-xs cursor-pointer transition-colors ${
+                          className={`flex items-start gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
                             checked
-                              ? 'bg-primary/5 border-primary/40'
-                              : 'bg-card border-border hover:bg-muted/40'
+                              ? 'bg-[#F0FDFA] border-[#147A6E]/40'
+                              : 'bg-white border-[#E5EAEB] hover:bg-[#F8FAFB]'
                           }`}
                         >
                           <Checkbox
@@ -566,8 +664,8 @@ export default function StaffPage() {
                             onCheckedChange={() => togglePermission(p.code, false)}
                           />
                           <div className="space-y-0.5">
-                            <p className="font-medium text-foreground">{p.label}</p>
-                            <p className="text-[11px] text-muted-foreground leading-tight">
+                            <p className="font-semibold text-[#0F172A] text-[11.5px]">{p.label}</p>
+                            <p className="text-[10.5px] text-[#64748B] leading-tight">
                               {p.desc}
                             </p>
                           </div>
@@ -580,16 +678,21 @@ export default function StaffPage() {
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => setEditPermsModalOpen(false)}
               disabled={saving}
+              className="border-[#E5EAEB] text-[#334155]"
             >
               Cancel
             </Button>
-            <Button onClick={handleSavePermissions} disabled={saving} className="gap-2">
+            <Button
+              onClick={handleSavePermissions}
+              disabled={saving}
+              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+            >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               Save Privileges
             </Button>
@@ -609,15 +712,19 @@ export default function StaffPage() {
             </AlertDialogTitle>
             <AlertDialogDescription>
               {statusDialogTarget?.is_active
-                ? `Deactivating ${statusDialogTarget?.name} will immediately block their login sessions and prevent them from accessing any workspace data.`
-                : `Reactivating ${statusDialogTarget?.name} will restore their login access with their configured permissions.`}
+                ? `Deactivating ${statusDialogTarget?.name} will immediately block their login sessions.`
+                : `Reactivating ${statusDialogTarget?.name} will restore their login access.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
             <AlertDialogCancel>Cancel</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleToggleStatus}
-              className={statusDialogTarget?.is_active ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90' : ''}
+              className={
+                statusDialogTarget?.is_active
+                  ? 'bg-[#D63333] text-white hover:bg-[#B91C1C]'
+                  : 'bg-[#147A6E] text-white hover:bg-[#0F5E55]'
+              }
             >
               Confirm {statusDialogTarget?.is_active ? 'Deactivation' : 'Activation'}
             </AlertDialogAction>
@@ -634,8 +741,9 @@ export default function StaffPage() {
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Staff Member Account?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to permanently delete <span className="font-semibold text-foreground">{deleteStaffTarget?.name}</span>?
-              This will immediately revoke all privileges and remove their account from your workspace. This action cannot be undone.
+              Are you sure you want to permanently delete{' '}
+              <span className="font-semibold text-foreground">{deleteStaffTarget?.name}</span>?
+              This will immediately revoke all privileges and remove their account.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -643,7 +751,7 @@ export default function StaffPage() {
             <AlertDialogAction
               onClick={handleDeleteStaff}
               disabled={deletingStaff}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
             >
               {deletingStaff ? 'Deleting...' : 'Delete Staff Member'}
             </AlertDialogAction>

@@ -1,693 +1,672 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useCallback } from 'react';
 import api from '@/api/axios';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { KpiCard } from '@/components/ui/KpiCard';
 import { Skeleton } from '@/components/ui/skeleton';
-import { toast } from 'sonner';
+import { formatMoney } from '@/lib/utils';
 import {
-  Building2,
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  AreaChart,
+  Area,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from 'recharts';
+import {
   Home,
   Users,
   Receipt,
-  ArrowUpRight,
+  CheckCircle2,
   AlertTriangle,
-  RefreshCw,
-  CreditCard,
-  PlusCircle,
-  Clock,
-  ArrowRight,
-  TrendingUp,
+  CalendarClock,
+  UserCheck,
   TrendingDown,
-  DollarSign,
-  Download,
-  PieChart as PieIcon,
-  BarChart3,
-  Percent,
+  Wrench,
+  Building2,
+  Wallet,
+  ShieldCheck,
+  RefreshCw,
 } from 'lucide-react';
-import { formatDate, formatMoney } from '@/lib/utils';
 
-const PIE_COLORS = ['#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#64748b'];
+function formatMonthLabel(ym) {
+  if (!ym || typeof ym !== 'string') return ym || '';
+  const [y, m] = ym.split('-').map(Number);
+  if (!y || !m) return ym;
+  const d = new Date(y, m - 1, 1);
+  return d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' });
+}
+
+function formatCompactMoney(val) {
+  const num = Number(val) || 0;
+  if (num === 0) return '৳0';
+  if (Math.abs(num) >= 10000000) {
+    return `৳${(num / 10000000).toFixed(1).replace(/\.0$/, '')}Cr`;
+  }
+  if (Math.abs(num) >= 100000) {
+    return `৳${(num / 100000).toFixed(1).replace(/\.0$/, '')}L`;
+  }
+  if (Math.abs(num) >= 1000) {
+    return `৳${(num / 1000).toFixed(0)}k`;
+  }
+  return `৳${num}`;
+}
+
+function formatLoadedTime(date) {
+  if (!date) return '';
+  const hh = String(date.getHours()).padStart(2, '0');
+  const mm = String(date.getMinutes()).padStart(2, '0');
+  return `${hh}:${mm}`;
+}
+
+function CurrencyTooltip({ active, payload, label }) {
+  if (!active || !payload || payload.length === 0) return null;
+  return (
+    <div className="bg-white border border-[#E5EAEB] rounded-lg shadow-md px-3 py-2 text-[11px]">
+      <div className="font-semibold text-[#0F172A] mb-1">{label}</div>
+      {payload.map((entry) => (
+        <div key={entry.dataKey} className="flex items-center justify-between gap-4 py-0.5">
+          <span className="flex items-center gap-1.5 text-[#475569]">
+            <span
+              className="h-2 w-2 rounded-xs inline-block"
+              style={{ backgroundColor: entry.color }}
+            />
+            {entry.name}
+          </span>
+          <span className="font-semibold text-[#0F172A] tabular-nums">
+            {formatMoney(entry.value)}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function PercentTooltip({ active, payload, label }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const point = payload[0]?.payload;
+  return (
+    <div className="bg-white border border-[#E5EAEB] rounded-lg shadow-md px-3 py-2 text-[11px]">
+      <div className="font-semibold text-[#0F172A] mb-1">{label}</div>
+      <div className="flex items-center justify-between gap-4">
+        <span className="text-[#475569]">Occupancy</span>
+        <span className="font-semibold text-[#0F766E] tabular-nums">
+          {point?.occupancy_rate ?? 0}%
+        </span>
+      </div>
+      {point && (
+        <div className="text-[10px] text-[#64748B] mt-0.5 tabular-nums">
+          {point.occupied_units ?? 0} / {point.total_units ?? 0} units occupied
+        </div>
+      )}
+    </div>
+  );
+}
 
 export default function DashboardPage() {
   const [summary, setSummary] = useState(null);
   const [charts, setCharts] = useState(null);
-  const [expiringLeases, setExpiringLeases] = useState([]);
+  const [duesSummary, setDuesSummary] = useState(null);
+  const [expiringCount, setExpiringCount] = useState(0);
+  const [workOrderStats, setWorkOrderStats] = useState({
+    open: 0,
+    emergency: 0,
+    inProgress: 0,
+  });
+  const [pendingKycCount, setPendingKycCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [loadedAt, setLoadedAt] = useState(() => new Date());
 
-  useEffect(() => {
-    const fetchDashboardData = async () => {
-      try {
-        setLoading(true);
-        const [sumRes, chartRes, expRes] = await Promise.all([
+  const fetchDashboardData = useCallback(async (isRefresh = false) => {
+    try {
+      if (isRefresh) setRefreshing(true);
+      else setLoading(true);
+
+      const [sumRes, chartRes, duesRes, expRes, maintRes, tenantsRes] =
+        await Promise.allSettled([
           api.get('/dashboard/summary'),
           api.get('/dashboard/charts'),
-          api.get('/agreements?expiring_within=30&limit=5'),
+          api.get('/invoices/dues'),
+          api.get('/agreements?expiring_within=60&limit=100'),
+          api.get('/maintenance?limit=100'),
+          api.get('/tenants?limit=100'),
         ]);
 
-        setSummary(sumRes.data || null);
-        setCharts(chartRes.data || null);
-        setExpiringLeases(expRes.data?.data || expRes.data || []);
-      } catch (err) {
-        console.error('Failed to fetch executive dashboard data:', err);
-      } finally {
-        setLoading(false);
+      if (sumRes.status === 'fulfilled') {
+        setSummary(sumRes.value?.data || null);
       }
-    };
+      if (chartRes.status === 'fulfilled') {
+        setCharts(chartRes.value?.data || null);
+      }
+      if (duesRes.status === 'fulfilled') {
+        setDuesSummary(duesRes.value?.data?.summary || null);
+      }
+      if (expRes.status === 'fulfilled') {
+        const list = expRes.value?.data?.data || expRes.value?.data || [];
+        setExpiringCount(Array.isArray(list) ? list.length : 0);
+      }
+      if (maintRes.status === 'fulfilled') {
+        const list = maintRes.value?.data?.data || maintRes.value?.data || [];
+        const rows = Array.isArray(list) ? list : [];
+        const openRows = rows.filter(
+          (r) => !['RESOLVED', 'COMPLETED', 'CANCELLED', 'CLOSED'].includes(String(r.status || '').toUpperCase())
+        );
+        const emergency = openRows.filter(
+          (r) => String(r.priority || '').toUpperCase() === 'EMERGENCY'
+        ).length;
+        const inProgress = openRows.filter(
+          (r) => String(r.status || '').toUpperCase() === 'IN_PROGRESS'
+        ).length;
+        setWorkOrderStats({
+          open: openRows.length,
+          emergency,
+          inProgress,
+        });
+      }
+      if (tenantsRes.status === 'fulfilled') {
+        const list = tenantsRes.value?.data?.data || tenantsRes.value?.data || [];
+        const rows = Array.isArray(list) ? list : [];
+        const pending = rows.filter(
+          (t) =>
+            String(t.status || '').toUpperCase() === 'PENDING' ||
+            String(t.kyc_status || '').toUpperCase() === 'PENDING'
+        ).length;
+        setPendingKycCount(pending);
+      }
 
-    fetchDashboardData();
+      setLoadedAt(new Date());
+    } catch (err) {
+      console.error('Failed to fetch dashboard data:', err);
+    } finally {
+      setLoading(false);
+      setRefreshing(false);
+    }
   }, []);
 
-  const handleDownloadCSV = async (endpoint, defaultFilename) => {
-    try {
-      toast.info('Generating CSV report export...');
-      const res = await api.get(endpoint, { responseType: 'blob' });
-      const blob = res instanceof Blob ? res : new Blob([res], { type: 'text/csv;charset=utf-8;' });
-      const url = window.URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', defaultFilename);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      toast.success('Report exported successfully');
-    } catch (err) {
-      console.error('Failed to export CSV report:', err);
-      toast.error('Failed to export report');
-    }
-  };
+  useEffect(() => {
+    fetchDashboardData(false);
+  }, [fetchDashboardData]);
 
   const portfolio = summary?.portfolio || {};
   const financials = summary?.financials || {};
-  const revenueTrend = charts?.revenue_trend || [];
-  const occupancyByBuilding = charts?.occupancy_by_building || [];
-  const expenseBreakdown = charts?.expense_breakdown || [];
+
+  const totalBuildings = Number(portfolio.total_buildings || 0);
+  const totalUnits = Number(portfolio.total_units || 0);
+  const occupiedUnits = Number(portfolio.occupied_units || 0);
+  const vacantUnits = Number(portfolio.vacant_units || 0);
+  const occupancyRate = Number(portfolio.occupancy_rate || 0);
+  const activeTenants = Number(portfolio.active_tenants || 0);
+  const monthlyVacantLoss = Number(portfolio.monthly_vacant_loss || 0);
+
+  const monthBilled = Number(financials.current_month_billed || 0);
+  const monthCollected = Number(financials.current_month_collected || 0);
+  const collectionRate = Number(financials.collection_rate || 0);
+  const totalDues = Number(financials.total_outstanding_dues || 0);
+  const monthExpenses = Number(financials.current_month_expenses || 0);
+  const noi = Number(financials.net_operating_income || 0);
+
+  const revenueTrendData = (charts?.revenue_trend || []).map((item) => ({
+    ...item,
+    label: formatMonthLabel(item.month),
+    billed: Number(item.billed || 0),
+    collected: Number(item.collected || 0),
+    expenses: Number(item.expenses || 0),
+  }));
+
+  const occupancyByBuilding = (charts?.occupancy_by_building || []).map((b) => ({
+    ...b,
+    occupancy_rate: Number(b.occupancy_rate || 0),
+  }));
+
+  const agingBuckets = [
+    { label: '1-30 days', amount: Number(duesSummary?.bucket_1_30 || 0) },
+    { label: '31-60 days', amount: Number(duesSummary?.bucket_31_60 || 0) },
+    { label: '61-90 days', amount: Number(duesSummary?.bucket_61_90 || 0) },
+    { label: 'Over 90 days', amount: Number(duesSummary?.bucket_90_plus || 0) },
+  ];
+  const agingTotal = agingBuckets.reduce((sum, b) => sum + b.amount, 0);
 
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Executive BI Dashboard</h2>
-          <p className="text-muted-foreground text-sm">
-            Property portfolio overview, real-time revenue collection, and operations cashflow.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5 text-xs"
-            onClick={() =>
-              handleDownloadCSV(
-                '/reports/monthly-collection?format=csv',
-                `monthly-collection-${new Date().toISOString().slice(0, 10)}.csv`
-              )
-            }
-          >
-            <Download className="h-3.5 w-3.5" /> Collection CSV
-          </Button>
-
-          <Button
-            variant="outline"
-            size="sm"
-            className="gap-1.5 text-xs"
-            onClick={() =>
-              handleDownloadCSV(
-                '/reports/due-report?format=csv',
-                `due-report-${new Date().toISOString().slice(0, 10)}.csv`
-              )
-            }
-          >
-            <Download className="h-3.5 w-3.5" /> Due Report CSV
-          </Button>
-
-          <Button asChild size="sm" className="gap-1.5 text-xs">
-            <Link to="/move-in">
-              <PlusCircle className="h-3.5 w-3.5" /> Move-In Wizard
-            </Link>
-          </Button>
-
-          <Button asChild variant="secondary" size="sm" className="gap-1.5 text-xs">
-            <Link to="/billing/payments">
-              <CreditCard className="h-3.5 w-3.5" /> Collect Payment
-            </Link>
-          </Button>
-        </div>
-      </div>
-
-      {/* AP-17: Lease Expiry Alert Banner */}
-      {!loading && expiringLeases.length > 0 && (
-        <Card className="border-amber-500/40 bg-amber-500/10 shadow-sm">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-2.5">
-                <AlertTriangle className="h-5 w-5 text-amber-600 dark:text-amber-400" />
-                <CardTitle className="text-base font-semibold text-amber-950 dark:text-amber-100">
-                  Leases Expiring Soon ({expiringLeases.length} requiring review)
-                </CardTitle>
-              </div>
-              <Button asChild variant="ghost" size="sm" className="h-8 text-xs text-amber-800 dark:text-amber-200 hover:text-amber-950 gap-1">
-                <Link to="/agreements">
-                  View All Agreements <ArrowRight className="h-3 w-3" />
-                </Link>
-              </Button>
+    <div className="space-y-4">
+      {/* Row 1: Dark Teal Hero Strip */}
+      <section className="bg-[#122E2E] rounded-[11px] p-4 text-white">
+        <div className="grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-[#234949]">
+          <div className="px-3 py-1.5 lg:first:pl-1">
+            <div className="text-[9.5px] font-bold uppercase tracking-[0.7px] text-[#84A7A7]">
+              OCCUPANCY TODAY
             </div>
-            <CardDescription className="text-xs text-amber-800/80 dark:text-amber-300/80">
-              The following lease contracts will expire within the next 30 days. Renew leases to apply annual increments.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="divide-y divide-amber-500/20 rounded-md border border-amber-500/20 bg-card/60">
-              {expiringLeases.map((ag) => (
-                <div key={ag.id} className="flex flex-col sm:flex-row sm:items-center sm:justify-between p-3 gap-2">
-                  <div className="space-y-0.5">
-                    <p className="font-semibold text-xs text-foreground flex items-center gap-2">
-                      <span>Unit {ag.unit_no} &bull; {ag.tenant_name}</span>
-                      <Badge variant="outline" className="text-[10px] font-normal border-amber-500/30 text-amber-700 dark:text-amber-300">
-                        {ag.building_name}
-                      </Badge>
-                    </p>
-                    <p className="text-[11px] text-muted-foreground flex items-center gap-1.5">
-                      <Clock className="h-3 w-3 text-amber-600" />
-                      Expires on {formatDate(ag.end_date)} &bull; {ag.days_until_expiry} days remaining &bull; Current Rent: {formatMoney(ag.monthly_rent)}
-                    </p>
-                  </div>
-                  <Button asChild size="sm" variant="outline" className="h-8 text-xs gap-1 border-amber-500/40 hover:bg-amber-500/20 text-foreground">
-                    <Link to={`/agreements/${ag.id}`}>
-                      <RefreshCw className="h-3.5 w-3.5 text-primary" /> Review & Renew
-                    </Link>
-                  </Button>
-                </div>
-              ))}
+            <div className="mt-1 text-[20px] sm:text-[22px] font-bold text-white tabular-nums leading-tight">
+              {loading ? '—' : `${occupancyRate}%`}
             </div>
-          </CardContent>
-        </Card>
+          </div>
+
+          <div className="px-3 py-1.5">
+            <div className="text-[9.5px] font-bold uppercase tracking-[0.7px] text-[#84A7A7]">
+              BILLED THIS MONTH
+            </div>
+            <div className="mt-1 text-[20px] sm:text-[22px] font-bold text-white tabular-nums leading-tight">
+              {loading ? '—' : formatMoney(monthBilled)}
+            </div>
+          </div>
+
+          <div className="px-3 py-1.5">
+            <div className="text-[9.5px] font-bold uppercase tracking-[0.7px] text-[#84A7A7]">
+              COLLECTION RATE
+            </div>
+            <div className="mt-1 text-[20px] sm:text-[22px] font-bold text-white tabular-nums leading-tight">
+              {loading ? '—' : `${collectionRate}%`}
+            </div>
+          </div>
+
+          <div className="px-3 py-1.5">
+            <div className="text-[9.5px] font-bold uppercase tracking-[0.7px] text-[#84A7A7]">
+              OUTSTANDING DUES
+            </div>
+            <div className="mt-1 text-[20px] sm:text-[22px] font-bold text-white tabular-nums leading-tight">
+              {loading ? '—' : formatMoney(totalDues)}
+            </div>
+          </div>
+
+          <div className="px-3 py-1.5 col-span-2 lg:col-span-1">
+            <div className="text-[9.5px] font-bold uppercase tracking-[0.7px] text-[#84A7A7]">
+              NET OPERATING INCOME
+            </div>
+            <div className="mt-1 text-[20px] sm:text-[22px] font-bold text-white tabular-nums leading-tight">
+              {loading ? '—' : formatMoney(noi)}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Row 2: Left-Bordered KPI Cards Grid */}
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          {Array.from({ length: 12 }).map((_, i) => (
+            <div
+              key={i}
+              className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-2.5"
+            >
+              <Skeleton className="h-3 w-28" />
+              <Skeleton className="h-7 w-24" />
+              <Skeleton className="h-3 w-40" />
+            </div>
+          ))}
+        </div>
+      ) : (
+        <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+          <KpiCard
+            label="UNITS OCCUPIED"
+            value={`${occupiedUnits} / ${totalUnits}`}
+            subtitle={`${vacantUnits} vacant across ${totalBuildings} buildings`}
+            icon={Home}
+            accent="emerald"
+          />
+          <KpiCard
+            label="ACTIVE TENANTS"
+            value={activeTenants}
+            subtitle="Verified residents in portfolio"
+            icon={Users}
+            accent="blue"
+          />
+          <KpiCard
+            label="BILLED THIS MONTH"
+            value={formatMoney(monthBilled)}
+            subtitle="Rent, metered utilities & service charges"
+            icon={Receipt}
+            accent="indigo"
+          />
+          <KpiCard
+            label="CASH COLLECTED"
+            value={formatMoney(monthCollected)}
+            subtitle={`${collectionRate}% collection rate this month`}
+            icon={CheckCircle2}
+            accent="teal"
+          />
+
+          <KpiCard
+            label="OUTSTANDING DUES"
+            value={formatMoney(totalDues)}
+            subtitle={`${duesSummary?.total_invoices ?? 0} unpaid or partial invoices`}
+            icon={AlertTriangle}
+            accent="red"
+          />
+          <KpiCard
+            label="LEASES ENDING IN 60 DAYS"
+            value={expiringCount}
+            subtitle="Agreements requiring renewal review"
+            icon={CalendarClock}
+            accent="amber"
+          />
+          <KpiCard
+            label="PENDING KYC APPROVALS"
+            value={pendingKycCount}
+            subtitle="Applicants awaiting NID verification"
+            icon={UserCheck}
+            accent="orange"
+          />
+          <KpiCard
+            label="VACANCY LOSS"
+            value={formatMoney(monthlyVacantLoss)}
+            subtitle={`Base rent of ${vacantUnits} vacant units / month`}
+            icon={TrendingDown}
+            accent="amber"
+          />
+
+          <KpiCard
+            label="OPEN WORK ORDERS"
+            value={workOrderStats.open}
+            subtitle={`${workOrderStats.emergency} emergency · ${workOrderStats.inProgress} in progress`}
+            icon={Wrench}
+            accent="sky"
+          />
+          <KpiCard
+            label="PORTFOLIO BUILDINGS"
+            value={totalBuildings}
+            subtitle={`${totalUnits} total rentable units managed`}
+            icon={Building2}
+            accent="cyan"
+          />
+          <KpiCard
+            label="EXPENSES THIS MONTH"
+            value={formatMoney(monthExpenses)}
+            subtitle={`NOI this month ${formatMoney(noi)}`}
+            icon={Wallet}
+            accent="purple"
+          />
+          <KpiCard
+            label="NET OPERATING INCOME"
+            value={formatMoney(noi)}
+            subtitle="Cash collected minus operating expenses"
+            icon={ShieldCheck}
+            accent="emerald"
+          />
+        </section>
       )}
 
-      {/* KPI Cards: Row 1 - Financial Health */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Billed */}
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Current Month Billed
-            </CardTitle>
-            <div className="p-2 rounded-lg bg-primary/10 text-primary">
-              <Receipt className="h-4 w-4" />
+      {/* Row 3: Primary Analytics */}
+      <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        {/* Left: Billed vs Collected */}
+        <div className="lg:col-span-8 bg-white rounded-[10px] border border-[#E5EAEB] p-5">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+            <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
+              <h2 className="text-[14px] font-bold text-[#0F172A]">
+                Billed vs collected
+              </h2>
+              <span className="text-[11px] text-[#64748B]">
+                Charges per month and cash received, BDT (৳)
+              </span>
             </div>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold tracking-tight font-heading">
-                  {formatMoney(financials.current_month_billed || 0)}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">Total rental & utility invoicing</p>
-              </>
-            )}
-          </CardContent>
-        </Card>
 
-        {/* Collected */}
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Cash Collected
-            </CardTitle>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20">
-              <TrendingUp className="h-4 w-4" />
+            <div className="flex items-center gap-2.5 self-start sm:self-auto">
+              <span className="text-[11px] text-[#64748B] tabular-nums">
+                Loaded {formatLoadedTime(loadedAt)}
+              </span>
+              <button
+                type="button"
+                onClick={() => fetchDashboardData(true)}
+                disabled={refreshing}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] px-2.5 py-1 text-[11px] font-semibold text-[#0F172A] transition-colors disabled:opacity-50"
+              >
+                <RefreshCw
+                  className={`h-3 w-3 text-[#64748B] ${refreshing ? 'animate-spin' : ''}`}
+                />
+                <span>Refresh</span>
+              </button>
             </div>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold tracking-tight font-heading text-emerald-600 dark:text-emerald-400">
-                  {formatMoney(financials.current_month_collected || 0)}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1 flex items-center gap-1">
-                  <span className="font-semibold text-emerald-600 dark:text-emerald-400">{financials.collection_rate || 0}%</span> collection efficiency
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
+          </div>
 
-        {/* Overdue Dues */}
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Outstanding Dues
-            </CardTitle>
-            <div className="p-2 rounded-lg bg-rose-500/10 text-rose-600 dark:bg-rose-500/20">
-              <AlertTriangle className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold tracking-tight font-heading text-rose-600 dark:text-rose-400">
-                  {formatMoney(financials.total_outstanding_dues || 0)}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">Across all unpaid invoices</p>
-              </>
-            )}
-          </CardContent>
-        </Card>
+          <div className="flex items-center gap-4 text-[11px] text-[#475569] mb-3">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[#0F766E] inline-block" />
+              Billed
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[#4B9CD3] inline-block" />
+              Collected
+            </span>
+          </div>
 
-        {/* Net Operating Income */}
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Net Operating Income (NOI)
-            </CardTitle>
-            <div className="p-2 rounded-lg bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20">
-              <DollarSign className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
+          <div className="h-[250px] w-full">
             {loading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold tracking-tight font-heading text-indigo-600 dark:text-indigo-400">
-                  {formatMoney(financials.net_operating_income || 0)}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Expenses: {formatMoney(financials.current_month_expenses || 0)}
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* KPI Cards: Row 2 - Portfolio Health */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        {/* Buildings & Units */}
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Portfolio Assets
-            </CardTitle>
-            <div className="p-2 rounded-lg bg-blue-500/10 text-blue-600 dark:bg-blue-500/20">
-              <Building2 className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold tracking-tight font-heading">
-                  {portfolio.total_buildings || 0} <span className="text-sm font-normal text-muted-foreground">Properties</span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {portfolio.total_units || 0} total apartment units
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Occupancy Rate */}
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Occupancy Rate
-            </CardTitle>
-            <div className="p-2 rounded-lg bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20">
-              <Percent className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold tracking-tight font-heading text-emerald-600 dark:text-emerald-400">
-                  {portfolio.occupancy_rate || 0}%
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {portfolio.occupied_units || 0} occupied &bull; {portfolio.vacant_units || 0} vacant
-                </p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Vacant Rent Loss */}
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Monthly Vacant Loss
-            </CardTitle>
-            <div className="p-2 rounded-lg bg-amber-500/10 text-amber-600 dark:bg-amber-500/20">
-              <TrendingDown className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold tracking-tight font-heading text-amber-600 dark:text-amber-400">
-                  {formatMoney(portfolio.monthly_vacant_loss || 0)}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">Unrealized rental potential</p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Active Tenants */}
-        <Card className="hover:shadow-md transition-shadow">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <CardTitle className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Active Tenants
-            </CardTitle>
-            <div className="p-2 rounded-lg bg-violet-500/10 text-violet-600 dark:bg-violet-500/20">
-              <Users className="h-4 w-4" />
-            </div>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <Skeleton className="h-8 w-28" />
-            ) : (
-              <>
-                <div className="text-2xl font-bold tracking-tight font-heading">
-                  {portfolio.active_tenants || 0} <span className="text-sm font-normal text-muted-foreground">Tenants</span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">NID verified resident registry</p>
-              </>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Financial & Expense Summary (Minimal & Clean) */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Recent Monthly Cashflow (2 Cols) */}
-        <Card className="lg:col-span-2">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <BarChart3 className="h-4 w-4 text-primary" /> Monthly Cashflow Performance
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Billed invoices, collected payments, and expenses over recent months.
-                </CardDescription>
-              </div>
-              <Button asChild variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground hover:text-foreground">
-                <Link to="/billing/invoices">View Invoices &rarr;</Link>
-              </Button>
-            </div>
-          </CardHeader>
-          <CardContent>
-            {loading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-                <Skeleton className="h-10 w-full" />
-              </div>
-            ) : revenueTrend.length === 0 ? (
-              <div className="py-8 text-center text-xs text-muted-foreground">
-                No financial records available yet.
+              <Skeleton className="h-full w-full rounded-lg" />
+            ) : revenueTrendData.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-[12px] text-[#64748B]">
+                No billing history available yet.
               </div>
             ) : (
-              <div className="space-y-3">
-                {revenueTrend.slice(-5).reverse().map((item, idx) => {
-                  const billed = Number(item.billed) || 0;
-                  const collected = Number(item.collected) || 0;
-                  const expenses = Number(item.expenses) || 0;
-                  const collectionRate = billed > 0 ? Math.min(100, Math.round((collected / billed) * 100)) : 100;
-                  return (
-                    <div
-                      key={idx}
-                      className="p-3 rounded-lg border bg-card/60 hover:bg-muted/30 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                    >
-                      <div className="flex items-center gap-3 min-w-[120px]">
-                        <span className="font-semibold text-foreground">{item.month}</span>
-                        <Badge
-                          variant={collectionRate >= 90 ? 'success' : collectionRate >= 70 ? 'warning' : 'destructive'}
-                          className="text-[10px] py-0 px-1.5"
-                        >
-                          {collectionRate}% Collected
-                        </Badge>
-                      </div>
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={revenueTrendData}
+                  margin={{ top: 8, right: 8, left: -8, bottom: 0 }}
+                  barGap={4}
+                >
+                  <CartesianGrid stroke="#EEF2F4" vertical={false} />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#64748B' }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tickFormatter={formatCompactMoney}
+                  />
+                  <Tooltip content={<CurrencyTooltip />} cursor={{ fill: '#F8FAFB' }} />
+                  <Bar
+                    dataKey="billed"
+                    name="Billed"
+                    fill="#0F766E"
+                    radius={[3, 3, 0, 0]}
+                    maxBarSize={24}
+                  />
+                  <Bar
+                    dataKey="collected"
+                    name="Collected"
+                    fill="#4B9CD3"
+                    radius={[3, 3, 0, 0]}
+                    maxBarSize={24}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
 
-                      <div className="flex-1 max-w-xs hidden md:block">
-                        <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden flex">
-                          <div
-                            className="bg-emerald-500 h-full rounded-full transition-all"
-                            style={{ width: `${collectionRate}%` }}
-                          />
-                        </div>
-                      </div>
+        {/* Right: Delinquency Aging */}
+        <div className="lg:col-span-4 bg-white rounded-[10px] border border-[#E5EAEB] p-5 flex flex-col">
+          <div className="flex items-baseline gap-2 mb-5">
+            <h2 className="text-[14px] font-bold text-[#0F172A]">
+              Delinquency aging
+            </h2>
+            <span className="text-[11px] text-[#64748B]">Past due by age, BDT</span>
+          </div>
 
-                      <div className="flex items-center gap-4 text-xs font-mono">
-                        <div>
-                          <span className="text-[10px] text-muted-foreground uppercase block font-sans">Billed</span>
-                          <span className="font-semibold text-blue-600 dark:text-blue-400">{formatMoney(billed)}</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-muted-foreground uppercase block font-sans">Collected</span>
-                          <span className="font-semibold text-emerald-600 dark:text-emerald-400">{formatMoney(collected)}</span>
-                        </div>
-                        <div>
-                          <span className="text-[10px] text-muted-foreground uppercase block font-sans">Expenses</span>
-                          <span className="font-semibold text-rose-600 dark:text-rose-400">{formatMoney(expenses)}</span>
-                        </div>
-                      </div>
+          {loading ? (
+            <div className="space-y-4 my-auto">
+              {Array.from({ length: 4 }).map((_, i) => (
+                <Skeleton key={i} className="h-5 w-full" />
+              ))}
+            </div>
+          ) : (
+            <div className="space-y-5 my-auto">
+              {agingBuckets.map((bucket) => {
+                const pct =
+                  agingTotal > 0
+                    ? Math.round((bucket.amount / agingTotal) * 100)
+                    : 0;
+                return (
+                  <div
+                    key={bucket.label}
+                    className="grid grid-cols-[84px_1fr_76px] items-center gap-3"
+                  >
+                    <span className="text-[12px] text-[#475569] whitespace-nowrap">
+                      {bucket.label}
+                    </span>
+                    <div className="h-3 rounded-full bg-[#F1F5F9] overflow-hidden">
+                      <div
+                        className="h-full rounded-full bg-[#D63333] transition-all duration-300"
+                        style={{ width: `${pct}%` }}
+                      />
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-
-        {/* Operational Expense Breakdown (1 Col) */}
-        <Card>
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <div>
-                <CardTitle className="text-sm font-semibold flex items-center gap-2">
-                  <PieIcon className="h-4 w-4 text-primary" /> Expense Breakdown
-                </CardTitle>
-                <CardDescription className="text-xs">
-                  Operational expenditure distribution.
-                </CardDescription>
-              </div>
-              <Button asChild variant="ghost" size="sm" className="h-7 text-xs text-muted-foreground hover:text-foreground">
-                <Link to="/expenses">All &rarr;</Link>
-              </Button>
+                    <span className="text-[12px] font-bold text-[#0F172A] text-right tabular-nums">
+                      {formatMoney(bucket.amount)}
+                    </span>
+                  </div>
+                );
+              })}
             </div>
-          </CardHeader>
-          <CardContent>
+          )}
+        </div>
+      </section>
+
+      {/* Row 4: Secondary Analytics */}
+      <section className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        {/* Left: Occupancy by Building */}
+        <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-5">
+          <div className="flex items-baseline gap-2 mb-4">
+            <h2 className="text-[14px] font-bold text-[#0F172A]">
+              Occupancy by building
+            </h2>
+            <span className="text-[11px] text-[#64748B]">
+              Occupied units by property, %
+            </span>
+          </div>
+
+          <div className="h-[210px] w-full">
             {loading ? (
-              <div className="space-y-3">
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-                <Skeleton className="h-8 w-full" />
-              </div>
-            ) : expenseBreakdown.length === 0 ? (
-              <div className="py-8 text-center text-xs text-muted-foreground">
-                No expense records recorded yet.
+              <Skeleton className="h-full w-full rounded-lg" />
+            ) : occupancyByBuilding.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-[12px] text-[#64748B]">
+                No building occupancy data available yet.
               </div>
             ) : (
-              <div className="space-y-3">
-                {(() => {
-                  const totalExp = expenseBreakdown.reduce((sum, e) => sum + Number(e.value), 0);
-                  return expenseBreakdown.slice(0, 5).map((entry, idx) => {
-                    const pct = totalExp > 0 ? Math.round((Number(entry.value) / totalExp) * 100) : 0;
-                    return (
-                      <div key={idx} className="space-y-1.5">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="font-medium text-foreground truncate max-w-[140px]">{entry.name}</span>
-                          <div className="flex items-center gap-2 font-mono">
-                            <span className="text-muted-foreground text-[11px] font-sans">{pct}%</span>
-                            <span className="font-semibold text-foreground">{formatMoney(entry.value)}</span>
-                          </div>
-                        </div>
-                        <div className="w-full bg-muted rounded-full h-1.5 overflow-hidden">
-                          <div
-                            className="h-full rounded-full transition-all"
-                            style={{
-                              width: `${pct}%`,
-                              backgroundColor: PIE_COLORS[idx % PIE_COLORS.length],
-                            }}
-                          />
-                        </div>
-                      </div>
-                    );
-                  });
-                })()}
-              </div>
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart
+                  data={occupancyByBuilding}
+                  margin={{ top: 10, right: 12, left: -12, bottom: 0 }}
+                >
+                  <defs>
+                    <linearGradient id="hbOccupancyFill" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#0F766E" stopOpacity={0.22} />
+                      <stop offset="95%" stopColor="#0F766E" stopOpacity={0.0} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid stroke="#EEF2F4" vertical={false} />
+                  <XAxis
+                    dataKey="building_name"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#64748B' }}
+                  />
+                  <YAxis
+                    domain={[0, 100]}
+                    ticks={[25, 50, 75, 100]}
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tickFormatter={(v) => `${v}%`}
+                  />
+                  <Tooltip content={<PercentTooltip />} />
+                  <Area
+                    type="monotone"
+                    dataKey="occupancy_rate"
+                    stroke="#0F766E"
+                    strokeWidth={2}
+                    fillOpacity={1}
+                    fill="url(#hbOccupancyFill)"
+                    dot={{
+                      r: 4,
+                      fill: '#FFFFFF',
+                      stroke: '#0F766E',
+                      strokeWidth: 2,
+                    }}
+                    activeDot={{
+                      r: 5,
+                      fill: '#0F766E',
+                      stroke: '#FFFFFF',
+                      strokeWidth: 2,
+                    }}
+                  />
+                </AreaChart>
+              </ResponsiveContainer>
             )}
-          </CardContent>
-        </Card>
-      </div>
+          </div>
+        </div>
 
-      {/* Chart 3: Occupancy by Building */}
-      {occupancyByBuilding.length > 0 && (
-        <Card>
-          <CardHeader>
-            <CardTitle className="text-base flex items-center gap-2">
-              <Building2 className="h-5 w-5 text-emerald-600" /> Building Occupancy & Capacity Utilization
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Occupied vs vacant unit distribution across each property complex.
-            </CardDescription>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {occupancyByBuilding.map((b, i) => (
-                <div key={i} className="p-4 rounded-lg border bg-card/60 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <h4 className="font-semibold text-sm text-foreground">{b.building_name}</h4>
-                    <Badge variant={b.occupancy_rate >= 80 ? 'success' : 'secondary'} className="text-[10px]">
-                      {b.occupancy_rate}% Occupied
-                    </Badge>
-                  </div>
-                  <div className="w-full bg-muted rounded-full h-2 overflow-hidden flex">
-                    <div
-                      className="bg-emerald-600 h-full"
-                      style={{ width: `${b.occupancy_rate}%` }}
-                    />
-                    <div
-                      className="bg-amber-500/50 h-full"
-                      style={{ width: `${100 - b.occupancy_rate}%` }}
-                    />
-                  </div>
-                  <div className="flex justify-between text-xs text-muted-foreground pt-1">
-                    <span>{b.occupied_units} Occupied</span>
-                    <span>{b.vacant_units} Vacant</span>
-                    <span>{b.total_units} Total Units</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
+        {/* Right: Collections vs Operating Expenses */}
+        <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-5">
+          <div className="flex items-baseline gap-2 mb-2">
+            <h2 className="text-[14px] font-bold text-[#0F172A]">
+              Collections vs operating expenses
+            </h2>
+            <span className="text-[11px] text-[#64748B]">
+              Cash in vs cash out (BDT)
+            </span>
+          </div>
 
-      {/* Operational Shortcuts */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4 pb-12">
-        <Card className="hover:border-primary/40 hover:shadow-md transition-all">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <div className="p-1.5 rounded-md bg-primary/10 text-primary">
-                <Receipt className="h-4 w-4" />
+          <div className="flex items-center gap-4 text-[11px] text-[#475569] mb-2">
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[#0F766E] inline-block" />
+              Collected
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="h-2.5 w-2.5 rounded-[2px] bg-[#4B9CD3] inline-block" />
+              Expenses
+            </span>
+          </div>
+
+          <div className="h-[188px] w-full">
+            {loading ? (
+              <Skeleton className="h-full w-full rounded-lg" />
+            ) : revenueTrendData.length === 0 ? (
+              <div className="h-full flex items-center justify-center text-[12px] text-[#64748B]">
+                No cashflow history available yet.
               </div>
-              <span>Billing Engine</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Generate 1st-of-month invoices, record meter readings, and manage dues.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="flex flex-wrap gap-2">
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/billing/invoices">Invoices</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/billing/meter-readings">Meter Grid</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/billing/dues">Aging Dues</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:border-primary/40 hover:shadow-md transition-all">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <div className="p-1.5 rounded-md bg-emerald-500/10 text-emerald-600 dark:bg-emerald-500/20">
-                <CreditCard className="h-4 w-4" />
-              </div>
-              <span>Payments & Ledger</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              FIFO multi-invoice dues allocation, advance rent adjustments, and voiding.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="flex flex-wrap gap-2">
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/billing/payments">Payments Log</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/billing/bill-types">Bill Catalog</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:border-primary/40 hover:shadow-md transition-all">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <div className="p-1.5 rounded-md bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/20">
-                <Home className="h-4 w-4" />
-              </div>
-              <span>Property Registry</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Manage buildings, floors, apartment units, and vacant rent loss potential.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="flex flex-wrap gap-2">
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/buildings">Buildings</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/units">Units</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/tenants">Tenants</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="hover:border-primary/40 hover:shadow-md transition-all">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-sm font-semibold flex items-center gap-2">
-              <div className="p-1.5 rounded-md bg-amber-500/10 text-amber-600 dark:bg-amber-500/20">
-                <TrendingDown className="h-4 w-4" />
-              </div>
-              <span>Operations Hub</span>
-            </CardTitle>
-            <CardDescription className="text-xs">
-              Maintenance tickets, expense logs, building notices, and audit trail.
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="pt-0">
-            <div className="flex flex-wrap gap-2">
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/operations">Maintenance</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/expenses">Expenses</Link>
-              </Button>
-              <Button asChild variant="outline" size="sm" className="text-xs h-8">
-                <Link to="/activity-log">Audit Logs</Link>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
+            ) : (
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={revenueTrendData}
+                  margin={{ top: 8, right: 8, left: -8, bottom: 0 }}
+                  barGap={4}
+                >
+                  <CartesianGrid stroke="#EEF2F4" vertical={false} />
+                  <XAxis
+                    dataKey="label"
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#64748B' }}
+                  />
+                  <YAxis
+                    axisLine={false}
+                    tickLine={false}
+                    tick={{ fontSize: 11, fill: '#64748B' }}
+                    tickFormatter={formatCompactMoney}
+                  />
+                  <Tooltip content={<CurrencyTooltip />} cursor={{ fill: '#F8FAFB' }} />
+                  <Bar
+                    dataKey="collected"
+                    name="Collected"
+                    fill="#0F766E"
+                    radius={[3, 3, 0, 0]}
+                    maxBarSize={22}
+                  />
+                  <Bar
+                    dataKey="expenses"
+                    name="Expenses"
+                    fill="#4B9CD3"
+                    radius={[3, 3, 0, 0]}
+                    maxBarSize={22}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            )}
+          </div>
+        </div>
+      </section>
     </div>
   );
 }

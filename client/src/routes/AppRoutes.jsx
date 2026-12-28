@@ -31,6 +31,7 @@ import DuesPage from '@/pages/billing/DuesPage';
 import ExpensesPage from '@/pages/expenses/ExpensesPage';
 import OperationsPage from '@/pages/operations/OperationsPage';
 import ActivityLogsPage from '@/pages/operations/ActivityLogsPage';
+import ReportsPage from '@/pages/reports/ReportsPage';
 
 import TenantLayout from '@/layouts/TenantLayout';
 import TenantDashboardPage from '@/pages/portal/TenantDashboardPage';
@@ -106,6 +107,7 @@ export default function AppRoutes() {
         <Route path="/expenses" element={<ExpensesPage />} />
         <Route path="/operations" element={<OperationsPage />} />
         <Route path="/operations/*" element={<OperationsPage />} />
+        <Route path="/reports" element={<ReportsPage />} />
         <Route
           path="/staff"
           element={

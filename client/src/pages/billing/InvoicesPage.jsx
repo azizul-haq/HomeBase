@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { DataTableShell } from '@/components/ui/DataTableShell';
+import { StatusBadge } from '@/components/ui/StatusBadge';
+import { InfoCallout } from '@/components/ui/InfoCallout';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
@@ -16,43 +17,29 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Receipt,
   Plus,
-  Search,
-  Filter,
-  ArrowRight,
   RefreshCw,
   AlertTriangle,
-  CheckCircle,
+  CheckCircle2,
   Clock,
-  DollarSign,
-  Building2,
-  Calendar,
+  Eye,
+  Loader2,
 } from 'lucide-react';
 
 export default function InvoicesPage() {
+  const navigate = useNavigate();
   const [invoices, setInvoices] = useState([]);
-  const [meta, setMeta] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
   const [buildingFilter, setBuildingFilter] = useState('');
   const [buildings, setBuildings] = useState([]);
 
-  // Generate Invoices Modal State
   const [generateModalOpen, setGenerateModalOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
   const [genForm, setGenForm] = useState({
@@ -85,7 +72,6 @@ export default function InvoicesPage() {
 
       const res = await api.get('/invoices', { params });
       setInvoices(res.data?.data || res.data || []);
-      setMeta(res.meta || res.data?.meta || null);
     } catch (err) {
       console.error('Failed to load invoices:', err);
       toast.error('Failed to load invoices list');
@@ -132,89 +118,116 @@ export default function InvoicesPage() {
     }
   };
 
-  // Compute summary stats from loaded invoices
-  const totalBilled = invoices.reduce((sum, inv) => sum + Number(inv.total), 0);
-  const totalCollected = invoices.reduce((sum, inv) => sum + Number(inv.paid_amount), 0);
-  const totalDue = invoices.reduce((sum, inv) => sum + Number(inv.due_amount), 0);
+  const totalBilled = invoices.reduce((sum, inv) => sum + Number(inv.total || 0), 0);
+  const totalCollected = invoices.reduce((sum, inv) => sum + Number(inv.paid_amount || 0), 0);
+  const totalDue = invoices.reduce((sum, inv) => sum + Number(inv.due_amount || 0), 0);
   const overdueCount = invoices.filter((inv) => inv.is_overdue).length;
 
+  const columns = [
+    { key: 'invoice_no', label: 'INVOICE NO' },
+    { key: 'unit_resident', label: 'UNIT & RESIDENT' },
+    { key: 'month', label: 'MONTH' },
+    { key: 'total', label: 'TOTAL DUE', align: 'right' },
+    { key: 'paid', label: 'PAID', align: 'right' },
+    { key: 'balance', label: 'BALANCE', align: 'right' },
+    { key: 'status', label: 'STATUS' },
+    { key: 'actions', label: 'ACTIONS', align: 'right' },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Monthly Invoices & Billing</h2>
-          <p className="text-xs text-muted-foreground mt-0.5">
-            Automated and manual itemized monthly rent, service charge, and utility billing engine.
+    <div className="space-y-4">
+      {/* 4 Top KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <KpiCard
+          label="TOTAL INVOICED"
+          value={formatMoney(totalBilled)}
+          subtitle={`${invoices.length} invoices in current view`}
+          icon={Receipt}
+          accent="teal"
+        />
+        <KpiCard
+          label="CASH COLLECTED"
+          value={formatMoney(totalCollected)}
+          subtitle="Paid via cash, bank & advance"
+          icon={CheckCircle2}
+          accent="emerald"
+        />
+        <KpiCard
+          label="OUTSTANDING DUES"
+          value={formatMoney(totalDue)}
+          subtitle="Pending tenant collections"
+          icon={Clock}
+          accent="amber"
+        />
+        <KpiCard
+          label="OVERDUE INVOICES"
+          value={overdueCount}
+          subtitle="Past invoice due date"
+          icon={AlertTriangle}
+          accent="red"
+        />
+      </div>
+
+      {/* Left-Bordered White CTA Banner (05_Rent_Roll_and_Billing.png) */}
+      <div className="bg-white rounded-[10px] border border-[#E5EAEB] border-l-4 border-l-[#147A6E] px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="space-y-1">
+          <h2 className="text-[14px] font-bold text-[#0F172A]">
+            Monthly rent & utility invoice run
+          </h2>
+          <p className="text-[12px] text-[#64748B]">
+            Generates pro-rata rent, metered utilities & service charge, and auto-adjusts advance credit.
           </p>
+          {overdueCount > 0 && (
+            <p className="text-[11px] font-medium text-[#D97706]">
+              Notice: {overdueCount} overdue invoice(s) in current list — review aging or assess late fees.
+            </p>
+          )}
         </div>
 
-        <Button onClick={() => setGenerateModalOpen(true)} className="gap-2">
-          <Plus className="h-4 w-4" /> Generate Monthly Invoices
-        </Button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => setGenerateModalOpen(true)}
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-4 py-2 transition-colors"
+          >
+            Post monthly rent run
+          </button>
+          <Link
+            to="/billing/dues"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[#0F172A] text-[12px] font-semibold px-4 py-2 transition-colors"
+          >
+            Late fees & aging
+          </Link>
+        </div>
       </div>
 
-      {/* KPI Stat Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <Card className="border-border">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-xs text-muted-foreground">Total Invoiced</span>
-            <div className="text-xl font-bold text-foreground">{formatMoney(totalBilled)}</div>
-            <p className="text-[11px] text-muted-foreground">{invoices.length} invoices in view</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-xs text-muted-foreground">Total Collected</span>
-            <div className="text-xl font-bold text-green-600 dark:text-green-400">
-              {formatMoney(totalCollected)}
-            </div>
-            <p className="text-[11px] text-muted-foreground">Paid via cash, bank & advance</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-xs text-muted-foreground">Outstanding Dues</span>
-            <div className="text-xl font-bold text-amber-600 dark:text-amber-400">
-              {formatMoney(totalDue)}
-            </div>
-            <p className="text-[11px] text-muted-foreground">Pending tenant payments</p>
-          </CardContent>
-        </Card>
-
-        <Card className="border-border">
-          <CardContent className="p-4 space-y-1">
-            <span className="text-xs text-muted-foreground">Overdue Invoices</span>
-            <div className="text-xl font-bold text-rose-600 dark:text-rose-400">
-              {overdueCount}
-            </div>
-            <p className="text-[11px] text-muted-foreground">Past invoice due date</p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filter Strip */}
-      <Card>
-        <CardContent className="p-4 flex flex-col sm:flex-row gap-3 items-center justify-between">
-          <div className="relative w-full sm:w-72">
-            <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-            <Input
-              placeholder="Search invoice #, tenant, unit..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-9 h-9 text-xs"
-            />
-          </div>
-
-          <div className="flex items-center gap-3 w-full sm:w-auto">
+      {/* Invoices Table */}
+      <DataTableShell
+        title="Invoices & rent roll"
+        subtitle="Click any invoice number to open itemized statement, PDF or payment allocation"
+        primaryAction={{
+          label: 'Generate bill',
+          icon: Plus,
+          onClick: () => setGenerateModalOpen(true),
+        }}
+        secondaryActions={[
+          {
+            label: 'Refresh',
+            icon: RefreshCw,
+            onClick: fetchInvoices,
+          },
+        ]}
+        searchValue={searchTerm}
+        onSearchChange={setSearchTerm}
+        searchPlaceholder="Search invoice #, tenant, unit..."
+        filters={
+          <>
             <select
-              className="h-9 rounded-md border border-input bg-transparent px-3 py-1 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
+              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
-              <option value="">All Statuses</option>
+              <option value="">All statuses</option>
               <option value="UNPAID">Unpaid</option>
               <option value="PARTIAL">Partial</option>
               <option value="PAID">Paid</option>
@@ -222,154 +235,141 @@ export default function InvoicesPage() {
             </select>
 
             <select
-              className="h-9 rounded-md border border-input bg-transparent px-3 py-1 text-xs shadow-sm focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               value={buildingFilter}
               onChange={(e) => setBuildingFilter(e.target.value)}
+              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
-              <option value="">All Buildings</option>
+              <option value="">All buildings</option>
               {buildings.map((b) => (
                 <option key={b.id} value={b.id}>
                   {b.name}
                 </option>
               ))}
             </select>
+          </>
+        }
+        columns={columns}
+        isEmpty={!loading && invoices.length === 0}
+        emptyState={
+          <div className="py-6">
+            <p className="font-semibold text-[#0F172A]">No invoices found</p>
+            <p className="text-[11px] text-[#64748B] mt-1">
+              Click &quot;Post monthly rent run&quot; or &quot;Generate bill&quot; to run the billing engine.
+            </p>
           </div>
-        </CardContent>
-      </Card>
-
-      {/* Invoices Table */}
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Invoice #</TableHead>
-                <TableHead>Property & Unit</TableHead>
-                <TableHead>Tenant</TableHead>
-                <TableHead>Billing Month</TableHead>
-                <TableHead className="text-right">Total</TableHead>
-                <TableHead className="text-right">Paid</TableHead>
-                <TableHead className="text-right">Due</TableHead>
-                <TableHead className="text-center">Status</TableHead>
-                <TableHead className="text-right">Action</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12">
-                    <RefreshCw className="h-6 w-6 animate-spin mx-auto text-muted-foreground" />
-                    <span className="text-xs text-muted-foreground mt-2 block">Loading invoices...</span>
-                  </TableCell>
-                </TableRow>
-              ) : invoices.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={9} className="text-center py-12 text-muted-foreground text-xs">
-                    No invoices found. Click &quot;Generate Monthly Invoices&quot; to run the billing engine.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                invoices.map((inv) => {
-                  const isPaid = inv.status === 'PAID';
-                  const isPartial = inv.status === 'PARTIAL';
-                  const isUnpaid = inv.status === 'UNPAID';
-                  const isCancelled = inv.status === 'CANCELLED';
-
-                  return (
-                    <TableRow key={inv.id} className="hover:bg-muted/40">
-                      <TableCell className="font-mono font-bold text-xs">
-                        <Link
-                          to={`/billing/invoices/${inv.id}`}
-                          className="hover:underline text-primary"
-                        >
-                          {inv.invoice_no}
-                        </Link>
-                      </TableCell>
-                      <TableCell className="text-xs">
-                        <div className="font-semibold text-foreground">Unit {inv.unit_no}</div>
-                        <div className="text-[11px] text-muted-foreground">{inv.building_name}</div>
-                      </TableCell>
-                      <TableCell className="text-xs">
-                        <div className="font-medium text-foreground">{inv.tenant_name}</div>
-                        <div className="text-[11px] text-muted-foreground font-mono">
-                          {inv.tenant_phone}
-                        </div>
-                      </TableCell>
-                      <TableCell className="font-mono text-xs text-muted-foreground">
-                        {inv.billing_month.slice(0, 7)}
-                      </TableCell>
-                      <TableCell className="text-right font-mono font-bold text-xs">
-                        {formatMoney(inv.total)}
-                      </TableCell>
-                      <TableCell className="text-right font-mono text-xs text-green-600 dark:text-green-400">
-                        {formatMoney(inv.paid_amount)}
-                      </TableCell>
-                      <TableCell className="text-right font-mono font-bold text-xs">
-                        {Number(inv.due_amount) > 0 ? (
-                          <span className="text-rose-600 dark:text-rose-400">
-                            {formatMoney(inv.due_amount)}
-                          </span>
-                        ) : (
-                          <span className="text-muted-foreground">৳ 0.00</span>
-                        )}
-                      </TableCell>
-                      <TableCell className="text-center">
-                        <div className="flex flex-col items-center gap-1">
-                          <Badge
-                            variant={
-                              isPaid
-                                ? 'success'
-                                : isPartial
-                                ? 'warning'
-                                : isCancelled
-                                ? 'secondary'
-                                : 'destructive'
-                            }
-                            className="text-[10px]"
-                          >
-                            {inv.status}
-                          </Badge>
-                          {inv.is_overdue && (
-                            <span className="text-[9px] text-rose-500 font-semibold">
-                              {inv.overdue_days}d overdue
-                            </span>
-                          )}
-                        </div>
-                      </TableCell>
-                      <TableCell className="text-right">
-                        <Button asChild variant="ghost" size="sm" className="h-8 gap-1 text-xs">
-                          <Link to={`/billing/invoices/${inv.id}`}>
-                            View <ArrowRight className="h-3 w-3" />
-                          </Link>
-                        </Button>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+        }
+        pagination={{
+          from: invoices.length === 0 ? 0 : 1,
+          to: invoices.length,
+          total: invoices.length,
+          page: 1,
+          totalPages: 1,
+          onPageChange: () => {},
+        }}
+      >
+        {loading ? (
+          <tr>
+            <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+              Loading invoices...
+            </td>
+          </tr>
+        ) : (
+          invoices.map((inv) => {
+            const dueAmount = Number(inv.due_amount || 0);
+            return (
+              <tr
+                key={inv.id}
+                onClick={() => navigate(`/billing/invoices/${inv.id}`)}
+                className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+              >
+                <td
+                  className="px-5 py-3.5 whitespace-nowrap"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <Link
+                    to={`/billing/invoices/${inv.id}`}
+                    className="font-semibold text-[#0F766E] hover:underline tabular-nums"
+                  >
+                    {inv.invoice_no}
+                  </Link>
+                </td>
+                <td className="px-5 py-3.5">
+                  <div className="font-semibold text-[#0F172A]">
+                    {inv.building_name} #{inv.unit_no} · {inv.tenant_name}
+                  </div>
+                  <div className="text-[11px] text-[#64748B] mt-0.5">
+                    {inv.is_overdue ? (
+                      <span className="text-[#D63333] font-medium">
+                        {inv.overdue_days} days overdue
+                      </span>
+                    ) : (
+                      <span>{inv.tenant_phone || 'Active lease'}</span>
+                    )}
+                  </div>
+                </td>
+                <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
+                  {inv.billing_month?.slice(0, 7)}
+                </td>
+                <td className="px-5 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
+                  {formatMoney(inv.total)}
+                </td>
+                <td className="px-5 py-3.5 text-right font-semibold text-[#059669] tabular-nums whitespace-nowrap">
+                  {formatMoney(inv.paid_amount)}
+                </td>
+                <td className="px-5 py-3.5 text-right font-bold tabular-nums whitespace-nowrap">
+                  {dueAmount > 0 ? (
+                    <span className="text-[#D63333]">{formatMoney(dueAmount)}</span>
+                  ) : (
+                    <span className="text-[#64748B]">৳0</span>
+                  )}
+                </td>
+                <td className="px-5 py-3.5">
+                  <StatusBadge status={inv.status} />
+                </td>
+                <td
+                  className="px-5 py-3.5 text-right"
+                  onClick={(e) => e.stopPropagation()}
+                >
+                  <button
+                    type="button"
+                    onClick={() => navigate(`/billing/invoices/${inv.id}`)}
+                    title="View invoice"
+                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                  >
+                    <Eye className="h-3.5 w-3.5" />
+                  </button>
+                </td>
+              </tr>
+            );
+          })
+        )}
+      </DataTableShell>
 
       {/* Modal: Generate Monthly Invoices */}
       <Dialog open={generateModalOpen} onOpenChange={setGenerateModalOpen}>
-        <DialogContent className="sm:max-w-[480px]">
-          <form onSubmit={handleGenerateSubmit}>
-            <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Receipt className="h-5 w-5 text-primary" /> Generate Monthly Invoices
-              </DialogTitle>
-              <DialogDescription className="text-xs">
-                Compute itemized rent, utilities, meter readings, and auto-adjust advance balances.
-              </DialogDescription>
-            </DialogHeader>
+        <DialogContent className="max-w-lg p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Generate monthly invoices
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Compute itemized rent, utilities, meter readings, and auto-adjust advance balances.
+            </DialogDescription>
+          </DialogHeader>
 
-            <div className="grid gap-4 py-4 text-xs">
+          <form onSubmit={handleGenerateSubmit} className="px-6 py-4 space-y-4">
+            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+              BILLING RUN PARAMETERS
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label>Billing Month</Label>
+                <Label className="text-[12px] font-semibold text-[#0F172A]">
+                  Billing Month *
+                </Label>
                 <Input
                   type="month"
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
                   value={genForm.billing_month}
                   onChange={(e) => setGenForm({ ...genForm, billing_month: e.target.value })}
                   required
@@ -377,9 +377,11 @@ export default function InvoicesPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label>Target Building (Optional)</Label>
+                <Label className="text-[12px] font-semibold text-[#0F172A]">
+                  Target Building
+                </Label>
                 <select
-                  className="w-full flex h-9 rounded-md border border-input bg-transparent px-3 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="w-full flex h-9 rounded-md border border-[#D4DCDF] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
                   value={genForm.building_id}
                   onChange={(e) => setGenForm({ ...genForm, building_id: e.target.value })}
                 >
@@ -391,43 +393,47 @@ export default function InvoicesPage() {
                   ))}
                 </select>
               </div>
-
-              <div className="flex items-center justify-between p-3 border rounded-lg bg-muted/20">
-                <div className="space-y-0.5">
-                  <Label className="text-xs font-semibold">Auto-Adjust Advance Rent</Label>
-                  <p className="text-[11px] text-muted-foreground">
-                    Automatically apply available tenant advance rent balance to cover this invoice.
-                  </p>
-                </div>
-                <Switch
-                  checked={genForm.auto_adjust_advance}
-                  onCheckedChange={(checked) =>
-                    setGenForm({ ...genForm, auto_adjust_advance: checked })
-                  }
-                />
-              </div>
-
-              <div className="p-3 rounded-lg bg-primary/10 border border-primary/20 text-foreground space-y-1">
-                <div className="flex items-center gap-1.5 font-semibold text-xs text-primary">
-                  <CheckCircle className="h-4 w-4" /> Idempotent Execution Guarantee
-                </div>
-                <p className="text-[11px] text-muted-foreground">
-                  Running invoice generation will skip any agreement that has already been billed for this month. No duplicate invoices will ever be created.
-                </p>
-              </div>
             </div>
 
-            <DialogFooter>
+            <div className="flex items-center justify-between p-3.5 border border-[#E5EAEB] rounded-[10px] bg-[#F8FAFB]">
+              <div className="space-y-0.5 pr-4">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">
+                  Auto-Adjust Advance Rent
+                </Label>
+                <p className="text-[11px] text-[#64748B]">
+                  Automatically apply available tenant advance rent balance to cover this invoice.
+                </p>
+              </div>
+              <Switch
+                checked={genForm.auto_adjust_advance}
+                onCheckedChange={(checked) =>
+                  setGenForm({ ...genForm, auto_adjust_advance: checked })
+                }
+              />
+            </div>
+
+            <InfoCallout
+              title="Idempotent Execution Guarantee"
+              description="Running invoice generation skips any agreement already billed for this month. No duplicate invoices will be created."
+            />
+
+            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setGenerateModalOpen(false)}
                 disabled={generating}
+                className="border-[#E5EAEB] text-[#334155]"
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={generating}>
-                {generating ? 'Generating Invoices...' : 'Run Billing Engine'}
+              <Button
+                type="submit"
+                disabled={generating}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+              >
+                {generating && <Loader2 className="h-4 w-4 animate-spin" />}
+                Run Billing Engine
               </Button>
             </DialogFooter>
           </form>

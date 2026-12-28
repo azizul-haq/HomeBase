@@ -3,28 +3,29 @@
 @tailwind utilities;
 
 @layer base {
-  :root {
-    /* Shadcn HSL tokens aligned to Executive Teal */
+  :root,
+  .dark {
+    /* Shadcn HSL tokens aligned to Executive Teal light canvas */
     --background: 210 20% 96.5%; /* #F4F6F8 */
-    --foreground: 180 28% 12%;
+    --foreground: 221 39% 11%; /* #111827 */
 
     --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 180 28% 12%;
+    --card-foreground: 221 39% 11%; /* #111827 */
 
     --popover: 0 0% 100%;
-    --popover-foreground: 180 28% 12%;
+    --popover-foreground: 221 39% 11%;
 
     --primary: 173 72% 28%; /* #147A6E */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 204 20% 96%;
-    --secondary-foreground: 180 28% 15%;
+    --secondary-foreground: 221 39% 11%;
 
-    --muted: 200 20% 96%;
-    --muted-foreground: 186 12% 45%;
+    --muted: 210 20% 96.5%; /* #F4F6F8 */
+    --muted-foreground: 197 9% 41%; /* #5F6C72 */
 
     --accent: 200 20% 95%;
-    --accent-foreground: 180 28% 15%;
+    --accent-foreground: 221 39% 11%;
 
     --destructive: 0 67% 52%; /* #D63333 */
     --destructive-foreground: 0 0% 100%;
@@ -70,36 +71,6 @@
     --hb-cyan: #0284C7;
   }
 
-  .dark {
-    --background: 180 28% 8%;
-    --foreground: 210 40% 98%;
-
-    --card: 180 25% 11%;
-    --card-foreground: 210 40% 98%;
-
-    --popover: 180 25% 11%;
-    --popover-foreground: 210 40% 98%;
-
-    --primary: 173 68% 36%;
-    --primary-foreground: 0 0% 100%;
-
-    --secondary: 180 20% 17%;
-    --secondary-foreground: 210 40% 98%;
-
-    --muted: 180 20% 17%;
-    --muted-foreground: 185 15% 65%;
-
-    --accent: 180 20% 17%;
-    --accent-foreground: 210 40% 98%;
-
-    --destructive: 0 62.8% 45%;
-    --destructive-foreground: 210 40% 98%;
-
-    --border: 180 20% 19%;
-    --input: 180 20% 22%;
-    --ring: 173 68% 36%;
-  }
-
   * {
     @apply border-border;
   }
@@ -118,6 +89,28 @@
 @layer utilities {
   .tabular-nums {
     font-variant-numeric: tabular-nums;
+  }
+
+  .hb-sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: #234949 transparent;
+  }
+
+  .hb-sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .hb-sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .hb-sidebar-scroll::-webkit-scrollbar-thumb {
+    background-color: #234949;
+    border-radius: 9999px;
+  }
+
+  .hb-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: #2f6161;
   }
 }
 

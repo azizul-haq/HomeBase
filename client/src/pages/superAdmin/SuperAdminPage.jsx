@@ -24,6 +24,7 @@ import {
   Loader2,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { KpiCard } from '@/components/ui/KpiCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -306,43 +307,60 @@ export default function SuperAdminPage() {
   const pendingPaymentsCount = payments.filter((p) => p.status === 'PENDING').length;
 
   return (
-    <div className="min-h-screen bg-muted/20 flex flex-col">
+    <div className="min-h-screen bg-[#F4F6F8] flex flex-col">
       {/* Top Navbar */}
-      <header className="h-16 border-b bg-card px-6 flex items-center justify-between sticky top-0 z-30">
+      <header className="h-[58px] border-b border-[#234949] bg-[#122D2D] text-white px-6 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3">
-          <HomeBaseLogo className="h-7" />
-          <Badge variant="outline" className="bg-primary/10 text-primary border-primary/30 gap-1">
-            <ShieldCheck className="h-3.5 w-3.5" />
-            Super Admin
-          </Badge>
+          <div className="h-8 w-8 rounded-lg bg-[#DF7B22] flex items-center justify-center shrink-0">
+            <Building2 className="h-4 w-4 text-white" />
+          </div>
+          <div>
+            <span className="text-[14px] font-bold text-white">HomeBase</span>
+            <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#147A6E] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+              <ShieldCheck className="h-3 w-3" />
+              Super Admin
+            </span>
+          </div>
         </div>
         <div className="flex items-center gap-3">
-          <Button variant="outline" size="sm" onClick={fetchAll} className="gap-1.5">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={fetchAll}
+            className="gap-1.5 bg-[#183939] border-[#244D4D] text-[#C2D8D8] hover:bg-[#1A3E3E] hover:text-white"
+          >
             <RefreshCw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Refresh</span>
           </Button>
-          <ThemeToggle />
           <div className="hidden md:flex flex-col text-right text-xs">
-            <span className="font-medium">{user?.name || 'Super Admin'}</span>
-            <span className="text-muted-foreground">{user?.email}</span>
+            <span className="font-medium text-white">{user?.name || 'Super Admin'}</span>
+            <span className="text-[#84A7A7]">{user?.email}</span>
           </div>
-          <Button variant="ghost" size="sm" onClick={handleLogout} className="text-destructive gap-1.5">
+          <Button
+            variant="ghost"
+            size="sm"
+            onClick={handleLogout}
+            className="text-[#C2D8D8] hover:text-white hover:bg-[#1A3E3E] gap-1.5"
+          >
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline">Sign Out</span>
           </Button>
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-6">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-5">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold tracking-tight">SaaS Licensing & Client Workspaces</h1>
-            <p className="text-sm text-muted-foreground">
+            <h1 className="text-[18px] font-bold text-[#0F172A]">SaaS Licensing & Client Workspaces</h1>
+            <p className="text-[12px] text-[#64748B]">
               Onboard property owners, manage maintenance licenses, and verify bKash/Nagad renewals.
             </p>
           </div>
-          <Button onClick={() => setOnboardOpen(true)} className="gap-2">
+          <Button
+            onClick={() => setOnboardOpen(true)}
+            className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+          >
             <Plus className="h-4 w-4" />
             Onboard New Client
           </Button>
@@ -350,77 +368,48 @@ export default function SuperAdminPage() {
 
         {/* KPI Cards */}
         {loading && !overview ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
             {[...Array(5)].map((_, i) => (
-              <Skeleton key={i} className="h-28 w-full rounded-xl" />
+              <Skeleton key={i} className="h-24 w-full rounded-[10px]" />
             ))}
           </div>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-            <Card>
-              <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-xs font-medium text-muted-foreground">Total Clients</CardTitle>
-                <Users className="h-4 w-4 text-muted-foreground" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{overview?.total_clients ?? 0}</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  {overview?.suspended_clients ?? 0} suspended
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-xs font-medium text-muted-foreground">Active Licenses</CardTitle>
-                <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
-                  {overview?.active_clients ?? 0}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">Healthy workspaces</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-xs font-medium text-muted-foreground">Expiring (15d)</CardTitle>
-                <Clock className="h-4 w-4 text-amber-500" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-amber-600 dark:text-amber-400">
-                  {overview?.expiring_in_15_days ?? 0}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">Due for renewal soon</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-xs font-medium text-muted-foreground">Expired (Read-Only)</CardTitle>
-                <AlertTriangle className="h-4 w-4 text-destructive" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold text-destructive">
-                  {overview?.expired_clients ?? 0}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">Past grace period</p>
-              </CardContent>
-            </Card>
-
-            <Card>
-              <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-                <CardTitle className="text-xs font-medium text-muted-foreground">Total Revenue</CardTitle>
-                <Wallet className="h-4 w-4 text-primary" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-2xl font-bold">{formatBDT(overview?.total_revenue)}</div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Setup {formatBDT(overview?.total_setup_revenue)} · Maint {formatBDT(overview?.total_maintenance_revenue)}
-                </p>
-              </CardContent>
-            </Card>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+            <KpiCard
+              label="TOTAL CLIENTS"
+              value={overview?.total_clients ?? 0}
+              subtitle={`${overview?.suspended_clients ?? 0} suspended`}
+              icon={Users}
+              accent="blue"
+            />
+            <KpiCard
+              label="ACTIVE LICENSES"
+              value={overview?.active_clients ?? 0}
+              subtitle="Healthy workspaces"
+              icon={CheckCircle2}
+              accent="emerald"
+            />
+            <KpiCard
+              label="EXPIRING (15D)"
+              value={overview?.expiring_in_15_days ?? 0}
+              subtitle="Due for renewal soon"
+              icon={Clock}
+              accent="amber"
+            />
+            <KpiCard
+              label="EXPIRED (READ-ONLY)"
+              value={overview?.expired_clients ?? 0}
+              subtitle="Past grace period"
+              icon={AlertTriangle}
+              accent="red"
+            />
+            <KpiCard
+              label="TOTAL REVENUE"
+              value={formatBDT(overview?.total_revenue)}
+              subtitle={`Setup ${formatBDT(overview?.total_setup_revenue)} · Maint ${formatBDT(overview?.total_maintenance_revenue)}`}
+              icon={Wallet}
+              accent="teal"
+            />
           </div>
         )}
 

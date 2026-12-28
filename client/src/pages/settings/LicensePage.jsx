@@ -15,6 +15,8 @@ import {
   ShieldAlert,
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -177,20 +179,22 @@ export default function LicensePage() {
       : 0;
 
   return (
-    <div className="space-y-6 max-w-5xl mx-auto">
+    <div className="space-y-4">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <BadgeCheck className="h-6 w-6 text-primary" />
+          <h1 className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
             Workspace License & Maintenance
           </h1>
-          <p className="text-sm text-muted-foreground">
+          <p className="text-[11px] text-[#64748B]">
             View your maintenance subscription status, unit capacity, branding, and renewal history.
           </p>
         </div>
         {isOwner && (
-          <Button onClick={() => setRenewOpen(true)} className="gap-2">
+          <Button
+            onClick={() => setRenewOpen(true)}
+            className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+          >
             <CreditCard className="h-4 w-4" />
             Renew Maintenance
           </Button>
@@ -198,72 +202,34 @@ export default function LicensePage() {
       </div>
 
       {/* Status Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card>
-          <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-xs font-medium text-muted-foreground">License Status</CardTitle>
-            {license.effective_status === 'ACTIVE' ? (
-              <CheckCircle2 className="h-4 w-4 text-emerald-500" />
-            ) : license.effective_status === 'GRACE' ? (
-              <Clock className="h-4 w-4 text-amber-500" />
-            ) : license.effective_status === 'READ_ONLY' ? (
-              <AlertTriangle className="h-4 w-4 text-orange-500" />
-            ) : (
-              <ShieldAlert className="h-4 w-4 text-destructive" />
-            )}
-          </CardHeader>
-          <CardContent className="space-y-1.5">
-            <Badge variant="outline" className={`text-sm px-2.5 py-0.5 ${statusBadgeClass(license.effective_status)}`}>
-              {license.effective_status || 'ACTIVE'}
-            </Badge>
-            <p className="text-xs text-muted-foreground">
-              Cycle: <strong>{license.billing_cycle || 'YEARLY'}</strong> ({formatBDT(license.maintenance_fee)})
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-xs font-medium text-muted-foreground">Expiry Date</CardTitle>
-            <Calendar className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent className="space-y-1">
-            <div className="text-xl font-bold font-mono">
-              {license.expires_at || '—'}
-            </div>
-            <p className="text-xs text-muted-foreground">
-              {license.days_remaining !== null && license.days_remaining !== undefined
-                ? license.days_remaining >= 0
-                  ? `${license.days_remaining} day(s) remaining`
-                  : `${Math.abs(license.days_remaining)} day(s) past expiry (Grace: ${license.grace_days ?? 7}d)`
-                : 'Active workspace'}
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="pb-2 flex flex-row items-center justify-between space-y-0">
-            <CardTitle className="text-xs font-medium text-muted-foreground">Unit Usage</CardTitle>
-            <Building2 className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent className="space-y-2">
-            <div className="text-xl font-bold font-mono">
-              {usage.units_used} / {usage.max_units ?? 'Unlimited'}
-            </div>
-            {usage.max_units ? (
-              <div className="w-full bg-muted rounded-full h-2 overflow-hidden">
-                <div
-                  className={`h-full transition-all ${
-                    usagePct >= 90 ? 'bg-destructive' : usagePct >= 75 ? 'bg-amber-500' : 'bg-primary'
-                  }`}
-                  style={{ width: `${usagePct}%` }}
-                />
-              </div>
-            ) : (
-              <p className="text-xs text-muted-foreground">No unit cap on your plan</p>
-            )}
-          </CardContent>
-        </Card>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+        <KpiCard
+          label="LICENSE STATUS"
+          value={license.effective_status || 'ACTIVE'}
+          subtitle={`Cycle: ${license.billing_cycle || 'YEARLY'} (${formatBDT(license.maintenance_fee)})`}
+          icon={CheckCircle2}
+          accent={license.effective_status === 'ACTIVE' ? 'emerald' : 'amber'}
+        />
+        <KpiCard
+          label="EXPIRY DATE"
+          value={license.expires_at || '—'}
+          subtitle={
+            license.days_remaining !== null && license.days_remaining !== undefined
+              ? license.days_remaining >= 0
+                ? `${license.days_remaining} day(s) remaining`
+                : `${Math.abs(license.days_remaining)} day(s) past expiry (Grace: ${license.grace_days ?? 7}d)`
+              : 'Active workspace'
+          }
+          icon={Calendar}
+          accent="blue"
+        />
+        <KpiCard
+          label="UNIT USAGE"
+          value={`${usage.units_used} / ${usage.max_units ?? 'Unlimited'}`}
+          subtitle={usage.max_units ? `${usagePct}% capacity utilized` : 'No unit cap on your plan'}
+          icon={Building2}
+          accent="teal"
+        />
       </div>
 
       {/* Workspace Branding (Owner Only Editable) */}
@@ -299,7 +265,11 @@ export default function LicensePage() {
             </div>
             {isOwner && (
               <div className="md:col-span-2 flex justify-end">
-                <Button type="submit" disabled={savingBranding}>
+                <Button
+                  type="submit"
+                  disabled={savingBranding}
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                >
                   {savingBranding && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   Save Branding
                 </Button>

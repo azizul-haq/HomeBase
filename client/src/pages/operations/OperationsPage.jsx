@@ -2,6 +2,9 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { DataTableShell } from '@/components/ui/DataTableShell';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -49,6 +52,9 @@ import {
   Phone,
   ArrowRight,
   ShieldAlert,
+  RefreshCw,
+  Receipt,
+  Pencil,
 } from 'lucide-react';
 
 export default function OperationsPage() {
@@ -81,6 +87,9 @@ export default function OperationsPage() {
   // Maintenance state
   const [maintenance, setMaintenance] = useState([]);
   const [loadingMaint, setLoadingMaint] = useState(false);
+  const [maintSearch, setMaintSearch] = useState('');
+  const [maintStatusFilter, setMaintStatusFilter] = useState('ALL');
+  const [maintBuildingFilter, setMaintBuildingFilter] = useState('ALL');
   const [maintModalOpen, setMaintModalOpen] = useState(false);
   const [maintSubmitting, setMaintSubmitting] = useState(false);
   const [maintForm, setMaintForm] = useState({
@@ -350,39 +359,106 @@ export default function OperationsPage() {
     }
   };
 
+  const openMaintCount = maintenance.filter(
+    (t) => !['RESOLVED', 'CLOSED', 'CANCELLED'].includes(String(t.status || '').toUpperCase())
+  ).length;
+  const inProgressMaintCount = maintenance.filter(
+    (t) => String(t.status || '').toUpperCase() === 'IN_PROGRESS'
+  ).length;
+  const resolvedMaintCount = maintenance.filter((t) =>
+    ['RESOLVED', 'CLOSED'].includes(String(t.status || '').toUpperCase())
+  ).length;
+  const maintSpend = maintenance.reduce((sum, t) => sum + (Number(t.cost) || 0), 0);
+
+  const filteredMaintenance = maintenance.filter((t) => {
+    const q = maintSearch.trim().toLowerCase();
+    const matchesSearch =
+      !q ||
+      String(t.title || '').toLowerCase().includes(q) ||
+      String(t.building_name || '').toLowerCase().includes(q) ||
+      String(t.unit_no || '').toLowerCase().includes(q) ||
+      String(t.mechanic_name || '').toLowerCase().includes(q) ||
+      `mnt-${String(t.id).padStart(4, '0')}`.includes(q);
+    const matchesStatus =
+      maintStatusFilter === 'ALL' ||
+      String(t.status || '').toUpperCase() === maintStatusFilter;
+    const matchesBuilding =
+      maintBuildingFilter === 'ALL' ||
+      String(t.building_id) === maintBuildingFilter;
+    return matchesSearch && matchesStatus && matchesBuilding;
+  });
+
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div>
-        <h2 className="text-2xl font-bold tracking-tight">Operations Hub</h2>
-        <p className="text-muted-foreground text-sm">
-          Property maintenance workflows, tenant complaints resolution, notice broadcasts, and technician directory.
-        </p>
+    <div className="space-y-4">
+      {/* 4 Top KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <KpiCard
+          label="OPEN WORK ORDERS"
+          value={openMaintCount}
+          subtitle={`${maintenance.filter((t) => ['URGENT', 'EMERGENCY'].includes(String(t.priority || '').toUpperCase())).length} emergency · ${inProgressMaintCount} in progress`}
+          icon={Wrench}
+          accent="sky"
+        />
+        <KpiCard
+          label="IN PROGRESS"
+          value={inProgressMaintCount}
+          subtitle="Mechanics currently working on-site"
+          icon={Clock}
+          accent="amber"
+        />
+        <KpiCard
+          label="RESOLVED"
+          value={resolvedMaintCount}
+          subtitle="Completed & closed tickets"
+          icon={CheckCircle2}
+          accent="emerald"
+        />
+        <KpiCard
+          label="MAINTENANCE SPEND"
+          value={formatMoney(maintSpend)}
+          subtitle="Auto-linked to property expenses"
+          icon={Receipt}
+          accent="purple"
+        />
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <TabsList className="grid grid-cols-4 w-full sm:w-[500px]">
-          <TabsTrigger value="maintenance" className="gap-1.5 text-xs">
+        <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-[10px] grid grid-cols-4 w-full sm:w-[500px]">
+          <TabsTrigger
+            value="maintenance"
+            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+          >
             <Wrench className="h-3.5 w-3.5" /> Maintenance
           </TabsTrigger>
-          <TabsTrigger value="complaints" className="gap-1.5 text-xs">
+          <TabsTrigger
+            value="complaints"
+            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+          >
             <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints
           </TabsTrigger>
-          <TabsTrigger value="notices" className="gap-1.5 text-xs">
+          <TabsTrigger
+            value="notices"
+            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+          >
             <Bell className="h-3.5 w-3.5" /> Notices
           </TabsTrigger>
-          <TabsTrigger value="mechanics" className="gap-1.5 text-xs">
+          <TabsTrigger
+            value="mechanics"
+            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+          >
             <Users className="h-3.5 w-3.5" /> Mechanics
           </TabsTrigger>
         </TabsList>
 
         {/* TAB 1: MAINTENANCE */}
         <TabsContent value="maintenance" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Active Maintenance Tickets</h3>
-            <Button
-              size="sm"
-              onClick={() => {
+          <DataTableShell
+            title="Work orders"
+            subtitle="Resolving with a cost automatically creates a linked property expense"
+            primaryAction={{
+              label: 'New work order',
+              icon: PlusCircle,
+              onClick: () => {
                 setMaintForm({
                   building_id: buildings[0]?.id ? String(buildings[0].id) : '',
                   unit_id: '',
@@ -392,117 +468,153 @@ export default function OperationsPage() {
                   priority: 'MEDIUM',
                 });
                 setMaintModalOpen(true);
-              }}
-              className="gap-1 text-xs"
-            >
-              <PlusCircle className="h-3.5 w-3.5" /> New Ticket
-            </Button>
-          </div>
+              },
+            }}
+            secondaryActions={[
+              {
+                label: 'Refresh',
+                icon: RefreshCw,
+                onClick: fetchMaintenance,
+              },
+            ]}
+            searchValue={maintSearch}
+            onSearchChange={setMaintSearch}
+            searchPlaceholder="Search by issue, ticket ID, building or mechanic..."
+            filters={
+              <>
+                <select
+                  value={maintStatusFilter}
+                  onChange={(e) => setMaintStatusFilter(e.target.value)}
+                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                >
+                  <option value="ALL">All statuses</option>
+                  <option value="OPEN">Open</option>
+                  <option value="ASSIGNED">Assigned</option>
+                  <option value="IN_PROGRESS">In Progress</option>
+                  <option value="RESOLVED">Resolved</option>
+                  <option value="CLOSED">Closed</option>
+                </select>
 
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+                <select
+                  value={maintBuildingFilter}
+                  onChange={(e) => setMaintBuildingFilter(e.target.value)}
+                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                >
+                  <option value="ALL">All buildings</option>
+                  {buildings.map((b) => (
+                    <option key={b.id} value={String(b.id)}>
+                      {b.name}
+                    </option>
+                  ))}
+                </select>
+              </>
+            }
+            columns={[
+              { key: 'id', label: 'TICKET ID' },
+              { key: 'issue', label: 'ISSUE & UNIT' },
+              { key: 'category', label: 'CATEGORY' },
+              { key: 'priority', label: 'PRIORITY' },
+              { key: 'mechanic', label: 'MECHANIC' },
+              { key: 'cost', label: 'COST', align: 'right' },
+              { key: 'status', label: 'STATUS' },
+              { key: 'actions', label: 'ACTIONS', align: 'right' },
+            ]}
+            isEmpty={!loadingMaint && filteredMaintenance.length === 0}
+            emptyState={
+              <div className="py-6">
+                <p className="font-semibold text-[#0F172A]">No work orders found</p>
+                <p className="text-[11px] text-[#64748B] mt-1">
+                  Click &quot;New work order&quot; to log a maintenance request.
+                </p>
+              </div>
+            }
+            pagination={{
+              from: filteredMaintenance.length === 0 ? 0 : 1,
+              to: filteredMaintenance.length,
+              total: filteredMaintenance.length,
+              page: 1,
+              totalPages: 1,
+              onPageChange: () => {},
+            }}
+          >
             {loadingMaint ? (
-              <div className="col-span-3 text-center py-10 text-xs text-muted-foreground">
-                Loading maintenance tickets...
-              </div>
-            ) : maintenance.length === 0 ? (
-              <div className="col-span-3 text-center py-12 text-xs text-muted-foreground border rounded-lg bg-card">
-                No active maintenance requests.
-              </div>
+              <tr>
+                <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+                  Loading work orders...
+                </td>
+              </tr>
             ) : (
-              maintenance.map((ticket) => (
-                <Card key={ticket.id} className="relative overflow-hidden border shadow-sm">
-                  <div
-                    className={`absolute top-0 left-0 right-0 h-1 ${
-                      ticket.priority === 'URGENT'
-                        ? 'bg-destructive'
-                        : ticket.priority === 'HIGH'
-                        ? 'bg-amber-500'
-                        : ticket.priority === 'MEDIUM'
-                        ? 'bg-primary'
-                        : 'bg-muted-foreground'
-                    }`}
-                  />
-                  <CardHeader className="pb-2 pt-3">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <Badge variant="outline" className="text-[10px] uppercase font-bold tracking-wider">
-                          {ticket.category}
-                        </Badge>
-                        <h4 className="font-semibold text-sm mt-1">{ticket.title}</h4>
-                      </div>
-                      <Badge
-                        variant={
-                          ticket.status === 'RESOLVED' || ticket.status === 'CLOSED'
-                            ? 'success'
-                            : ticket.status === 'IN_PROGRESS' || ticket.status === 'ASSIGNED'
-                            ? 'default'
-                            : 'secondary'
-                        }
-                        className="text-[10px]"
-                      >
-                        {ticket.status}
-                      </Badge>
-                    </div>
-                    <CardDescription className="text-xs">
-                      {ticket.building_name} {ticket.unit_no ? `• Unit ${ticket.unit_no}` : '• Common Area'}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3 pt-0 text-xs">
-                    <p className="text-muted-foreground line-clamp-2">
-                      {ticket.description || 'No description provided.'}
-                    </p>
+              filteredMaintenance.map((ticket) => {
+                const ticketCode = `MNT-${String(ticket.id).padStart(4, '0')}`;
+                const prio = String(ticket.priority || 'NORMAL').toUpperCase();
+                const prioStatus =
+                  prio === 'URGENT' || prio === 'EMERGENCY'
+                    ? 'EMERGENCY'
+                    : prio === 'HIGH'
+                      ? 'HIGH'
+                      : 'NORMAL';
+                const prioLabel =
+                  prio === 'URGENT' || prio === 'EMERGENCY'
+                    ? 'Emergency'
+                    : prio === 'HIGH'
+                      ? 'High'
+                      : 'Normal';
 
-                    <div className="p-2.5 bg-muted/40 rounded-md space-y-1">
-                      <div className="flex justify-between items-center text-[11px]">
-                        <span className="text-muted-foreground">Assigned Mechanic:</span>
-                        <span className="font-semibold text-foreground">
-                          {ticket.mechanic_name ? ticket.mechanic_name : 'Unassigned'}
-                        </span>
+                return (
+                  <tr key={ticket.id} className="hover:bg-[#F8FAFB] transition-colors">
+                    <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                      {ticketCode}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="font-semibold text-[#0F172A]">{ticket.title}</div>
+                      <div className="text-[11px] text-[#64748B] mt-0.5">
+                        {ticket.building_name}{' '}
+                        {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
                       </div>
-                      {ticket.cost && (
-                        <div className="flex justify-between items-center text-[11px]">
-                          <span className="text-muted-foreground">Repair Cost:</span>
-                          <span className="font-mono font-bold text-foreground">{formatMoney(ticket.cost)}</span>
-                        </div>
+                    </td>
+                    <td className="px-5 py-3.5 text-[#334155]">{ticket.category}</td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge status={prioStatus} label={prioLabel} />
+                    </td>
+                    <td className="px-5 py-3.5 text-[#0F172A]">
+                      {ticket.mechanic_name || (
+                        <span className="text-[#94A3B8]">Unassigned</span>
                       )}
-                    </div>
-
-                    <div className="flex items-center justify-between pt-1 border-t">
-                      <span className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        <Clock className="h-3 w-3" />
-                        {formatDate(ticket.created_at)}
-                      </span>
-
-                      <div className="flex items-center gap-1.5">
+                    </td>
+                    <td className="px-5 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
+                      {ticket.cost ? formatMoney(ticket.cost) : '—'}
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge status={ticket.status || 'OPEN'} />
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <div className="inline-flex items-center justify-end gap-1.5">
                         {!ticket.mechanic_id && ticket.status !== 'CLOSED' && (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-7 text-[11px] px-2"
+                          <button
+                            type="button"
                             onClick={() => {
                               setSelectedTicket(ticket);
                               setAssignMechanicId(mechanics[0]?.id ? String(mechanics[0].id) : '');
                               setAssignModalOpen(true);
                             }}
+                            className="h-7 px-2 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[11px] font-medium text-[#334155]"
                           >
                             Assign
-                          </Button>
+                          </button>
                         )}
-
                         {ticket.status !== 'CLOSED' && ticket.status !== 'CANCELLED' && (
-                          <Button
-                            size="sm"
-                            className="h-7 text-[11px] px-2 gap-1"
+                          <button
+                            type="button"
                             onClick={() => {
                               setSelectedTicket(ticket);
                               const nextStatus =
                                 ticket.status === 'OPEN'
                                   ? 'IN_PROGRESS'
                                   : ticket.status === 'ASSIGNED'
-                                  ? 'IN_PROGRESS'
-                                  : ticket.status === 'IN_PROGRESS'
-                                  ? 'RESOLVED'
-                                  : 'CLOSED';
+                                    ? 'IN_PROGRESS'
+                                    : ticket.status === 'IN_PROGRESS'
+                                      ? 'RESOLVED'
+                                      : 'CLOSED';
                               setStatusForm({
                                 status: nextStatus,
                                 cost: ticket.cost || '',
@@ -510,17 +622,19 @@ export default function OperationsPage() {
                               });
                               setStatusModalOpen(true);
                             }}
+                            title="Update status"
+                            className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
                           >
-                            Update <ArrowRight className="h-3 w-3" />
-                          </Button>
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
                         )}
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
+                    </td>
+                  </tr>
+                );
+              })
             )}
-          </div>
+          </DataTableShell>
         </TabsContent>
 
         {/* TAB 2: COMPLAINTS */}

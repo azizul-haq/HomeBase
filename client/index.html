@@ -11,16 +11,12 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap"
       rel="stylesheet"
     />
-    <!-- Prevent flash of wrong theme -->
+    <!-- Enforce Executive Teal light canvas -->
     <script>
       (function() {
-        const theme = localStorage.getItem('ams-theme');
-        const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        if (theme === 'dark' || (!theme && systemDark) || (theme === 'system' && systemDark)) {
-          document.documentElement.classList.add('dark');
-        } else {
-          document.documentElement.classList.remove('dark');
-        }
+        localStorage.removeItem('ams-theme');
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
       })();
     </script>
   </head>

@@ -1,35 +1,25 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect } from 'react';
 
 const ThemeContext = createContext({
-  theme: 'system',
+  theme: 'light',
   setTheme: () => null,
 });
 
 export function ThemeProvider({ children }) {
-  const [theme, setTheme] = useState(() => {
-    return localStorage.getItem('ams-theme') || 'system';
-  });
-
   useEffect(() => {
     const root = window.document.documentElement;
-    root.classList.remove('light', 'dark');
-
-    if (theme === 'system') {
-      const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light';
-      root.classList.add(systemTheme);
-      return;
-    }
-
-    root.classList.add(theme);
-  }, [theme]);
+    root.classList.remove('dark');
+    root.classList.add('light');
+    localStorage.removeItem('ams-theme');
+  }, []);
 
   const value = {
-    theme,
-    setTheme: (newTheme) => {
-      localStorage.setItem('ams-theme', newTheme);
-      setTheme(newTheme);
+    theme: 'light',
+    setTheme: () => {
+      const root = window.document.documentElement;
+      root.classList.remove('dark');
+      root.classList.add('light');
+      localStorage.removeItem('ams-theme');
     },
   };
 

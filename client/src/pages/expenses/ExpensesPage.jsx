@@ -1,8 +1,9 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import api from '@/api/axios';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { DataTableShell } from '@/components/ui/DataTableShell';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
@@ -20,29 +21,17 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import { formatDate, formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
-  Receipt,
-  PlusCircle,
-  Building2,
+  Wallet,
   Calendar,
-  DollarSign,
-  Search,
-  Filter,
-  Trash2,
-  Wrench,
-  TrendingDown,
   Layers,
-  ArrowUpDown,
+  Wrench,
+  Plus,
+  RefreshCw,
+  Trash2,
+  Loader2,
 } from 'lucide-react';
 
 export default function ExpensesPage() {
@@ -52,14 +41,12 @@ export default function ExpensesPage() {
   const [summary, setSummary] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Filters
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [selectedBuilding, setSelectedBuilding] = useState('ALL');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
-  // Add / Edit Expense Modal State
   const [expenseModalOpen, setExpenseModalOpen] = useState(false);
   const [expenseSubmitting, setExpenseSubmitting] = useState(false);
   const [editingExpenseId, setEditingExpenseId] = useState(null);
@@ -72,7 +59,6 @@ export default function ExpensesPage() {
     paid_to: '',
   });
 
-  // Category Manager Modal State
   const [catModalOpen, setCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [catSubmitting, setCatSubmitting] = useState(false);
@@ -126,13 +112,11 @@ export default function ExpensesPage() {
   }, []);
 
   useEffect(() => {
-    fetchExpenses();
-  }, [selectedCategory, selectedBuilding, fromDate, toDate]);
-
-  const handleSearchSubmit = (e) => {
-    e.preventDefault();
-    fetchExpenses();
-  };
+    const timer = setTimeout(() => {
+      fetchExpenses();
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [search, selectedCategory, selectedBuilding, fromDate, toDate]);
 
   const handleOpenAddModal = () => {
     setEditingExpenseId(null);
@@ -216,298 +200,273 @@ export default function ExpensesPage() {
     }
   };
 
+  const kpis = useMemo(() => {
+    const totalAmount = Number(summary?.total_amount ?? expenses.reduce((s, e) => s + Number(e.amount || 0), 0));
+    const currentMonthPrefix = new Date().toISOString().slice(0, 7);
+    const thisMonthAmount = expenses
+      .filter((e) => String(e.expense_date || '').startsWith(currentMonthPrefix))
+      .reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const linkedRepairs = expenses.filter((e) => Boolean(e.maintenance_request_id));
+    const linkedRepairsAmount = linkedRepairs.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    return {
+      totalAmount,
+      totalCount: summary?.total_count ?? expenses.length,
+      thisMonthAmount,
+      categoriesCount: categories.length,
+      linkedRepairsCount: linkedRepairs.length,
+      linkedRepairsAmount,
+    };
+  }, [summary, expenses, categories.length]);
+
+  const columns = [
+    { key: 'date', label: 'DATE' },
+    { key: 'category', label: 'CATEGORY' },
+    { key: 'property', label: 'PROPERTY' },
+    { key: 'description', label: 'DESCRIPTION & RECIPIENT' },
+    { key: 'amount', label: 'AMOUNT', align: 'right' },
+    { key: 'actions', label: 'ACTIONS', align: 'right' },
+  ];
+
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight">Expense Management</h2>
-          <p className="text-muted-foreground text-sm">
-            Track building operational overheads, utility charges, repairs, and corporate spending.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setCatModalOpen(true)}
-            className="gap-1.5"
-          >
-            <Layers className="h-4 w-4" /> Categories
-          </Button>
-          <Button size="sm" onClick={handleOpenAddModal} className="gap-1.5">
-            <PlusCircle className="h-4 w-4" /> Record Expense
-          </Button>
-        </div>
+    <div className="space-y-4">
+      {/* 4 Top KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <KpiCard
+          label="TOTAL EXPENSES"
+          value={formatMoney(kpis.totalAmount)}
+          subtitle={`${kpis.totalCount} recorded entries in view`}
+          icon={Wallet}
+          accent="purple"
+        />
+        <KpiCard
+          label="THIS MONTH"
+          value={formatMoney(kpis.thisMonthAmount)}
+          subtitle="Current month operating spend"
+          icon={Calendar}
+          accent="teal"
+        />
+        <KpiCard
+          label="CATEGORIES"
+          value={kpis.categoriesCount}
+          subtitle="Configured expense categories"
+          icon={Layers}
+          accent="blue"
+        />
+        <KpiCard
+          label="LINKED REPAIRS"
+          value={formatMoney(kpis.linkedRepairsAmount)}
+          subtitle={`${kpis.linkedRepairsCount} auto-linked maintenance tickets`}
+          icon={Wrench}
+          accent="amber"
+        />
       </div>
-
-      {/* Summary KPI Cards */}
-      <div className="grid gap-4 md:grid-cols-3">
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Total Expenses</CardTitle>
-            <TrendingDown className="h-4 w-4 text-destructive" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-mono text-destructive">
-              {formatMoney(summary?.total_amount || 0)}
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Across {summary?.total_count || 0} recorded entries in view
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Building Operational</CardTitle>
-            <Building2 className="h-4 w-4 text-primary" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-mono text-foreground">
-              {formatMoney(
-                (summary?.by_building || [])
-                  .filter((b) => b.building_id !== 0)
-                  .reduce((sum, b) => sum + b.total_amount, 0)
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Assigned directly to property operations
-            </p>
-          </CardContent>
-        </Card>
-
-        <Card>
-          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-            <CardTitle className="text-sm font-medium">Corporate & General</CardTitle>
-            <Receipt className="h-4 w-4 text-muted-foreground" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-2xl font-bold font-mono text-foreground">
-              {formatMoney(
-                (summary?.by_building || [])
-                  .find((b) => b.building_id === 0)?.total_amount || 0
-              )}
-            </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Unassigned workspace overheads
-            </p>
-          </CardContent>
-        </Card>
-      </div>
-
-      {/* Filters & Search */}
-      <Card>
-        <CardContent className="p-4 space-y-3">
-          <form onSubmit={handleSearchSubmit} className="flex flex-col sm:flex-row gap-3">
-            <div className="relative flex-1">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search description, recipient, or property..."
-                className="pl-9 text-xs"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-              />
-            </div>
-
-            <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-              <SelectTrigger className="w-full sm:w-48 text-xs">
-                <SelectValue placeholder="All Categories" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Categories</SelectItem>
-                {categories.map((c) => (
-                  <SelectItem key={c.id} value={String(c.id)}>
-                    {c.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <Select value={selectedBuilding} onValueChange={setSelectedBuilding}>
-              <SelectTrigger className="w-full sm:w-48 text-xs">
-                <SelectValue placeholder="All Properties" />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="ALL">All Properties</SelectItem>
-                <SelectItem value="corporate">Corporate / General</SelectItem>
-                {buildings.map((b) => (
-                  <SelectItem key={b.id} value={String(b.id)}>
-                    {b.name}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-
-            <div className="flex items-center gap-2">
-              <Input
-                type="date"
-                className="text-xs h-9 w-32"
-                value={fromDate}
-                onChange={(e) => setFromDate(e.target.value)}
-                title="From Date"
-              />
-              <span className="text-muted-foreground text-xs">&rarr;</span>
-              <Input
-                type="date"
-                className="text-xs h-9 w-32"
-                value={toDate}
-                onChange={(e) => setToDate(e.target.value)}
-                title="To Date"
-              />
-            </div>
-
-            <Button type="submit" size="sm" variant="secondary" className="text-xs">
-              Filter
-            </Button>
-          </form>
-        </CardContent>
-      </Card>
 
       {/* Expenses Table */}
-      <Card>
-        <CardContent className="p-0">
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Date</TableHead>
-                <TableHead>Category</TableHead>
-                <TableHead>Property Assignment</TableHead>
-                <TableHead>Description & Recipient</TableHead>
-                <TableHead className="text-right">Amount</TableHead>
-                <TableHead className="w-16"></TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {loading ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-xs text-muted-foreground">
-                    Loading expenses...
-                  </TableCell>
-                </TableRow>
-              ) : expenses.length === 0 ? (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-12 text-xs text-muted-foreground">
-                    No expense records found matching current criteria.
-                  </TableCell>
-                </TableRow>
-              ) : (
-                expenses.map((exp) => (
-                  <TableRow key={exp.id}>
-                    <TableCell className="font-mono text-xs whitespace-nowrap">
-                      {formatDate(exp.expense_date)}
-                    </TableCell>
-                    <TableCell>
-                      <Badge variant="outline" className="text-xs font-normal">
-                        {exp.category_name}
-                      </Badge>
-                    </TableCell>
-                    <TableCell>
-                      {exp.building_name ? (
-                        <div className="flex items-center gap-1.5 text-xs text-foreground font-medium">
-                          <Building2 className="h-3.5 w-3.5 text-primary flex-shrink-0" />
-                          <span className="truncate max-w-[160px]">{exp.building_name}</span>
-                        </div>
-                      ) : (
-                        <Badge variant="secondary" className="text-[10px]">
-                          Corporate / General
-                        </Badge>
-                      )}
-                    </TableCell>
-                    <TableCell>
-                      <div className="space-y-0.5">
-                        <p className="text-xs font-medium text-foreground flex items-center gap-2">
-                          <span>{exp.description || 'No description provided'}</span>
-                          {exp.maintenance_request_id && (
-                            <Badge variant="outline" className="text-[9px] gap-1 border-primary/40 text-primary">
-                              <Wrench className="h-2.5 w-2.5" /> Ticket #{exp.maintenance_request_id}
-                            </Badge>
-                          )}
-                        </p>
-                        {exp.paid_to && (
-                          <p className="text-[11px] text-muted-foreground">Paid to: {exp.paid_to}</p>
-                        )}
-                      </div>
-                    </TableCell>
-                    <TableCell className="text-right font-mono font-bold text-sm text-foreground">
-                      {formatMoney(exp.amount)}
-                    </TableCell>
-                    <TableCell>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-8 w-8 text-destructive hover:bg-destructive/10"
-                        onClick={() => handleDeleteExpense(exp.id)}
-                        title="Delete expense"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                ))
-              )}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+      <DataTableShell
+        title="Expenses"
+        subtitle="Track building operational overheads, utility bills, repairs and corporate spending"
+        primaryAction={{
+          label: 'Record expense',
+          icon: Plus,
+          onClick: handleOpenAddModal,
+        }}
+        secondaryActions={[
+          {
+            label: 'Categories',
+            icon: Layers,
+            onClick: () => setCatModalOpen(true),
+          },
+          {
+            label: 'Refresh',
+            icon: RefreshCw,
+            onClick: fetchExpenses,
+          },
+        ]}
+        searchValue={search}
+        onSearchChange={setSearch}
+        searchPlaceholder="Search description, recipient, property..."
+        filters={
+          <>
+            <select
+              value={selectedCategory}
+              onChange={(e) => setSelectedCategory(e.target.value)}
+              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+            >
+              <option value="ALL">All categories</option>
+              {categories.map((c) => (
+                <option key={c.id} value={String(c.id)}>
+                  {c.name}
+                </option>
+              ))}
+            </select>
+
+            <select
+              value={selectedBuilding}
+              onChange={(e) => setSelectedBuilding(e.target.value)}
+              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+            >
+              <option value="ALL">All properties</option>
+              <option value="corporate">Corporate / General</option>
+              {buildings.map((b) => (
+                <option key={b.id} value={String(b.id)}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+
+            <input
+              type="date"
+              value={fromDate}
+              onChange={(e) => setFromDate(e.target.value)}
+              title="From date"
+              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-2.5 text-[12px] text-[#334155] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#147A6E]"
+            />
+            <input
+              type="date"
+              value={toDate}
+              onChange={(e) => setToDate(e.target.value)}
+              title="To date"
+              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-2.5 text-[12px] text-[#334155] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#147A6E]"
+            />
+          </>
+        }
+        columns={columns}
+        isEmpty={!loading && expenses.length === 0}
+        emptyState={
+          <div className="py-6">
+            <p className="font-semibold text-[#0F172A]">No expense records found</p>
+            <p className="text-[11px] text-[#64748B] mt-1">
+              Click &quot;Record expense&quot; to log an operating or repair expenditure.
+            </p>
+          </div>
+        }
+        pagination={{
+          from: expenses.length === 0 ? 0 : 1,
+          to: expenses.length,
+          total: expenses.length,
+          page: 1,
+          totalPages: 1,
+          onPageChange: () => {},
+        }}
+      >
+        {loading ? (
+          <tr>
+            <td colSpan={6} className="px-5 py-8 text-center text-[#64748B]">
+              Loading expenses...
+            </td>
+          </tr>
+        ) : (
+          expenses.map((exp) => (
+            <tr key={exp.id} className="hover:bg-[#F8FAFB] transition-colors">
+              <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
+                {formatDate(exp.expense_date)}
+              </td>
+              <td className="px-5 py-3.5">
+                <StatusBadge status="ASSIGNED" label={exp.category_name} />
+              </td>
+              <td className="px-5 py-3.5 text-[#0F172A] font-medium">
+                {exp.building_name || 'Corporate / General'}
+              </td>
+              <td className="px-5 py-3.5">
+                <div className="font-semibold text-[#0F172A] flex items-center gap-2">
+                  <span>{exp.description || 'No description provided'}</span>
+                  {exp.maintenance_request_id && (
+                    <StatusBadge
+                      status="MAINTENANCE"
+                      label={`Ticket #${exp.maintenance_request_id}`}
+                    />
+                  )}
+                </div>
+                {exp.paid_to && (
+                  <div className="text-[11px] text-[#64748B] mt-0.5">
+                    Paid to: {exp.paid_to}
+                  </div>
+                )}
+              </td>
+              <td className="px-5 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
+                {formatMoney(exp.amount)}
+              </td>
+              <td className="px-5 py-3.5 text-right">
+                <button
+                  type="button"
+                  onClick={() => handleDeleteExpense(exp.id)}
+                  title="Delete expense"
+                  className="h-7 w-7 rounded-md border border-[#FECACA] bg-white hover:bg-[#FEF2F2] inline-flex items-center justify-center text-[#D63333] transition-colors"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </td>
+            </tr>
+          ))
+        )}
+      </DataTableShell>
 
       {/* RECORD / EDIT EXPENSE MODAL */}
       <Dialog open={expenseModalOpen} onOpenChange={setExpenseModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Receipt className="h-5 w-5 text-primary" /> Record Operational Expense
+        <DialogContent className="max-w-xl p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Record operational expense
             </DialogTitle>
-            <DialogDescription>
-              Enter the financial details and recipient for this expense item.
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Enter financial details and recipient for this expenditure.
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleSaveExpense} className="space-y-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="category_id">Expense Category</Label>
-              <Select
-                value={expenseForm.category_id}
-                onValueChange={(val) => setExpenseForm({ ...expenseForm, category_id: val })}
-                required
-              >
-                <SelectTrigger id="category_id">
-                  <SelectValue placeholder="Select category" />
-                </SelectTrigger>
-                <SelectContent>
-                  {categories.map((c) => (
-                    <SelectItem key={c.id} value={String(c.id)}>
-                      {c.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <form onSubmit={handleSaveExpense} className="px-6 py-4 space-y-4">
+            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+              EXPENSE DETAILS
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="building_id">Property / Location</Label>
-              <Select
-                value={expenseForm.building_id}
-                onValueChange={(val) => setExpenseForm({ ...expenseForm, building_id: val })}
-              >
-                <SelectTrigger id="building_id">
-                  <SelectValue placeholder="Select property" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="corporate">Corporate / General Overhead</SelectItem>
-                  {buildings.map((b) => (
-                    <SelectItem key={b.id} value={String(b.id)}>
-                      {b.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="amount">Amount (৳)</Label>
+                <Label htmlFor="category_id" className="text-[12px] font-semibold text-[#0F172A]">
+                  Expense Category *
+                </Label>
+                <Select
+                  value={expenseForm.category_id}
+                  onValueChange={(val) => setExpenseForm({ ...expenseForm, category_id: val })}
+                  required
+                >
+                  <SelectTrigger id="category_id" className="border-[#D4DCDF]">
+                    <SelectValue placeholder="Select category" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {categories.map((c) => (
+                      <SelectItem key={c.id} value={String(c.id)}>
+                        {c.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="building_id" className="text-[12px] font-semibold text-[#0F172A]">
+                  Property / Location
+                </Label>
+                <Select
+                  value={expenseForm.building_id}
+                  onValueChange={(val) => setExpenseForm({ ...expenseForm, building_id: val })}
+                >
+                  <SelectTrigger id="building_id" className="border-[#D4DCDF]">
+                    <SelectValue placeholder="Select property" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="corporate">Corporate / General Overhead</SelectItem>
+                    {buildings.map((b) => (
+                      <SelectItem key={b.id} value={String(b.id)}>
+                        {b.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="amount" className="text-[12px] font-semibold text-[#0F172A]">
+                  Amount (BDT ৳) *
+                </Label>
                 <Input
                   id="amount"
                   type="number"
@@ -515,55 +474,71 @@ export default function ExpensesPage() {
                   min="0.01"
                   placeholder="0.00"
                   required
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
                   value={expenseForm.amount}
                   onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="expense_date">Expense Date</Label>
+                <Label htmlFor="expense_date" className="text-[12px] font-semibold text-[#0F172A]">
+                  Expense Date *
+                </Label>
                 <Input
                   id="expense_date"
                   type="date"
                   max={new Date().toISOString().split('T')[0]}
                   required
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
                   value={expenseForm.expense_date}
                   onChange={(e) => setExpenseForm({ ...expenseForm, expense_date: e.target.value })}
                 />
               </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="paid_to" className="text-[12px] font-semibold text-[#0F172A]">
+                  Paid To (Vendor / Provider)
+                </Label>
+                <Input
+                  id="paid_to"
+                  placeholder="e.g. DESCO, Karim Plumber"
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  value={expenseForm.paid_to}
+                  onChange={(e) => setExpenseForm({ ...expenseForm, paid_to: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="description" className="text-[12px] font-semibold text-[#0F172A]">
+                  Notes / Description
+                </Label>
+                <Input
+                  id="description"
+                  placeholder="Details of item or repair"
+                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  value={expenseForm.description}
+                  onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
+                />
+              </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="paid_to">Paid To (Vendor / Staff / Utility Provider)</Label>
-              <Input
-                id="paid_to"
-                placeholder="e.g. DESCO, Cleaner Rahim, ABC Hardware"
-                value={expenseForm.paid_to}
-                onChange={(e) => setExpenseForm({ ...expenseForm, paid_to: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="description">Notes / Description</Label>
-              <Input
-                id="description"
-                placeholder="Details of item, repair, or invoice reference"
-                value={expenseForm.description}
-                onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
-              />
-            </div>
-
-            <DialogFooter>
+            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setExpenseModalOpen(false)}
                 disabled={expenseSubmitting}
+                className="border-[#E5EAEB] text-[#334155]"
               >
                 Cancel
               </Button>
-              <Button type="submit" disabled={expenseSubmitting}>
-                {expenseSubmitting ? 'Saving...' : 'Save Expense'}
+              <Button
+                type="submit"
+                disabled={expenseSubmitting}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+              >
+                {expenseSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                Save Expense
               </Button>
             </DialogFooter>
           </form>
@@ -572,47 +547,58 @@ export default function ExpensesPage() {
 
       {/* CATEGORY MANAGER MODAL */}
       <Dialog open={catModalOpen} onOpenChange={setCatModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Layers className="h-5 w-5 text-primary" /> Manage Expense Categories
+        <DialogContent className="max-w-md p-0 overflow-hidden">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Manage expense categories
             </DialogTitle>
-            <DialogDescription>
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Create or manage custom categories for tracking property expenditures.
             </DialogDescription>
           </DialogHeader>
 
-          <form onSubmit={handleAddCategory} className="flex gap-2">
-            <Input
-              placeholder="New category name..."
-              value={newCatName}
-              onChange={(e) => setNewCatName(e.target.value)}
-              className="text-xs"
-            />
-            <Button type="submit" size="sm" disabled={catSubmitting || !newCatName.trim()}>
-              Add
-            </Button>
-          </form>
+          <div className="px-6 py-4 space-y-4">
+            <form onSubmit={handleAddCategory} className="flex gap-2">
+              <Input
+                placeholder="New category name..."
+                value={newCatName}
+                onChange={(e) => setNewCatName(e.target.value)}
+                className="text-xs border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+              />
+              <Button
+                type="submit"
+                size="sm"
+                disabled={catSubmitting || !newCatName.trim()}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              >
+                Add
+              </Button>
+            </form>
 
-          <div className="space-y-2 max-h-60 overflow-y-auto divide-y">
-            {categories.map((c) => (
-              <div key={c.id} className="flex items-center justify-between py-2 text-xs">
-                <span className="font-medium text-foreground">{c.name}</span>
-                <Button
-                  variant="ghost"
-                  size="icon"
-                  className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                  onClick={() => handleDeleteCategory(c.id)}
-                  title="Delete category"
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                </Button>
-              </div>
-            ))}
+            <div className="space-y-1 max-h-60 overflow-y-auto divide-y divide-[#E5EAEB] border border-[#E5EAEB] rounded-[10px] px-3">
+              {categories.map((c) => (
+                <div key={c.id} className="flex items-center justify-between py-2.5 text-xs">
+                  <span className="font-medium text-[#0F172A]">{c.name}</span>
+                  <button
+                    type="button"
+                    className="h-6 w-6 rounded hover:bg-[#FEF2F2] flex items-center justify-center text-[#94A3B8] hover:text-[#D63333]"
+                    onClick={() => handleDeleteCategory(c.id)}
+                    title="Delete category"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <DialogFooter>
-            <Button size="sm" onClick={() => setCatModalOpen(false)}>
+          <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB]">
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => setCatModalOpen(false)}
+              className="border-[#E5EAEB]"
+            >
               Close
             </Button>
           </DialogFooter>

@@ -14,7 +14,7 @@ router.use(authenticate);
 
 // List & view
 router.get('/', rbac([], ['OWNER', 'MANAGER']), invoicesController.listInvoices);
-router.get('/dues', rbac(['invoice.manage']), invoicesController.getAgingDues);
+router.get('/dues', rbac(['invoice.manage', 'report.view']), invoicesController.getAgingDues);
 router.get('/:id', rbac([], ['OWNER', 'MANAGER', 'TENANT']), invoicesController.getInvoice);
 router.get('/:id/pdf', rbac([], ['OWNER', 'MANAGER', 'TENANT']), invoicesController.downloadInvoicePdf);
 

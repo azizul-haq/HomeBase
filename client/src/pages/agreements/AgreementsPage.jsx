@@ -1,25 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link, useSearchParams, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
-import {
-  Table,
-  TableHeader,
-  TableBody,
-  TableRow,
-  TableHead,
-  TableCell,
-} from '@/components/ui/table';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
-import { Input } from '@/components/ui/input';
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from '@/components/ui/select';
+import { KpiCard } from '@/components/ui/KpiCard';
+import { DataTableShell } from '@/components/ui/DataTableShell';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -36,23 +20,23 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { Skeleton } from '@/components/ui/skeleton';
-import { formatDate, formatMoney } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
+import { formatDate, formatMoney } from '@/lib/utils';
 import {
   FileText,
   UserCheck,
-  Search,
-  ExternalLink,
-  MoreVertical,
-  Building2,
-  Calendar,
   Clock,
-  Shield,
+  CheckCircle2,
+  Receipt,
+  RefreshCw,
+  Pencil,
+  MoreHorizontal,
+  ExternalLink,
   Trash2,
 } from 'lucide-react';
 
 export default function AgreementsPage() {
+  const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
   const canDeleteAgreement = user?.role === 'OWNER' || hasPermission('agreement.manage');
   const [searchParams, setSearchParams] = useSearchParams();
@@ -118,230 +102,231 @@ export default function AgreementsPage() {
     }
   };
 
-  return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div>
-          <h2 className="text-2xl font-bold tracking-tight flex items-center gap-2">
-            <FileText className="h-7 w-7 text-primary" />
-            Lease Agreements
-          </h2>
-          <p className="text-muted-foreground text-sm">
-            Manage residential rental contracts, move-ins, renewal timelines, and terminations.
-          </p>
-        </div>
+  const kpis = useMemo(() => {
+    const activeCount = agreements.filter((a) => a.status === 'ACTIVE').length;
+    const expiringCount = agreements.filter((a) => {
+      const d = Number(a.days_until_expiry);
+      return a.status === 'ACTIVE' && d >= 0 && d <= 30;
+    }).length;
+    const monthlyRent = agreements
+      .filter((a) => a.status === 'ACTIVE')
+      .reduce((sum, a) => sum + (Number(a.monthly_rent) || 0), 0);
+    return {
+      total: meta.total || agreements.length,
+      activeCount,
+      expiringCount,
+      monthlyRent,
+    };
+  }, [agreements, meta.total]);
 
-        <Button asChild className="gap-2">
-          <Link to="/move-in">
-            <UserCheck className="h-4 w-4" /> Move-In Wizard
-          </Link>
-        </Button>
+  const columns = [
+    { key: 'tenant', label: 'TENANT' },
+    { key: 'unit', label: 'UNIT & BUILDING' },
+    { key: 'rent', label: 'MONTHLY RENT' },
+    { key: 'term', label: 'LEASE TERM' },
+    { key: 'due_day', label: 'DUE DAY' },
+    { key: 'status', label: 'STATUS' },
+    { key: 'actions', label: 'ACTIONS', align: 'right' },
+  ];
+
+  return (
+    <div className="space-y-4">
+      {/* 4 Top KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <KpiCard
+          label="AGREEMENTS IN VIEW"
+          value={kpis.total}
+          subtitle="Filtered lease contracts"
+          icon={FileText}
+          accent="teal"
+        />
+        <KpiCard
+          label="ACTIVE LEASES"
+          value={kpis.activeCount}
+          subtitle="Current page active contracts"
+          icon={CheckCircle2}
+          accent="emerald"
+        />
+        <KpiCard
+          label="EXPIRING (30 DAYS)"
+          value={kpis.expiringCount}
+          subtitle="Require renewal review"
+          icon={Clock}
+          accent="amber"
+        />
+        <KpiCard
+          label="SCHEDULED RENT"
+          value={formatMoney(kpis.monthlyRent)}
+          subtitle="Monthly base rent on page"
+          icon={Receipt}
+          accent="blue"
+        />
       </div>
 
-      {/* Filter Bar */}
-      <Card>
-        <CardContent className="p-4">
-          <div className="flex flex-col sm:flex-row gap-3 items-center justify-between">
-            <div className="relative w-full sm:w-80">
-              <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-muted-foreground" />
-              <Input
-                placeholder="Search tenant, unit #, building..."
-                className="pl-9 h-9"
-                value={search}
-                onChange={(e) => updateParam('search', e.target.value)}
-              />
-            </div>
-
-            <div className="w-44">
-              <Select
-                value={statusFilter}
-                onValueChange={(val) => updateParam('status', val)}
-              >
-                <SelectTrigger className="h-9">
-                  <SelectValue placeholder="Contract Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="ALL">All Statuses</SelectItem>
-                  <SelectItem value="ACTIVE">Active Leases</SelectItem>
-                  <SelectItem value="EXPIRED">Expired</SelectItem>
-                  <SelectItem value="TERMINATED">Terminated</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-
       {/* Agreements Table */}
-      <Card>
-        <CardContent className="p-0">
-          {loading ? (
-            <div className="p-6 space-y-3">
-              <Skeleton className="h-8 w-full" />
-              <Skeleton className="h-12 w-full" />
-              <Skeleton className="h-12 w-full" />
-            </div>
-          ) : agreements.length === 0 ? (
-            <div className="text-center py-16">
-              <FileText className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
-              <p className="font-semibold text-sm">No lease agreements found</p>
-              <p className="text-xs text-muted-foreground mb-4">
-                No active or historical contracts match your filter criteria.
-              </p>
-              <Button asChild size="sm">
-                <Link to="/move-in">Execute First Move-In</Link>
-              </Button>
-            </div>
-          ) : (
-            <Table>
-              <TableHeader>
-                <TableRow>
-                  <TableHead>Tenant</TableHead>
-                  <TableHead>Unit & Building</TableHead>
-                  <TableHead>Monthly Rent</TableHead>
-                  <TableHead>Lease Term</TableHead>
-                  <TableHead>Due Day</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Actions</TableHead>
-                </TableRow>
-              </TableHeader>
-              <TableBody>
-                {agreements.map((a) => {
-                  const daysLeft = Number(a.days_until_expiry);
-                  const isExpiringSoon = a.status === 'ACTIVE' && daysLeft <= 30 && daysLeft >= 0;
+      <DataTableShell
+        title="Lease agreements"
+        subtitle="Click a row to inspect lease terms, deposit ledger and move-out settlement"
+        primaryAction={{
+          label: 'Move-In wizard',
+          icon: UserCheck,
+          onClick: () => navigate('/move-in'),
+        }}
+        secondaryActions={[
+          {
+            label: 'Refresh',
+            icon: RefreshCw,
+            onClick: fetchAgreements,
+          },
+        ]}
+        searchValue={search}
+        onSearchChange={(val) => updateParam('search', val)}
+        searchPlaceholder="Search tenant, unit #, building..."
+        filters={
+          <select
+            value={statusFilter}
+            onChange={(e) => updateParam('status', e.target.value)}
+            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+          >
+            <option value="ALL">All statuses</option>
+            <option value="ACTIVE">Active Leases</option>
+            <option value="EXPIRED">Expired</option>
+            <option value="TERMINATED">Terminated</option>
+          </select>
+        }
+        columns={columns}
+        isEmpty={!loading && agreements.length === 0}
+        emptyState={
+          <div className="py-6">
+            <p className="font-semibold text-[#0F172A]">No lease agreements found</p>
+            <p className="text-[11px] text-[#64748B] mt-1">
+              No active or historical contracts match your filter criteria.
+            </p>
+          </div>
+        }
+        pagination={{
+          from: meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1,
+          to: Math.min(meta.page * meta.limit, meta.total),
+          total: meta.total,
+          page: meta.page,
+          totalPages: meta.totalPages || 1,
+          onPageChange: (p) => updateParam('page', String(p)),
+        }}
+      >
+        {loading ? (
+          <tr>
+            <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+              Loading agreements...
+            </td>
+          </tr>
+        ) : (
+          agreements.map((a) => {
+            const daysLeft = Number(a.days_until_expiry);
+            const isExpiringSoon = a.status === 'ACTIVE' && daysLeft <= 30 && daysLeft >= 0;
 
-                  return (
-                    <TableRow key={a.id}>
-                      <TableCell>
-                        <Link
-                          to={`/agreements/${a.id}`}
-                          className="font-bold text-foreground hover:underline block"
-                        >
-                          {a.tenant_name}
-                        </Link>
-                        <span className="text-xs text-muted-foreground font-mono">
-                          {a.tenant_phone}
-                        </span>
-                      </TableCell>
-
-                      <TableCell>
-                        <div className="font-medium text-xs">
-                          Unit {a.unit_no} &bull; Floor {a.floor_no}
-                        </div>
-                        <div className="text-[11px] text-muted-foreground">{a.building_name}</div>
-                      </TableCell>
-
-                      <TableCell>
-                        <div className="font-semibold text-sm">{formatMoney(a.monthly_rent)}</div>
-                        {Number(a.service_charge) > 0 && (
-                          <div className="text-[11px] text-muted-foreground">
-                            + {formatMoney(a.service_charge)} svc
-                          </div>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-xs">
-                        <div>
-                          {formatDate(a.start_date)} &rarr; {formatDate(a.end_date)}
-                        </div>
-                        {isExpiringSoon && (
-                          <span className="text-[11px] text-amber-600 font-medium flex items-center gap-1 mt-0.5">
-                            <Clock className="h-3 w-3" /> Expires in {daysLeft} days
-                          </span>
-                        )}
-                      </TableCell>
-
-                      <TableCell className="text-xs font-mono text-muted-foreground">
-                        Day {a.due_day} of month
-                      </TableCell>
-
-                      <TableCell>
-                        <Badge
-                          variant={
-                            a.status === 'ACTIVE'
-                              ? 'success'
-                              : a.status === 'EXPIRED'
-                              ? 'secondary'
-                              : 'destructive'
-                          }
-                        >
-                          {a.status}
-                        </Badge>
-                      </TableCell>
-
-                      <TableCell className="text-right">
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button variant="ghost" size="icon">
-                              <MoreVertical className="h-4 w-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem asChild>
-                              <Link to={`/agreements/${a.id}`} className="gap-2 cursor-pointer">
-                                <ExternalLink className="h-4 w-4" /> View Agreement
-                              </Link>
-                            </DropdownMenuItem>
-                            {canDeleteAgreement && (
-                              <DropdownMenuItem
-                                onClick={() => {
-                                  setDeletingAgreement(a);
-                                  setDeleteAlertOpen(true);
-                                }}
-                                className="gap-2 cursor-pointer text-destructive focus:text-destructive font-medium"
-                              >
-                                <Trash2 className="h-4 w-4" /> Delete Agreement
-                              </DropdownMenuItem>
-                            )}
-                          </DropdownMenuContent>
-                        </DropdownMenu>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </TableBody>
-            </Table>
-          )}
-
-          {/* Pagination */}
-          {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between p-4 border-t text-xs text-muted-foreground">
-              <span>
-                Showing {((meta.page - 1) * meta.limit) + 1} to {Math.min(meta.page * meta.limit, meta.total)} of {meta.total} agreements
-              </span>
-              <div className="flex gap-2">
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!meta.hasPrev}
-                  onClick={() => updateParam('page', String(meta.page - 1))}
-                  className="h-8"
+            return (
+              <tr
+                key={a.id}
+                onClick={() => navigate(`/agreements/${a.id}`)}
+                className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+              >
+                <td className="px-5 py-3.5">
+                  <div className="font-semibold text-[#0F172A]">{a.tenant_name}</div>
+                  <div className="text-[11px] text-[#64748B] tabular-nums mt-0.5">
+                    {a.tenant_phone}
+                  </div>
+                </td>
+                <td className="px-5 py-3.5">
+                  <div className="font-medium text-[#0F172A]">
+                    Unit {a.unit_no} · Floor {a.floor_no}
+                  </div>
+                  <div className="text-[11px] text-[#64748B]">{a.building_name}</div>
+                </td>
+                <td className="px-5 py-3.5">
+                  <div className="font-bold text-[#0F172A] tabular-nums">
+                    {formatMoney(a.monthly_rent)}
+                  </div>
+                  {Number(a.service_charge) > 0 && (
+                    <div className="text-[11px] text-[#64748B] tabular-nums">
+                      + {formatMoney(a.service_charge)} svc
+                    </div>
+                  )}
+                </td>
+                <td className="px-5 py-3.5 text-[11.5px] text-[#334155]">
+                  <div>
+                    {formatDate(a.start_date)} → {formatDate(a.end_date)}
+                  </div>
+                  {isExpiringSoon && (
+                    <span className="text-[11px] text-[#D97706] font-semibold inline-flex items-center gap-1 mt-0.5">
+                      <Clock className="h-3 w-3" /> Expires in {daysLeft} days
+                    </span>
+                  )}
+                </td>
+                <td className="px-5 py-3.5 text-[11.5px] text-[#475569] tabular-nums">
+                  Day {a.due_day}
+                </td>
+                <td className="px-5 py-3.5">
+                  <StatusBadge status={a.status} />
+                </td>
+                <td
+                  className="px-5 py-3.5 text-right"
+                  onClick={(e) => e.stopPropagation()}
                 >
-                  Previous
-                </Button>
-                <Button
-                  variant="outline"
-                  size="sm"
-                  disabled={!meta.hasNext}
-                  onClick={() => updateParam('page', String(meta.page + 1))}
-                  className="h-8"
-                >
-                  Next
-                </Button>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+                  <div className="inline-flex items-center justify-end gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => navigate(`/agreements/${a.id}`)}
+                      title="Inspect Agreement"
+                      className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <DropdownMenu>
+                      <DropdownMenuTrigger asChild>
+                        <button
+                          type="button"
+                          title="More actions"
+                          className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                        >
+                          <MoreHorizontal className="h-3.5 w-3.5" />
+                        </button>
+                      </DropdownMenuTrigger>
+                      <DropdownMenuContent align="end">
+                        <DropdownMenuItem asChild>
+                          <Link to={`/agreements/${a.id}`} className="gap-2 cursor-pointer text-xs">
+                            <ExternalLink className="h-3.5 w-3.5" /> View Agreement
+                          </Link>
+                        </DropdownMenuItem>
+                        {canDeleteAgreement && (
+                          <DropdownMenuItem
+                            onClick={() => {
+                              setDeletingAgreement(a);
+                              setDeleteAlertOpen(true);
+                            }}
+                            className="gap-2 cursor-pointer text-xs text-[#D63333] font-medium"
+                          >
+                            <Trash2 className="h-3.5 w-3.5" /> Delete Agreement
+                          </DropdownMenuItem>
+                        )}
+                      </DropdownMenuContent>
+                    </DropdownMenu>
+                  </div>
+                </td>
+              </tr>
+            );
+          })
+        )}
+      </DataTableShell>
 
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
             <AlertDialogTitle>Delete Lease Agreement?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to permanently delete this lease agreement for Unit <span className="font-semibold text-foreground">{deletingAgreement?.unit_no}</span> ({deletingAgreement?.tenant_name})?
-              Agreements with generated invoices cannot be deleted (they must be terminated or moved-out). If deleted, the unit status will automatically revert to VACANT.
+              Are you sure you want to permanently delete this lease agreement for Unit{' '}
+              <span className="font-semibold text-foreground">{deletingAgreement?.unit_no}</span> (
+              {deletingAgreement?.tenant_name})?
+              Agreements with generated invoices cannot be deleted. If deleted, the unit status reverts to VACANT.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -349,7 +334,7 @@ export default function AgreementsPage() {
             <AlertDialogAction
               onClick={handleDeleteAgreement}
               disabled={deleting}
-              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
             >
               {deleting ? 'Deleting...' : 'Delete Agreement'}
             </AlertDialogAction>
