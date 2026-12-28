@@ -7,6 +7,14 @@ async function getInvoices(ownerId, queryParams) {
   return invoicesRepo.listInvoices(ownerId, queryParams);
 }
 
+async function precheckInvoices(ownerId, queryParams = {}) {
+  return invoicesRepo.precheckMissingMeters(
+    ownerId,
+    queryParams.billing_month,
+    queryParams.building_id || null
+  );
+}
+
 async function getInvoiceById(id, ownerId, user = null) {
   const invoice = await invoicesRepo.findInvoiceById(id, ownerId);
   if (!invoice) {
@@ -79,6 +87,7 @@ async function waiveLateFee(id, ownerId, userId, reason) {
 
 module.exports = {
   getInvoices,
+  precheckInvoices,
   getInvoiceById,
   generateInvoices,
   cancelInvoice,

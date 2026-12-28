@@ -36,6 +36,8 @@ export default function DuesPage() {
   const [buildings, setBuildings] = useState([]);
   const [selectedBuilding, setSelectedBuilding] = useState('');
   const [searchTerm, setSearchTerm] = useState('');
+  const [page, setPage] = useState(1);
+  const pageSize = 10;
 
   const [runningJob, setRunningJob] = useState(false);
 
@@ -146,6 +148,9 @@ export default function DuesPage() {
       )
     : allInvoices;
 
+  const totalPages = Math.max(1, Math.ceil(invoices.length / pageSize));
+  const pagedInvoices = invoices.slice((page - 1) * pageSize, page * pageSize);
+
   const columns = [
     { key: 'invoice_no', label: 'INVOICE NO' },
     { key: 'unit_resident', label: 'UNIT & RESIDENT' },
@@ -215,12 +220,18 @@ export default function DuesPage() {
           },
         ]}
         searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
+        onSearchChange={(val) => {
+          setSearchTerm(val);
+          setPage(1);
+        }}
         searchPlaceholder="Search invoice #, tenant, unit..."
         filters={
           <select
             value={selectedBuilding}
-            onChange={(e) => setSelectedBuilding(e.target.value)}
+            onChange={(e) => {
+              setSelectedBuilding(e.target.value);
+              setPage(1);
+            }}
             className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
           >
             <option value="">All buildings</option>
@@ -242,15 +253,15 @@ export default function DuesPage() {
           </div>
         }
         pagination={{
-          from: invoices.length === 0 ? 0 : 1,
-          to: invoices.length,
+          from: invoices.length === 0 ? 0 : (page - 1) * pageSize + 1,
+          to: Math.min(page * pageSize, invoices.length),
           total: invoices.length,
-          page: 1,
-          totalPages: 1,
-          onPageChange: () => {},
+          page,
+          totalPages,
+          onPageChange: setPage,
         }}
       >
-        {invoices.map((inv) => {
+        {pagedInvoices.map((inv) => {
           const days = Number(inv.overdue_days || 0);
           const isCurrent = days === 0;
           const isSevere = days > 60;

@@ -55,6 +55,7 @@ async function listPayments(ownerId, queryParams = {}) {
     JOIN tenants t ON t.id = p.tenant_id
     JOIN units u ON u.id = inv.unit_id
     JOIN buildings b ON b.id = inv.building_id
+    LEFT JOIN owner_licenses ol ON ol.owner_id = p.owner_id
     LEFT JOIN users u_rec ON u_rec.id = p.received_by
     LEFT JOIN users u_void ON u_void.id = p.voided_by
   `;
@@ -104,6 +105,7 @@ async function findPaymentById(id, ownerId) {
       u.unit_no,
       b.name as building_name,
       b.address as building_address,
+      ol.workspace_name,
       u_rec.name as received_by_name,
       u_void.name as voided_by_name
     FROM payments p
@@ -111,6 +113,7 @@ async function findPaymentById(id, ownerId) {
     JOIN tenants t ON t.id = p.tenant_id
     JOIN units u ON u.id = inv.unit_id
     JOIN buildings b ON b.id = inv.building_id
+    LEFT JOIN owner_licenses ol ON ol.owner_id = p.owner_id
     LEFT JOIN users u_rec ON u_rec.id = p.received_by
     LEFT JOIN users u_void ON u_void.id = p.voided_by
     WHERE p.id = $1 AND p.owner_id = $2;

@@ -14,6 +14,5 @@ INSERT INTO permissions (code, description) VALUES
 ('report.view', 'View financial, collection, due, and occupancy reports'),
 ('maintenance.manage', 'Assign mechanics and update maintenance requests'),
 ('complaint.manage', 'Review and resolve tenant complaints'),
-('notice.manage', 'Publish, pin, and manage building notices'),
-('staff.manage', 'Manage manager staff accounts and permissions')
+('notice.manage', 'Publish, pin, and manage building notices')
 ON CONFLICT (code) DO NOTHING;

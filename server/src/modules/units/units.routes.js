@@ -14,11 +14,11 @@ const router = Router();
 router.use(authenticate);
 
 // Vacant KPI summary endpoint
-router.get('/vacant', unitsController.getVacantSummary);
+router.get('/vacant', rbac([], ['OWNER', 'MANAGER']), unitsController.getVacantSummary);
 
 // List and detail
-router.get('/', unitsController.listUnits);
-router.get('/:id', unitsController.getUnit);
+router.get('/', rbac([], ['OWNER', 'MANAGER']), unitsController.listUnits);
+router.get('/:id', rbac([], ['OWNER', 'MANAGER']), unitsController.getUnit);
 
 // Protected actions requiring unit.manage
 router.post(

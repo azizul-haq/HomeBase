@@ -14,9 +14,10 @@ const router = Router();
 router.use(authenticate);
 
 // View list and receipts
-router.get('/', paymentsController.listPayments);
-router.get('/:id', paymentsController.getPayment);
-router.get('/:id/receipt', paymentsController.getMoneyReceipt);
+router.get('/', rbac(['payment.collect', 'payment.void', 'report.view']), paymentsController.listPayments);
+router.get('/:id', rbac(['payment.collect', 'payment.void', 'report.view']), paymentsController.getPayment);
+router.get('/:id/receipt', rbac(['payment.collect', 'payment.void', 'report.view'], ['OWNER', 'MANAGER', 'TENANT']), paymentsController.getMoneyReceipt);
+router.get('/:id/receipt/pdf', rbac(['payment.collect', 'payment.void', 'report.view'], ['OWNER', 'MANAGER', 'TENANT']), paymentsController.downloadReceiptPdf);
 
 // Actions requiring payment.collect
 router.post(

@@ -34,6 +34,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/AuthContext';
 import { formatMoney } from '@/lib/utils';
+import { toast } from 'sonner';
 import {
   Building2,
   Plus,
@@ -156,7 +157,7 @@ export default function BuildingsPage() {
       setDeletingBuilding(null);
       fetchBuildings();
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to delete building');
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete building');
     } finally {
       setDeleting(false);
     }

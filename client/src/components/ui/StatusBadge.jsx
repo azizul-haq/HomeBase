@@ -16,6 +16,7 @@ const STATUS_MAP = {
   OCCUPIED: 'emerald',
   CLEARED: 'emerald',
   RESOLVED: 'emerald',
+  APPROVED: 'emerald',
   NID_VERIFIED: 'emerald',
   VERIFIED: 'emerald',
   OWNER: 'emerald',
@@ -24,8 +25,12 @@ const STATUS_MAP = {
   ASSIGNED: 'blue',
   MANAGER: 'blue',
   NORMAL: 'blue',
+  MEDIUM: 'blue',
+  IN_REVIEW: 'blue',
 
   PENDING: 'amber',
+  GRACE: 'amber',
+  READ_ONLY: 'amber',
   PARTIAL: 'amber',
   NOTICE_GIVEN: 'amber',
   IN_PROGRESS: 'amber',
@@ -35,7 +40,9 @@ const STATUS_MAP = {
   UNPAID: 'red',
   OVERDUE: 'red',
   EMERGENCY: 'red',
+  URGENT: 'red',
   REJECTED: 'red',
+  SUSPENDED: 'red',
   VOID: 'red',
   VOIDED: 'red',
 
@@ -54,6 +61,12 @@ const LABEL_OVERRIDES = {
   PENDING_KYC: 'Pending KYC',
   NOTICE_GIVEN: 'Notice Given',
   IN_PROGRESS: 'In Progress',
+  IN_REVIEW: 'Under Review',
+  READ_ONLY: 'Read-Only',
+  URGENT: 'Emergency',
+  MEDIUM: 'Normal',
+  ADVANCE_ADJUST: 'Advance Adjusted',
+  ONLINE_MOCK: 'Online Payment',
 };
 
 function formatStatusLabel(status) {

@@ -48,7 +48,7 @@ export function ProtectedRoute({ roles, permission, children }) {
           </CardContent>
           <CardFooter>
             <Button asChild variant="outline" className="gap-2">
-              <Link to="/dashboard">
+              <Link to="/">
                 <ArrowLeft className="h-4 w-4" /> Back to Dashboard
               </Link>
             </Button>
@@ -59,7 +59,14 @@ export function ProtectedRoute({ roles, permission, children }) {
   }
 
   // Check granular permission authorization
-  if (permission && !hasPermission(permission)) {
+  const hasRequiredPermission = !permission
+    ? true
+    : Array.isArray(permission)
+      ? permission.some((p) => hasPermission(p))
+      : hasPermission(permission);
+  const permissionLabel = Array.isArray(permission) ? permission.join(' or ') : permission;
+
+  if (!hasRequiredPermission) {
     return (
       <div className="min-h-[60vh] flex items-center justify-center p-4">
         <Card className="max-w-md w-full border-destructive/30">
@@ -69,17 +76,17 @@ export function ProtectedRoute({ roles, permission, children }) {
               <CardTitle>Permission Required</CardTitle>
             </div>
             <CardDescription>
-              Missing privilege: <code>{permission}</code>
+              Missing privilege: <code>{permissionLabel}</code>
             </CardDescription>
           </CardHeader>
           <CardContent>
             <p className="text-sm text-muted-foreground">
-              You need the <strong>{permission}</strong> permission code to view or perform operations on this section.
+              You need the <strong>{permissionLabel}</strong> permission code to view or perform operations on this section.
             </p>
           </CardContent>
           <CardFooter>
             <Button asChild variant="outline" className="gap-2">
-              <Link to="/dashboard">
+              <Link to="/">
                 <ArrowLeft className="h-4 w-4" /> Back to Dashboard
               </Link>
             </Button>

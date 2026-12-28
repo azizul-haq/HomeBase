@@ -125,6 +125,7 @@ export default function AgreementDetailPage() {
     move_out_date: new Date().toISOString().split('T')[0],
     termination_reason: 'Lease ended / Tenant moving out',
     damages: [],
+    create_make_ready: false,
   });
 
   const handleOpenRenewModal = () => {
@@ -178,6 +179,7 @@ export default function AgreementDetailPage() {
       move_out_date: new Date().toISOString().split('T')[0],
       termination_reason: 'Lease ended / Tenant moving out',
       damages: [],
+      create_make_ready: false,
     });
     setMoveOutModalOpen(true);
   };
@@ -214,6 +216,7 @@ export default function AgreementDetailPage() {
         damages: moveOutForm.damages
           .filter((d) => d.description && Number(d.amount) > 0)
           .map((d) => ({ description: d.description, amount: Number(d.amount) })),
+        create_make_ready: Boolean(moveOutForm.create_make_ready),
       };
       const res = await api.post(`/agreements/${id}/move-out`, payload);
       toast.success('Move-out settlement processed successfully');
@@ -1212,6 +1215,25 @@ export default function AgreementDetailPage() {
                 <span>1. Advance &rarr; 2. Security &rarr; 3. Damages</span>
               </div>
             </div>
+
+            <label className="flex items-start gap-2.5 p-3 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] cursor-pointer text-xs">
+              <input
+                type="checkbox"
+                className="mt-0.5 h-4 w-4 accent-[#147A6E]"
+                checked={Boolean(moveOutForm.create_make_ready)}
+                onChange={(e) =>
+                  setMoveOutForm({ ...moveOutForm, create_make_ready: e.target.checked })
+                }
+              />
+              <div className="space-y-0.5">
+                <span className="font-semibold text-[#0F172A] block">
+                  Create make-ready maintenance task &amp; set unit to Maintenance
+                </span>
+                <span className="text-[11px] text-[#64748B] block">
+                  Notifies maintenance staff with a turnaround job instead of marking the unit vacant immediately.
+                </span>
+              </div>
+            </label>
 
             <DialogFooter>
               <Button

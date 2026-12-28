@@ -1,4 +1,5 @@
 const { Router } = require('express');
+const rateLimit = require('express-rate-limit');
 const authController = require('./auth.controller');
 const { validate } = require('../../middleware/validate');
 const { authenticate } = require('../../middleware/auth');
@@ -12,12 +13,24 @@ const {
 
 const router = Router();
 
+const authRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 20,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    success: false,
+    message: 'Too many authentication attempts from this IP. Please try again after 15 minutes.',
+  },
+});
+
 // Public routes
-router.post('/register', validate(registerSchema), authController.register);
-router.post('/register-tenant', validate(registerTenantSchema), authController.registerTenant);
-router.post('/login', validate(loginSchema), authController.login);
+router.get('/config', authController.getPublicConfig);
+router.post('/register', authRateLimiter, validate(registerSchema), authController.register);
+router.post('/register-tenant', authRateLimiter, validate(registerTenantSchema), authController.registerTenant);
+router.post('/login', authRateLimiter, validate(loginSchema), authController.login);
 router.get('/invite/:token', authController.getInvite);
-router.post('/accept-invite', validate(acceptTenantInviteSchema), authController.acceptInvite);
+router.post('/accept-invite', authRateLimiter, validate(acceptTenantInviteSchema), authController.acceptInvite);
 
 // Protected routes
 router.get('/me', authenticate, authController.getMe);

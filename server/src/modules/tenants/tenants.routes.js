@@ -17,8 +17,8 @@ const router = Router();
 router.use(authenticate);
 
 // List and detail
-router.get('/', tenantsController.listTenants);
-router.get('/:id', tenantsController.getTenant);
+router.get('/', rbac(['tenant.manage', 'agreement.manage', 'payment.collect']), tenantsController.listTenants);
+router.get('/:id', rbac(['tenant.manage', 'agreement.manage', 'payment.collect']), tenantsController.getTenant);
 
 // Portal Invitation (Admin onboards tenant via invitation)
 router.post(

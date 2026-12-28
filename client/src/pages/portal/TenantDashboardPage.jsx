@@ -7,7 +7,7 @@ import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod } from '@/lib/utils';
 import {
   Home,
   Receipt,
@@ -72,6 +72,9 @@ export default function TenantDashboardPage() {
 
   const { tenant, lease, financials = {}, unpaid_invoices = [], recent_payments = [], notices = [] } = data;
   const hasDues = Number(financials?.total_outstanding_dues) > 0;
+  const securityBalance = Number(financials?.security_balance || 0);
+  const advanceBalance = Number(financials?.advance_balance || 0);
+  const totalDepositHeld = securityBalance + advanceBalance;
 
   return (
     <div className="space-y-6">
@@ -131,8 +134,8 @@ export default function TenantDashboardPage() {
         />
         <KpiCard
           label="ADVANCE / DEPOSIT"
-          value={formatMoney(financials?.security_deposit_held || lease?.security_deposit || 0)}
-          subtitle="Held in trust under lease"
+          value={formatMoney(totalDepositHeld)}
+          subtitle={`Security ${formatMoney(securityBalance)} · Advance ${formatMoney(advanceBalance)}`}
           icon={ShieldCheck}
           accent="blue"
         />
@@ -319,7 +322,7 @@ export default function TenantDashboardPage() {
                     <p className="font-semibold text-foreground flex items-center gap-2">
                       <span>Receipt #{p.receipt_no}</span>
                       <Badge variant="outline" className="text-[10px]">
-                        {p.method}
+                        {formatPaymentMethod(p.method)}
                       </Badge>
                     </p>
                     <p className="text-[11px] text-muted-foreground">

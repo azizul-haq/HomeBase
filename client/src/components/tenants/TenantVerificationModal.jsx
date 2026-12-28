@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
@@ -18,16 +19,32 @@ import {
   AlertTriangle,
   Loader2,
   ExternalLink,
+  ArrowRight,
 } from 'lucide-react';
 import { formatDate } from '@/lib/utils';
 
 export default function TenantVerificationModal({ tenant, open, onOpenChange, onSuccess }) {
+  const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [rejecting, setRejecting] = useState(false);
   const [rejectionReason, setRejectionReason] = useState('');
   const [error, setError] = useState('');
+  const [approvedSuccess, setApprovedSuccess] = useState(false);
+
+  useEffect(() => {
+    if (!open) {
+      setApprovedSuccess(false);
+      setRejecting(false);
+      setRejectionReason('');
+      setError('');
+    }
+  }, [open, tenant?.id]);
 
   if (!tenant) return null;
+
+  const moveInHref = `/move-in?tenant_id=${tenant.id}${
+    tenant.applied_unit_id ? `&unit_id=${tenant.applied_unit_id}` : ''
+  }`;
 
   const handleApprove = async () => {
     setError('');
@@ -35,7 +52,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
     try {
       await api.patch(`/tenants/${tenant.id}/approve`);
       onSuccess?.();
-      onOpenChange(false);
+      setApprovedSuccess(true);
     } catch (err) {
       setError(err.message || 'Failed to approve tenant');
     } finally {
@@ -74,14 +91,52 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
         </DialogHeader>
 
         <div className="px-6 py-4 space-y-4">
-          {error && (
-            <div className="p-3 rounded-lg bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] text-xs flex items-center gap-2">
-              <AlertTriangle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
+          {approvedSuccess ? (
+            <div className="py-5 text-center space-y-4">
+              <div className="h-12 w-12 rounded-full bg-[#ECFDF5] text-[#059669] flex items-center justify-center mx-auto">
+                <CheckCircle2 className="h-7 w-7" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-[16px] font-bold text-[#0F172A]">
+                  Verification Approved!
+                </h3>
+                <p className="text-[12.5px] text-[#64748B] max-w-sm mx-auto">
+                  <strong>{tenant.full_name}</strong> is now verified and active. You can start
+                  their lease move-in right away
+                  {tenant.unit_no ? ` for Unit ${tenant.unit_no}` : ''}.
+                </p>
+              </div>
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
+                <Button
+                  type="button"
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5 w-full sm:w-auto"
+                  onClick={() => {
+                    onOpenChange(false);
+                    navigate(moveInHref);
+                  }}
+                >
+                  Start Move-In for {tenant.full_name} <ArrowRight className="h-4 w-4" />
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="border-[#E5EAEB] text-[#334155] w-full sm:w-auto"
+                  onClick={() => onOpenChange(false)}
+                >
+                  Done
+                </Button>
+              </div>
             </div>
-          )}
+          ) : (
+            <>
+              {error && (
+                <div className="p-3 rounded-lg bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] text-xs flex items-center gap-2">
+                  <AlertTriangle className="h-4 w-4 shrink-0" />
+                  <span>{error}</span>
+                </div>
+              )}
 
-          {/* Status Strip */}
+              {/* Status Strip */}
           <div className="flex items-center justify-between p-3 rounded-[10px] bg-[#F8FAFB] border border-[#E5EAEB]">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-semibold text-[#64748B]">Status:</span>
@@ -203,8 +258,11 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
               />
             </div>
           )}
+            </>
+          )}
         </div>
 
+        {!approvedSuccess && (
         <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           {!rejecting ? (
             <>
@@ -266,6 +324,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
             </div>
           )}
         </DialogFooter>
+        )}
       </DialogContent>
     </Dialog>
   );

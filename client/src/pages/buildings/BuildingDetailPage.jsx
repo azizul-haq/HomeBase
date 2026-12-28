@@ -32,6 +32,7 @@ import {
 } from '@/components/ui/accordion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney } from '@/lib/utils';
+import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import {
   ArrowLeft,
@@ -58,6 +59,8 @@ export default function BuildingDetailPage() {
 
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [floorToDelete, setFloorToDelete] = useState(null);
+  const [deletingFloor, setDeletingFloor] = useState(false);
 
   const [floorModalOpen, setFloorModalOpen] = useState(false);
   const [floorNo, setFloorNo] = useState('');
@@ -93,7 +96,7 @@ export default function BuildingDetailPage() {
       await api.delete(`/buildings/${id}`);
       navigate('/buildings');
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to delete building');
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete building');
     } finally {
       setDeleting(false);
     }
@@ -119,13 +122,22 @@ export default function BuildingDetailPage() {
     }
   };
 
-  const handleDeleteFloor = async (floor) => {
-    if (!confirm(`Delete ${floor.label || 'Floor ' + floor.floor_no}?`)) return;
+  const handleDeleteFloor = (floor) => {
+    setFloorToDelete(floor);
+  };
+
+  const confirmDeleteFloor = async () => {
+    if (!floorToDelete) return;
+    setDeletingFloor(true);
     try {
-      await api.delete(`/floors/${floor.id}`);
+      await api.delete(`/floors/${floorToDelete.id}`);
+      toast.success(`Deleted ${floorToDelete.label || 'Floor ' + floorToDelete.floor_no}`);
+      setFloorToDelete(null);
       fetchData();
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to delete floor');
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete floor');
+    } finally {
+      setDeletingFloor(false);
     }
   };
 
@@ -446,6 +458,34 @@ export default function BuildingDetailPage() {
               className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
             >
               {deleting ? 'Deleting...' : 'Delete Building'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={!!floorToDelete}
+        onOpenChange={(open) => !open && setFloorToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Floor?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to delete{' '}
+              <span className="font-semibold text-foreground">
+                {floorToDelete?.label || `Floor ${floorToDelete?.floor_no}`}
+              </span>
+              ? Floors containing units cannot be deleted until units are removed.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingFloor}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteFloor}
+              disabled={deletingFloor}
+              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+            >
+              {deletingFloor ? 'Deleting...' : 'Delete Floor'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

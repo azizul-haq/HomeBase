@@ -10,7 +10,7 @@ const router = Router({ mergeParams: true });
 router.use(authenticate);
 
 // Building nested routes: /api/v1/buildings/:buildingId/floors
-router.get('/', floorsController.listFloors);
+router.get('/', rbac([], ['OWNER', 'MANAGER']), floorsController.listFloors);
 router.post(
   '/',
   rbac(['building.manage']),

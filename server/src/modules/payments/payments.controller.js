@@ -1,4 +1,5 @@
 const paymentsService = require('./payments.service');
+const { generateReceiptPdf } = require('../../utils/pdfGenerator');
 
 async function listPayments(req, res, next) {
   try {
@@ -79,11 +80,25 @@ async function voidPayment(req, res, next) {
 
 async function getMoneyReceipt(req, res, next) {
   try {
-    const receipt = await paymentsService.getMoneyReceipt(req.params.id, req.user.owner_id);
+    const receipt = await paymentsService.getMoneyReceipt(req.params.id, req.user.owner_id, req.user);
     res.status(200).json({
       success: true,
       data: receipt,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function downloadReceiptPdf(req, res, next) {
+  try {
+    const receipt = await paymentsService.getMoneyReceipt(req.params.id, req.user.owner_id, req.user);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader(
+      'Content-Disposition',
+      `inline; filename="Receipt-${receipt.receipt_no}.pdf"`
+    );
+    await generateReceiptPdf(receipt, res);
   } catch (err) {
     next(err);
   }
@@ -96,4 +111,5 @@ module.exports = {
   collectFifo,
   voidPayment,
   getMoneyReceipt,
+  downloadReceiptPdf,
 };

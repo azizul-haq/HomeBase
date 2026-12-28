@@ -19,7 +19,13 @@ async function listBuildings(ownerId, queryParams = {}) {
       COUNT(DISTINCT u.id) AS total_units,
       COUNT(DISTINCT CASE WHEN u.status = 'OCCUPIED' THEN u.id END) AS occupied_units,
       COUNT(DISTINCT CASE WHEN u.status = 'VACANT' THEN u.id END) AS vacant_units,
-      COUNT(DISTINCT CASE WHEN u.status = 'MAINTENANCE' THEN u.id END) AS maintenance_units
+      COUNT(DISTINCT CASE WHEN u.status = 'MAINTENANCE' THEN u.id END) AS maintenance_units,
+      COALESCE((
+        SELECT SUM(COALESCE(a.monthly_rent, u2.base_rent))
+        FROM units u2
+        LEFT JOIN agreements a ON a.unit_id = u2.id AND a.status = 'ACTIVE'
+        WHERE u2.building_id = b.id AND u2.status = 'OCCUPIED'
+      ), 0) AS monthly_rent_roll
   `;
 
   const fromClause = `
@@ -68,7 +74,13 @@ async function findBuildingById(id, ownerId) {
       b.*,
       COUNT(DISTINCT u.id) AS total_units,
       COUNT(DISTINCT CASE WHEN u.status = 'OCCUPIED' THEN u.id END) AS occupied_units,
-      COUNT(DISTINCT CASE WHEN u.status = 'VACANT' THEN u.id END) AS vacant_units
+      COUNT(DISTINCT CASE WHEN u.status = 'VACANT' THEN u.id END) AS vacant_units,
+      COALESCE((
+        SELECT SUM(COALESCE(a.monthly_rent, u2.base_rent))
+        FROM units u2
+        LEFT JOIN agreements a ON a.unit_id = u2.id AND a.status = 'ACTIVE'
+        WHERE u2.building_id = b.id AND u2.status = 'OCCUPIED'
+      ), 0) AS monthly_rent_roll
     FROM buildings b
     LEFT JOIN units u ON u.building_id = b.id
     WHERE b.id = $1 AND b.owner_id = $2

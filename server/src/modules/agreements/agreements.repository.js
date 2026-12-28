@@ -501,6 +501,7 @@ async function executeMoveOutSettlement({
   move_out_date,
   termination_reason,
   damages = [],
+  create_make_ready = false,
 }) {
   const client = await getClient();
   try {
@@ -723,13 +724,60 @@ async function executeMoveOutSettlement({
       [move_out_date, termination_reason, agreement_id]
     );
 
-    // 7. Update Unit: flip to VACANT, set vacant_since
+    // 7. Update Unit: flip to MAINTENANCE (if make-ready requested) or VACANT, set vacant_since
+    const targetUnitStatus = create_make_ready ? 'MAINTENANCE' : 'VACANT';
     await client.query(
       `UPDATE units 
-       SET status = 'VACANT', vacant_since = $1, updated_at = NOW() 
-       WHERE id = $2`,
-      [move_out_date, ag.unit_id]
+       SET status = $2, vacant_since = $1, updated_at = NOW() 
+       WHERE id = $3`,
+      [move_out_date, targetUnitStatus, ag.unit_id]
     );
+
+    // 7b. Optional Make-Ready maintenance task for unit turnaround
+    let makeReadyTicket = null;
+    if (create_make_ready) {
+      const damageSummary =
+        damages && damages.length > 0
+          ? ` Recorded damages: ${damages.map((d) => `${d.description} (BDT ${Number(d.amount).toLocaleString('en-IN')})`).join(', ')}.`
+          : '';
+      const ticketRes = await client.query(
+        `INSERT INTO maintenance_requests (
+           owner_id, building_id, unit_id, raised_by, title, description, category, priority, status
+         ) VALUES ($1, $2, $3, $4, $5, $6, 'Make Ready', 'HIGH', 'OPEN')
+         RETURNING *`,
+        [
+          owner_id,
+          ag.building_id,
+          ag.unit_id,
+          user_id,
+          `Make Ready: Unit ${ag.unit_no} Turnaround`,
+          `Turnaround inspection and make-ready prep following move-out of ${ag.tenant_name} on ${move_out_date}.${damageSummary}`,
+        ]
+      );
+      makeReadyTicket = ticketRes.rows[0] || null;
+
+      // Notify active managers with maintenance.manage permission
+      const mgrRes = await client.query(
+        `SELECT u.id
+         FROM users u
+         JOIN user_permissions up ON up.user_id = u.id
+         JOIN permissions p ON p.id = up.permission_id
+         WHERE u.owner_id = $1 AND u.role = 'MANAGER' AND u.is_active = TRUE AND p.code = 'maintenance.manage'`,
+        [owner_id]
+      );
+      for (const mgr of mgrRes.rows) {
+        await client.query(
+          `INSERT INTO notifications (user_id, title, message, link)
+           VALUES ($1, $2, $3, $4)`,
+          [
+            mgr.id,
+            `Make Ready Task: Unit ${ag.unit_no}`,
+            `Unit ${ag.unit_no} was moved to Maintenance after move-out of ${ag.tenant_name}. Please prepare for the next tenant.`,
+            '/operations/maintenance',
+          ]
+        );
+      }
+    }
 
     // 8. Check tenant other active agreements
     const otherAgCheck = await client.query(
@@ -756,6 +804,9 @@ async function executeMoveOutSettlement({
           damages: totalDamages,
           net_refund: totalRefund,
           tenant_payable: tenantPayable,
+          unit_status: targetUnitStatus,
+          create_make_ready: Boolean(create_make_ready),
+          make_ready_ticket_id: makeReadyTicket?.id || null,
         }),
       ]
     );
@@ -765,6 +816,8 @@ async function executeMoveOutSettlement({
     return {
       agreement_id,
       unit_no: ag.unit_no,
+      unit_status: targetUnitStatus,
+      make_ready_ticket: makeReadyTicket,
       tenant_name: ag.tenant_name,
       move_out_date,
       termination_reason,

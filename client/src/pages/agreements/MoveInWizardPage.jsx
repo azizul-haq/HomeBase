@@ -789,7 +789,7 @@ export default function MoveInWizardPage() {
               onClick={() => setConfirmDialogOpen(true)}
               className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white"
             >
-              <UserCheck className="h-4 w-4" /> Confirm & Execute Move-In
+              <UserCheck className="h-4 w-4" /> Confirm &amp; Start Move-In
             </Button>
           </CardFooter>
         </Card>
@@ -799,10 +799,10 @@ export default function MoveInWizardPage() {
       <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle>Execute Move-In Transaction?</DialogTitle>
+            <DialogTitle>Confirm Tenant Move-In?</DialogTitle>
             <DialogDescription>
               Are you sure you want to move <strong>{selectedTenant?.full_name}</strong> into{' '}
-              <strong>Unit {selectedUnit?.unit_no}</strong>? This action locks the unit row, flips status to OCCUPIED, and records <strong>{formatMoney(totalDueAtMoveIn)}</strong> into the deposit ledger.
+              <strong>Unit {selectedUnit?.unit_no}</strong>? This marks the unit as Occupied and records <strong>{formatMoney(totalDueAtMoveIn)}</strong> into the deposit ledger.
             </DialogDescription>
           </DialogHeader>
 
@@ -836,7 +836,7 @@ export default function MoveInWizardPage() {
               ) : (
                 <>
                   <UserCheck className="h-4 w-4" />
-                  <span>Commit Move-In</span>
+                  <span>Complete Move-In</span>
                 </>
               )}
             </Button>

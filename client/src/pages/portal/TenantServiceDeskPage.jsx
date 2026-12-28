@@ -29,7 +29,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate } from '@/lib/utils';
+import { formatDate, formatHumanLabel } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Wrench,
@@ -144,30 +144,31 @@ export default function TenantServiceDeskPage() {
   const getPriorityBadge = (priority) => {
     switch (priority) {
       case 'URGENT':
-        return <Badge variant="destructive" className="text-[10px]">URGENT</Badge>;
+      case 'EMERGENCY':
+        return <Badge variant="destructive" className="text-[10px]">Emergency</Badge>;
       case 'HIGH':
-        return <Badge className="text-[10px] bg-amber-500 hover:bg-amber-600 text-white">HIGH</Badge>;
+        return <Badge className="text-[10px] bg-amber-500 hover:bg-amber-600 text-white">High</Badge>;
       case 'LOW':
-        return <Badge variant="outline" className="text-[10px]">LOW</Badge>;
+        return <Badge variant="outline" className="text-[10px]">Low</Badge>;
       default:
-        return <Badge variant="secondary" className="text-[10px]">MEDIUM</Badge>;
+        return <Badge variant="secondary" className="text-[10px]">Normal</Badge>;
     }
   };
 
   const getStatusBadge = (status) => {
     switch (status) {
       case 'OPEN':
-        return <Badge variant="outline" className="text-[10px] border-amber-500 text-amber-600">OPEN</Badge>;
+        return <Badge variant="outline" className="text-[10px] border-amber-500 text-amber-600">Open</Badge>;
       case 'ASSIGNED':
-        return <Badge variant="secondary" className="text-[10px] bg-blue-500/10 text-blue-600 border border-blue-500/20">ASSIGNED</Badge>;
+        return <Badge variant="secondary" className="text-[10px] bg-blue-500/10 text-blue-600 border border-blue-500/20">Assigned</Badge>;
       case 'IN_PROGRESS':
-        return <Badge variant="secondary" className="text-[10px] bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">IN PROGRESS</Badge>;
+        return <Badge variant="secondary" className="text-[10px] bg-indigo-500/10 text-indigo-600 border border-indigo-500/20">In Progress</Badge>;
       case 'RESOLVED':
-        return <Badge className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white">RESOLVED</Badge>;
+        return <Badge className="text-[10px] bg-emerald-600 hover:bg-emerald-700 text-white">Resolved</Badge>;
       case 'CLOSED':
-        return <Badge variant="outline" className="text-[10px]">CLOSED</Badge>;
+        return <Badge variant="outline" className="text-[10px]">Closed</Badge>;
       default:
-        return <Badge variant="secondary" className="text-[10px]">{status}</Badge>;
+        return <Badge variant="secondary" className="text-[10px]">{formatHumanLabel(status)}</Badge>;
     }
   };
 
@@ -203,134 +204,241 @@ export default function TenantServiceDeskPage() {
 
         {/* TAB 1: MAINTENANCE */}
         <TabsContent value="maintenance">
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Ticket #</TableHead>
-                    <TableHead>Issue / Subject</TableHead>
-                    <TableHead>Category</TableHead>
-                    <TableHead>Priority</TableHead>
-                    <TableHead>Date Filed</TableHead>
-                    <TableHead>Status</TableHead>
-                    <TableHead>Assigned Technician</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {loading ? (
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={7} className="text-center py-8 text-xs text-muted-foreground">
-                        Loading maintenance history...
-                      </TableCell>
+                      <TableHead>Ticket #</TableHead>
+                      <TableHead>Issue / Subject</TableHead>
+                      <TableHead>Category</TableHead>
+                      <TableHead>Priority</TableHead>
+                      <TableHead>Date Filed</TableHead>
+                      <TableHead>Status</TableHead>
+                      <TableHead>Assigned Technician</TableHead>
                     </TableRow>
-                  ) : maintenanceTickets.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={7} className="text-center py-12 text-xs text-muted-foreground">
-                        No maintenance requests filed. Everything looks good in your home!
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    maintenanceTickets.map((m) => (
-                      <TableRow key={m.id}>
-                        <TableCell className="font-mono text-xs font-semibold text-primary">
-                          REQ-{String(m.id).padStart(4, '0')}
-                        </TableCell>
-                        <TableCell>
-                          <div className="space-y-0.5">
-                            <p className="font-semibold text-xs text-foreground">{m.title}</p>
-                            {m.description && (
-                              <p className="text-[11px] text-muted-foreground line-clamp-1">{m.description}</p>
-                            )}
-                          </div>
-                        </TableCell>
-                        <TableCell className="text-xs">{m.category}</TableCell>
-                        <TableCell>{getPriorityBadge(m.priority)}</TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{formatDate(m.created_at)}</TableCell>
-                        <TableCell>{getStatusBadge(m.status)}</TableCell>
-                        <TableCell className="text-xs">
-                          {m.mechanic_name ? (
-                            <div className="flex items-center gap-1.5 text-foreground">
-                              <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-                              <span className="font-medium">{m.mechanic_name}</span>
-                              {m.mechanic_phone && (
-                                <span className="text-[11px] text-muted-foreground font-mono">({m.mechanic_phone})</span>
-                              )}
-                            </div>
-                          ) : (
-                            <span className="text-muted-foreground italic text-[11px]">Unassigned</span>
-                          )}
+                  </TableHeader>
+                  <TableBody>
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-8 text-xs text-muted-foreground">
+                          Loading maintenance history...
                         </TableCell>
                       </TableRow>
-                    ))
+                    ) : maintenanceTickets.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-12 text-xs text-muted-foreground">
+                          No maintenance requests filed. Everything looks good in your home!
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      maintenanceTickets.map((m) => (
+                        <TableRow key={m.id}>
+                          <TableCell className="font-mono text-xs font-semibold text-primary">
+                            REQ-{String(m.id).padStart(4, '0')}
+                          </TableCell>
+                          <TableCell>
+                            <div className="space-y-0.5">
+                              <p className="font-semibold text-xs text-foreground">{m.title}</p>
+                              {m.description && (
+                                <p className="text-[11px] text-muted-foreground line-clamp-1">{m.description}</p>
+                              )}
+                            </div>
+                          </TableCell>
+                          <TableCell className="text-xs">{m.category}</TableCell>
+                          <TableCell>{getPriorityBadge(m.priority)}</TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{formatDate(m.created_at)}</TableCell>
+                          <TableCell>{getStatusBadge(m.status)}</TableCell>
+                          <TableCell className="text-xs">
+                            {m.mechanic_name ? (
+                              <div className="flex items-center gap-1.5 text-foreground">
+                                <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
+                                <span className="font-medium">{m.mechanic_name}</span>
+                                {m.mechanic_phone && (
+                                  <a
+                                    href={`tel:${m.mechanic_phone}`}
+                                    className="text-[11px] text-[#0F766E] font-mono hover:underline"
+                                  >
+                                    ({m.mechanic_phone})
+                                  </a>
+                                )}
+                              </div>
+                            ) : (
+                              <span className="text-muted-foreground italic text-[11px]">Unassigned</span>
+                            )}
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Mobile Maintenance Cards */}
+          <div className="md:hidden space-y-3">
+            {loading ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
+                Loading maintenance history...
+              </div>
+            ) : maintenanceTickets.length === 0 ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-8 text-center text-xs text-[#64748B]">
+                No maintenance requests filed. Everything looks good in your home!
+              </div>
+            ) : (
+              maintenanceTickets.map((m) => (
+                <div
+                  key={m.id}
+                  className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10.5px] font-semibold text-[#64748B]">
+                        REQ-{String(m.id).padStart(4, '0')} · {m.category}
+                      </div>
+                      <h4 className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 leading-snug">
+                        {m.title}
+                      </h4>
+                    </div>
+                    {getStatusBadge(m.status)}
+                  </div>
+                  {m.description && (
+                    <p className="text-[11.5px] text-[#475569]">{m.description}</p>
                   )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                  <div className="flex items-center justify-between pt-2 border-t border-[#E5EAEB] text-[11px]">
+                    {getPriorityBadge(m.priority)}
+                    <span className="text-[#64748B]">{formatDate(m.created_at)}</span>
+                  </div>
+                  <div className="flex items-center justify-between text-[11.5px]">
+                    <span className="text-[#475569]">
+                      Tech: <strong className="text-[#0F172A]">{m.mechanic_name || 'Unassigned'}</strong>
+                    </span>
+                    {m.mechanic_phone && (
+                      <a
+                        href={`tel:${m.mechanic_phone}`}
+                        className="inline-flex items-center gap-1 rounded-md bg-[#E6F4F2] text-[#0F766E] px-2.5 py-1 font-semibold text-[11px]"
+                      >
+                        <Phone className="h-3 w-3" /> Call
+                      </a>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
         </TabsContent>
 
         {/* TAB 2: COMPLAINTS */}
         <TabsContent value="complaints">
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Case #</TableHead>
-                    <TableHead>Subject</TableHead>
-                    <TableHead>Description</TableHead>
-                    <TableHead>Date Logged</TableHead>
-                    <TableHead>Resolution Status</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {loading ? (
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={5} className="text-center py-8 text-xs text-muted-foreground">
-                        Loading complaints history...
-                      </TableCell>
+                      <TableHead>Case #</TableHead>
+                      <TableHead>Subject</TableHead>
+                      <TableHead>Description</TableHead>
+                      <TableHead>Date Logged</TableHead>
+                      <TableHead>Resolution Status</TableHead>
                     </TableRow>
-                  ) : complaints.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={5} className="text-center py-12 text-xs text-muted-foreground">
-                        No complaints logged on your resident account.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    complaints.map((c) => (
-                      <TableRow key={c.id}>
-                        <TableCell className="font-mono text-xs font-semibold text-primary">
-                          CMP-{String(c.id).padStart(4, '0')}
-                        </TableCell>
-                        <TableCell className="font-semibold text-xs text-foreground">
-                          {c.subject}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground max-w-sm truncate">
-                          {c.description}
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">{formatDate(c.created_at)}</TableCell>
-                        <TableCell>
-                          <Badge
-                            variant={
-                              c.status === 'RESOLVED'
-                                ? 'success'
-                                : c.status === 'INVESTIGATING'
-                                ? 'secondary'
-                                : 'outline'
-                            }
-                            className="text-[10px]"
-                          >
-                            {c.status}
-                          </Badge>
+                  </TableHeader>
+                  <TableBody>
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center py-8 text-xs text-muted-foreground">
+                          Loading complaints history...
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                    ) : complaints.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={5} className="text-center py-12 text-xs text-muted-foreground">
+                          No complaints logged on your resident account.
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      complaints.map((c) => (
+                        <TableRow key={c.id}>
+                          <TableCell className="font-mono text-xs font-semibold text-primary">
+                            CMP-{String(c.id).padStart(4, '0')}
+                          </TableCell>
+                          <TableCell className="font-semibold text-xs text-foreground">
+                            {c.subject}
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground max-w-sm truncate">
+                            {c.description}
+                          </TableCell>
+                          <TableCell className="text-xs text-muted-foreground">{formatDate(c.created_at)}</TableCell>
+                          <TableCell>
+                            <Badge
+                              variant={
+                                c.status === 'RESOLVED'
+                                  ? 'success'
+                                  : c.status === 'INVESTIGATING' || c.status === 'IN_REVIEW'
+                                  ? 'secondary'
+                                  : 'outline'
+                              }
+                              className="text-[10px]"
+                            >
+                              {formatHumanLabel(c.status)}
+                            </Badge>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Mobile Complaint Cards */}
+          <div className="md:hidden space-y-3">
+            {loading ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
+                Loading complaints history...
+              </div>
+            ) : complaints.length === 0 ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-8 text-center text-xs text-[#64748B]">
+                No complaints logged on your resident account.
+              </div>
+            ) : (
+              complaints.map((c) => (
+                <div
+                  key={c.id}
+                  className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-2"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="font-mono text-[10.5px] font-semibold text-[#64748B]">
+                        CMP-{String(c.id).padStart(4, '0')} · {formatDate(c.created_at)}
+                      </div>
+                      <h4 className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 leading-snug">
+                        {c.subject}
+                      </h4>
+                    </div>
+                    <Badge
+                      variant={
+                        c.status === 'RESOLVED'
+                          ? 'success'
+                          : c.status === 'INVESTIGATING' || c.status === 'IN_REVIEW'
+                          ? 'secondary'
+                          : 'outline'
+                      }
+                      className="text-[10px]"
+                    >
+                      {formatHumanLabel(c.status)}
+                    </Badge>
+                  </div>
+                  <p className="text-[11.5px] text-[#475569]">{c.description}</p>
+                </div>
+              ))
+            )}
+          </div>
         </TabsContent>
       </Tabs>
 
@@ -385,9 +493,9 @@ export default function TenantServiceDeskPage() {
                     </SelectTrigger>
                     <SelectContent>
                       <SelectItem value="LOW">Low (Cosmetic)</SelectItem>
-                      <SelectItem value="MEDIUM">Medium (Normal)</SelectItem>
-                      <SelectItem value="HIGH">High (Urgent Attention)</SelectItem>
-                      <SelectItem value="URGENT">Urgent (Emergency/Leak)</SelectItem>
+                      <SelectItem value="MEDIUM">Normal</SelectItem>
+                      <SelectItem value="HIGH">High (Needs Attention)</SelectItem>
+                      <SelectItem value="URGENT">Emergency (Leak / Outage)</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>

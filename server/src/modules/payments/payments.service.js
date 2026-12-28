@@ -1,4 +1,5 @@
 const paymentsRepo = require('./payments.repository');
+const { query } = require('../../config/db');
 const { AppError } = require('../../middleware/error');
 
 async function getPayments(ownerId, queryParams) {
@@ -46,10 +47,17 @@ async function voidPayment(id, ownerId, userId, voidReason) {
   }
 }
 
-async function getMoneyReceipt(id, ownerId) {
+async function getMoneyReceipt(id, ownerId, user = null) {
   const receipt = await paymentsRepo.getReceiptData(id, ownerId);
   if (!receipt) {
     throw new AppError('Money receipt not found', 404);
+  }
+  if (user && user.role === 'TENANT') {
+    const tRes = await query(`SELECT id FROM tenants WHERE user_id = $1 LIMIT 1`, [user.id]);
+    const tenantId = tRes.rows[0]?.id;
+    if (!tenantId || Number(receipt.tenant_id) !== Number(tenantId)) {
+      throw new AppError('Forbidden: You can only view your own payment receipts', 403);
+    }
   }
   return receipt;
 }

@@ -26,6 +26,16 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Table,
   TableBody,
   TableCell,
@@ -34,7 +44,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Switch } from '@/components/ui/switch';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatHumanLabel } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Wrench,
@@ -113,6 +123,8 @@ export default function OperationsPage() {
   // Complaints state
   const [complaints, setComplaints] = useState([]);
   const [loadingComplaints, setLoadingComplaints] = useState(false);
+  const [complaintSearch, setComplaintSearch] = useState('');
+  const [complaintStatusFilter, setComplaintStatusFilter] = useState('ALL');
   const [complaintModalOpen, setComplaintModalOpen] = useState(false);
   const [complaintSubmitting, setComplaintSubmitting] = useState(false);
   const [complaintForm, setComplaintForm] = useState({
@@ -142,8 +154,11 @@ export default function OperationsPage() {
   });
 
   // Mechanics state
+  const [mechSearch, setMechSearch] = useState('');
   const [mechModalOpen, setMechModalOpen] = useState(false);
   const [mechSubmitting, setMechSubmitting] = useState(false);
+  const [deleteConfirmTarget, setDeleteConfirmTarget] = useState(null);
+  const [deletingTarget, setDeletingTarget] = useState(false);
   const [mechForm, setMechForm] = useState({
     name: '',
     skill: '',
@@ -153,17 +168,19 @@ export default function OperationsPage() {
   });
 
   const fetchCommonData = async () => {
-    try {
-      const [bRes, tRes, mRes] = await Promise.all([
-        api.get('/buildings?limit=100'),
-        api.get('/tenants?limit=100'),
-        api.get('/mechanics'),
-      ]);
-      setBuildings(bRes.data?.data || bRes.data || []);
-      setTenants(tRes.data?.data || tRes.data || []);
-      setMechanics(mRes.data?.data || mRes.data || []);
-    } catch (err) {
-      console.error('Failed to load operations metadata:', err);
+    const [bRes, tRes, mRes] = await Promise.allSettled([
+      api.get('/buildings?limit=100'),
+      api.get('/tenants?limit=100'),
+      api.get('/mechanics'),
+    ]);
+    if (bRes.status === 'fulfilled') {
+      setBuildings(bRes.value?.data?.data || bRes.value?.data || []);
+    }
+    if (tRes.status === 'fulfilled') {
+      setTenants(tRes.value?.data?.data || tRes.value?.data || []);
+    }
+    if (mRes.status === 'fulfilled') {
+      setMechanics(mRes.value?.data?.data || mRes.value?.data || []);
     }
   };
 
@@ -321,15 +338,8 @@ export default function OperationsPage() {
     }
   };
 
-  const handleDeleteNotice = async (id) => {
-    if (!confirm('Are you sure you want to delete this notice?')) return;
-    try {
-      await api.delete(`/notices/${id}`);
-      toast.success('Notice deleted');
-      fetchNotices();
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Failed to delete');
-    }
+  const handleDeleteNotice = (id) => {
+    setDeleteConfirmTarget({ type: 'notice', id });
   };
 
   // Mechanic Actions
@@ -348,14 +358,33 @@ export default function OperationsPage() {
     }
   };
 
-  const handleDeleteMechanic = async (id) => {
-    if (!confirm('Delete this mechanic profile?')) return;
+  const handleDeleteMechanic = (id) => {
+    setDeleteConfirmTarget({ type: 'mechanic', id });
+  };
+
+  const confirmDeleteTarget = async () => {
+    if (!deleteConfirmTarget) return;
+    setDeletingTarget(true);
     try {
-      await api.delete(`/mechanics/${id}`);
-      toast.success('Mechanic removed');
-      fetchCommonData();
+      if (deleteConfirmTarget.type === 'notice') {
+        await api.delete(`/notices/${deleteConfirmTarget.id}`);
+        toast.success('Notice deleted');
+        fetchNotices();
+      } else {
+        await api.delete(`/mechanics/${deleteConfirmTarget.id}`);
+        toast.success('Mechanic removed');
+        fetchCommonData();
+      }
+      setDeleteConfirmTarget(null);
     } catch (err) {
-      toast.error(err.response?.data?.message || 'Cannot delete mechanic');
+      toast.error(
+        err.response?.data?.message ||
+          (deleteConfirmTarget.type === 'notice'
+            ? 'Failed to delete notice'
+            : 'Cannot delete mechanic')
+      );
+    } finally {
+      setDeletingTarget(false);
     }
   };
 
@@ -452,100 +481,238 @@ export default function OperationsPage() {
 
         {/* TAB 1: MAINTENANCE */}
         <TabsContent value="maintenance" className="space-y-4">
-          <DataTableShell
-            title="Work orders"
-            subtitle="Resolving with a cost automatically creates a linked property expense"
-            primaryAction={{
-              label: 'New work order',
-              icon: PlusCircle,
-              onClick: () => {
-                setMaintForm({
-                  building_id: buildings[0]?.id ? String(buildings[0].id) : '',
-                  unit_id: '',
-                  title: '',
-                  description: '',
-                  category: 'Plumbing',
-                  priority: 'MEDIUM',
-                });
-                setMaintModalOpen(true);
-              },
-            }}
-            secondaryActions={[
-              {
-                label: 'Refresh',
-                icon: RefreshCw,
-                onClick: fetchMaintenance,
-              },
-            ]}
-            searchValue={maintSearch}
-            onSearchChange={setMaintSearch}
-            searchPlaceholder="Search by issue, ticket ID, building or mechanic..."
-            filters={
-              <>
-                <select
-                  value={maintStatusFilter}
-                  onChange={(e) => setMaintStatusFilter(e.target.value)}
-                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
-                >
-                  <option value="ALL">All statuses</option>
-                  <option value="OPEN">Open</option>
-                  <option value="ASSIGNED">Assigned</option>
-                  <option value="IN_PROGRESS">In Progress</option>
-                  <option value="RESOLVED">Resolved</option>
-                  <option value="CLOSED">Closed</option>
-                </select>
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <DataTableShell
+              title="Work orders"
+              subtitle="Resolving with a cost automatically creates a linked property expense"
+              primaryAction={{
+                label: 'New work order',
+                icon: PlusCircle,
+                onClick: () => {
+                  setMaintForm({
+                    building_id: buildings[0]?.id ? String(buildings[0].id) : '',
+                    unit_id: '',
+                    title: '',
+                    description: '',
+                    category: 'Plumbing',
+                    priority: 'MEDIUM',
+                  });
+                  setMaintModalOpen(true);
+                },
+              }}
+              secondaryActions={[
+                {
+                  label: 'Refresh',
+                  icon: RefreshCw,
+                  onClick: fetchMaintenance,
+                },
+              ]}
+              searchValue={maintSearch}
+              onSearchChange={setMaintSearch}
+              searchPlaceholder="Search by issue, ticket ID, building or mechanic..."
+              filters={
+                <>
+                  <select
+                    value={maintStatusFilter}
+                    onChange={(e) => setMaintStatusFilter(e.target.value)}
+                    className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  >
+                    <option value="ALL">All statuses</option>
+                    <option value="OPEN">Open</option>
+                    <option value="ASSIGNED">Assigned</option>
+                    <option value="IN_PROGRESS">In Progress</option>
+                    <option value="RESOLVED">Resolved</option>
+                    <option value="CLOSED">Closed</option>
+                  </select>
 
-                <select
-                  value={maintBuildingFilter}
-                  onChange={(e) => setMaintBuildingFilter(e.target.value)}
-                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  <select
+                    value={maintBuildingFilter}
+                    onChange={(e) => setMaintBuildingFilter(e.target.value)}
+                    className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  >
+                    <option value="ALL">All buildings</option>
+                    {buildings.map((b) => (
+                      <option key={b.id} value={String(b.id)}>
+                        {b.name}
+                      </option>
+                    ))}
+                  </select>
+                </>
+              }
+              columns={[
+                { key: 'id', label: 'TICKET ID' },
+                { key: 'issue', label: 'ISSUE & UNIT' },
+                { key: 'category', label: 'CATEGORY' },
+                { key: 'priority', label: 'PRIORITY' },
+                { key: 'mechanic', label: 'MECHANIC' },
+                { key: 'cost', label: 'COST', align: 'right' },
+                { key: 'status', label: 'STATUS' },
+                { key: 'actions', label: 'ACTIONS', align: 'right' },
+              ]}
+              isEmpty={!loadingMaint && filteredMaintenance.length === 0}
+              emptyState={
+                <div className="py-6">
+                  <p className="font-semibold text-[#0F172A]">No work orders found</p>
+                  <p className="text-[11px] text-[#64748B] mt-1">
+                    Click &quot;New work order&quot; to log a maintenance request.
+                  </p>
+                </div>
+              }
+              pagination={{
+                from: filteredMaintenance.length === 0 ? 0 : 1,
+                to: filteredMaintenance.length,
+                total: filteredMaintenance.length,
+                page: 1,
+                totalPages: 1,
+                onPageChange: () => {},
+              }}
+            >
+              {loadingMaint ? (
+                <tr>
+                  <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+                    Loading work orders...
+                  </td>
+                </tr>
+              ) : (
+                filteredMaintenance.map((ticket) => {
+                  const ticketCode = `MNT-${String(ticket.id).padStart(4, '0')}`;
+                  const prio = String(ticket.priority || 'NORMAL').toUpperCase();
+                  const prioStatus =
+                    prio === 'URGENT' || prio === 'EMERGENCY'
+                      ? 'EMERGENCY'
+                      : prio === 'HIGH'
+                        ? 'HIGH'
+                        : 'NORMAL';
+                  const prioLabel =
+                    prio === 'URGENT' || prio === 'EMERGENCY'
+                      ? 'Emergency'
+                      : prio === 'HIGH'
+                        ? 'High'
+                        : 'Normal';
+
+                  return (
+                    <tr key={ticket.id} className="hover:bg-[#F8FAFB] transition-colors">
+                      <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                        {ticketCode}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-[#0F172A]">{ticket.title}</div>
+                        <div className="text-[11px] text-[#64748B] mt-0.5">
+                          {ticket.building_name}{' '}
+                          {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
+                        </div>
+                      </td>
+                      <td className="px-5 py-3.5 text-[#334155]">{ticket.category}</td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={prioStatus} label={prioLabel} />
+                      </td>
+                      <td className="px-5 py-3.5 text-[#0F172A]">
+                        {ticket.mechanic_name || (
+                          <span className="text-[#94A3B8]">Unassigned</span>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
+                        {ticket.cost ? formatMoney(ticket.cost) : '—'}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={ticket.status || 'OPEN'} />
+                      </td>
+                      <td className="px-5 py-3.5 text-right">
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {!ticket.mechanic_id && ticket.status !== 'CLOSED' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedTicket(ticket);
+                                setAssignMechanicId(mechanics[0]?.id ? String(mechanics[0].id) : '');
+                                setAssignModalOpen(true);
+                              }}
+                              className="h-7 px-2 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[11px] font-medium text-[#334155]"
+                            >
+                              Assign
+                            </button>
+                          )}
+                          {ticket.status !== 'CLOSED' && ticket.status !== 'CANCELLED' && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setSelectedTicket(ticket);
+                                const nextStatus =
+                                  ticket.status === 'OPEN'
+                                    ? 'IN_PROGRESS'
+                                    : ticket.status === 'ASSIGNED'
+                                      ? 'IN_PROGRESS'
+                                      : ticket.status === 'IN_PROGRESS'
+                                        ? 'RESOLVED'
+                                        : 'CLOSED';
+                                setStatusForm({
+                                  status: nextStatus,
+                                  cost: ticket.cost || '',
+                                  create_expense: true,
+                                });
+                                setStatusModalOpen(true);
+                              }}
+                              title="Update repair status"
+                              className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                            >
+                              <Pencil className="h-3.5 w-3.5" />
+                            </button>
+                          )}
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </DataTableShell>
+          </div>
+
+          {/* Mobile Work-Order Cards */}
+          <div className="md:hidden space-y-3">
+            <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-3.5 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[13px] font-bold text-[#0F172A]">Work orders</span>
+                <Button
+                  size="sm"
+                  onClick={() => {
+                    setMaintForm({
+                      building_id: buildings[0]?.id ? String(buildings[0].id) : '',
+                      unit_id: '',
+                      title: '',
+                      description: '',
+                      category: 'Plumbing',
+                      priority: 'MEDIUM',
+                    });
+                    setMaintModalOpen(true);
+                  }}
+                  className="h-8 text-xs gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
                 >
-                  <option value="ALL">All buildings</option>
-                  {buildings.map((b) => (
-                    <option key={b.id} value={String(b.id)}>
-                      {b.name}
-                    </option>
-                  ))}
-                </select>
-              </>
-            }
-            columns={[
-              { key: 'id', label: 'TICKET ID' },
-              { key: 'issue', label: 'ISSUE & UNIT' },
-              { key: 'category', label: 'CATEGORY' },
-              { key: 'priority', label: 'PRIORITY' },
-              { key: 'mechanic', label: 'MECHANIC' },
-              { key: 'cost', label: 'COST', align: 'right' },
-              { key: 'status', label: 'STATUS' },
-              { key: 'actions', label: 'ACTIONS', align: 'right' },
-            ]}
-            isEmpty={!loadingMaint && filteredMaintenance.length === 0}
-            emptyState={
-              <div className="py-6">
-                <p className="font-semibold text-[#0F172A]">No work orders found</p>
-                <p className="text-[11px] text-[#64748B] mt-1">
-                  Click &quot;New work order&quot; to log a maintenance request.
-                </p>
+                  <PlusCircle className="h-3.5 w-3.5" /> New
+                </Button>
               </div>
-            }
-            pagination={{
-              from: filteredMaintenance.length === 0 ? 0 : 1,
-              to: filteredMaintenance.length,
-              total: filteredMaintenance.length,
-              page: 1,
-              totalPages: 1,
-              onPageChange: () => {},
-            }}
-          >
+              <Input
+                value={maintSearch}
+                onChange={(e) => setMaintSearch(e.target.value)}
+                placeholder="Search tickets, building, mechanic..."
+                className="h-9 text-xs border-[#D4DCDF]"
+              />
+            </div>
+
             {loadingMaint ? (
-              <tr>
-                <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
-                  Loading work orders...
-                </td>
-              </tr>
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
+                Loading work orders...
+              </div>
+            ) : filteredMaintenance.length === 0 ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
+                No work orders found.
+              </div>
             ) : (
               filteredMaintenance.map((ticket) => {
                 const ticketCode = `MNT-${String(ticket.id).padStart(4, '0')}`;
+                const mechPhone =
+                  ticket.mechanic_phone ||
+                  mechanics.find((m) => String(m.id) === String(ticket.mechanic_id))?.phone;
                 const prio = String(ticket.priority || 'NORMAL').toUpperCase();
                 const prioStatus =
                   prio === 'URGENT' || prio === 'EMERGENCY'
@@ -561,252 +728,321 @@ export default function OperationsPage() {
                       : 'Normal';
 
                 return (
-                  <tr key={ticket.id} className="hover:bg-[#F8FAFB] transition-colors">
-                    <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
-                      {ticketCode}
-                    </td>
-                    <td className="px-5 py-3.5">
-                      <div className="font-semibold text-[#0F172A]">{ticket.title}</div>
-                      <div className="text-[11px] text-[#64748B] mt-0.5">
-                        {ticket.building_name}{' '}
-                        {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
+                  <div
+                    key={ticket.id}
+                    className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <span className="text-[10.5px] font-mono font-semibold text-[#64748B]">
+                          {ticketCode} · {ticket.category}
+                        </span>
+                        <h4 className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 leading-snug">
+                          {ticket.title}
+                        </h4>
+                        <p className="text-[11.5px] text-[#64748B] mt-0.5">
+                          {ticket.building_name}{' '}
+                          {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
+                        </p>
                       </div>
-                    </td>
-                    <td className="px-5 py-3.5 text-[#334155]">{ticket.category}</td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={prioStatus} label={prioLabel} />
-                    </td>
-                    <td className="px-5 py-3.5 text-[#0F172A]">
-                      {ticket.mechanic_name || (
-                        <span className="text-[#94A3B8]">Unassigned</span>
-                      )}
-                    </td>
-                    <td className="px-5 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
-                      {ticket.cost ? formatMoney(ticket.cost) : '—'}
-                    </td>
-                    <td className="px-5 py-3.5">
                       <StatusBadge status={ticket.status || 'OPEN'} />
-                    </td>
-                    <td className="px-5 py-3.5 text-right">
-                      <div className="inline-flex items-center justify-end gap-1.5">
-                        {!ticket.mechanic_id && ticket.status !== 'CLOSED' && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedTicket(ticket);
-                              setAssignMechanicId(mechanics[0]?.id ? String(mechanics[0].id) : '');
-                              setAssignModalOpen(true);
-                            }}
-                            className="h-7 px-2 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[11px] font-medium text-[#334155]"
-                          >
-                            Assign
-                          </button>
-                        )}
-                        {ticket.status !== 'CLOSED' && ticket.status !== 'CANCELLED' && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSelectedTicket(ticket);
-                              const nextStatus =
-                                ticket.status === 'OPEN'
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11.5px]">
+                      <StatusBadge status={prioStatus} label={prioLabel} />
+                      <span className="font-semibold text-[#0F172A] tabular-nums">
+                        {ticket.cost ? formatMoney(ticket.cost) : 'No cost logged'}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between text-[11.5px] pt-2 border-t border-[#E5EAEB]">
+                      <span className="text-[#475569]">
+                        Mechanic:{' '}
+                        <strong className="text-[#0F172A]">
+                          {ticket.mechanic_name || 'Unassigned'}
+                        </strong>
+                      </span>
+                      {mechPhone && (
+                        <a
+                          href={`tel:${mechPhone}`}
+                          className="inline-flex items-center gap-1 rounded-md bg-[#E6F4F2] text-[#0F766E] px-2.5 py-1 font-semibold text-[11px]"
+                        >
+                          <Phone className="h-3 w-3" /> Call
+                        </a>
+                      )}
+                    </div>
+
+                    <div className="flex items-center gap-2 pt-1">
+                      {!ticket.mechanic_id && ticket.status !== 'CLOSED' && (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="flex-1 h-9 text-xs border-[#E5EAEB] text-[#334155]"
+                          onClick={() => {
+                            setSelectedTicket(ticket);
+                            setAssignMechanicId(mechanics[0]?.id ? String(mechanics[0].id) : '');
+                            setAssignModalOpen(true);
+                          }}
+                        >
+                          Assign Mechanic
+                        </Button>
+                      )}
+                      {ticket.status !== 'CLOSED' && ticket.status !== 'CANCELLED' && (
+                        <Button
+                          size="sm"
+                          className="flex-1 h-9 text-xs bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                          onClick={() => {
+                            setSelectedTicket(ticket);
+                            const nextStatus =
+                              ticket.status === 'OPEN'
+                                ? 'IN_PROGRESS'
+                                : ticket.status === 'ASSIGNED'
                                   ? 'IN_PROGRESS'
-                                  : ticket.status === 'ASSIGNED'
-                                    ? 'IN_PROGRESS'
-                                    : ticket.status === 'IN_PROGRESS'
-                                      ? 'RESOLVED'
-                                      : 'CLOSED';
-                              setStatusForm({
-                                status: nextStatus,
-                                cost: ticket.cost || '',
-                                create_expense: true,
-                              });
-                              setStatusModalOpen(true);
-                            }}
-                            title="Update status"
-                            className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
-                          >
-                            <Pencil className="h-3.5 w-3.5" />
-                          </button>
-                        )}
-                      </div>
-                    </td>
-                  </tr>
+                                  : ticket.status === 'IN_PROGRESS'
+                                    ? 'RESOLVED'
+                                    : 'CLOSED';
+                            setStatusForm({
+                              status: nextStatus,
+                              cost: ticket.cost || '',
+                              create_expense: true,
+                            });
+                            setStatusModalOpen(true);
+                          }}
+                        >
+                          Update Repair Status
+                        </Button>
+                      )}
+                    </div>
+                  </div>
                 );
               })
             )}
-          </DataTableShell>
+          </div>
         </TabsContent>
 
         {/* TAB 2: COMPLAINTS */}
         <TabsContent value="complaints" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Tenant Complaints Registry</h3>
-            <Button
-              size="sm"
-              onClick={() => {
-                setComplaintForm({
-                  tenant_id: tenants[0]?.id ? String(tenants[0].id) : '',
-                  subject: '',
-                  description: '',
-                });
-                setComplaintModalOpen(true);
-              }}
-              className="gap-1 text-xs"
-            >
-              <PlusCircle className="h-3.5 w-3.5" /> Log Complaint
-            </Button>
-          </div>
+          {(() => {
+            const q = complaintSearch.trim().toLowerCase();
+            const filteredComplaints = complaints.filter((c) => {
+              const matchesSearch =
+                !q ||
+                String(c.subject || '').toLowerCase().includes(q) ||
+                String(c.description || '').toLowerCase().includes(q) ||
+                String(c.tenant_name || '').toLowerCase().includes(q);
+              const matchesStatus =
+                complaintStatusFilter === 'ALL' ||
+                String(c.status || '').toUpperCase() === complaintStatusFilter;
+              return matchesSearch && matchesStatus;
+            });
 
-          <div className="grid gap-3 md:grid-cols-2">
-            {loadingComplaints ? (
-              <div className="col-span-2 text-center py-10 text-xs text-muted-foreground">
-                Loading complaints...
-              </div>
-            ) : complaints.length === 0 ? (
-              <div className="col-span-2 text-center py-12 text-xs text-muted-foreground border rounded-lg bg-card">
-                No active complaints filed.
-              </div>
-            ) : (
-              complaints.map((c) => (
-                <Card key={c.id} className="border shadow-sm">
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h4 className="font-semibold text-sm">{c.subject}</h4>
-                        <p className="text-xs text-muted-foreground">
-                          From: {c.tenant_name} ({c.tenant_phone})
-                        </p>
-                      </div>
-                      <Badge
-                        variant={
-                          c.status === 'RESOLVED'
-                            ? 'success'
-                            : c.status === 'IN_REVIEW'
-                            ? 'default'
-                            : c.status === 'REJECTED'
-                            ? 'destructive'
-                            : 'secondary'
-                        }
-                        className="text-[10px]"
-                      >
-                        {c.status}
-                      </Badge>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="space-y-3 text-xs">
-                    <p className="p-2.5 bg-muted/30 rounded border text-muted-foreground italic">
-                      "{c.description}"
+            return (
+              <DataTableShell
+                title="Resident complaints"
+                subtitle="Review grievances, escalate priorities and publish official management responses"
+                primaryAction={{
+                  label: 'Log complaint',
+                  icon: PlusCircle,
+                  onClick: () => {
+                    setComplaintForm({
+                      tenant_id: tenants[0]?.id ? String(tenants[0].id) : '',
+                      subject: '',
+                      description: '',
+                    });
+                    setComplaintModalOpen(true);
+                  },
+                }}
+                secondaryActions={[
+                  {
+                    label: 'Refresh',
+                    icon: RefreshCw,
+                    onClick: fetchComplaints,
+                  },
+                ]}
+                searchValue={complaintSearch}
+                onSearchChange={setComplaintSearch}
+                searchPlaceholder="Search subject, details or tenant..."
+                filters={
+                  <select
+                    value={complaintStatusFilter}
+                    onChange={(e) => setComplaintStatusFilter(e.target.value)}
+                    className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  >
+                    <option value="ALL">All statuses</option>
+                    <option value="OPEN">Open</option>
+                    <option value="IN_REVIEW">Under Review</option>
+                    <option value="RESOLVED">Resolved</option>
+                    <option value="REJECTED">Rejected</option>
+                  </select>
+                }
+                columns={[
+                  { key: 'case', label: 'CASE ID' },
+                  { key: 'tenant', label: 'RESIDENT' },
+                  { key: 'subject', label: 'SUBJECT & DETAILS' },
+                  { key: 'filed', label: 'FILED ON' },
+                  { key: 'status', label: 'STATUS' },
+                  { key: 'actions', label: 'ACTIONS', align: 'right' },
+                ]}
+                isEmpty={!loadingComplaints && filteredComplaints.length === 0}
+                emptyState={
+                  <div className="py-6">
+                    <p className="font-semibold text-[#0F172A]">No complaints found</p>
+                    <p className="text-[11px] text-[#64748B] mt-1">
+                      Resident complaints will appear here for review and response.
                     </p>
-
-                    {c.response && (
-                      <div className="p-2.5 bg-emerald-500/10 border border-emerald-500/20 rounded-md space-y-1">
-                        <div className="flex justify-between text-[11px] text-emerald-800 dark:text-emerald-300 font-semibold">
-                          <span>Management Response:</span>
-                          <span>{formatDate(c.responded_at)}</span>
+                  </div>
+                }
+                pagination={{
+                  from: filteredComplaints.length === 0 ? 0 : 1,
+                  to: filteredComplaints.length,
+                  total: filteredComplaints.length,
+                  page: 1,
+                  totalPages: 1,
+                  onPageChange: () => {},
+                }}
+              >
+                {loadingComplaints ? (
+                  <tr>
+                    <td colSpan={6} className="px-5 py-8 text-center text-[#64748B]">
+                      Loading complaints...
+                    </td>
+                  </tr>
+                ) : (
+                  filteredComplaints.map((c) => (
+                    <tr key={c.id} className="hover:bg-[#F8FAFB] transition-colors">
+                      <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
+                        CMP-{String(c.id).padStart(4, '0')}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <div className="font-semibold text-[#0F172A]">{c.tenant_name}</div>
+                        <div className="text-[11px] text-[#64748B] tabular-nums">{c.tenant_phone}</div>
+                      </td>
+                      <td className="px-5 py-3.5 max-w-sm">
+                        <div className="font-semibold text-[#0F172A]">{c.subject}</div>
+                        <div className="text-[11px] text-[#64748B] line-clamp-1 mt-0.5">
+                          {c.description}
                         </div>
-                        <p className="text-xs text-foreground">{c.response}</p>
-                      </div>
-                    )}
-
-                    <div className="flex items-center justify-between pt-2 border-t">
-                      <span className="text-[10px] text-muted-foreground">
-                        Filed: {formatDate(c.created_at)}
-                      </span>
-
-                      {c.status !== 'RESOLVED' && c.status !== 'REJECTED' && (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 text-xs gap-1"
-                          onClick={() => {
-                            setSelectedComplaint(c);
-                            setResponseForm({ status: 'RESOLVED', response: '' });
-                            setRespondModalOpen(true);
-                          }}
-                        >
-                          <Send className="h-3 w-3" /> Respond
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))
-            )}
-          </div>
+                        {c.response && (
+                          <div className="text-[11px] text-[#059669] mt-0.5 line-clamp-1">
+                            Response: {c.response}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
+                        {formatDate(c.created_at)}
+                      </td>
+                      <td className="px-5 py-3.5">
+                        <StatusBadge status={c.status} />
+                      </td>
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                        {c.status !== 'RESOLVED' && c.status !== 'REJECTED' ? (
+                          <Button
+                            size="sm"
+                            variant="outline"
+                            className="h-7 px-2.5 text-[11px] gap-1 border-[#E5EAEB] text-[#0F766E] hover:bg-[#E6F4F2]"
+                            onClick={() => {
+                              setSelectedComplaint(c);
+                              setResponseForm({ status: 'RESOLVED', response: '' });
+                              setRespondModalOpen(true);
+                            }}
+                          >
+                            <Send className="h-3 w-3" /> Respond
+                          </Button>
+                        ) : (
+                          <span className="text-[11px] text-[#64748B]">Closed</span>
+                        )}
+                      </td>
+                    </tr>
+                  ))
+                )}
+              </DataTableShell>
+            );
+          })()}
         </TabsContent>
 
         {/* TAB 3: NOTICES */}
         <TabsContent value="notices" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Notice Board & Announcements</h3>
-            <Button
-              size="sm"
-              onClick={() => {
-                setNoticeForm({
-                  building_id: 'all',
-                  title: '',
-                  body: '',
-                  is_pinned: false,
-                  publish_on: new Date().toISOString().split('T')[0],
-                  expires_on: '',
-                });
-                setNoticeModalOpen(true);
-              }}
-              className="gap-1 text-xs"
-            >
-              <PlusCircle className="h-3.5 w-3.5" /> Post Notice
-            </Button>
+          <div className="bg-white rounded-[10px] border border-[#E5EAEB] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 className="text-[14px] font-bold text-[#0F172A]">Notice Board &amp; Announcements</h3>
+              <p className="text-[11px] text-[#64748B] mt-0.5">
+                Publish building-wide advisories and pinned updates visible in the Resident Portal
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={fetchNotices}
+                className="gap-1.5 border-[#E5EAEB] text-[#334155]"
+              >
+                <RefreshCw className="h-3.5 w-3.5" /> Refresh
+              </Button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setNoticeForm({
+                    building_id: 'all',
+                    title: '',
+                    body: '',
+                    is_pinned: false,
+                    publish_on: new Date().toISOString().split('T')[0],
+                    expires_on: '',
+                  });
+                  setNoticeModalOpen(true);
+                }}
+                className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              >
+                <PlusCircle className="h-3.5 w-3.5" /> Post notice
+              </Button>
+            </div>
           </div>
 
-          <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
             {loadingNotices ? (
-              <div className="col-span-3 text-center py-10 text-xs text-muted-foreground">
+              <div className="col-span-full bg-white rounded-[10px] border border-[#E5EAEB] text-center py-10 text-xs text-[#64748B]">
                 Loading notices...
               </div>
             ) : notices.length === 0 ? (
-              <div className="col-span-3 text-center py-12 text-xs text-muted-foreground border rounded-lg bg-card">
+              <div className="col-span-full bg-white rounded-[10px] border border-[#E5EAEB] text-center py-12 text-xs text-[#64748B]">
                 No active announcements published.
               </div>
             ) : (
               notices.map((n) => (
-                <Card
+                <div
                   key={n.id}
-                  className={`border shadow-sm relative ${
-                    n.is_pinned ? 'border-primary/50 bg-primary/5' : ''
+                  className={`bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-2.5 ${
+                    n.is_pinned ? 'border-l-4 border-l-[#147A6E]' : ''
                   }`}
                 >
-                  <CardHeader className="pb-2">
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1">
-                        {n.is_pinned && (
-                          <Badge variant="default" className="text-[10px] gap-1 h-5">
-                            <Pin className="h-3 w-3" /> Pinned Notice
-                          </Badge>
-                        )}
-                        <h4 className="font-semibold text-sm">{n.title}</h4>
-                      </div>
-                      <Button
-                        variant="ghost"
-                        size="icon"
-                        className="h-7 w-7 text-muted-foreground hover:text-destructive"
-                        onClick={() => handleDeleteNotice(n.id)}
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </Button>
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="space-y-1">
+                      {n.is_pinned && (
+                        <StatusBadge status="ACTIVE" label="Pinned" />
+                      )}
+                      <h4 className="font-bold text-[13.5px] text-[#0F172A] leading-snug">{n.title}</h4>
                     </div>
-                    <CardDescription className="text-xs">
-                      {n.building_name ? n.building_name : 'All Buildings'} &bull; Published {formatDate(n.publish_on)}
-                    </CardDescription>
-                  </CardHeader>
-                  <CardContent className="space-y-3 pt-0 text-xs">
-                    <p className="whitespace-pre-line text-foreground/90">{n.body}</p>
-                    {n.expires_on && (
-                      <p className="text-[10px] text-muted-foreground flex items-center gap-1">
-                        <Clock className="h-3 w-3" /> Expires: {formatDate(n.expires_on)}
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
+                    <button
+                      type="button"
+                      className="h-7 w-7 rounded-md border border-[#E5EAEB] hover:bg-[#FEF2F2] hover:border-[#FECACA] flex items-center justify-center text-[#64748B] hover:text-[#D63333] shrink-0 transition-colors"
+                      onClick={() => handleDeleteNotice(n.id)}
+                      title="Delete notice"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
+                  <p className="text-[11px] text-[#64748B]">
+                    {n.building_name ? n.building_name : 'All Buildings'} · Published {formatDate(n.publish_on)}
+                  </p>
+                  <p className="whitespace-pre-line text-[12px] text-[#334155] leading-relaxed">
+                    {n.body}
+                  </p>
+                  {n.expires_on && (
+                    <p className="text-[10.5px] text-[#64748B] flex items-center gap-1 pt-1 border-t border-[#E5EAEB]">
+                      <Clock className="h-3 w-3" /> Expires: {formatDate(n.expires_on)}
+                    </p>
+                  )}
+                </div>
               ))
             )}
           </div>
@@ -814,172 +1050,208 @@ export default function OperationsPage() {
 
         {/* TAB 4: MECHANICS */}
         <TabsContent value="mechanics" className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h3 className="text-sm font-semibold">Service Technicians Directory</h3>
-            <Button
-              size="sm"
-              onClick={() => {
-                setMechForm({
-                  name: '',
-                  skill: '',
-                  phone: '',
-                  address: '',
-                  is_active: true,
-                });
-                setMechModalOpen(true);
-              }}
-              className="gap-1 text-xs"
-            >
-              <PlusCircle className="h-3.5 w-3.5" /> Add Mechanic
-            </Button>
-          </div>
-
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Technician Name</TableHead>
-                    <TableHead>Trade / Specialty</TableHead>
-                    <TableHead>Contact Phone</TableHead>
-                    <TableHead>Address / Shop</TableHead>
-                    <TableHead>Active Tasks</TableHead>
-                    <TableHead className="w-16"></TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {mechanics.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center py-8 text-xs text-muted-foreground">
-                        No service technicians registered.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    mechanics.map((m) => (
-                      <TableRow key={m.id}>
-                        <TableCell className="font-semibold text-xs text-foreground">
-                          {m.name}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-xs">
-                            {m.skill}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs font-mono">
-                          <a href={`tel:${m.phone}`} className="text-primary flex items-center gap-1 hover:underline">
-                            <Phone className="h-3 w-3" /> {m.phone}
-                          </a>
-                        </TableCell>
-                        <TableCell className="text-xs text-muted-foreground">
-                          {m.address || '—'}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={Number(m.active_tasks_count) > 0 ? 'destructive' : 'secondary'} className="text-[10px]">
-                            {m.active_tasks_count || 0} active
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Button
-                            variant="ghost"
-                            size="icon"
-                            className="h-8 w-8 text-destructive"
-                            onClick={() => handleDeleteMechanic(m.id)}
-                            title="Delete mechanic"
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        </TableCell>
-                      </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+          {(() => {
+            const q = mechSearch.trim().toLowerCase();
+            const filteredMechs = mechanics.filter(
+              (m) =>
+                !q ||
+                String(m.name || '').toLowerCase().includes(q) ||
+                String(m.skill || '').toLowerCase().includes(q) ||
+                String(m.phone || '').toLowerCase().includes(q)
+            );
+            return (
+              <DataTableShell
+                title="Service Technicians Directory"
+                subtitle="On-call plumbers, electricians, lift and HVAC technicians"
+                primaryAction={{
+                  label: 'Add mechanic',
+                  icon: PlusCircle,
+                  onClick: () => {
+                    setMechForm({
+                      name: '',
+                      skill: '',
+                      phone: '',
+                      address: '',
+                      is_active: true,
+                    });
+                    setMechModalOpen(true);
+                  },
+                }}
+                secondaryActions={[
+                  {
+                    label: 'Refresh',
+                    icon: RefreshCw,
+                    onClick: fetchCommonData,
+                  },
+                ]}
+                searchValue={mechSearch}
+                onSearchChange={setMechSearch}
+                searchPlaceholder="Search name, trade or phone..."
+                columns={[
+                  { key: 'name', label: 'TECHNICIAN' },
+                  { key: 'skill', label: 'TRADE / SPECIALTY' },
+                  { key: 'phone', label: 'PHONE' },
+                  { key: 'address', label: 'WORKSHOP / ADDRESS' },
+                  { key: 'tasks', label: 'ACTIVE TASKS' },
+                  { key: 'actions', label: 'ACTIONS', align: 'right' },
+                ]}
+                isEmpty={filteredMechs.length === 0}
+                emptyState={
+                  <div className="py-6">
+                    <p className="font-semibold text-[#0F172A]">No technicians found</p>
+                    <p className="text-[11px] text-[#64748B] mt-1">
+                      Click &quot;Add mechanic&quot; to register a service technician.
+                    </p>
+                  </div>
+                }
+                pagination={{
+                  from: filteredMechs.length === 0 ? 0 : 1,
+                  to: filteredMechs.length,
+                  total: filteredMechs.length,
+                  page: 1,
+                  totalPages: 1,
+                  onPageChange: () => {},
+                }}
+              >
+                {filteredMechs.map((m) => (
+                  <tr key={m.id} className="hover:bg-[#F8FAFB] transition-colors">
+                    <td className="px-5 py-3.5 font-semibold text-[#0F172A]">{m.name}</td>
+                    <td className="px-5 py-3.5">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#E5EAEB] bg-[#F8FAFB] text-[11px] font-medium text-[#334155]">
+                        {m.skill}
+                      </span>
+                    </td>
+                    <td className="px-5 py-3.5 whitespace-nowrap">
+                      <a
+                        href={`tel:${m.phone}`}
+                        className="inline-flex items-center gap-1 text-[#0F766E] font-medium tabular-nums hover:underline"
+                      >
+                        <Phone className="h-3 w-3" /> {m.phone}
+                      </a>
+                    </td>
+                    <td className="px-5 py-3.5 text-[#64748B]">{m.address || '—'}</td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge
+                        status={Number(m.active_tasks_count) > 0 ? 'PENDING' : 'ACTIVE'}
+                        label={`${m.active_tasks_count || 0} active`}
+                      />
+                    </td>
+                    <td className="px-5 py-3.5 text-right">
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteMechanic(m.id)}
+                        title="Delete mechanic"
+                        className="h-7 w-7 rounded-md border border-[#FECACA] bg-white hover:bg-[#FEF2F2] inline-flex items-center justify-center text-[#D63333] transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </td>
+                  </tr>
+                ))}
+              </DataTableShell>
+            );
+          })()}
         </TabsContent>
       </Tabs>
 
       {/* NEW MAINTENANCE MODAL */}
       <Dialog open={maintModalOpen} onOpenChange={setMaintModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Wrench className="h-5 w-5 text-primary" /> Open Maintenance Request
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
+              <Wrench className="h-4 w-4 text-[#147A6E]" /> Open Maintenance Request
             </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Log a repair request for a building common area or apartment unit.
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreateMaintenance} className="space-y-3 text-xs">
-            <div className="space-y-1">
-              <Label>Building</Label>
-              <Select
-                value={maintForm.building_id}
-                onValueChange={(val) => setMaintForm({ ...maintForm, building_id: val })}
-                required
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select building" />
-                </SelectTrigger>
-                <SelectContent>
-                  {buildings.map((b) => (
-                    <SelectItem key={b.id} value={String(b.id)}>
-                      {b.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
+          <form onSubmit={handleCreateMaintenance}>
+            <div className="px-6 py-4 space-y-3 text-xs">
               <div className="space-y-1">
-                <Label>Category</Label>
-                <Input
-                  value={maintForm.category}
-                  placeholder="e.g. Plumbing, Electrical"
-                  onChange={(e) => setMaintForm({ ...maintForm, category: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label>Priority</Label>
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Building</Label>
                 <Select
-                  value={maintForm.priority}
-                  onValueChange={(val) => setMaintForm({ ...maintForm, priority: val })}
+                  value={maintForm.building_id}
+                  onValueChange={(val) => setMaintForm({ ...maintForm, building_id: val })}
+                  required
                 >
-                  <SelectTrigger>
-                    <SelectValue />
+                  <SelectTrigger className="border-[#D4DCDF]">
+                    <SelectValue placeholder="Select building" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="LOW">Low</SelectItem>
-                    <SelectItem value="MEDIUM">Medium</SelectItem>
-                    <SelectItem value="HIGH">High</SelectItem>
-                    <SelectItem value="URGENT">Urgent</SelectItem>
+                    {buildings.map((b) => (
+                      <SelectItem key={b.id} value={String(b.id)}>
+                        {b.name}
+                      </SelectItem>
+                    ))}
                   </SelectContent>
                 </Select>
               </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Category</Label>
+                  <Input
+                    className="border-[#D4DCDF]"
+                    value={maintForm.category}
+                    placeholder="e.g. Plumbing, Electrical"
+                    onChange={(e) => setMaintForm({ ...maintForm, category: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Priority</Label>
+                  <Select
+                    value={maintForm.priority}
+                    onValueChange={(val) => setMaintForm({ ...maintForm, priority: val })}
+                  >
+                    <SelectTrigger className="border-[#D4DCDF]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="LOW">Low</SelectItem>
+                      <SelectItem value="MEDIUM">Normal</SelectItem>
+                      <SelectItem value="HIGH">High</SelectItem>
+                      <SelectItem value="URGENT">Emergency</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Ticket Title</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="Brief summary of issue"
+                  value={maintForm.title}
+                  onChange={(e) => setMaintForm({ ...maintForm, title: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Detailed Description</Label>
+                <Input
+                  className="border-[#D4DCDF]"
+                  placeholder="Describe fault, location, or symptoms"
+                  value={maintForm.description}
+                  onChange={(e) => setMaintForm({ ...maintForm, description: e.target.value })}
+                />
+              </div>
             </div>
 
-            <div className="space-y-1">
-              <Label>Ticket Title</Label>
-              <Input
-                required
-                placeholder="Brief summary of issue"
-                value={maintForm.title}
-                onChange={(e) => setMaintForm({ ...maintForm, title: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label>Detailed Description</Label>
-              <Input
-                placeholder="Describe fault, location, or symptoms"
-                value={maintForm.description}
-                onChange={(e) => setMaintForm({ ...maintForm, description: e.target.value })}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setMaintModalOpen(false)}>
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setMaintModalOpen(false)}
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={maintSubmitting}>
+              <Button
+                type="submit"
+                disabled={maintSubmitting}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              >
                 {maintSubmitting ? 'Submitting...' : 'Create Ticket'}
               </Button>
             </DialogFooter>
@@ -989,34 +1261,45 @@ export default function OperationsPage() {
 
       {/* ASSIGN MECHANIC MODAL */}
       <Dialog open={assignModalOpen} onOpenChange={setAssignModalOpen}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Assign Technician</DialogTitle>
-            <DialogDescription>
-              Assign service technician to ticket #{selectedTicket?.id} ({selectedTicket?.title})
+        <DialogContent className="max-w-sm p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Assign Technician
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Ticket #{selectedTicket?.id} · {selectedTicket?.title}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleAssignMechanic} className="space-y-3">
-            <div className="space-y-1">
-              <Label>Select Mechanic</Label>
-              <Select value={assignMechanicId} onValueChange={setAssignMechanicId} required>
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose mechanic" />
-                </SelectTrigger>
-                <SelectContent>
-                  {mechanics.map((m) => (
-                    <SelectItem key={m.id} value={String(m.id)}>
-                      {m.name} ({m.skill})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+          <form onSubmit={handleAssignMechanic}>
+            <div className="px-6 py-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Select Mechanic</Label>
+                <Select value={assignMechanicId} onValueChange={setAssignMechanicId} required>
+                  <SelectTrigger className="border-[#D4DCDF]">
+                    <SelectValue placeholder="Choose mechanic" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {mechanics.map((m) => (
+                      <SelectItem key={m.id} value={String(m.id)}>
+                        {m.name} ({m.skill})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setAssignModalOpen(false)}>
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setAssignModalOpen(false)}
+              >
                 Cancel
               </Button>
-              <Button type="submit">Assign</Button>
+              <Button type="submit" className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
+                Assign
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -1024,62 +1307,74 @@ export default function OperationsPage() {
 
       {/* UPDATE STATUS MODAL */}
       <Dialog open={statusModalOpen} onOpenChange={setStatusModalOpen}>
-        <DialogContent className="max-w-sm">
-          <DialogHeader>
-            <DialogTitle>Advance Ticket Status</DialogTitle>
-            <DialogDescription>
-              Update lifecycle progress for #{selectedTicket?.id} ({selectedTicket?.title})
+        <DialogContent className="max-w-sm p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Update Repair Status
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Ticket #{selectedTicket?.id} · {selectedTicket?.title}
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleUpdateStatus} className="space-y-3">
-            <div className="space-y-1">
-              <Label>New Status</Label>
-              <Select
-                value={statusForm.status}
-                onValueChange={(val) => setStatusForm({ ...statusForm, status: val })}
-              >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
-                  <SelectItem value="RESOLVED">Resolved</SelectItem>
-                  <SelectItem value="CLOSED">Closed</SelectItem>
-                  <SelectItem value="CANCELLED">Cancelled</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <form onSubmit={handleUpdateStatus}>
+            <div className="px-6 py-4 space-y-3">
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">New Status</Label>
+                <Select
+                  value={statusForm.status}
+                  onValueChange={(val) => setStatusForm({ ...statusForm, status: val })}
+                >
+                  <SelectTrigger className="border-[#D4DCDF]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="IN_PROGRESS">In Progress</SelectItem>
+                    <SelectItem value="RESOLVED">Resolved</SelectItem>
+                    <SelectItem value="CLOSED">Closed</SelectItem>
+                    <SelectItem value="CANCELLED">Cancelled</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
-            <div className="space-y-1">
-              <Label>Cost Incurred (৳)</Label>
-              <Input
-                type="number"
-                min="0"
-                step="0.01"
-                placeholder="0.00"
-                value={statusForm.cost}
-                onChange={(e) => setStatusForm({ ...statusForm, cost: e.target.value })}
-              />
-            </div>
-
-            {statusForm.status === 'RESOLVED' && Number(statusForm.cost) > 0 && (
-              <div className="flex items-center justify-between p-2.5 border rounded-lg text-xs">
-                <div>
-                  <p className="font-semibold">Auto-Record Expense</p>
-                  <p className="text-[11px] text-muted-foreground">Bridge cost to expenses ledger</p>
-                </div>
-                <Switch
-                  checked={statusForm.create_expense}
-                  onCheckedChange={(checked) => setStatusForm({ ...statusForm, create_expense: checked })}
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Cost Incurred (৳)</Label>
+                <Input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  placeholder="0.00"
+                  className="border-[#D4DCDF]"
+                  value={statusForm.cost}
+                  onChange={(e) => setStatusForm({ ...statusForm, cost: e.target.value })}
                 />
               </div>
-            )}
 
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setStatusModalOpen(false)}>
+              {statusForm.status === 'RESOLVED' && Number(statusForm.cost) > 0 && (
+                <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg text-xs">
+                  <div>
+                    <p className="font-semibold text-[#0F172A]">Auto-Record Expense</p>
+                    <p className="text-[11px] text-[#64748B]">Add repair cost to property expenses</p>
+                  </div>
+                  <Switch
+                    checked={statusForm.create_expense}
+                    onCheckedChange={(checked) => setStatusForm({ ...statusForm, create_expense: checked })}
+                  />
+                </div>
+              )}
+            </div>
+
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setStatusModalOpen(false)}
+              >
                 Cancel
               </Button>
-              <Button type="submit">Confirm Update</Button>
+              <Button type="submit" className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
+                Confirm Update
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -1087,58 +1382,74 @@ export default function OperationsPage() {
 
       {/* CREATE COMPLAINT MODAL */}
       <Dialog open={complaintModalOpen} onOpenChange={setComplaintModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <MessageSquareWarning className="h-5 w-5 text-amber-600" /> Log Tenant Complaint
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
+              <MessageSquareWarning className="h-4 w-4 text-[#D97706]" /> Log Resident Complaint
             </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Record a tenant complaint for tracking and resolution.
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreateComplaint} className="space-y-3 text-xs">
-            <div className="space-y-1">
-              <Label>Tenant</Label>
-              <Select
-                value={complaintForm.tenant_id}
-                onValueChange={(val) => setComplaintForm({ ...complaintForm, tenant_id: val })}
-                required
+          <form onSubmit={handleCreateComplaint}>
+            <div className="px-6 py-4 space-y-3 text-xs">
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Tenant</Label>
+                <Select
+                  value={complaintForm.tenant_id}
+                  onValueChange={(val) => setComplaintForm({ ...complaintForm, tenant_id: val })}
+                  required
+                >
+                  <SelectTrigger className="border-[#D4DCDF]">
+                    <SelectValue placeholder="Select tenant" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {tenants.map((t) => (
+                      <SelectItem key={t.id} value={String(t.id)}>
+                        {t.full_name} ({t.phone})
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Subject</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="Brief summary of grievance"
+                  value={complaintForm.subject}
+                  onChange={(e) => setComplaintForm({ ...complaintForm, subject: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Description</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="Full details of complaint"
+                  value={complaintForm.description}
+                  onChange={(e) => setComplaintForm({ ...complaintForm, description: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setComplaintModalOpen(false)}
               >
-                <SelectTrigger>
-                  <SelectValue placeholder="Select tenant" />
-                </SelectTrigger>
-                <SelectContent>
-                  {tenants.map((t) => (
-                    <SelectItem key={t.id} value={String(t.id)}>
-                      {t.full_name} ({t.phone})
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <Label>Subject</Label>
-              <Input
-                required
-                placeholder="Brief summary of grievance"
-                value={complaintForm.subject}
-                onChange={(e) => setComplaintForm({ ...complaintForm, subject: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label>Description</Label>
-              <Input
-                required
-                placeholder="Full details of complaint"
-                value={complaintForm.description}
-                onChange={(e) => setComplaintForm({ ...complaintForm, description: e.target.value })}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setComplaintModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={complaintSubmitting}>
+              <Button
+                type="submit"
+                disabled={complaintSubmitting}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              >
                 Log Complaint
               </Button>
             </DialogFooter>
@@ -1148,44 +1459,58 @@ export default function OperationsPage() {
 
       {/* RESPOND COMPLAINT MODAL */}
       <Dialog open={respondModalOpen} onOpenChange={setRespondModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Respond to Complaint</DialogTitle>
-            <DialogDescription>{selectedComplaint?.subject}</DialogDescription>
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Respond to Complaint
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              {selectedComplaint?.subject}
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleRespondComplaint} className="space-y-3 text-xs">
-            <div className="space-y-1">
-              <Label>Status</Label>
-              <Select
-                value={responseForm.status}
-                onValueChange={(val) => setResponseForm({ ...responseForm, status: val })}
+          <form onSubmit={handleRespondComplaint}>
+            <div className="px-6 py-4 space-y-3 text-xs">
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Status</Label>
+                <Select
+                  value={responseForm.status}
+                  onValueChange={(val) => setResponseForm({ ...responseForm, status: val })}
+                >
+                  <SelectTrigger className="border-[#D4DCDF]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="IN_REVIEW">Under Review</SelectItem>
+                    <SelectItem value="RESOLVED">Resolved</SelectItem>
+                    <SelectItem value="REJECTED">Rejected</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Official Response</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="Enter resolution notes or explanation"
+                  value={responseForm.response}
+                  onChange={(e) => setResponseForm({ ...responseForm, response: e.target.value })}
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setRespondModalOpen(false)}
               >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="IN_REVIEW">In Review</SelectItem>
-                  <SelectItem value="RESOLVED">Resolved</SelectItem>
-                  <SelectItem value="REJECTED">Rejected</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <Label>Official Response</Label>
-              <Input
-                required
-                placeholder="Enter resolution notes or explanation"
-                value={responseForm.response}
-                onChange={(e) => setResponseForm({ ...responseForm, response: e.target.value })}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setRespondModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit">Submit Response</Button>
+              <Button type="submit" className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
+                Submit Response
+              </Button>
             </DialogFooter>
           </form>
         </DialogContent>
@@ -1193,88 +1518,106 @@ export default function OperationsPage() {
 
       {/* POST NOTICE MODAL */}
       <Dialog open={noticeModalOpen} onOpenChange={setNoticeModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Bell className="h-5 w-5 text-primary" /> Broadcast Notice
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
+              <Bell className="h-4 w-4 text-[#147A6E]" /> Broadcast Notice
             </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Publish an announcement to one or all buildings.
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreateNotice} className="space-y-3 text-xs">
-            <div className="space-y-1">
-              <Label>Target Building</Label>
-              <Select
-                value={noticeForm.building_id}
-                onValueChange={(val) => setNoticeForm({ ...noticeForm, building_id: val })}
+          <form onSubmit={handleCreateNotice}>
+            <div className="px-6 py-4 space-y-3 text-xs">
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Target Building</Label>
+                <Select
+                  value={noticeForm.building_id}
+                  onValueChange={(val) => setNoticeForm({ ...noticeForm, building_id: val })}
+                >
+                  <SelectTrigger className="border-[#D4DCDF]">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Buildings</SelectItem>
+                    {buildings.map((b) => (
+                      <SelectItem key={b.id} value={String(b.id)}>
+                        {b.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Notice Title</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="e.g. Water Tank Maintenance, Rent Reminder"
+                  value={noticeForm.title}
+                  onChange={(e) => setNoticeForm({ ...noticeForm, title: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Notice Message</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="Full announcement body"
+                  value={noticeForm.body}
+                  onChange={(e) => setNoticeForm({ ...noticeForm, body: e.target.value })}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Publish Date</Label>
+                  <Input
+                    type="date"
+                    className="border-[#D4DCDF]"
+                    value={noticeForm.publish_on}
+                    onChange={(e) => setNoticeForm({ ...noticeForm, publish_on: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Expiration Date</Label>
+                  <Input
+                    type="date"
+                    className="border-[#D4DCDF]"
+                    value={noticeForm.expires_on}
+                    onChange={(e) => setNoticeForm({ ...noticeForm, expires_on: e.target.value })}
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg">
+                <div>
+                  <p className="font-semibold text-[#0F172A]">Pin Notice</p>
+                  <p className="text-[11px] text-[#64748B]">Keep at the top of notice boards</p>
+                </div>
+                <Switch
+                  checked={noticeForm.is_pinned}
+                  onCheckedChange={(checked) => setNoticeForm({ ...noticeForm, is_pinned: checked })}
+                />
+              </div>
+            </div>
+
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setNoticeModalOpen(false)}
               >
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Buildings</SelectItem>
-                  {buildings.map((b) => (
-                    <SelectItem key={b.id} value={String(b.id)}>
-                      {b.name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="space-y-1">
-              <Label>Notice Title</Label>
-              <Input
-                required
-                placeholder="e.g. Water Tank Maintenance, Rent Reminder"
-                value={noticeForm.title}
-                onChange={(e) => setNoticeForm({ ...noticeForm, title: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label>Notice Message</Label>
-              <Input
-                required
-                placeholder="Full announcement body"
-                value={noticeForm.body}
-                onChange={(e) => setNoticeForm({ ...noticeForm, body: e.target.value })}
-              />
-            </div>
-
-            <div className="grid grid-cols-2 gap-2">
-              <div className="space-y-1">
-                <Label>Publish Date</Label>
-                <Input
-                  type="date"
-                  value={noticeForm.publish_on}
-                  onChange={(e) => setNoticeForm({ ...noticeForm, publish_on: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1">
-                <Label>Expiration Date</Label>
-                <Input
-                  type="date"
-                  value={noticeForm.expires_on}
-                  onChange={(e) => setNoticeForm({ ...noticeForm, expires_on: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="flex items-center justify-between p-2.5 border rounded-lg">
-              <div>
-                <p className="font-semibold">Pin Notice</p>
-                <p className="text-[11px] text-muted-foreground">Keep at the top of notice boards</p>
-              </div>
-              <Switch
-                checked={noticeForm.is_pinned}
-                onCheckedChange={(checked) => setNoticeForm({ ...noticeForm, is_pinned: checked })}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setNoticeModalOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={noticeSubmitting}>
+              <Button
+                type="submit"
+                disabled={noticeSubmitting}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              >
                 Publish
               </Button>
             </DialogFooter>
@@ -1284,63 +1627,111 @@ export default function OperationsPage() {
 
       {/* ADD MECHANIC MODAL */}
       <Dialog open={mechModalOpen} onOpenChange={setMechModalOpen}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Users className="h-5 w-5 text-primary" /> Register Technician
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
+              <Users className="h-4 w-4 text-[#147A6E]" /> Register Technician
             </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Add a mechanic or vendor for quick maintenance assignment.
+            </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleCreateMechanic} className="space-y-3 text-xs">
-            <div className="space-y-1">
-              <Label>Full Name</Label>
-              <Input
-                required
-                placeholder="e.g. Md. Sumon"
-                value={mechForm.name}
-                onChange={(e) => setMechForm({ ...mechForm, name: e.target.value })}
-              />
+          <form onSubmit={handleCreateMechanic}>
+            <div className="px-6 py-4 space-y-3 text-xs">
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Full Name</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="e.g. Md. Sumon"
+                  value={mechForm.name}
+                  onChange={(e) => setMechForm({ ...mechForm, name: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Skill / Trade</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="e.g. Electrician, Lift Technician, Painter"
+                  value={mechForm.skill}
+                  onChange={(e) => setMechForm({ ...mechForm, skill: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Phone Number</Label>
+                <Input
+                  required
+                  className="border-[#D4DCDF]"
+                  placeholder="01XXXXXXXXX"
+                  value={mechForm.phone}
+                  onChange={(e) => setMechForm({ ...mechForm, phone: e.target.value })}
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Workshop Address / Notes</Label>
+                <Input
+                  className="border-[#D4DCDF]"
+                  placeholder="Address or workshop location"
+                  value={mechForm.address}
+                  onChange={(e) => setMechForm({ ...mechForm, address: e.target.value })}
+                />
+              </div>
             </div>
 
-            <div className="space-y-1">
-              <Label>Skill / Trade</Label>
-              <Input
-                required
-                placeholder="e.g. Electrician, Lift Technician, Painter"
-                value={mechForm.skill}
-                onChange={(e) => setMechForm({ ...mechForm, skill: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label>Phone Number</Label>
-              <Input
-                required
-                placeholder="01XXXXXXXXX"
-                value={mechForm.phone}
-                onChange={(e) => setMechForm({ ...mechForm, phone: e.target.value })}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <Label>Workshop Address / Notes</Label>
-              <Input
-                placeholder="Address or workshop location"
-                value={mechForm.address}
-                onChange={(e) => setMechForm({ ...mechForm, address: e.target.value })}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setMechModalOpen(false)}>
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setMechModalOpen(false)}
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={mechSubmitting}>
+              <Button
+                type="submit"
+                disabled={mechSubmitting}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              >
                 Save Mechanic
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={!!deleteConfirmTarget}
+        onOpenChange={(open) => !open && setDeleteConfirmTarget(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>
+              {deleteConfirmTarget?.type === 'notice'
+                ? 'Delete Notice?'
+                : 'Delete Mechanic Profile?'}
+            </AlertDialogTitle>
+            <AlertDialogDescription>
+              {deleteConfirmTarget?.type === 'notice'
+                ? 'Are you sure you want to permanently remove this announcement from the notice board?'
+                : 'Are you sure you want to delete this mechanic profile? Mechanics assigned to active repairs cannot be removed.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingTarget}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteTarget}
+              disabled={deletingTarget}
+              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+            >
+              {deletingTarget ? 'Deleting...' : 'Confirm Delete'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

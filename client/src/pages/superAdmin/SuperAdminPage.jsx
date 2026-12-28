@@ -1,8 +1,9 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
+import { formatMoney, formatDate } from '@/lib/utils';
 import {
   Users,
   CheckCircle2,
@@ -10,7 +11,6 @@ import {
   AlertTriangle,
   Wallet,
   Plus,
-  Search,
   LogOut,
   ShieldCheck,
   CalendarPlus,
@@ -23,21 +23,14 @@ import {
   Building2,
   Loader2,
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { KpiCard } from '@/components/ui/KpiCard';
+import { DataTableShell } from '@/components/ui/DataTableShell';
+import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
 import {
   Dialog,
   DialogContent,
@@ -47,6 +40,16 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
+import {
   Select,
   SelectContent,
   SelectItem,
@@ -55,32 +58,8 @@ import {
 } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ThemeToggle } from '@/components/common/ThemeToggle';
-import { HomeBaseLogo } from '@/components/common/HomeBaseLogo';
 
-const formatBDT = (amount) =>
-  `৳${Number(amount || 0).toLocaleString('en-BD', { maximumFractionDigits: 0 })}`;
-
-const statusBadgeClass = (status) => {
-  switch (status) {
-    case 'ACTIVE':
-      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
-    case 'GRACE':
-      return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30';
-    case 'READ_ONLY':
-      return 'bg-orange-500/15 text-orange-700 dark:text-orange-400 border-orange-500/30';
-    case 'SUSPENDED':
-      return 'bg-destructive/15 text-destructive border-destructive/30';
-    case 'APPROVED':
-      return 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400 border-emerald-500/30';
-    case 'PENDING':
-      return 'bg-amber-500/15 text-amber-700 dark:text-amber-400 border-amber-500/30';
-    case 'REJECTED':
-      return 'bg-destructive/15 text-destructive border-destructive/30';
-    default:
-      return '';
-  }
-};
+const PAGE_SIZE = 10;
 
 export default function SuperAdminPage() {
   const { user, logout } = useAuth();
@@ -90,7 +69,12 @@ export default function SuperAdminPage() {
   const [owners, setOwners] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+
   const [search, setSearch] = useState('');
+  const [ownerPage, setOwnerPage] = useState(1);
+  const [paymentSearch, setPaymentSearch] = useState('');
+  const [paymentStatusFilter, setPaymentStatusFilter] = useState('ALL');
+  const [paymentPage, setPaymentPage] = useState(1);
 
   // Onboard New Client modal
   const [onboardOpen, setOnboardOpen] = useState(false);
@@ -123,6 +107,10 @@ export default function SuperAdminPage() {
     notes: '',
   });
 
+  // Suspend Confirmation AlertDialog
+  const [suspendTarget, setSuspendTarget] = useState(null);
+  const [suspending, setSuspending] = useState(false);
+
   // Review Payment modal
   const [reviewPayment, setReviewPayment] = useState(null);
   const [reviewAction, setReviewAction] = useState('APPROVE');
@@ -153,7 +141,7 @@ export default function SuperAdminPage() {
 
   const handleLogout = async () => {
     await logout();
-    navigate('/login');
+    navigate('/super-admin/login');
   };
 
   const handleOnboardSubmit = async (e) => {
@@ -168,7 +156,7 @@ export default function SuperAdminPage() {
         grace_days: Number(onboardForm.grace_days || 7),
         expires_at: onboardForm.expires_at || undefined,
       });
-      toast.success('New client workspace provisioned successfully');
+      toast.success('New client workspace provisioned with default bill & expense categories');
       setOnboardOpen(false);
       setOnboardForm({
         name: '',
@@ -248,9 +236,17 @@ export default function SuperAdminPage() {
     }
   };
 
-  const handleToggleSuspend = async (owner) => {
+  const handleSuspendOrActivateClick = (owner) => {
     const isSuspended = owner.effective_status === 'SUSPENDED' || owner.license_status === 'SUSPENDED';
-    const nextStatus = isSuspended ? 'ACTIVE' : 'SUSPENDED';
+    if (!isSuspended) {
+      setSuspendTarget(owner);
+      return;
+    }
+    executeStatusChange(owner, 'ACTIVE');
+  };
+
+  const executeStatusChange = async (owner, nextStatus) => {
+    setSuspending(true);
     try {
       await api.patch(`/super-admin/owners/${owner.id}/license`, { status: nextStatus });
       toast.success(
@@ -258,9 +254,12 @@ export default function SuperAdminPage() {
           ? `Suspended ${owner.workspace_name || owner.name}`
           : `Reactivated ${owner.workspace_name || owner.name}`
       );
+      setSuspendTarget(null);
       fetchAll();
     } catch (err) {
       toast.error(err.message || 'Failed to update status');
+    } finally {
+      setSuspending(false);
     }
   };
 
@@ -293,36 +292,62 @@ export default function SuperAdminPage() {
     }
   };
 
-  const filteredOwners = owners.filter((o) => {
+  const filteredOwners = useMemo(() => {
     const q = search.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      o.name?.toLowerCase().includes(q) ||
-      o.email?.toLowerCase().includes(q) ||
-      o.workspace_name?.toLowerCase().includes(q) ||
-      o.phone?.toLowerCase().includes(q)
+    if (!q) return owners;
+    return owners.filter(
+      (o) =>
+        o.name?.toLowerCase().includes(q) ||
+        o.email?.toLowerCase().includes(q) ||
+        o.workspace_name?.toLowerCase().includes(q) ||
+        o.phone?.toLowerCase().includes(q)
     );
-  });
+  }, [owners, search]);
+
+  const ownerTotalPages = Math.max(1, Math.ceil(filteredOwners.length / PAGE_SIZE));
+  const pagedOwners = filteredOwners.slice((ownerPage - 1) * PAGE_SIZE, ownerPage * PAGE_SIZE);
+
+  const filteredPayments = useMemo(() => {
+    const q = paymentSearch.trim().toLowerCase();
+    return payments.filter((p) => {
+      const matchesStatus =
+        paymentStatusFilter === 'ALL' ||
+        String(p.status || '').toUpperCase() === paymentStatusFilter;
+      const matchesSearch =
+        !q ||
+        p.workspace_name?.toLowerCase().includes(q) ||
+        p.owner_name?.toLowerCase().includes(q) ||
+        p.owner_email?.toLowerCase().includes(q) ||
+        p.trx_id?.toLowerCase().includes(q);
+      return matchesStatus && matchesSearch;
+    });
+  }, [payments, paymentSearch, paymentStatusFilter]);
+
+  const paymentTotalPages = Math.max(1, Math.ceil(filteredPayments.length / PAGE_SIZE));
+  const pagedPayments = filteredPayments.slice(
+    (paymentPage - 1) * PAGE_SIZE,
+    paymentPage * PAGE_SIZE
+  );
 
   const pendingPaymentsCount = payments.filter((p) => p.status === 'PENDING').length;
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] flex flex-col">
       {/* Top Navbar */}
-      <header className="h-[58px] border-b border-[#234949] bg-[#122D2D] text-white px-6 flex items-center justify-between sticky top-0 z-30">
+      <header className="h-[58px] border-b border-[#234949] bg-[#122D2D] text-white px-4 sm:px-6 flex items-center justify-between sticky top-0 z-30">
         <div className="flex items-center gap-3">
           <div className="h-8 w-8 rounded-lg bg-[#DF7B22] flex items-center justify-center shrink-0">
             <Building2 className="h-4 w-4 text-white" />
           </div>
-          <div>
+          <div className="flex items-center gap-2">
             <span className="text-[14px] font-bold text-white">HomeBase</span>
-            <span className="ml-2 inline-flex items-center gap-1 rounded-full bg-[#147A6E] px-2.5 py-0.5 text-[10px] font-semibold text-white">
+            <span className="inline-flex items-center gap-1 rounded-full bg-[#147A6E] px-2.5 py-0.5 text-[10px] font-semibold text-white">
               <ShieldCheck className="h-3 w-3" />
               Super Admin
             </span>
           </div>
         </div>
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <Button
             variant="outline"
             size="sm"
@@ -348,11 +373,11 @@ export default function SuperAdminPage() {
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-6 space-y-5">
+      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 space-y-5">
         {/* Header */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <h1 className="text-[18px] font-bold text-[#0F172A]">SaaS Licensing & Client Workspaces</h1>
+            <h1 className="text-[18px] font-bold text-[#0F172A]">SaaS Licensing &amp; Client Workspaces</h1>
             <p className="text-[12px] text-[#64748B]">
               Onboard property owners, manage maintenance licenses, and verify bKash/Nagad renewals.
             </p>
@@ -405,8 +430,8 @@ export default function SuperAdminPage() {
             />
             <KpiCard
               label="TOTAL REVENUE"
-              value={formatBDT(overview?.total_revenue)}
-              subtitle={`Setup ${formatBDT(overview?.total_setup_revenue)} · Maint ${formatBDT(overview?.total_maintenance_revenue)}`}
+              value={formatMoney(overview?.total_revenue ?? 0)}
+              subtitle={`Setup ${formatMoney(overview?.total_setup_revenue ?? 0)} · Maint ${formatMoney(overview?.total_maintenance_revenue ?? 0)}`}
               icon={Wallet}
               accent="teal"
             />
@@ -415,12 +440,18 @@ export default function SuperAdminPage() {
 
         {/* Main Tabs */}
         <Tabs defaultValue="clients" className="space-y-4">
-          <TabsList>
-            <TabsTrigger value="clients" className="gap-2">
+          <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-[10px]">
+            <TabsTrigger
+              value="clients"
+              className="gap-2 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+            >
               <Building2 className="h-4 w-4" />
               Client Owners ({owners.length})
             </TabsTrigger>
-            <TabsTrigger value="renewals" className="gap-2">
+            <TabsTrigger
+              value="renewals"
+              className="gap-2 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+            >
               <Wallet className="h-4 w-4" />
               Maintenance Renewals
               {pendingPaymentsCount > 0 && (
@@ -433,390 +464,483 @@ export default function SuperAdminPage() {
 
           {/* Tab 1: Client Owners */}
           <TabsContent value="clients">
-            <Card>
-              <CardHeader className="pb-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <CardTitle className="text-lg">Client Owners</CardTitle>
-                  <CardDescription>Manage workspace licenses, unit caps, and expiry dates.</CardDescription>
+            <DataTableShell
+              title="Client Owners"
+              subtitle="Manage workspace licenses, unit caps, and expiry dates"
+              primaryAction={{
+                label: 'Onboard client',
+                icon: Plus,
+                onClick: () => setOnboardOpen(true),
+              }}
+              secondaryActions={[
+                {
+                  label: 'Refresh',
+                  icon: RefreshCw,
+                  onClick: fetchAll,
+                },
+              ]}
+              searchValue={search}
+              onSearchChange={(val) => {
+                setSearch(val);
+                setOwnerPage(1);
+              }}
+              searchPlaceholder="Search owner, email, workspace..."
+              columns={[
+                { key: 'workspace', label: 'WORKSPACE & OWNER' },
+                { key: 'units', label: 'UNITS' },
+                { key: 'plan', label: 'PLAN / FEE' },
+                { key: 'status', label: 'STATUS' },
+                { key: 'expires', label: 'EXPIRES AT' },
+                { key: 'actions', label: 'ACTIONS', align: 'right' },
+              ]}
+              isEmpty={!loading && pagedOwners.length === 0}
+              emptyState={
+                <div className="py-6">
+                  <p className="font-semibold text-[#0F172A]">No client owners found</p>
+                  <p className="text-[11px] text-[#64748B] mt-1">
+                    Click &quot;Onboard client&quot; to provision a new property owner workspace.
+                  </p>
                 </div>
-                <div className="relative w-full sm:w-72">
-                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-muted-foreground" />
-                  <Input
-                    placeholder="Search owner, email, workspace..."
-                    value={search}
-                    onChange={(e) => setSearch(e.target.value)}
-                    className="pl-9"
-                  />
-                </div>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Workspace & Owner</TableHead>
-                        <TableHead>Units</TableHead>
-                        <TableHead>Plan / Fee</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Expires At</TableHead>
-                        <TableHead className="text-right">Actions</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {filteredOwners.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
-                            No client owners found.
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        filteredOwners.map((owner) => (
-                          <TableRow key={owner.id}>
-                            <TableCell>
-                              <div className="font-medium">{owner.workspace_name || `${owner.name}'s Workspace`}</div>
-                              <div className="text-xs text-muted-foreground">
-                                {owner.name} · {owner.email}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <span className="font-mono text-sm">
-                                {owner.unit_count} / {owner.max_units ?? '∞'}
-                              </span>
-                              <div className="text-xs text-muted-foreground">
-                                {owner.building_count} building(s)
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="text-sm font-medium">
-                                {formatBDT(owner.maintenance_fee)} / {owner.billing_cycle === 'MONTHLY' ? 'mo' : 'yr'}
-                              </div>
-                              <div className="text-xs text-muted-foreground">
-                                Setup: {formatBDT(owner.setup_fee_paid)}
-                              </div>
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="outline" className={statusBadgeClass(owner.effective_status)}>
-                                {owner.effective_status}
-                              </Badge>
-                            </TableCell>
-                            <TableCell>
-                              <div className="text-sm font-mono">
-                                {owner.expires_at ? String(owner.expires_at).slice(0, 10) : '—'}
-                              </div>
-                              {owner.days_remaining !== null && (
-                                <div className="text-xs text-muted-foreground">
-                                  {owner.days_remaining >= 0
-                                    ? `${owner.days_remaining}d left`
-                                    : `${Math.abs(owner.days_remaining)}d overdue`}
-                                </div>
-                              )}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              <div className="flex items-center justify-end gap-1.5">
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 text-xs gap-1"
-                                  onClick={() => handleQuickExtend(owner, 12)}
-                                  title="Quick extend +1 Year"
-                                >
-                                  <CalendarPlus className="h-3.5 w-3.5" />
-                                  +1Y
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant="outline"
-                                  className="h-8 text-xs gap-1"
-                                  onClick={() => openEditModal(owner)}
-                                >
-                                  <Settings2 className="h-3.5 w-3.5" />
-                                  Edit
-                                </Button>
-                                <Button
-                                  size="sm"
-                                  variant={owner.effective_status === 'SUSPENDED' ? 'default' : 'destructive'}
-                                  className="h-8 text-xs gap-1"
-                                  onClick={() => handleToggleSuspend(owner)}
-                                >
-                                  {owner.effective_status === 'SUSPENDED' ? (
-                                    <>
-                                      <Play className="h-3.5 w-3.5" /> Activate
-                                    </>
-                                  ) : (
-                                    <>
-                                      <Ban className="h-3.5 w-3.5" /> Suspend
-                                    </>
-                                  )}
-                                </Button>
-                              </div>
-                            </TableCell>
-                          </TableRow>
-                        ))
+              }
+              pagination={{
+                from: filteredOwners.length === 0 ? 0 : (ownerPage - 1) * PAGE_SIZE + 1,
+                to: Math.min(ownerPage * PAGE_SIZE, filteredOwners.length),
+                total: filteredOwners.length,
+                page: ownerPage,
+                totalPages: ownerTotalPages,
+                onPageChange: setOwnerPage,
+              }}
+            >
+              {pagedOwners.map((owner) => {
+                const isSuspended = owner.effective_status === 'SUSPENDED';
+                return (
+                  <tr key={owner.id} className="hover:bg-[#F8FAFB] transition-colors">
+                    <td className="px-5 py-3.5">
+                      <div className="font-semibold text-[#0F172A]">
+                        {owner.workspace_name || `${owner.name}'s Workspace`}
+                      </div>
+                      <div className="text-[11px] text-[#64748B] mt-0.5">
+                        {owner.name} · {owner.email}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <span className="font-semibold text-[#0F172A] tabular-nums">
+                        {owner.unit_count} / {owner.max_units ?? '∞'}
+                      </span>
+                      <div className="text-[11px] text-[#64748B]">
+                        {owner.building_count} building(s)
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <div className="font-semibold text-[#0F172A] tabular-nums">
+                        {formatMoney(owner.maintenance_fee)} / {owner.billing_cycle === 'MONTHLY' ? 'mo' : 'yr'}
+                      </div>
+                      <div className="text-[11px] text-[#64748B]">
+                        Setup: {formatMoney(owner.setup_fee_paid)}
+                      </div>
+                    </td>
+                    <td className="px-5 py-3.5">
+                      <StatusBadge status={owner.effective_status} />
+                    </td>
+                    <td className="px-5 py-3.5 whitespace-nowrap">
+                      <div className="font-medium text-[#0F172A] tabular-nums">
+                        {owner.expires_at ? String(owner.expires_at).slice(0, 10) : '—'}
+                      </div>
+                      {owner.days_remaining !== null && (
+                        <div className="text-[11px] text-[#64748B]">
+                          {owner.days_remaining >= 0
+                            ? `${owner.days_remaining}d left`
+                            : `${Math.abs(owner.days_remaining)}d overdue`}
+                        </div>
                       )}
-                    </TableBody>
-                  </Table>
-                </div>
-              </CardContent>
-            </Card>
+                    </td>
+                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2 text-[11px] gap-1 border-[#E5EAEB] text-[#334155]"
+                          onClick={() => handleQuickExtend(owner, 12)}
+                          title="Quick extend +1 Year"
+                        >
+                          <CalendarPlus className="h-3.5 w-3.5 text-[#0F766E]" />
+                          +1Y
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2 text-[11px] gap-1 border-[#E5EAEB] text-[#334155]"
+                          onClick={() => openEditModal(owner)}
+                        >
+                          <Settings2 className="h-3.5 w-3.5" />
+                          Edit
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant={isSuspended ? 'default' : 'outline'}
+                          className={
+                            isSuspended
+                              ? 'h-7 px-2 text-[11px] gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white'
+                              : 'h-7 px-2 text-[11px] gap-1 border-[#FECACA] text-[#D63333] hover:bg-[#FEF2F2]'
+                          }
+                          onClick={() => handleSuspendOrActivateClick(owner)}
+                        >
+                          {isSuspended ? (
+                            <>
+                              <Play className="h-3.5 w-3.5" /> Activate
+                            </>
+                          ) : (
+                            <>
+                              <Ban className="h-3.5 w-3.5" /> Suspend
+                            </>
+                          )}
+                        </Button>
+                      </div>
+                    </td>
+                  </tr>
+                );
+              })}
+            </DataTableShell>
           </TabsContent>
 
           {/* Tab 2: Maintenance Renewals */}
           <TabsContent value="renewals">
-            <Card>
-              <CardHeader>
-                <CardTitle className="text-lg">Maintenance Renewal Submissions</CardTitle>
-                <CardDescription>
-                  Verify manual bKash, Nagad, Bank, or Cash TrxID submissions from property owners.
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="p-0">
-                <div className="overflow-x-auto">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>Owner / Workspace</TableHead>
-                        <TableHead>Cycle & Amount</TableHead>
-                        <TableHead>Method & TrxID</TableHead>
-                        <TableHead>Status</TableHead>
-                        <TableHead>Submitted</TableHead>
-                        <TableHead className="text-right">Review</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {payments.length === 0 ? (
-                        <TableRow>
-                          <TableCell colSpan={6} className="text-center py-10 text-muted-foreground">
-                            No maintenance renewal payments submitted yet.
-                          </TableCell>
-                        </TableRow>
-                      ) : (
-                        payments.map((p) => (
-                          <TableRow key={p.id}>
-                            <TableCell>
-                              <div className="font-medium">{p.workspace_name || p.owner_name}</div>
-                              <div className="text-xs text-muted-foreground">{p.owner_email}</div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="font-semibold">{formatBDT(p.amount)}</div>
-                              <div className="text-xs text-muted-foreground">{p.billing_cycle}</div>
-                            </TableCell>
-                            <TableCell>
-                              <div className="flex items-center gap-1.5">
-                                <Badge variant="secondary" className="text-[10px]">
-                                  {p.payment_method}
-                                </Badge>
-                                <span className="font-mono text-xs font-semibold">{p.trx_id}</span>
-                              </div>
-                              {p.sender_phone && (
-                                <div className="text-xs text-muted-foreground mt-0.5">
-                                  From: {p.sender_phone}
-                                </div>
-                              )}
-                            </TableCell>
-                            <TableCell>
-                              <Badge variant="outline" className={statusBadgeClass(p.status)}>
-                                {p.status}
-                              </Badge>
-                              {p.admin_note && (
-                                <div className="text-xs text-muted-foreground mt-1 max-w-[200px] truncate">
-                                  {p.admin_note}
-                                </div>
-                              )}
-                            </TableCell>
-                            <TableCell className="text-xs text-muted-foreground">
-                              {new Date(p.created_at).toLocaleDateString()}
-                            </TableCell>
-                            <TableCell className="text-right">
-                              {p.status === 'PENDING' ? (
-                                <div className="flex items-center justify-end gap-1.5">
-                                  <Button
-                                    size="sm"
-                                    className="h-8 text-xs gap-1 bg-emerald-600 hover:bg-emerald-700"
-                                    onClick={() => openReviewModal(p, 'APPROVE')}
-                                  >
-                                    <Check className="h-3.5 w-3.5" />
-                                    Approve
-                                  </Button>
-                                  <Button
-                                    size="sm"
-                                    variant="destructive"
-                                    className="h-8 text-xs gap-1"
-                                    onClick={() => openReviewModal(p, 'REJECT')}
-                                  >
-                                    <X className="h-3.5 w-3.5" />
-                                    Reject
-                                  </Button>
-                                </div>
-                              ) : (
-                                <span className="text-xs text-muted-foreground">
-                                  {p.approved_by_name ? `By ${p.approved_by_name}` : 'Reviewed'}
-                                </span>
-                              )}
-                            </TableCell>
-                          </TableRow>
-                        ))
-                      )}
-                    </TableBody>
-                  </Table>
+            <DataTableShell
+              title="Maintenance Renewal Submissions"
+              subtitle="Verify manual bKash, Nagad, Bank, or Cash TrxID submissions from property owners"
+              secondaryActions={[
+                {
+                  label: 'Refresh',
+                  icon: RefreshCw,
+                  onClick: fetchAll,
+                },
+              ]}
+              searchValue={paymentSearch}
+              onSearchChange={(val) => {
+                setPaymentSearch(val);
+                setPaymentPage(1);
+              }}
+              searchPlaceholder="Search workspace, owner, TrxID..."
+              filters={
+                <select
+                  value={paymentStatusFilter}
+                  onChange={(e) => {
+                    setPaymentStatusFilter(e.target.value);
+                    setPaymentPage(1);
+                  }}
+                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                >
+                  <option value="ALL">All statuses</option>
+                  <option value="PENDING">Pending</option>
+                  <option value="APPROVED">Approved</option>
+                  <option value="REJECTED">Rejected</option>
+                </select>
+              }
+              columns={[
+                { key: 'owner', label: 'OWNER / WORKSPACE' },
+                { key: 'amount', label: 'CYCLE & AMOUNT' },
+                { key: 'method', label: 'METHOD & TRXID' },
+                { key: 'status', label: 'STATUS' },
+                { key: 'submitted', label: 'SUBMITTED' },
+                { key: 'review', label: 'REVIEW', align: 'right' },
+              ]}
+              isEmpty={!loading && pagedPayments.length === 0}
+              emptyState={
+                <div className="py-6">
+                  <p className="font-semibold text-[#0F172A]">No renewal submissions found</p>
+                  <p className="text-[11px] text-[#64748B] mt-1">
+                    Owner maintenance renewal payments will appear here for verification.
+                  </p>
                 </div>
-              </CardContent>
-            </Card>
+              }
+              pagination={{
+                from: filteredPayments.length === 0 ? 0 : (paymentPage - 1) * PAGE_SIZE + 1,
+                to: Math.min(paymentPage * PAGE_SIZE, filteredPayments.length),
+                total: filteredPayments.length,
+                page: paymentPage,
+                totalPages: paymentTotalPages,
+                onPageChange: setPaymentPage,
+              }}
+            >
+              {pagedPayments.map((p) => (
+                <tr key={p.id} className="hover:bg-[#F8FAFB] transition-colors">
+                  <td className="px-5 py-3.5">
+                    <div className="font-semibold text-[#0F172A]">
+                      {p.workspace_name || p.owner_name}
+                    </div>
+                    <div className="text-[11px] text-[#64748B]">{p.owner_email}</div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="font-bold text-[#0F172A] tabular-nums">
+                      {formatMoney(p.amount)}
+                    </div>
+                    <div className="text-[11px] text-[#64748B]">{p.billing_cycle}</div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#E5EAEB] bg-[#F8FAFB] text-[10.5px] font-medium text-[#334155]">
+                        {p.payment_method}
+                      </span>
+                      <span className="font-mono text-[11.5px] font-semibold text-[#0F172A]">
+                        {p.trx_id}
+                      </span>
+                    </div>
+                    {p.sender_phone && (
+                      <div className="text-[11px] text-[#64748B] mt-0.5 tabular-nums">
+                        From: {p.sender_phone}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <StatusBadge status={p.status} />
+                    {p.admin_note && (
+                      <div className="text-[11px] text-[#64748B] mt-1 max-w-[200px] truncate">
+                        {p.admin_note}
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
+                    {formatDate(p.created_at)}
+                  </td>
+                  <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                    {p.status === 'PENDING' ? (
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <Button
+                          size="sm"
+                          className="h-7 px-2.5 text-[11px] gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                          onClick={() => openReviewModal(p, 'APPROVE')}
+                        >
+                          <Check className="h-3.5 w-3.5" />
+                          Approve
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          className="h-7 px-2.5 text-[11px] gap-1 border-[#FECACA] text-[#D63333] hover:bg-[#FEF2F2]"
+                          onClick={() => openReviewModal(p, 'REJECT')}
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          Reject
+                        </Button>
+                      </div>
+                    ) : (
+                      <span className="text-[11px] text-[#64748B]">
+                        {p.approved_by_name ? `By ${p.approved_by_name}` : 'Reviewed'}
+                      </span>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </DataTableShell>
           </TabsContent>
         </Tabs>
       </main>
 
+      {/* Suspend Confirmation AlertDialog */}
+      <AlertDialog
+        open={!!suspendTarget}
+        onOpenChange={(open) => !open && setSuspendTarget(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Suspend Workspace License?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Suspending{' '}
+              <span className="font-semibold text-foreground">
+                {suspendTarget?.workspace_name || suspendTarget?.name}
+              </span>{' '}
+              will immediately block API access for the owner, all managers, and linked residents until reactivated.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={suspending}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={() => suspendTarget && executeStatusChange(suspendTarget, 'SUSPENDED')}
+              disabled={suspending}
+              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+            >
+              {suspending ? 'Suspending...' : 'Confirm Suspend'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
       {/* Onboard New Client Modal */}
       <Dialog open={onboardOpen} onOpenChange={setOnboardOpen}>
-        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Onboard New Client Owner</DialogTitle>
-            <DialogDescription>
-              Provision a new property owner account in Supabase Auth and initialize their workspace license.
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto p-0 rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Onboard New Client Owner
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Provision a new property owner account, license, and default bill/expense categories.
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleOnboardSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Owner Full Name *</Label>
-                <Input
-                  required
-                  value={onboardForm.name}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, name: e.target.value })}
-                  placeholder="e.g. Azizul Haque"
-                />
+          <form onSubmit={handleOnboardSubmit}>
+            <div className="px-6 py-4 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Owner Full Name *</Label>
+                  <Input
+                    required
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.name}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, name: e.target.value })}
+                    placeholder="e.g. Azizul Haque"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Workspace Name</Label>
+                  <Input
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.workspace_name}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, workspace_name: e.target.value })}
+                    placeholder="e.g. GreenView Properties"
+                  />
+                </div>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Email Address *</Label>
+                  <Input
+                    type="email"
+                    required
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.email}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, email: e.target.value })}
+                    placeholder="owner@company.com"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Phone</Label>
+                  <Input
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.phone}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, phone: e.target.value })}
+                    placeholder="017XXXXXXXX"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Temporary Password *</Label>
+                  <Input
+                    type="password"
+                    required
+                    minLength={8}
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.password}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, password: e.target.value })}
+                    placeholder="Min 8 characters"
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Billing Cycle</Label>
+                  <Select
+                    value={onboardForm.billing_cycle}
+                    onValueChange={(val) =>
+                      setOnboardForm({
+                        ...onboardForm,
+                        billing_cycle: val,
+                        maintenance_fee: val === 'MONTHLY' ? '1000' : '10000',
+                      })
+                    }
+                  >
+                    <SelectTrigger className="border-[#D4DCDF]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="YEARLY">Yearly</SelectItem>
+                      <SelectItem value="MONTHLY">Monthly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Setup Fee (৳)</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.setup_fee_paid}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, setup_fee_paid: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Maint Fee (৳)</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.maintenance_fee}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, maintenance_fee: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Max Units (∞)</Label>
+                  <Input
+                    type="number"
+                    min="1"
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.max_units}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, max_units: e.target.value })}
+                    placeholder="Unlimited"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Expires At (Optional)</Label>
+                  <Input
+                    type="date"
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.expires_at}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, expires_at: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Grace Days</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    className="border-[#D4DCDF]"
+                    value={onboardForm.grace_days}
+                    onChange={(e) => setOnboardForm({ ...onboardForm, grace_days: e.target.value })}
+                  />
+                </div>
+              </div>
+
               <div className="space-y-1.5">
-                <Label>Workspace Name</Label>
-                <Input
-                  value={onboardForm.workspace_name}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, workspace_name: e.target.value })}
-                  placeholder="e.g. GreenView Properties"
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Admin Notes</Label>
+                <Textarea
+                  rows={2}
+                  className="border-[#D4DCDF]"
+                  value={onboardForm.notes}
+                  onChange={(e) => setOnboardForm({ ...onboardForm, notes: e.target.value })}
+                  placeholder="Optional setup agreement notes..."
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Email Address *</Label>
-                <Input
-                  type="email"
-                  required
-                  value={onboardForm.email}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, email: e.target.value })}
-                  placeholder="owner@company.com"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Phone</Label>
-                <Input
-                  value={onboardForm.phone}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, phone: e.target.value })}
-                  placeholder="017XXXXXXXX"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Temporary Password *</Label>
-                <Input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={onboardForm.password}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, password: e.target.value })}
-                  placeholder="Min 8 characters"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Billing Cycle</Label>
-                <Select
-                  value={onboardForm.billing_cycle}
-                  onValueChange={(val) =>
-                    setOnboardForm({
-                      ...onboardForm,
-                      billing_cycle: val,
-                      maintenance_fee: val === 'MONTHLY' ? '1000' : '10000',
-                    })
-                  }
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="YEARLY">YEARLY</SelectItem>
-                    <SelectItem value="MONTHLY">MONTHLY</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="space-y-1.5">
-                <Label>Setup Fee Paid (৳)</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={onboardForm.setup_fee_paid}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, setup_fee_paid: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Maintenance Fee (৳)</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={onboardForm.maintenance_fee}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, maintenance_fee: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Max Units (Blank = ∞)</Label>
-                <Input
-                  type="number"
-                  min="1"
-                  value={onboardForm.max_units}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, max_units: e.target.value })}
-                  placeholder="Unlimited"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Expires At (Optional)</Label>
-                <Input
-                  type="date"
-                  value={onboardForm.expires_at}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, expires_at: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Grace Days</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={onboardForm.grace_days}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, grace_days: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>Admin Notes</Label>
-              <Textarea
-                rows={2}
-                value={onboardForm.notes}
-                onChange={(e) => setOnboardForm({ ...onboardForm, notes: e.target.value })}
-                placeholder="Optional setup agreement notes..."
-              />
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setOnboardOpen(false)}>
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setOnboardOpen(false)}
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={onboardSubmitting}>
+              <Button
+                type="submit"
+                disabled={onboardSubmitting}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              >
                 {onboardSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Provision Client
               </Button>
@@ -827,105 +951,123 @@ export default function SuperAdminPage() {
 
       {/* Edit License Modal */}
       <Dialog open={!!editOwner} onOpenChange={(open) => !open && setEditOwner(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>Edit Client License</DialogTitle>
-            <DialogDescription>
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Edit Client License
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
               {editOwner?.workspace_name || editOwner?.name} ({editOwner?.email})
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleEditSubmit} className="space-y-4">
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Status</Label>
-                <Select
-                  value={editForm.status}
-                  onValueChange={(val) => setEditForm({ ...editForm, status: val })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="ACTIVE">ACTIVE</SelectItem>
-                    <SelectItem value="GRACE">GRACE</SelectItem>
-                    <SelectItem value="READ_ONLY">READ_ONLY</SelectItem>
-                    <SelectItem value="SUSPENDED">SUSPENDED</SelectItem>
-                  </SelectContent>
-                </Select>
+          <form onSubmit={handleEditSubmit}>
+            <div className="px-6 py-4 space-y-4">
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Status</Label>
+                  <Select
+                    value={editForm.status}
+                    onValueChange={(val) => setEditForm({ ...editForm, status: val })}
+                  >
+                    <SelectTrigger className="border-[#D4DCDF]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="ACTIVE">Active</SelectItem>
+                      <SelectItem value="GRACE">Grace</SelectItem>
+                      <SelectItem value="READ_ONLY">Read-Only</SelectItem>
+                      <SelectItem value="SUSPENDED">Suspended</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Billing Cycle</Label>
+                  <Select
+                    value={editForm.billing_cycle}
+                    onValueChange={(val) => setEditForm({ ...editForm, billing_cycle: val })}
+                  >
+                    <SelectTrigger className="border-[#D4DCDF]">
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="YEARLY">Yearly</SelectItem>
+                      <SelectItem value="MONTHLY">Monthly</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
               </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Maintenance Fee (৳)</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    className="border-[#D4DCDF]"
+                    value={editForm.maintenance_fee}
+                    onChange={(e) => setEditForm({ ...editForm, maintenance_fee: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Max Units (Blank = ∞)</Label>
+                  <Input
+                    type="number"
+                    min="1"
+                    className="border-[#D4DCDF]"
+                    value={editForm.max_units}
+                    onChange={(e) => setEditForm({ ...editForm, max_units: e.target.value })}
+                    placeholder="Unlimited"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Expires At</Label>
+                  <Input
+                    type="date"
+                    className="border-[#D4DCDF]"
+                    value={editForm.expires_at}
+                    onChange={(e) => setEditForm({ ...editForm, expires_at: e.target.value })}
+                  />
+                </div>
+                <div className="space-y-1.5">
+                  <Label className="text-[12px] font-semibold text-[#0F172A]">Grace Days</Label>
+                  <Input
+                    type="number"
+                    min="0"
+                    className="border-[#D4DCDF]"
+                    value={editForm.grace_days}
+                    onChange={(e) => setEditForm({ ...editForm, grace_days: e.target.value })}
+                  />
+                </div>
+              </div>
+
               <div className="space-y-1.5">
-                <Label>Billing Cycle</Label>
-                <Select
-                  value={editForm.billing_cycle}
-                  onValueChange={(val) => setEditForm({ ...editForm, billing_cycle: val })}
-                >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="YEARLY">YEARLY</SelectItem>
-                    <SelectItem value="MONTHLY">MONTHLY</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Notes</Label>
+                <Textarea
+                  rows={2}
+                  className="border-[#D4DCDF]"
+                  value={editForm.notes}
+                  onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
+                />
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Maintenance Fee (৳)</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={editForm.maintenance_fee}
-                  onChange={(e) => setEditForm({ ...editForm, maintenance_fee: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Max Units (Blank = ∞)</Label>
-                <Input
-                  type="number"
-                  min="1"
-                  value={editForm.max_units}
-                  onChange={(e) => setEditForm({ ...editForm, max_units: e.target.value })}
-                  placeholder="Unlimited"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Expires At</Label>
-                <Input
-                  type="date"
-                  value={editForm.expires_at}
-                  onChange={(e) => setEditForm({ ...editForm, expires_at: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Grace Days</Label>
-                <Input
-                  type="number"
-                  min="0"
-                  value={editForm.grace_days}
-                  onChange={(e) => setEditForm({ ...editForm, grace_days: e.target.value })}
-                />
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label>Notes</Label>
-              <Textarea
-                rows={2}
-                value={editForm.notes}
-                onChange={(e) => setEditForm({ ...editForm, notes: e.target.value })}
-              />
-            </div>
-
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setEditOwner(null)}>
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setEditOwner(null)}
+              >
                 Cancel
               </Button>
-              <Button type="submit" disabled={editSubmitting}>
+              <Button
+                type="submit"
+                disabled={editSubmitting}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              >
                 {editSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Save Changes
               </Button>
@@ -936,44 +1078,58 @@ export default function SuperAdminPage() {
 
       {/* Review Payment Modal */}
       <Dialog open={!!reviewPayment} onOpenChange={(open) => !open && setReviewPayment(null)}>
-        <DialogContent className="max-w-md">
-          <DialogHeader>
-            <DialogTitle>
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               {reviewAction === 'APPROVE' ? 'Approve Renewal Payment' : 'Reject Renewal Payment'}
             </DialogTitle>
-            <DialogDescription>
-              {reviewPayment?.workspace_name || reviewPayment?.owner_name} · {formatBDT(reviewPayment?.amount)} ({reviewPayment?.billing_cycle}) · TrxID: <span className="font-mono font-semibold">{reviewPayment?.trx_id}</span>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              {reviewPayment?.workspace_name || reviewPayment?.owner_name} ·{' '}
+              {formatMoney(reviewPayment?.amount)} ({reviewPayment?.billing_cycle}) · TrxID:{' '}
+              <span className="font-mono font-semibold">{reviewPayment?.trx_id}</span>
             </DialogDescription>
           </DialogHeader>
-          <form onSubmit={handleReviewSubmit} className="space-y-4">
-            {reviewAction === 'APPROVE' && (
-              <div className="p-3 rounded-lg bg-emerald-500/10 border border-emerald-500/30 text-xs text-emerald-700 dark:text-emerald-300">
-                Approving will extend the owner&apos;s license by{' '}
-                <strong>{reviewPayment?.billing_cycle === 'MONTHLY' ? '1 month' : '1 year'}</strong>{' '}
-                and set status to <strong>ACTIVE</strong>.
+          <form onSubmit={handleReviewSubmit}>
+            <div className="px-6 py-4 space-y-4">
+              {reviewAction === 'APPROVE' && (
+                <div className="p-3 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#065F46]">
+                  Approving will extend the owner&apos;s license by{' '}
+                  <strong>{reviewPayment?.billing_cycle === 'MONTHLY' ? '1 month' : '1 year'}</strong>{' '}
+                  and set status to <strong>Active</strong>.
+                </div>
+              )}
+              <div className="space-y-1.5">
+                <Label className="text-[12px] font-semibold text-[#0F172A]">Admin Note (Optional)</Label>
+                <Textarea
+                  rows={2}
+                  className="border-[#D4DCDF]"
+                  value={reviewNote}
+                  onChange={(e) => setReviewNote(e.target.value)}
+                  placeholder={
+                    reviewAction === 'APPROVE'
+                      ? 'Verified in bKash merchant app...'
+                      : 'Reason for rejection (e.g. TrxID not found)...'
+                  }
+                />
               </div>
-            )}
-            <div className="space-y-1.5">
-              <Label>Admin Note (Optional)</Label>
-              <Textarea
-                rows={2}
-                value={reviewNote}
-                onChange={(e) => setReviewNote(e.target.value)}
-                placeholder={
-                  reviewAction === 'APPROVE'
-                    ? 'Verified in bKash merchant app...'
-                    : 'Reason for rejection (e.g. TrxID not found)...'
-                }
-              />
             </div>
-            <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setReviewPayment(null)}>
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+              <Button
+                type="button"
+                variant="outline"
+                className="border-[#E5EAEB] text-[#334155]"
+                onClick={() => setReviewPayment(null)}
+              >
                 Cancel
               </Button>
               <Button
                 type="submit"
-                variant={reviewAction === 'APPROVE' ? 'default' : 'destructive'}
                 disabled={reviewSubmitting}
+                className={
+                  reviewAction === 'APPROVE'
+                    ? 'bg-[#147A6E] hover:bg-[#0F5E55] text-white'
+                    : 'bg-[#D63333] hover:bg-[#B91C1C] text-white'
+                }
               >
                 {reviewSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 {reviewAction === 'APPROVE' ? 'Confirm Approval' : 'Confirm Rejection'}

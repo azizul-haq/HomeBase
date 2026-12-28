@@ -14,26 +14,26 @@ const router = Router();
 router.use(authenticate);
 
 // Global bill catalog
-router.get('/', billTypesController.listBillTypes);
-router.get('/:id', billTypesController.getBillType);
+router.get('/', rbac([], ['OWNER', 'MANAGER']), billTypesController.listBillTypes);
+router.get('/:id', rbac([], ['OWNER', 'MANAGER']), billTypesController.getBillType);
 
 router.post(
   '/',
-  rbac(['building.manage']),
+  rbac([], ['OWNER']),
   validate(createBillTypeSchema),
   billTypesController.createBillType
 );
 
 router.put(
   '/:id',
-  rbac(['building.manage']),
+  rbac([], ['OWNER']),
   validate(updateBillTypeSchema),
   billTypesController.updateBillType
 );
 
 router.delete(
   '/:id',
-  rbac(['building.manage']),
+  rbac([], ['OWNER']),
   billTypesController.deleteBillType
 );
 

@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/context/AuthContext';
 import { formatDate } from '@/lib/utils';
+import { toast } from 'sonner';
 import {
   ShieldCheck,
   UserPlus,
@@ -90,6 +91,56 @@ const TOTAL_PERMISSION_CODES = PERMISSION_GROUPS.reduce(
   0
 );
 
+const ROLE_PRESETS = [
+  {
+    key: 'full_manager',
+    label: 'Full Property Manager',
+    desc: '12 operational permissions',
+    codes: [
+      'building.manage',
+      'unit.manage',
+      'tenant.manage',
+      'agreement.manage',
+      'meter.enter',
+      'invoice.manage',
+      'payment.collect',
+      'expense.manage',
+      'report.view',
+      'maintenance.manage',
+      'complaint.manage',
+      'notice.manage',
+    ],
+  },
+  {
+    key: 'accounts_manager',
+    label: 'Accounts & Billing Manager',
+    desc: 'Meters, invoices, payments, expenses & reports',
+    codes: [
+      'meter.enter',
+      'invoice.manage',
+      'payment.collect',
+      'expense.manage',
+      'report.view',
+    ],
+  },
+  {
+    key: 'maintenance_staff',
+    label: 'Maintenance & Field Staff',
+    desc: 'Maintenance, complaints & notices',
+    codes: [
+      'maintenance.manage',
+      'complaint.manage',
+      'notice.manage',
+    ],
+  },
+];
+
+function isPresetActive(selectedCodes, presetCodes) {
+  if (!Array.isArray(selectedCodes)) return false;
+  if (selectedCodes.length !== presetCodes.length) return false;
+  return presetCodes.every((c) => selectedCodes.includes(c));
+}
+
 export default function StaffPage() {
   const { user } = useAuth();
   const [staffList, setStaffList] = useState([]);
@@ -138,10 +189,11 @@ export default function StaffPage() {
     setDeletingStaff(true);
     try {
       await api.delete(`/staff/${deleteStaffTarget.id}`);
+      toast.success(`Removed staff account for ${deleteStaffTarget.name}`);
       setDeleteStaffTarget(null);
       fetchStaff();
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to delete staff member');
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete staff member');
     } finally {
       setDeletingStaff(false);
     }
@@ -163,6 +215,7 @@ export default function StaffPage() {
     setSaving(true);
     try {
       await api.post('/staff', formData);
+      toast.success(`Created manager account for ${formData.name}`);
       setCreateModalOpen(false);
       setFormData({
         name: '',
@@ -192,10 +245,11 @@ export default function StaffPage() {
       await api.put(`/staff/${selectedStaff.id}/permissions`, {
         permission_codes: currentPerms,
       });
+      toast.success(`Updated permissions for ${selectedStaff.name}`);
       setEditPermsModalOpen(false);
       fetchStaff();
     } catch (err) {
-      alert(err.message || 'Failed to update permissions');
+      toast.error(err.message || 'Failed to update permissions');
     } finally {
       setSaving(false);
     }
@@ -222,10 +276,13 @@ export default function StaffPage() {
       await api.patch(`/staff/${statusDialogTarget.id}/status`, {
         is_active: !statusDialogTarget.is_active,
       });
+      toast.success(
+        `${statusDialogTarget.name} has been ${statusDialogTarget.is_active ? 'deactivated' : 'activated'}`
+      );
       setStatusDialogTarget(null);
       fetchStaff();
     } catch (err) {
-      alert(err.message || 'Failed to change staff status');
+      toast.error(err.message || 'Failed to change staff status');
     }
   };
 
@@ -536,6 +593,32 @@ export default function StaffPage() {
                 </span>
               </div>
 
+              <div className="flex flex-wrap gap-1.5">
+                {ROLE_PRESETS.map((preset) => {
+                  const active = isPresetActive(formData.permission_codes, preset.codes);
+                  return (
+                    <button
+                      key={preset.key}
+                      type="button"
+                      onClick={() =>
+                        setFormData((prev) => ({
+                          ...prev,
+                          permission_codes: [...preset.codes],
+                        }))
+                      }
+                      title={preset.desc}
+                      className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                        active
+                          ? 'bg-[#147A6E] text-white border-[#147A6E]'
+                          : 'bg-white text-[#334155] border-[#D4DCDF] hover:border-[#147A6E] hover:text-[#0F766E]'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  );
+                })}
+              </div>
+
               <div className="space-y-3 border border-[#E5EAEB] rounded-[10px] p-3.5 bg-[#F8FAFB] max-h-60 overflow-y-auto">
                 {PERMISSION_GROUPS.map((group) => (
                   <div key={group.category} className="space-y-1.5">
@@ -610,7 +693,7 @@ export default function StaffPage() {
           </DialogHeader>
 
           <div className="px-6 py-4 space-y-3">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
               <span className="font-semibold text-[#0F766E] tabular-nums">
                 {currentPerms.length} of {TOTAL_PERMISSION_CODES} privileges active
               </span>
@@ -638,6 +721,27 @@ export default function StaffPage() {
                   Deselect All
                 </Button>
               </div>
+            </div>
+
+            <div className="flex flex-wrap gap-1.5">
+              {ROLE_PRESETS.map((preset) => {
+                const active = isPresetActive(currentPerms, preset.codes);
+                return (
+                  <button
+                    key={preset.key}
+                    type="button"
+                    onClick={() => setCurrentPerms([...preset.codes])}
+                    title={preset.desc}
+                    className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
+                      active
+                        ? 'bg-[#147A6E] text-white border-[#147A6E]'
+                        : 'bg-white text-[#334155] border-[#D4DCDF] hover:border-[#147A6E] hover:text-[#0F766E]'
+                    }`}
+                  >
+                    {preset.label}
+                  </button>
+                );
+              })}
             </div>
 
             <div className="space-y-3 border border-[#E5EAEB] rounded-[10px] p-3.5 bg-[#F8FAFB] max-h-80 overflow-y-auto">

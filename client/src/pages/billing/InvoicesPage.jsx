@@ -39,9 +39,12 @@ export default function InvoicesPage() {
   const [statusFilter, setStatusFilter] = useState('');
   const [buildingFilter, setBuildingFilter] = useState('');
   const [buildings, setBuildings] = useState([]);
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
 
   const [generateModalOpen, setGenerateModalOpen] = useState(false);
   const [generating, setGenerating] = useState(false);
+  const [precheck, setPrecheck] = useState({ missing_count: 0, units: [] });
   const [genForm, setGenForm] = useState({
     billing_month: (() => {
       const now = new Date();
@@ -52,6 +55,18 @@ export default function InvoicesPage() {
     building_id: '',
     auto_adjust_advance: true,
   });
+
+  const fetchPrecheck = async (billingMonth, buildingId) => {
+    try {
+      const params = { billing_month: billingMonth };
+      if (buildingId) params.building_id = buildingId;
+      const res = await api.get('/invoices/precheck', { params });
+      setPrecheck(res.data?.data || res.data || { missing_count: 0, units: [] });
+    } catch (err) {
+      console.warn('Precheck warning fetch failed:', err);
+      setPrecheck({ missing_count: 0, units: [] });
+    }
+  };
 
   const fetchBuildings = async () => {
     try {
@@ -65,13 +80,16 @@ export default function InvoicesPage() {
   const fetchInvoices = async () => {
     try {
       setLoading(true);
-      const params = {};
+      const params = { page, limit: 10 };
       if (searchTerm) params.search = searchTerm;
       if (statusFilter) params.status = statusFilter;
       if (buildingFilter) params.building_id = buildingFilter;
 
       const res = await api.get('/invoices', { params });
       setInvoices(res.data?.data || res.data || []);
+      if (res.meta) {
+        setMeta(res.meta);
+      }
     } catch (err) {
       console.error('Failed to load invoices:', err);
       toast.error('Failed to load invoices list');
@@ -85,11 +103,17 @@ export default function InvoicesPage() {
   }, []);
 
   useEffect(() => {
+    if (genForm.billing_month) {
+      fetchPrecheck(genForm.billing_month, genForm.building_id);
+    }
+  }, [genForm.billing_month, genForm.building_id]);
+
+  useEffect(() => {
     const timer = setTimeout(() => {
       fetchInvoices();
     }, 300);
     return () => clearTimeout(timer);
-  }, [searchTerm, statusFilter, buildingFilter]);
+  }, [searchTerm, statusFilter, buildingFilter, page]);
 
   const handleGenerateSubmit = async (e) => {
     e.preventDefault();
@@ -182,6 +206,20 @@ export default function InvoicesPage() {
               Notice: {overdueCount} overdue invoice(s) in current list — review aging or assess late fees.
             </p>
           )}
+          {precheck.missing_count > 0 && (
+            <p className="text-[11px] font-medium text-[#B45309] flex flex-wrap items-center gap-1.5">
+              <AlertTriangle className="h-3.5 w-3.5 shrink-0 text-[#D97706]" />
+              <span>
+                {precheck.missing_count} metered bill(s) missing readings for {genForm.billing_month}.
+              </span>
+              <Link
+                to="/billing/meter-readings"
+                className="underline font-semibold text-[#0F766E] hover:text-[#147A6E]"
+              >
+                Enter meter readings →
+              </Link>
+            </p>
+          )}
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -218,13 +256,19 @@ export default function InvoicesPage() {
           },
         ]}
         searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
+        onSearchChange={(val) => {
+          setSearchTerm(val);
+          setPage(1);
+        }}
         searchPlaceholder="Search invoice #, tenant, unit..."
         filters={
           <>
             <select
               value={statusFilter}
-              onChange={(e) => setStatusFilter(e.target.value)}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
               <option value="">All statuses</option>
@@ -236,7 +280,10 @@ export default function InvoicesPage() {
 
             <select
               value={buildingFilter}
-              onChange={(e) => setBuildingFilter(e.target.value)}
+              onChange={(e) => {
+                setBuildingFilter(e.target.value);
+                setPage(1);
+              }}
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
               <option value="">All buildings</option>
@@ -254,17 +301,17 @@ export default function InvoicesPage() {
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No invoices found</p>
             <p className="text-[11px] text-[#64748B] mt-1">
-              Click &quot;Post monthly rent run&quot; or &quot;Generate bill&quot; to run the billing engine.
+              Click &quot;Post monthly rent run&quot; or &quot;Generate bill&quot; to generate monthly bills.
             </p>
           </div>
         }
         pagination={{
-          from: invoices.length === 0 ? 0 : 1,
-          to: invoices.length,
-          total: invoices.length,
-          page: 1,
-          totalPages: 1,
-          onPageChange: () => {},
+          from: (meta.total || invoices.length) === 0 ? 0 : (page - 1) * (meta.limit || 10) + 1,
+          to: Math.min(page * (meta.limit || 10), meta.total || invoices.length),
+          total: meta.total || invoices.length,
+          page,
+          totalPages: meta.totalPages || 1,
+          onPageChange: setPage,
         }}
       >
         {loading ? (
@@ -412,8 +459,36 @@ export default function InvoicesPage() {
               />
             </div>
 
+            {precheck.missing_count > 0 && (
+              <div className="p-3 rounded-[10px] bg-[#FFFBEB] border border-[#FDE68A] text-[#92400E] text-[11.5px] space-y-1.5">
+                <div className="flex items-start gap-2 font-semibold">
+                  <AlertTriangle className="h-4 w-4 text-[#D97706] shrink-0 mt-0.5" />
+                  <span>
+                    {precheck.missing_count} missing meter reading(s) for {genForm.billing_month}
+                  </span>
+                </div>
+                <p className="text-[11px] text-[#92400E]/90 pl-6">
+                  Affected:{' '}
+                  {precheck.units
+                    .slice(0, 5)
+                    .map((u) => `${u.building_name} #${u.unit_no} (${u.bill_type_name})`)
+                    .join(', ')}
+                  {precheck.units.length > 5 ? ` +${precheck.units.length - 5} more` : ''}.
+                </p>
+                <div className="pl-6">
+                  <Link
+                    to="/billing/meter-readings"
+                    onClick={() => setGenerateModalOpen(false)}
+                    className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:underline"
+                  >
+                    Go to Meter Readings →
+                  </Link>
+                </div>
+              </div>
+            )}
+
             <InfoCallout
-              title="Idempotent Execution Guarantee"
+              title="Safe to re-run — already-billed flats are skipped automatically"
               description="Running invoice generation skips any agreement already billed for this month. No duplicate invoices will be created."
             />
 
@@ -433,7 +508,7 @@ export default function InvoicesPage() {
                 className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
               >
                 {generating && <Loader2 className="h-4 w-4 animate-spin" />}
-                Run Billing Engine
+                Generate Monthly Bills
               </Button>
             </DialogFooter>
           </form>

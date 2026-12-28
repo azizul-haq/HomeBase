@@ -13,10 +13,11 @@ const router = Router();
 router.use(authenticate);
 
 // List & view
-router.get('/', rbac([], ['OWNER', 'MANAGER']), invoicesController.listInvoices);
+router.get('/', rbac(['invoice.manage', 'payment.collect', 'report.view']), invoicesController.listInvoices);
+router.get('/precheck', rbac(['invoice.manage']), invoicesController.precheckInvoices);
 router.get('/dues', rbac(['invoice.manage', 'report.view']), invoicesController.getAgingDues);
-router.get('/:id', rbac([], ['OWNER', 'MANAGER', 'TENANT']), invoicesController.getInvoice);
-router.get('/:id/pdf', rbac([], ['OWNER', 'MANAGER', 'TENANT']), invoicesController.downloadInvoicePdf);
+router.get('/:id', rbac(['invoice.manage', 'payment.collect', 'report.view'], ['OWNER', 'MANAGER', 'TENANT']), invoicesController.getInvoice);
+router.get('/:id/pdf', rbac(['invoice.manage', 'payment.collect', 'report.view'], ['OWNER', 'MANAGER', 'TENANT']), invoicesController.downloadInvoicePdf);
 
 // Late fees (AP-15)
 router.post(

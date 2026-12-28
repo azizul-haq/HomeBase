@@ -74,6 +74,7 @@ const moveOutSchema = z.object({
     )
     .optional()
     .default([]),
+  create_make_ready: z.boolean().optional().default(false),
 });
 
 const renewAgreementSchema = z.object({

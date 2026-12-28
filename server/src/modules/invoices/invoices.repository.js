@@ -103,6 +103,7 @@ async function findInvoiceById(id, ownerId) {
       b.id as building_id,
       b.name as building_name,
       b.address as building_address,
+      ol.workspace_name,
       a.id as agreement_id,
       a.due_day,
       a.grace_days,
@@ -115,6 +116,7 @@ async function findInvoiceById(id, ownerId) {
     JOIN tenants t ON t.id = inv.tenant_id
     JOIN units u ON u.id = inv.unit_id
     JOIN buildings b ON b.id = inv.building_id
+    LEFT JOIN owner_licenses ol ON ol.owner_id = inv.owner_id
     WHERE inv.id = $1 AND inv.owner_id = $2;
   `;
   const res = await query(sql, [id, ownerId]);
@@ -728,9 +730,60 @@ async function waiveLateFee(id, ownerId, userId, reason) {
   }
 }
 
+async function precheckMissingMeters(ownerId, billingMonthStr, buildingId = null) {
+  const billingMonth = formatMonthDate(billingMonthStr);
+  const [yearStr, monthStr] = billingMonth.split('-');
+  const daysInMonth = new Date(Number(yearStr), Number(monthStr), 0).getDate();
+  const monthEnd = `${yearStr}-${monthStr}-${String(daysInMonth).padStart(2, '0')}`;
+
+  const params = [ownerId, billingMonth, monthEnd];
+  let buildingFilterSql = '';
+  if (buildingId) {
+    buildingFilterSql = ' AND u.building_id = $4';
+    params.push(Number(buildingId));
+  }
+
+  const sql = `
+    SELECT
+      a.id AS agreement_id,
+      u.id AS unit_id,
+      u.unit_no,
+      b.id AS building_id,
+      b.name AS building_name,
+      t.full_name AS tenant_name,
+      bt.id AS bill_type_id,
+      bt.name AS bill_type_name
+    FROM agreements a
+    JOIN units u ON u.id = a.unit_id
+    JOIN buildings b ON b.id = u.building_id
+    JOIN tenants t ON t.id = a.tenant_id
+    JOIN agreement_bills ab ON ab.agreement_id = a.id
+    JOIN bill_types bt ON bt.id = ab.bill_type_id AND bt.calc = 'METERED' AND bt.is_active = TRUE
+    LEFT JOIN meter_readings mr
+      ON mr.unit_id = a.unit_id
+      AND mr.bill_type_id = bt.id
+      AND mr.billing_month = $2::DATE
+    WHERE a.owner_id = $1
+      AND a.status = 'ACTIVE'
+      AND a.start_date <= $3::DATE
+      AND a.end_date >= $2::DATE
+      AND mr.id IS NULL
+      ${buildingFilterSql}
+    ORDER BY b.name ASC, u.unit_no ASC, bt.name ASC;
+  `;
+
+  const res = await query(sql, params);
+  return {
+    billing_month: billingMonth,
+    missing_count: res.rows.length,
+    units: res.rows,
+  };
+}
+
 module.exports = {
   listInvoices,
   findInvoiceById,
+  precheckMissingMeters,
   generateMonthlyInvoices,
   cancelInvoice,
   getAgingDues,

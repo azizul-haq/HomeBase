@@ -43,7 +43,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ChangePasswordModal } from '@/components/common/ChangePasswordModal';
 import { NotificationsDropdown } from '@/components/common/NotificationsDropdown';
-import { cn } from '@/lib/utils';
+import { cn, getDefaultRouteForUser } from '@/lib/utils';
 
 const NAV_SECTIONS = [
   {
@@ -97,7 +97,7 @@ const NAV_SECTIONS = [
     items: [
       { label: 'Staff & roles', path: '/staff', icon: ShieldCheck, ownerOnly: true },
       { label: 'Activity log', path: '/activity-log', icon: History, ownerOnly: true },
-      { label: 'License & settings', path: '/settings/license', icon: BadgeCheck },
+      { label: 'License & settings', path: '/settings/license', icon: BadgeCheck, ownerOnly: true },
     ],
   },
 ];
@@ -293,11 +293,18 @@ export default function DashboardLayout() {
 
   const visibleSections = useMemo(() => {
     if (!user) return [];
+    const managerPerms = Array.isArray(user.permissions) ? user.permissions : [];
+    const hideDashboardForStaff =
+      user.role === 'MANAGER' &&
+      !managerPerms.includes('report.view') &&
+      managerPerms.length > 0;
+
     return NAV_SECTIONS.map((section) => ({
       ...section,
       items: section.items.filter((item) => {
         if (user.role === 'OWNER') return true;
         if (item.ownerOnly) return false;
+        if (item.path === '/dashboard' && hideDashboardForStaff) return false;
         if (item.permission) return hasPermission(item.permission);
         return true;
       }),
@@ -305,12 +312,18 @@ export default function DashboardLayout() {
   }, [user, hasPermission]);
 
   const pageMeta = getPageMeta(location.pathname);
-  const roleLabel =
-    user?.role === 'OWNER'
-      ? 'Owner · Administrator'
-      : user?.role === 'MANAGER'
-        ? 'Property Manager'
-        : user?.role || 'Member';
+  const roleLabel = useMemo(() => {
+    if (user?.role === 'OWNER') return 'Owner · Administrator';
+    if (user?.role === 'MANAGER') {
+      const perms = Array.isArray(user.permissions) ? user.permissions : [];
+      const opsOnly = ['maintenance.manage', 'complaint.manage', 'notice.manage'];
+      if (perms.length > 0 && perms.every((p) => opsOnly.includes(p))) {
+        return 'Maintenance Staff';
+      }
+      return 'Property Manager';
+    }
+    return user?.role || 'Member';
+  }, [user]);
 
   const handleSidebarToggle = () => {
     if (window.innerWidth < 768) {
@@ -346,7 +359,7 @@ export default function DashboardLayout() {
           )}
         >
           <Link
-            to="/dashboard"
+            to={getDefaultRouteForUser(user)}
             className="flex items-center gap-2.5 min-w-0"
             onClick={() => setSidebarOpen(false)}
           >
@@ -487,20 +500,6 @@ export default function DashboardLayout() {
               {formatTopbarDate(now)}
             </span>
 
-            {user?.role === 'OWNER' && (
-              <Button
-                asChild
-                variant="outline"
-                size="sm"
-                className="hidden xl:flex items-center gap-1.5 h-8 text-[11.5px] border-[#E5EAEB] text-[#334155] hover:bg-[#F8FAFB]"
-              >
-                <Link to="/portal">
-                  <Home className="h-3.5 w-3.5 text-[#147A6E]" />
-                  <span>Tenant Portal</span>
-                </Link>
-              </Button>
-            )}
-
             {/* Existing Notifications Dropdown */}
             <div className="rounded-lg border border-[#E5EAEB] bg-white">
               <NotificationsDropdown />
@@ -533,16 +532,6 @@ export default function DashboardLayout() {
                   <p className="text-xs text-[#64748B] truncate">{user?.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
-                {user?.role === 'OWNER' && (
-                  <>
-                    <DropdownMenuItem asChild>
-                      <Link to="/portal" className="gap-2 cursor-pointer">
-                        <Home className="h-4 w-4 text-[#147A6E]" /> Tenant Portal View
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                  </>
-                )}
                 <DropdownMenuItem
                   onClick={() => setPasswordModalOpen(true)}
                   className="gap-2 cursor-pointer"

@@ -6,6 +6,32 @@
 
 const { pool, query, getClient } = require('../src/config/db');
 
+function formatIsoDate(date) {
+  return date.toISOString().slice(0, 10);
+}
+
+function offsetDays(days) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() + days);
+  return formatIsoDate(d);
+}
+
+function offsetMonths(months, day = 1) {
+  const d = new Date();
+  d.setUTCDate(1);
+  d.setUTCMonth(d.getUTCMonth() + months);
+  d.setUTCDate(day);
+  return formatIsoDate(d);
+}
+
+function getTrailingMonths(count = 6) {
+  const out = [];
+  for (let i = count - 1; i >= 0; i--) {
+    out.push(offsetMonths(-i, 1));
+  }
+  return out;
+}
+
 async function seed() {
   const client = await getClient();
 
@@ -14,7 +40,7 @@ async function seed() {
 
     // 0. Lookup Owner dynamically
     const ownerRes = await client.query(
-      `SELECT id, name, email FROM users WHERE email = 'azizul@ams.com' OR role = 'OWNER' ORDER BY id ASC LIMIT 1`
+      `SELECT id, name, email FROM users WHERE email = 'azizul@ams.com' OR role = 'OWNER' ORDER BY CASE WHEN email = 'azizul@ams.com' THEN 0 ELSE 1 END, id ASC LIMIT 1`
     );
     if (ownerRes.rows.length === 0) {
       throw new Error('No OWNER user found in database.');
@@ -101,8 +127,8 @@ async function seed() {
       { floor: 3, unit_no: 'A-302', sqft: 1250, bed: 3, bath: 2, rent: 26000, status: 'OCCUPIED' },
       { floor: 4, unit_no: 'A-401', sqft: 1500, bed: 4, bath: 3, rent: 32000, status: 'OCCUPIED' },
       { floor: 4, unit_no: 'A-402', sqft: 1100, bed: 2, bath: 2, rent: 22000, status: 'OCCUPIED' },
-      { floor: 5, unit_no: 'A-501', sqft: 1450, bed: 3, bath: 3, rent: 30000, status: 'VACANT', vacant_since: '2026-08-15' },
-      { floor: 5, unit_no: 'A-502', sqft: 1200, bed: 3, bath: 2, rent: 25000, status: 'MAINTENANCE', vacant_since: '2026-09-20' },
+      { floor: 5, unit_no: 'A-501', sqft: 1450, bed: 3, bath: 3, rent: 30000, status: 'VACANT', vacant_since: offsetDays(-45) },
+      { floor: 5, unit_no: 'A-502', sqft: 1200, bed: 3, bath: 2, rent: 25000, status: 'MAINTENANCE', vacant_since: offsetDays(-12) },
     ];
 
     const swapnerUnits = [
@@ -114,8 +140,8 @@ async function seed() {
       { floor: 3, unit_no: 'B-302', sqft: 1150, bed: 2, bath: 2, rent: 23000, status: 'OCCUPIED' },
       { floor: 4, unit_no: 'B-401', sqft: 1400, bed: 3, bath: 3, rent: 28500, status: 'OCCUPIED' },
       { floor: 4, unit_no: 'B-402', sqft: 1300, bed: 3, bath: 2, rent: 26000, status: 'OCCUPIED' },
-      { floor: 5, unit_no: 'B-501', sqft: 1250, bed: 3, bath: 2, rent: 25000, status: 'VACANT', vacant_since: '2026-09-01' },
-      { floor: 5, unit_no: 'B-502', sqft: 1100, bed: 2, bath: 2, rent: 22000, status: 'VACANT', vacant_since: '2026-09-10' },
+      { floor: 5, unit_no: 'B-501', sqft: 1250, bed: 3, bath: 2, rent: 25000, status: 'VACANT', vacant_since: offsetDays(-30) },
+      { floor: 5, unit_no: 'B-502', sqft: 1100, bed: 2, bath: 2, rent: 22000, status: 'VACANT', vacant_since: offsetDays(-20) },
     ];
 
     const insertedUnits = []; // { id, building_id, unit_no, base_rent, status }
@@ -360,17 +386,17 @@ async function seed() {
       const serviceCharge = 3500;
       const securityDeposit = monthlyRent * 2;
 
-      // AP-17: Leases expiring soon banner
-      // Set Unit A-401 (i=6) and Unit B-302 (i=13) to expire in 23 & 26 days
-      let startDate = '2025-06-01';
-      let endDate = '2027-05-31';
+      // AP-17: Leases expiring soon banner (relative to today)
+      // Set Unit A-401 and Unit B-302 to expire in +23 & +26 days
+      let startDate = offsetMonths(-6, 1);
+      let endDate = offsetMonths(12, 28);
 
       if (unit.unit_no === 'A-401') {
-        startDate = '2025-10-25';
-        endDate = '2026-10-25'; // Expiring in 23 days from Oct 2
+        startDate = offsetDays(-342);
+        endDate = offsetDays(23);
       } else if (unit.unit_no === 'B-302') {
-        startDate = '2025-10-28';
-        endDate = '2026-10-28'; // Expiring in 26 days from Oct 2
+        startDate = offsetDays(-339);
+        endDate = offsetDays(26);
       }
 
       const res = await client.query(
@@ -401,9 +427,9 @@ async function seed() {
     }
     console.log(`✅ Created ${insertedAgreements.length} active agreements with security deposits.`);
 
-    // 6. Meter Readings (6 Months: May to October 2026)
-    console.log('⚡ Generating Meter Readings for 6 months (May - Oct 2026)...');
-    const months = ['2026-05-01', '2026-06-01', '2026-07-01', '2026-08-01', '2026-09-01', '2026-10-01'];
+    // 6. Meter Readings (Trailing 6 Months relative to CURRENT_DATE)
+    console.log('⚡ Generating Meter Readings for trailing 6 months...');
+    const months = getTrailingMonths(6);
     // consumption table per unit index (16 units)
     const unitMeterKwh = {};
 
@@ -433,15 +459,15 @@ async function seed() {
     }
     console.log(`✅ Created 96 meter readings (16 units x 6 months).`);
 
-    // 7. Invoices, Invoice Items & Payments (6 Months)
-    console.log('🧾 Generating Invoices, Items, and Payments (May - Oct 2026)...');
+    // 7. Invoices, Invoice Items & Payments (Trailing 6 Months)
+    console.log('🧾 Generating Invoices, Items, and Payments (trailing 6 months)...');
     const payMethods = ['BKASH', 'BANK', 'NAGAD', 'CASH'];
     let invSeq = 100;
     let recSeq = 100;
 
     for (let mIdx = 0; mIdx < months.length; mIdx++) {
       const billingMonth = months[mIdx];
-      const isCurrentMonth = mIdx === 5; // October 2026
+      const isCurrentMonth = mIdx === months.length - 1;
       const monthPrefix = billingMonth.slice(0, 7).replace('-', '');
 
       for (let uIdx = 0; uIdx < occupiedUnits.length; uIdx++) {
@@ -669,7 +695,7 @@ async function seed() {
         status: 'RESOLVED',
         mech: m2.rows[0].id,
         cost: 1200,
-        resolvedAt: '2026-09-25T14:30:00Z',
+        resolvedAt: `${offsetDays(-7)}T14:30:00Z`,
       },
       {
         bId: BUILDING_SUBASH_ID,
@@ -681,7 +707,7 @@ async function seed() {
         status: 'RESOLVED',
         mech: m1.rows[0].id,
         cost: 850,
-        resolvedAt: '2026-09-28T11:00:00Z',
+        resolvedAt: `${offsetDays(-4)}T11:00:00Z`,
       },
       {
         bId: BUILDING_SWAPNER_ID,
@@ -693,7 +719,7 @@ async function seed() {
         status: 'RESOLVED',
         mech: m2.rows[0].id,
         cost: 4500,
-        resolvedAt: '2026-09-29T16:00:00Z',
+        resolvedAt: `${offsetDays(-2)}T16:00:00Z`,
       },
       {
         bId: BUILDING_SUBASH_ID,
@@ -796,21 +822,21 @@ async function seed() {
         title: '🌿 Rooftop Community Garden Access & Quiet Hours',
         body: 'All residents are welcome to enjoy the rooftop terrace and community garden. Please observe quiet hours between 10:30 PM and 6:00 AM. Ensure gates are latched after departure.',
         pinned: true,
-        publish: '2026-09-01',
+        publish: offsetDays(-21),
       },
       {
         bId: BUILDING_SUBASH_ID,
-        title: '💧 Bi-Monthly Overhead Water Tank Cleaning on Oct 10',
+        title: '💧 Bi-Monthly Overhead Water Tank Cleaning',
         body: 'Scheduled chemical disinfection and pressure washing of rooftop tanks from 10:00 AM to 3:00 PM. Water supply will be temporarily paused during these hours. Please store sufficient water.',
         pinned: true,
-        publish: '2026-10-01',
+        publish: offsetDays(-2),
       },
       {
         bId: null,
         title: '🧯 Annual Fire Safety & Extinguisher Inspection Schedule',
-        body: 'Certified safety engineers will inspect all floor fire extinguishers, smoke alarms, and hose reels on Oct 15. Your cooperation during alarm testing is appreciated.',
+        body: 'Certified safety engineers will inspect all floor fire extinguishers, smoke alarms, and hose reels later this month. Your cooperation during alarm testing is appreciated.',
         pinned: false,
-        publish: '2026-09-15',
+        publish: offsetDays(-10),
       },
     ];
 

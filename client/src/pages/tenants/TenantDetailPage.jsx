@@ -27,6 +27,7 @@ import {
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatDate, formatMoney } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
+import { toast } from 'sonner';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
 import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
 import {
@@ -65,14 +66,17 @@ export default function TenantDetailPage() {
   // Tenant Deletion State
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [familyToRemove, setFamilyToRemove] = useState(null);
+  const [removingFamily, setRemovingFamily] = useState(false);
 
   const handleDeleteTenant = async () => {
     setDeleting(true);
     try {
       await api.delete(`/tenants/${id}`);
+      toast.success('Tenant record deleted');
       navigate('/tenants');
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to delete tenant');
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete tenant');
     } finally {
       setDeleting(false);
     }
@@ -116,9 +120,10 @@ export default function TenantDetailPage() {
         verified: !tenant.nid_verified,
       });
       setVerifyDialogOpen(false);
+      toast.success('Verification status updated');
       fetchTenant();
     } catch (err) {
-      alert(err.message || 'Failed to update verification');
+      toast.error(err.message || 'Failed to update verification');
     } finally {
       setVerifying(false);
     }
@@ -131,21 +136,31 @@ export default function TenantDetailPage() {
       await api.post(`/tenants/${id}/family`, familyForm);
       setFamilyModalOpen(false);
       setFamilyForm({ name: '', relation: 'Spouse', age: '', phone: '' });
+      toast.success('Family member added');
       fetchTenant();
     } catch (err) {
-      alert(err.message || 'Failed to add family member');
+      toast.error(err.message || 'Failed to add family member');
     } finally {
       setSavingFamily(false);
     }
   };
 
-  const handleRemoveFamily = async (familyId) => {
-    if (!confirm('Remove this family member?')) return;
+  const handleRemoveFamily = (familyId) => {
+    setFamilyToRemove(familyId);
+  };
+
+  const confirmRemoveFamily = async () => {
+    if (!familyToRemove) return;
+    setRemovingFamily(true);
     try {
-      await api.delete(`/tenants/${id}/family/${familyId}`);
+      await api.delete(`/tenants/${id}/family/${familyToRemove}`);
+      toast.success('Family member removed');
+      setFamilyToRemove(null);
       fetchTenant();
     } catch (err) {
-      alert(err.message || 'Failed to remove member');
+      toast.error(err.message || 'Failed to remove member');
+    } finally {
+      setRemovingFamily(false);
     }
   };
 
@@ -162,9 +177,10 @@ export default function TenantDetailPage() {
       });
       setUploadModalOpen(false);
       setSelectedFile(null);
+      toast.success('Document uploaded successfully');
       fetchTenant();
     } catch (err) {
-      alert(err.message || 'Upload failed');
+      toast.error(err.message || 'Upload failed');
     } finally {
       setUploading(false);
     }
@@ -558,7 +574,7 @@ export default function TenantDetailPage() {
                   </p>
                   <Button asChild size="sm" className="w-full text-xs">
                     <Link to={`/move-in?tenant_id=${tenant.id}`}>
-                      Initiate Move-In
+                      Start Move-In
                     </Link>
                   </Button>
                 </div>
@@ -725,6 +741,30 @@ export default function TenantDetailPage() {
               className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
             >
               {deleting ? 'Deleting...' : 'Delete Tenant'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+
+      <AlertDialog
+        open={!!familyToRemove}
+        onOpenChange={(open) => !open && setFamilyToRemove(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove Family Member?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to remove this family member from the tenant dossier?
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={removingFamily}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmRemoveFamily}
+              disabled={removingFamily}
+              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+            >
+              {removingFamily ? 'Removing...' : 'Remove Member'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

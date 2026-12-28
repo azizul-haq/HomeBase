@@ -13,6 +13,18 @@ async function listInvoices(req, res, next) {
   }
 }
 
+async function precheckInvoices(req, res, next) {
+  try {
+    const data = await invoicesService.precheckInvoices(req.user.owner_id, req.query);
+    res.status(200).json({
+      success: true,
+      data,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function getInvoice(req, res, next) {
   try {
     const invoice = await invoicesService.getInvoiceById(req.params.id, req.user.owner_id, req.user);
@@ -121,6 +133,7 @@ async function waiveLateFee(req, res, next) {
 
 module.exports = {
   listInvoices,
+  precheckInvoices,
   getInvoice,
   generateInvoices,
   cancelInvoice,

@@ -41,6 +41,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney } from '@/lib/utils';
+import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import {
   Home,
@@ -280,7 +281,7 @@ export default function UnitsPage() {
       setDeletingUnit(null);
       fetchUnits();
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to delete unit');
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete unit');
     } finally {
       setDeleting(false);
     }

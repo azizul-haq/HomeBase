@@ -22,6 +22,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/context/AuthContext';
 import { formatDate, formatMoney } from '@/lib/utils';
+import { toast } from 'sonner';
 import {
   FileText,
   UserCheck,
@@ -96,7 +97,7 @@ export default function AgreementsPage() {
       setDeletingAgreement(null);
       fetchAgreements();
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to delete agreement');
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete agreement');
     } finally {
       setDeleting(false);
     }

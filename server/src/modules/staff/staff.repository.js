@@ -1,7 +1,7 @@
 const { query, getClient } = require('../../config/db');
 
 async function getAllPermissions() {
-  const res = await query(`SELECT id, code, description FROM permissions ORDER BY code ASC`);
+  const res = await query(`SELECT id, code, description FROM permissions WHERE code != 'staff.manage' ORDER BY code ASC`);
   return res.rows;
 }
 

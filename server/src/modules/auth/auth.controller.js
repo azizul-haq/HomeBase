@@ -1,4 +1,14 @@
 const authService = require('./auth.service');
+const { ALLOW_PUBLIC_OWNER_SIGNUP } = require('../../config/env');
+
+async function getPublicConfig(req, res) {
+  res.status(200).json({
+    success: true,
+    data: {
+      allow_public_owner_signup: Boolean(ALLOW_PUBLIC_OWNER_SIGNUP),
+    },
+  });
+}
 
 async function register(req, res, next) {
   try {
@@ -92,6 +102,7 @@ async function acceptInvite(req, res, next) {
 }
 
 module.exports = {
+  getPublicConfig,
   register,
   registerTenant,
   login,

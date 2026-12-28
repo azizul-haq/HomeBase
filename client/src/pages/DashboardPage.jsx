@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
+import { Link } from 'react-router-dom';
 import api from '@/api/axios';
+import { useAuth } from '@/context/AuthContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney } from '@/lib/utils';
@@ -28,6 +30,7 @@ import {
   Wallet,
   ShieldCheck,
   RefreshCw,
+  ArrowRight,
 } from 'lucide-react';
 
 function formatMonthLabel(ym) {
@@ -105,6 +108,17 @@ function PercentTooltip({ active, payload, label }) {
 }
 
 export default function DashboardPage() {
+  const { user, hasPermission } = useAuth();
+  const canViewReports = user?.role === 'OWNER' || hasPermission('report.view');
+  const canViewDues = canViewReports || hasPermission('invoice.manage');
+  const canViewAgreements = canViewReports || hasPermission('agreement.manage') || hasPermission('invoice.manage');
+  const canViewMaintenance = user?.role === 'OWNER' || hasPermission('maintenance.manage');
+  const canViewTenants =
+    user?.role === 'OWNER' ||
+    hasPermission('tenant.manage') ||
+    hasPermission('agreement.manage') ||
+    hasPermission('payment.collect');
+
   const [summary, setSummary] = useState(null);
   const [charts, setCharts] = useState(null);
   const [duesSummary, setDuesSummary] = useState(null);
@@ -126,28 +140,28 @@ export default function DashboardPage() {
 
       const [sumRes, chartRes, duesRes, expRes, maintRes, tenantsRes] =
         await Promise.allSettled([
-          api.get('/dashboard/summary'),
-          api.get('/dashboard/charts'),
-          api.get('/invoices/dues'),
-          api.get('/agreements?expiring_within=60&limit=100'),
-          api.get('/maintenance?limit=100'),
-          api.get('/tenants?limit=100'),
+          canViewReports ? api.get('/dashboard/summary') : Promise.resolve(null),
+          canViewReports ? api.get('/dashboard/charts') : Promise.resolve(null),
+          canViewDues ? api.get('/invoices/dues') : Promise.resolve(null),
+          canViewAgreements ? api.get('/agreements?expiring_within=60&limit=100') : Promise.resolve(null),
+          canViewMaintenance ? api.get('/maintenance?limit=100') : Promise.resolve(null),
+          canViewTenants ? api.get('/tenants?limit=100') : Promise.resolve(null),
         ]);
 
-      if (sumRes.status === 'fulfilled') {
+      if (sumRes.status === 'fulfilled' && sumRes.value) {
         setSummary(sumRes.value?.data || null);
       }
-      if (chartRes.status === 'fulfilled') {
+      if (chartRes.status === 'fulfilled' && chartRes.value) {
         setCharts(chartRes.value?.data || null);
       }
-      if (duesRes.status === 'fulfilled') {
+      if (duesRes.status === 'fulfilled' && duesRes.value) {
         setDuesSummary(duesRes.value?.data?.summary || null);
       }
-      if (expRes.status === 'fulfilled') {
+      if (expRes.status === 'fulfilled' && expRes.value) {
         const list = expRes.value?.data?.data || expRes.value?.data || [];
         setExpiringCount(Array.isArray(list) ? list.length : 0);
       }
-      if (maintRes.status === 'fulfilled') {
+      if (maintRes.status === 'fulfilled' && maintRes.value) {
         const list = maintRes.value?.data?.data || maintRes.value?.data || [];
         const rows = Array.isArray(list) ? list : [];
         const openRows = rows.filter(
@@ -165,7 +179,7 @@ export default function DashboardPage() {
           inProgress,
         });
       }
-      if (tenantsRes.status === 'fulfilled') {
+      if (tenantsRes.status === 'fulfilled' && tenantsRes.value) {
         const list = tenantsRes.value?.data?.data || tenantsRes.value?.data || [];
         const rows = Array.isArray(list) ? list : [];
         const pending = rows.filter(
@@ -183,7 +197,7 @@ export default function DashboardPage() {
       setLoading(false);
       setRefreshing(false);
     }
-  }, []);
+  }, [canViewReports, canViewDues, canViewAgreements, canViewMaintenance, canViewTenants]);
 
   useEffect(() => {
     fetchDashboardData(false);
@@ -228,8 +242,57 @@ export default function DashboardPage() {
   ];
   const agingTotal = agingBuckets.reduce((sum, b) => sum + b.amount, 0);
 
+  const hasRevenueData = revenueTrendData.some((d) => d.billed > 0 || d.collected > 0);
+  const hasCashflowData = revenueTrendData.some((d) => d.collected > 0 || d.expenses > 0);
+  const hasOccupancyData = occupancyByBuilding.some(
+    (b) => b.occupancy_rate > 0 || Number(b.total_units || 0) > 0
+  );
+
   return (
     <div className="space-y-4">
+      {/* New Owner Getting Started Checklist */}
+      {!loading && canViewReports && totalBuildings === 0 && (
+        <section className="bg-white rounded-[11px] border border-[#E5EAEB] border-l-4 border-l-[#147A6E] p-5 space-y-4">
+          <div>
+            <h2 className="text-[15px] font-bold text-[#0F172A]">
+              Welcome to HomeBase — Getting Started Checklist
+            </h2>
+            <p className="text-[12px] text-[#64748B] mt-0.5">
+              Set up your first property in four quick steps to start tracking leases, meters, and monthly rent.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            {[
+              { step: '1', title: 'Add your first building', desc: 'Register name, address & floors', to: '/buildings' },
+              { step: '2', title: 'Generate units', desc: 'Bulk-create flats & base rent', to: '/units' },
+              { step: '3', title: 'Register or invite a tenant', desc: 'Capture NID & contact details', to: '/tenants' },
+              { step: '4', title: 'Move-In & monthly billing', desc: 'Create lease & generate bills', to: '/move-in' },
+            ].map((item) => (
+              <Link
+                key={item.step}
+                to={item.to}
+                className="group rounded-[10px] border border-[#E5EAEB] bg-[#F8FAFB] hover:bg-[#E6F4F2]/50 hover:border-[#147A6E]/40 p-3.5 transition-colors flex flex-col justify-between gap-2"
+              >
+                <div className="flex items-start gap-2.5">
+                  <span className="h-6 w-6 rounded-full bg-[#147A6E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                    {item.step}
+                  </span>
+                  <div>
+                    <div className="text-[12.5px] font-bold text-[#0F172A] leading-snug">
+                      {item.title}
+                    </div>
+                    <div className="text-[11px] text-[#64748B] mt-0.5">{item.desc}</div>
+                  </div>
+                </div>
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] group-hover:underline self-end">
+                  Open <ArrowRight className="h-3 w-3" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </section>
+      )}
+
       {/* Row 1: Dark Teal Hero Strip */}
       <section className="bg-[#122E2E] rounded-[11px] p-4 text-white">
         <div className="grid grid-cols-2 lg:grid-cols-5 divide-y lg:divide-y-0 lg:divide-x divide-[#234949]">
@@ -334,15 +397,15 @@ export default function DashboardPage() {
           />
           <KpiCard
             label="LEASES ENDING IN 60 DAYS"
-            value={expiringCount}
-            subtitle="Agreements requiring renewal review"
+            value={canViewAgreements ? expiringCount : '—'}
+            subtitle={canViewAgreements ? 'Agreements requiring renewal review' : 'Restricted by role'}
             icon={CalendarClock}
             accent="amber"
           />
           <KpiCard
             label="PENDING KYC APPROVALS"
-            value={pendingKycCount}
-            subtitle="Applicants awaiting NID verification"
+            value={canViewTenants ? pendingKycCount : '—'}
+            subtitle={canViewTenants ? 'Applicants awaiting NID verification' : 'Restricted by role'}
             icon={UserCheck}
             accent="orange"
           />
@@ -356,8 +419,12 @@ export default function DashboardPage() {
 
           <KpiCard
             label="OPEN WORK ORDERS"
-            value={workOrderStats.open}
-            subtitle={`${workOrderStats.emergency} emergency · ${workOrderStats.inProgress} in progress`}
+            value={canViewMaintenance ? workOrderStats.open : '—'}
+            subtitle={
+              canViewMaintenance
+                ? `${workOrderStats.emergency} emergency · ${workOrderStats.inProgress} in progress`
+                : 'Restricted by role'
+            }
             icon={Wrench}
             accent="sky"
           />
@@ -431,9 +498,12 @@ export default function DashboardPage() {
           <div className="h-[250px] w-full">
             {loading ? (
               <Skeleton className="h-full w-full rounded-lg" />
-            ) : revenueTrendData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-[12px] text-[#64748B]">
-                No billing history available yet.
+            ) : !hasRevenueData ? (
+              <div className="h-full flex flex-col items-center justify-center rounded-lg bg-[#F8FAFB] border border-dashed border-[#E5EAEB] text-center px-4">
+                <p className="text-[12.5px] font-semibold text-[#475569]">No billing data yet</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
+                  Generate monthly invoices to see billed vs collected trends here.
+                </p>
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -539,9 +609,12 @@ export default function DashboardPage() {
           <div className="h-[210px] w-full">
             {loading ? (
               <Skeleton className="h-full w-full rounded-lg" />
-            ) : occupancyByBuilding.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-[12px] text-[#64748B]">
-                No building occupancy data available yet.
+            ) : !hasOccupancyData ? (
+              <div className="h-full flex flex-col items-center justify-center rounded-lg bg-[#F8FAFB] border border-dashed border-[#E5EAEB] text-center px-4">
+                <p className="text-[12.5px] font-semibold text-[#475569]">No occupancy data yet</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
+                  Add buildings and units to visualize occupancy percentages.
+                </p>
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">
@@ -622,9 +695,12 @@ export default function DashboardPage() {
           <div className="h-[188px] w-full">
             {loading ? (
               <Skeleton className="h-full w-full rounded-lg" />
-            ) : revenueTrendData.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-[12px] text-[#64748B]">
-                No cashflow history available yet.
+            ) : !hasCashflowData ? (
+              <div className="h-full flex flex-col items-center justify-center rounded-lg bg-[#F8FAFB] border border-dashed border-[#E5EAEB] text-center px-4">
+                <p className="text-[12.5px] font-semibold text-[#475569]">No cashflow data yet</p>
+                <p className="text-[11px] text-[#64748B] mt-0.5">
+                  Record payments and operating expenses to compare cash in vs out.
+                </p>
               </div>
             ) : (
               <ResponsiveContainer width="100%" height="100%">

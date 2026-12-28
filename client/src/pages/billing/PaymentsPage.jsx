@@ -25,11 +25,12 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Plus,
   Printer,
+  Download,
   Ban,
   Layers,
   CheckCircle2,
@@ -46,6 +47,8 @@ export default function PaymentsPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [methodFilter, setMethodFilter] = useState('');
   const [voidFilter, setVoidFilter] = useState('');
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
 
   // Collect Payment Modal (Single Invoice)
   const [collectModalOpen, setCollectModalOpen] = useState(false);
@@ -86,13 +89,16 @@ export default function PaymentsPage() {
   const fetchPayments = async () => {
     try {
       setLoading(true);
-      const params = {};
+      const params = { page, limit: 10 };
       if (searchTerm) params.search = searchTerm;
       if (methodFilter) params.method = methodFilter;
       if (voidFilter !== '') params.is_void = voidFilter;
 
       const res = await api.get('/payments', { params });
       setPayments(res.data?.data || res.data || []);
+      if (res.meta) {
+        setMeta(res.meta);
+      }
     } catch (err) {
       console.error('Failed to load payments:', err);
       toast.error('Failed to load payment receipts');
@@ -136,7 +142,7 @@ export default function PaymentsPage() {
       fetchPayments();
     }, 300);
     return () => clearTimeout(timer);
-  }, [searchTerm, methodFilter, voidFilter]);
+  }, [searchTerm, methodFilter, voidFilter, page]);
 
   const handleCollectSubmit = async (e) => {
     e.preventDefault();
@@ -244,6 +250,31 @@ export default function PaymentsPage() {
     }
   };
 
+  const handleDownloadReceiptPdf = async (paymentId, receiptNo) => {
+    let url = null;
+    try {
+      toast.info('Generating receipt PDF...');
+      const res = await api.get(`/payments/${paymentId}/receipt/pdf`, {
+        responseType: 'blob',
+      });
+      url = window.URL.createObjectURL(new Blob([res], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${receiptNo || `receipt-${paymentId}`}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success('Money receipt PDF downloaded');
+    } catch (err) {
+      console.error('Failed to download receipt PDF:', err);
+      toast.error('Could not download receipt PDF');
+    } finally {
+      if (url) {
+        setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+      }
+    }
+  };
+
   const kpis = useMemo(() => {
     const valid = payments.filter((p) => !p.is_void);
     const voided = payments.filter((p) => p.is_void);
@@ -334,13 +365,19 @@ export default function PaymentsPage() {
           },
         ]}
         searchValue={searchTerm}
-        onSearchChange={setSearchTerm}
+        onSearchChange={(val) => {
+          setSearchTerm(val);
+          setPage(1);
+        }}
         searchPlaceholder="Search receipt #, invoice #, tenant..."
         filters={
           <>
             <select
               value={methodFilter}
-              onChange={(e) => setMethodFilter(e.target.value)}
+              onChange={(e) => {
+                setMethodFilter(e.target.value);
+                setPage(1);
+              }}
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
               <option value="">All methods</option>
@@ -349,12 +386,16 @@ export default function PaymentsPage() {
               <option value="BKASH">bKash</option>
               <option value="NAGAD">Nagad</option>
               <option value="CHEQUE">Cheque</option>
-              <option value="ADVANCE_ADJUST">Advance Rent Adjust</option>
+              <option value="ONLINE_MOCK">Online Payment</option>
+              <option value="ADVANCE_ADJUST">Advance Adjusted</option>
             </select>
 
             <select
               value={voidFilter}
-              onChange={(e) => setVoidFilter(e.target.value)}
+              onChange={(e) => {
+                setVoidFilter(e.target.value);
+                setPage(1);
+              }}
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
               <option value="">All statuses</option>
@@ -374,12 +415,12 @@ export default function PaymentsPage() {
           </div>
         }
         pagination={{
-          from: payments.length === 0 ? 0 : 1,
-          to: payments.length,
-          total: payments.length,
-          page: 1,
-          totalPages: 1,
-          onPageChange: () => {},
+          from: (meta.total || payments.length) === 0 ? 0 : (page - 1) * (meta.limit || 10) + 1,
+          to: Math.min(page * (meta.limit || 10), meta.total || payments.length),
+          total: meta.total || payments.length,
+          page,
+          totalPages: meta.totalPages || 1,
+          onPageChange: setPage,
         }}
       >
         {loading ? (
@@ -425,7 +466,7 @@ export default function PaymentsPage() {
               </td>
               <td className="px-5 py-3.5">
                 <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#E5EAEB] bg-[#F8FAFB] text-[11px] font-medium text-[#334155]">
-                  {p.method}
+                  {formatPaymentMethod(p.method)}
                 </span>
               </td>
               <td className="px-5 py-3.5 text-[11.5px] text-[#64748B] tabular-nums">
@@ -446,6 +487,14 @@ export default function PaymentsPage() {
                 onClick={(e) => e.stopPropagation()}
               >
                 <div className="inline-flex items-center justify-end gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
+                    title="Download Receipt PDF"
+                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#0F766E] transition-colors"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => handleOpenReceipt(p.id)}
@@ -515,7 +564,7 @@ export default function PaymentsPage() {
                   const due = Number(inv.total) - Number(inv.paid_amount);
                   return (
                     <option key={inv.id} value={inv.id}>
-                      {inv.tenant_name || 'Tenant'} — Unit {inv.unit_no} ({inv.invoice_no} · Due: ৳{due.toLocaleString()})
+                      {inv.tenant_name || 'Tenant'} — Unit {inv.unit_no} ({inv.invoice_no} · Due: {formatMoney(due)})
                     </option>
                   );
                 })}
@@ -836,7 +885,9 @@ export default function PaymentsPage() {
                     <p className="text-[20px] font-bold text-[#0F766E] tabular-nums mt-0.5">
                       {formatMoney(activeReceipt.amount)}
                     </p>
-                    <p className="text-[#64748B] font-medium">via {activeReceipt.method}</p>
+                    <p className="text-[#64748B] font-medium">
+                      via {formatPaymentMethod(activeReceipt.method)}
+                    </p>
                   </div>
                 </div>
 
@@ -883,17 +934,27 @@ export default function PaymentsPage() {
                 )}
               </div>
 
-              <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] flex items-center justify-between sm:justify-between">
+              <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] flex flex-wrap items-center justify-between gap-2 sm:justify-between">
                 <span className="text-[11px] text-[#64748B]">
-                  Received by: {activeReceipt.received_by_name || 'System Auto-Adjust'}
+                  Received by: {activeReceipt.received_by_name || 'Online / Auto-Adjustment'}
                 </span>
-                <Button
-                  size="sm"
-                  onClick={() => window.print()}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
-                >
-                  <Printer className="h-4 w-4" /> Print Receipt Slip
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleDownloadReceiptPdf(activeReceipt.id, activeReceipt.receipt_no)}
+                    className="border-[#E5EAEB] text-[#0F766E] gap-1.5"
+                  >
+                    <Download className="h-4 w-4" /> Download Receipt PDF
+                  </Button>
+                  <Button
+                    size="sm"
+                    onClick={() => window.print()}
+                    className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+                  >
+                    <Printer className="h-4 w-4" /> Print Receipt Slip
+                  </Button>
+                </div>
               </DialogFooter>
             </div>
           )}

@@ -19,6 +19,7 @@ try {
 }
 
 const app = express();
+app.set('trust proxy', 1);
 
 // Security and utility middleware
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));

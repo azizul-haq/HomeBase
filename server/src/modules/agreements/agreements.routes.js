@@ -10,11 +10,11 @@ const router = Router();
 router.use(authenticate);
 
 // List and detail
-router.get('/', agreementsController.listAgreements);
-router.get('/:id', agreementsController.getAgreement);
+router.get('/', rbac(['agreement.manage', 'invoice.manage', 'report.view']), agreementsController.listAgreements);
+router.get('/:id', rbac(['agreement.manage', 'invoice.manage', 'report.view']), agreementsController.getAgreement);
 
 // Deposit ledger & live balance (AP-08)
-router.get('/:id/deposits', agreementsController.getDeposits);
+router.get('/:id/deposits', rbac(['agreement.manage', 'invoice.manage', 'report.view']), agreementsController.getDeposits);
 router.post(
   '/:id/deposits',
   rbac(['agreement.manage']),
@@ -26,7 +26,7 @@ router.post(
 const billTypesController = require('../billTypes/billTypes.controller');
 const { agreementBillsSchema } = require('../billTypes/billTypes.schema');
 
-router.get('/:id/bills', billTypesController.getAgreementBills);
+router.get('/:id/bills', rbac(['agreement.manage', 'invoice.manage', 'report.view']), billTypesController.getAgreementBills);
 router.put(
   '/:id/bills',
   rbac(['agreement.manage']),

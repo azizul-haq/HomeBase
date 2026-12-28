@@ -13,8 +13,8 @@ const router = Router();
 router.use(authenticate);
 
 // List and detail
-router.get('/', buildingsController.listBuildings);
-router.get('/:id', buildingsController.getBuilding);
+router.get('/', rbac([], ['OWNER', 'MANAGER']), buildingsController.listBuildings);
+router.get('/:id', rbac([], ['OWNER', 'MANAGER']), buildingsController.getBuilding);
 
 // Protected actions requiring building.manage
 router.post(

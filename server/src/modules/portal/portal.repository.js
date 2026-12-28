@@ -331,17 +331,29 @@ async function createTenantMaintenance(userId, { title, description, category, p
     priority || 'MEDIUM',
   ]);
 
-  // Notify owner
-  await query(
-    `INSERT INTO notifications (user_id, title, message, link)
-     VALUES ($1, $2, $3, $4)`,
-    [
-      tenant.owner_id,
-      `New Maintenance Request from Tenant: ${title}`,
-      `Tenant ${tenant.full_name} submitted a ${priority} maintenance request.`,
-      `/operations`,
-    ]
+  // Notify owner and every active manager with maintenance.manage permission
+  const mgrRes = await query(
+    `SELECT u.id
+     FROM users u
+     JOIN user_permissions up ON up.user_id = u.id
+     JOIN permissions p ON p.id = up.permission_id
+     WHERE u.owner_id = $1 AND u.role = 'MANAGER' AND u.is_active = TRUE AND p.code = 'maintenance.manage'`,
+    [tenant.owner_id]
   );
+  const recipientIds = new Set([tenant.owner_id, ...mgrRes.rows.map((r) => r.id)]);
+  for (const recipientId of recipientIds) {
+    if (!recipientId) continue;
+    await query(
+      `INSERT INTO notifications (user_id, title, message, link)
+       VALUES ($1, $2, $3, $4)`,
+      [
+        recipientId,
+        `New Maintenance Request from Tenant: ${title}`,
+        `Tenant ${tenant.full_name} submitted a ${priority || 'MEDIUM'} maintenance request.`,
+        `/operations/maintenance`,
+      ]
+    );
+  }
 
   return res.rows[0];
 }
@@ -545,7 +557,23 @@ async function submitTenantOnboarding(userId, data) {
     emergency_contact_relation || null,
   ]);
 
-  return res.rows[0];
+  const tenantRow = res.rows[0];
+
+  // Notify building owner that a new tenant KYC application is ready for review
+  if (ownerId) {
+    await query(
+      `INSERT INTO notifications (user_id, title, message, link)
+       VALUES ($1, $2, $3, $4)`,
+      [
+        ownerId,
+        'New tenant KYC submitted — review and approve',
+        `${full_name} (${phone}) submitted a residency and KYC application for review.`,
+        '/tenants',
+      ]
+    );
+  }
+
+  return tenantRow;
 }
 
 async function updateTenantDocument(userId, { nid_image_url, photo_url }) {

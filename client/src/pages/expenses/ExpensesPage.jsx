@@ -21,6 +21,16 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/components/ui/alert-dialog';
 import { formatDate, formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -46,6 +56,8 @@ export default function ExpensesPage() {
   const [selectedBuilding, setSelectedBuilding] = useState('ALL');
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
+  const [page, setPage] = useState(1);
+  const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
 
   const [expenseModalOpen, setExpenseModalOpen] = useState(false);
   const [expenseSubmitting, setExpenseSubmitting] = useState(false);
@@ -62,6 +74,8 @@ export default function ExpensesPage() {
   const [catModalOpen, setCatModalOpen] = useState(false);
   const [newCatName, setNewCatName] = useState('');
   const [catSubmitting, setCatSubmitting] = useState(false);
+  const [expenseToDelete, setExpenseToDelete] = useState(null);
+  const [deletingExpense, setDeletingExpense] = useState(false);
 
   const fetchCategories = async () => {
     try {
@@ -84,7 +98,7 @@ export default function ExpensesPage() {
   const fetchExpenses = async () => {
     try {
       setLoading(true);
-      const params = {};
+      const params = { page, limit: 10 };
       if (search) params.search = search;
       if (selectedCategory && selectedCategory !== 'ALL') params.category_id = selectedCategory;
       if (selectedBuilding && selectedBuilding !== 'ALL') params.building_id = selectedBuilding;
@@ -97,6 +111,9 @@ export default function ExpensesPage() {
       ]);
 
       setExpenses(expRes.data?.data || expRes.data || []);
+      if (expRes.meta) {
+        setMeta(expRes.meta);
+      }
       setSummary(sumRes.data?.data || sumRes.data || null);
     } catch (err) {
       console.error('Failed to load expenses:', err);
@@ -116,7 +133,7 @@ export default function ExpensesPage() {
       fetchExpenses();
     }, 250);
     return () => clearTimeout(timer);
-  }, [search, selectedCategory, selectedBuilding, fromDate, toDate]);
+  }, [search, selectedCategory, selectedBuilding, fromDate, toDate, page]);
 
   const handleOpenAddModal = () => {
     setEditingExpenseId(null);
@@ -162,15 +179,23 @@ export default function ExpensesPage() {
     }
   };
 
-  const handleDeleteExpense = async (id) => {
-    if (!confirm('Are you sure you want to delete this expense record?')) return;
+  const handleDeleteExpense = (id) => {
+    setExpenseToDelete(id);
+  };
+
+  const confirmDeleteExpense = async () => {
+    if (!expenseToDelete) return;
+    setDeletingExpense(true);
     try {
-      await api.delete(`/expenses/${id}`);
+      await api.delete(`/expenses/${expenseToDelete}`);
       toast.success('Expense deleted successfully');
+      setExpenseToDelete(null);
       fetchExpenses();
     } catch (err) {
       console.error('Failed to delete expense:', err);
       toast.error(err.response?.data?.message || 'Failed to delete expense');
+    } finally {
+      setDeletingExpense(false);
     }
   };
 
@@ -283,13 +308,19 @@ export default function ExpensesPage() {
           },
         ]}
         searchValue={search}
-        onSearchChange={setSearch}
+        onSearchChange={(val) => {
+          setSearch(val);
+          setPage(1);
+        }}
         searchPlaceholder="Search description, recipient, property..."
         filters={
           <>
             <select
               value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
+              onChange={(e) => {
+                setSelectedCategory(e.target.value);
+                setPage(1);
+              }}
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
               <option value="ALL">All categories</option>
@@ -302,7 +333,10 @@ export default function ExpensesPage() {
 
             <select
               value={selectedBuilding}
-              onChange={(e) => setSelectedBuilding(e.target.value)}
+              onChange={(e) => {
+                setSelectedBuilding(e.target.value);
+                setPage(1);
+              }}
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
               <option value="ALL">All properties</option>
@@ -317,14 +351,20 @@ export default function ExpensesPage() {
             <input
               type="date"
               value={fromDate}
-              onChange={(e) => setFromDate(e.target.value)}
+              onChange={(e) => {
+                setFromDate(e.target.value);
+                setPage(1);
+              }}
               title="From date"
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-2.5 text-[12px] text-[#334155] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#147A6E]"
             />
             <input
               type="date"
               value={toDate}
-              onChange={(e) => setToDate(e.target.value)}
+              onChange={(e) => {
+                setToDate(e.target.value);
+                setPage(1);
+              }}
               title="To date"
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-2.5 text-[12px] text-[#334155] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#147A6E]"
             />
@@ -341,12 +381,12 @@ export default function ExpensesPage() {
           </div>
         }
         pagination={{
-          from: expenses.length === 0 ? 0 : 1,
-          to: expenses.length,
-          total: expenses.length,
-          page: 1,
-          totalPages: 1,
-          onPageChange: () => {},
+          from: (meta.total || expenses.length) === 0 ? 0 : (page - 1) * (meta.limit || 10) + 1,
+          to: Math.min(page * (meta.limit || 10), meta.total || expenses.length),
+          total: meta.total || expenses.length,
+          page,
+          totalPages: meta.totalPages || 1,
+          onPageChange: setPage,
         }}
       >
         {loading ? (
@@ -604,6 +644,30 @@ export default function ExpensesPage() {
           </DialogFooter>
         </DialogContent>
       </Dialog>
+
+      <AlertDialog
+        open={!!expenseToDelete}
+        onOpenChange={(open) => !open && setExpenseToDelete(null)}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Delete Expense Record?</AlertDialogTitle>
+            <AlertDialogDescription>
+              Are you sure you want to permanently delete this expense record? This action cannot be undone.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={deletingExpense}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              onClick={confirmDeleteExpense}
+              disabled={deletingExpense}
+              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+            >
+              {deletingExpense ? 'Deleting...' : 'Delete Expense'}
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

@@ -23,6 +23,7 @@ import {
 import { useAuth } from '@/context/AuthContext';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
 import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
+import { toast } from 'sonner';
 import {
   Users,
   UserPlus,
@@ -106,7 +107,7 @@ export default function TenantsPage() {
       setDeletingTenant(null);
       fetchTenants();
     } catch (err) {
-      alert(err.response?.data?.message || err.message || 'Failed to delete tenant');
+      toast.error(err.response?.data?.message || err.message || 'Failed to delete tenant');
     } finally {
       setDeleting(false);
     }

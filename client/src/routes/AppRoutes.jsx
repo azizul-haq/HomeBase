@@ -42,6 +42,7 @@ import SuperAdminPage from '@/pages/superAdmin/SuperAdminPage';
 import SuperAdminLoginPage from '@/pages/superAdmin/SuperAdminLoginPage';
 import LicensePage from '@/pages/settings/LicensePage';
 import { useAuth } from '@/context/AuthContext';
+import { getDefaultRouteForUser } from '@/lib/utils';
 
 function RootRedirect() {
   const { user, isAuthenticated, loading } = useAuth();
@@ -53,16 +54,7 @@ function RootRedirect() {
     );
   }
   if (!isAuthenticated) return <Navigate to="/login" replace />;
-  if (user?.role === 'SUPER_ADMIN') {
-    return <Navigate to="/super-admin" replace />;
-  }
-  if (user?.role === 'TENANT') {
-    if (user.tenant_status !== 'ACTIVE') {
-      return <Navigate to="/portal/onboarding" replace />;
-    }
-    return <Navigate to="/portal/dashboard" replace />;
-  }
-  return <Navigate to="/dashboard" replace />;
+  return <Navigate to={getDefaultRouteForUser(user)} replace />;
 }
 
 export default function AppRoutes() {
@@ -87,27 +79,184 @@ export default function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<DashboardPage />} />
-        <Route path="/buildings" element={<BuildingsPage />} />
-        <Route path="/buildings/:id" element={<BuildingDetailPage />} />
-        <Route path="/units" element={<UnitsPage />} />
-        <Route path="/tenants" element={<TenantsPage />} />
-        <Route path="/tenants/new" element={<NewTenantPage />} />
-        <Route path="/tenants/:id" element={<TenantDetailPage />} />
-        <Route path="/agreements" element={<AgreementsPage />} />
-        <Route path="/agreements/:id" element={<AgreementDetailPage />} />
-        <Route path="/move-in" element={<MoveInWizardPage />} />
+        <Route
+          path="/buildings"
+          element={
+            <ProtectedRoute permission="building.manage">
+              <BuildingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/buildings/:id"
+          element={
+            <ProtectedRoute permission="building.manage">
+              <BuildingDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/units"
+          element={
+            <ProtectedRoute permission="unit.manage">
+              <UnitsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tenants"
+          element={
+            <ProtectedRoute permission="tenant.manage">
+              <TenantsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tenants/new"
+          element={
+            <ProtectedRoute permission="tenant.manage">
+              <NewTenantPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/tenants/:id"
+          element={
+            <ProtectedRoute permission="tenant.manage">
+              <TenantDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/agreements"
+          element={
+            <ProtectedRoute permission="agreement.manage">
+              <AgreementsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/agreements/:id"
+          element={
+            <ProtectedRoute permission="agreement.manage">
+              <AgreementDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/move-in"
+          element={
+            <ProtectedRoute permission="agreement.manage">
+              <MoveInWizardPage />
+            </ProtectedRoute>
+          }
+        />
 
         {/* Billing & Meter Routes (AP-09 to AP-15) */}
-        <Route path="/billing/bill-types" element={<BillTypesPage />} />
-        <Route path="/billing/meter-readings" element={<MeterReadingsPage />} />
-        <Route path="/billing/invoices" element={<InvoicesPage />} />
-        <Route path="/billing/invoices/:id" element={<InvoiceDetailPage />} />
-        <Route path="/billing/payments" element={<PaymentsPage />} />
-        <Route path="/billing/dues" element={<DuesPage />} />
-        <Route path="/expenses" element={<ExpensesPage />} />
-        <Route path="/operations" element={<OperationsPage />} />
-        <Route path="/operations/*" element={<OperationsPage />} />
-        <Route path="/reports" element={<ReportsPage />} />
+        <Route
+          path="/billing/bill-types"
+          element={
+            <ProtectedRoute roles={['OWNER']}>
+              <BillTypesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing/meter-readings"
+          element={
+            <ProtectedRoute permission="meter.enter">
+              <MeterReadingsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing/invoices"
+          element={
+            <ProtectedRoute permission="invoice.manage">
+              <InvoicesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing/invoices/:id"
+          element={
+            <ProtectedRoute permission="invoice.manage">
+              <InvoiceDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing/payments"
+          element={
+            <ProtectedRoute permission="payment.collect">
+              <PaymentsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/billing/dues"
+          element={
+            <ProtectedRoute permission="invoice.manage">
+              <DuesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/expenses"
+          element={
+            <ProtectedRoute permission="expense.manage">
+              <ExpensesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/operations"
+          element={
+            <ProtectedRoute permission={['maintenance.manage', 'complaint.manage', 'notice.manage']}>
+              <OperationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/operations/maintenance"
+          element={
+            <ProtectedRoute permission="maintenance.manage">
+              <OperationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/operations/mechanics"
+          element={
+            <ProtectedRoute permission="maintenance.manage">
+              <OperationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/operations/complaints"
+          element={
+            <ProtectedRoute permission="complaint.manage">
+              <OperationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/operations/notices"
+          element={
+            <ProtectedRoute permission="notice.manage">
+              <OperationsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/reports"
+          element={
+            <ProtectedRoute permission="report.view">
+              <ReportsPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/staff"
           element={
@@ -124,7 +273,14 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
-        <Route path="/settings/license" element={<LicensePage />} />
+        <Route
+          path="/settings/license"
+          element={
+            <ProtectedRoute roles={['OWNER']}>
+              <LicensePage />
+            </ProtectedRoute>
+          }
+        />
       </Route>
 
       {/* Super Admin Dedicated Login */}

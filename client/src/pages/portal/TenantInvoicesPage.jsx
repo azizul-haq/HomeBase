@@ -22,7 +22,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Receipt,
@@ -75,10 +75,11 @@ export default function TenantInvoicesPage() {
   }, []);
 
   const handleDownloadPdf = async (id, invoiceNo) => {
+    let url = null;
     try {
       toast.info('Generating PDF statement...');
       const res = await api.get(`/invoices/${id}/pdf`, { responseType: 'blob' });
-      const url = window.URL.createObjectURL(new Blob([res.data], { type: 'application/pdf' }));
+      url = window.URL.createObjectURL(new Blob([res], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
       link.setAttribute('download', `${invoiceNo}.pdf`);
@@ -89,6 +90,33 @@ export default function TenantInvoicesPage() {
     } catch (err) {
       console.error('Failed to download invoice PDF:', err);
       toast.error('Could not download PDF invoice');
+    } finally {
+      if (url) {
+        setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+      }
+    }
+  };
+
+  const handleDownloadReceiptPdf = async (paymentId, receiptNo) => {
+    let url = null;
+    try {
+      toast.info('Generating receipt PDF...');
+      const res = await api.get(`/payments/${paymentId}/receipt/pdf`, { responseType: 'blob' });
+      url = window.URL.createObjectURL(new Blob([res], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${receiptNo || `receipt-${paymentId}`}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success('Receipt PDF downloaded');
+    } catch (err) {
+      console.error('Failed to download receipt PDF:', err);
+      toast.error('Could not download receipt PDF');
+    } finally {
+      if (url) {
+        setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+      }
     }
   };
 
@@ -146,162 +174,315 @@ export default function TenantInvoicesPage() {
 
         {/* TAB 1: INVOICES */}
         <TabsContent value="invoices">
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Invoice #</TableHead>
-                    <TableHead>Billing Month</TableHead>
-                    <TableHead>Due Date</TableHead>
-                    <TableHead className="text-right">Total</TableHead>
-                    <TableHead className="text-right">Paid</TableHead>
-                    <TableHead className="text-right">Balance Due</TableHead>
-                    <TableHead className="text-center">Status</TableHead>
-                    <TableHead className="text-right">Actions</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {loading ? (
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={8} className="text-center py-8 text-xs text-muted-foreground">
-                        Loading invoices...
-                      </TableCell>
+                      <TableHead>Invoice #</TableHead>
+                      <TableHead>Billing Month</TableHead>
+                      <TableHead>Due Date</TableHead>
+                      <TableHead className="text-right">Total</TableHead>
+                      <TableHead className="text-right">Paid</TableHead>
+                      <TableHead className="text-right">Balance Due</TableHead>
+                      <TableHead className="text-center">Status</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ) : invoices.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={8} className="text-center py-12 text-xs text-muted-foreground">
-                        No invoices generated for your account yet.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    invoices.map((inv) => {
-                      const due = Number(inv.total) - Number(inv.paid_amount);
-                      return (
-                        <TableRow key={inv.id}>
-                          <TableCell className="font-mono text-xs font-semibold text-primary">
-                            {inv.invoice_no}
-                          </TableCell>
-                          <TableCell className="text-xs">
-                            {formatDate(inv.billing_month)}
-                          </TableCell>
-                          <TableCell className="text-xs">
-                            {formatDate(inv.due_date)}
-                          </TableCell>
-                          <TableCell className="text-right font-mono text-xs">
-                            {formatMoney(inv.total)}
-                          </TableCell>
-                          <TableCell className="text-right font-mono text-xs text-emerald-600">
-                            {formatMoney(inv.paid_amount)}
-                          </TableCell>
-                          <TableCell className="text-right font-mono text-xs font-bold text-foreground">
-                            {formatMoney(due)}
-                          </TableCell>
-                          <TableCell className="text-center">
-                            <Badge
-                              variant={
-                                inv.status === 'PAID'
-                                  ? 'success'
-                                  : inv.status === 'PARTIAL'
-                                  ? 'secondary'
-                                  : 'destructive'
-                              }
-                              className="text-[10px]"
-                            >
-                              {inv.status}
-                            </Badge>
-                          </TableCell>
-                          <TableCell className="text-right">
-                            <div className="flex items-center justify-end gap-1.5">
-                              <Button
-                                variant="outline"
-                                size="sm"
-                                className="h-7 text-xs gap-1"
-                                onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
-                                title="Download PDF statement"
+                  </TableHeader>
+                  <TableBody>
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-8 text-xs text-muted-foreground">
+                          Loading invoices...
+                        </TableCell>
+                      </TableRow>
+                    ) : invoices.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={8} className="text-center py-12 text-xs text-muted-foreground">
+                          No invoices generated for your account yet.
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      invoices.map((inv) => {
+                        const due = Number(inv.total) - Number(inv.paid_amount);
+                        return (
+                          <TableRow key={inv.id}>
+                            <TableCell className="font-mono text-xs font-semibold text-primary">
+                              {inv.invoice_no}
+                            </TableCell>
+                            <TableCell className="text-xs">
+                              {formatDate(inv.billing_month)}
+                            </TableCell>
+                            <TableCell className="text-xs">
+                              {formatDate(inv.due_date)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-xs">
+                              {formatMoney(inv.total)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-xs text-emerald-600">
+                              {formatMoney(inv.paid_amount)}
+                            </TableCell>
+                            <TableCell className="text-right font-mono text-xs font-bold text-foreground">
+                              {formatMoney(due)}
+                            </TableCell>
+                            <TableCell className="text-center">
+                              <Badge
+                                variant={
+                                  inv.status === 'PAID'
+                                    ? 'success'
+                                    : inv.status === 'PARTIAL'
+                                    ? 'secondary'
+                                    : 'destructive'
+                                }
+                                className="text-[10px]"
                               >
-                                <Download className="h-3.5 w-3.5" /> PDF
-                              </Button>
-
-                              {due > 0 && inv.status !== 'CANCELLED' && (
+                                {inv.status}
+                              </Badge>
+                            </TableCell>
+                            <TableCell className="text-right">
+                              <div className="flex items-center justify-end gap-1.5">
                                 <Button
+                                  variant="outline"
                                   size="sm"
-                                  className="h-7 text-xs gap-1 bg-emerald-600 hover:bg-emerald-700 text-white"
-                                  onClick={() => handleOpenPayModal(inv)}
+                                  className="h-7 text-xs gap-1"
+                                  onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
+                                  title="Download PDF statement"
                                 >
-                                  <CreditCard className="h-3.5 w-3.5" /> Pay
+                                  <Download className="h-3.5 w-3.5" /> PDF
                                 </Button>
-                              )}
-                            </div>
-                          </TableCell>
-                        </TableRow>
-                      );
-                    })
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+
+                                {due > 0 && inv.status !== 'CANCELLED' && (
+                                  <Button
+                                    size="sm"
+                                    className="h-7 text-xs gap-1 bg-emerald-600 hover:bg-emerald-700 text-white"
+                                    onClick={() => handleOpenPayModal(inv)}
+                                  >
+                                    <CreditCard className="h-3.5 w-3.5" /> Pay
+                                  </Button>
+                                )}
+                              </div>
+                            </TableCell>
+                          </TableRow>
+                        );
+                      })
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Mobile Invoice Cards */}
+          <div className="md:hidden space-y-3">
+            {loading ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
+                Loading invoices...
+              </div>
+            ) : invoices.length === 0 ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-8 text-center text-xs text-[#64748B]">
+                No invoices generated for your account yet.
+              </div>
+            ) : (
+              invoices.map((inv) => {
+                const due = Number(inv.total) - Number(inv.paid_amount);
+                return (
+                  <div
+                    key={inv.id}
+                    className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="font-mono text-[13px] font-bold text-[#0F766E]">
+                          {inv.invoice_no}
+                        </div>
+                        <div className="text-[11px] text-[#64748B] mt-0.5">
+                          {formatDate(inv.billing_month)} · Due {formatDate(inv.due_date)}
+                        </div>
+                      </div>
+                      <Badge
+                        variant={
+                          inv.status === 'PAID'
+                            ? 'success'
+                            : inv.status === 'PARTIAL'
+                            ? 'secondary'
+                            : 'destructive'
+                        }
+                        className="text-[10px]"
+                      >
+                        {inv.status}
+                      </Badge>
+                    </div>
+
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E5EAEB] text-center">
+                      <div>
+                        <div className="text-[10px] uppercase text-[#64748B]">Total</div>
+                        <div className="text-[12px] font-semibold text-[#0F172A] tabular-nums">
+                          {formatMoney(inv.total)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase text-[#64748B]">Paid</div>
+                        <div className="text-[12px] font-semibold text-[#059669] tabular-nums">
+                          {formatMoney(inv.paid_amount)}
+                        </div>
+                      </div>
+                      <div>
+                        <div className="text-[10px] uppercase text-[#64748B]">Balance</div>
+                        <div className="text-[12px] font-bold text-[#0F172A] tabular-nums">
+                          {formatMoney(due)}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="space-y-2 pt-1">
+                      {due > 0 && inv.status !== 'CANCELLED' && (
+                        <Button
+                          size="sm"
+                          className="w-full h-10 text-xs font-semibold gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                          onClick={() => handleOpenPayModal(inv)}
+                        >
+                          <CreditCard className="h-4 w-4" /> Pay Now (bKash / Nagad)
+                        </Button>
+                      )}
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full h-9 text-xs gap-1.5 border-[#E5EAEB] text-[#334155]"
+                        onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
+                      >
+                        <Download className="h-3.5 w-3.5" /> Download PDF
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
         </TabsContent>
 
         {/* TAB 2: PAYMENTS */}
         <TabsContent value="payments">
-          <Card>
-            <CardContent className="p-0">
-              <Table>
-                <TableHeader>
-                  <TableRow>
-                    <TableHead>Receipt #</TableHead>
-                    <TableHead>Paid Date</TableHead>
-                    <TableHead>Payment Method</TableHead>
-                    <TableHead>Invoice Ref</TableHead>
-                    <TableHead>Transaction Ref</TableHead>
-                    <TableHead className="text-right">Amount Paid</TableHead>
-                  </TableRow>
-                </TableHeader>
-                <TableBody>
-                  {loading ? (
+          {/* Desktop Table */}
+          <div className="hidden md:block">
+            <Card>
+              <CardContent className="p-0">
+                <Table>
+                  <TableHeader>
                     <TableRow>
-                      <TableCell colSpan={6} className="text-center py-8 text-xs text-muted-foreground">
-                        Loading receipts...
-                      </TableCell>
+                      <TableHead>Receipt #</TableHead>
+                      <TableHead>Paid Date</TableHead>
+                      <TableHead>Payment Method</TableHead>
+                      <TableHead>Invoice Ref</TableHead>
+                      <TableHead>Transaction Ref</TableHead>
+                      <TableHead className="text-right">Amount Paid</TableHead>
+                      <TableHead className="text-right">Actions</TableHead>
                     </TableRow>
-                  ) : payments.length === 0 ? (
-                    <TableRow>
-                      <TableCell colSpan={6} className="text-center py-12 text-xs text-muted-foreground">
-                        No completed payment transactions found.
-                      </TableCell>
-                    </TableRow>
-                  ) : (
-                    payments.map((p) => (
-                      <TableRow key={p.id}>
-                        <TableCell className="font-mono text-xs font-semibold text-foreground">
-                          {p.receipt_no}
-                        </TableCell>
-                        <TableCell className="text-xs">
-                          {formatDate(p.paid_on)}
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-[10px]">
-                            {p.method}
-                          </Badge>
-                        </TableCell>
-                        <TableCell className="text-xs font-mono text-muted-foreground">
-                          {p.invoice_no}
-                        </TableCell>
-                        <TableCell className="text-xs font-mono text-muted-foreground">
-                          {p.reference_no || '—'}
-                        </TableCell>
-                        <TableCell className="text-right font-mono font-bold text-sm text-emerald-600">
-                          {formatMoney(p.amount)}
+                  </TableHeader>
+                  <TableBody>
+                    {loading ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-8 text-xs text-muted-foreground">
+                          Loading receipts...
                         </TableCell>
                       </TableRow>
-                    ))
-                  )}
-                </TableBody>
-              </Table>
-            </CardContent>
-          </Card>
+                    ) : payments.length === 0 ? (
+                      <TableRow>
+                        <TableCell colSpan={7} className="text-center py-12 text-xs text-muted-foreground">
+                          No completed payment transactions found.
+                        </TableCell>
+                      </TableRow>
+                    ) : (
+                      payments.map((p) => (
+                        <TableRow key={p.id}>
+                          <TableCell className="font-mono text-xs font-semibold text-foreground">
+                            {p.receipt_no}
+                          </TableCell>
+                          <TableCell className="text-xs">
+                            {formatDate(p.paid_on)}
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-[10px]">
+                              {formatPaymentMethod(p.method)}
+                            </Badge>
+                          </TableCell>
+                          <TableCell className="text-xs font-mono text-muted-foreground">
+                            {p.invoice_no}
+                          </TableCell>
+                          <TableCell className="text-xs font-mono text-muted-foreground">
+                            {p.reference_no || '—'}
+                          </TableCell>
+                          <TableCell className="text-right font-mono font-bold text-sm text-emerald-600">
+                            {formatMoney(p.amount)}
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              className="h-7 text-xs gap-1"
+                              onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
+                              title="Download Receipt PDF"
+                            >
+                              <Download className="h-3.5 w-3.5" /> Receipt PDF
+                            </Button>
+                          </TableCell>
+                        </TableRow>
+                      ))
+                    )}
+                  </TableBody>
+                </Table>
+              </CardContent>
+            </Card>
+          </div>
+
+          {/* Mobile Payment Receipt Cards */}
+          <div className="md:hidden space-y-3">
+            {loading ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
+                Loading receipts...
+              </div>
+            ) : payments.length === 0 ? (
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-8 text-center text-xs text-[#64748B]">
+                No completed payment transactions found.
+              </div>
+            ) : (
+              payments.map((p) => (
+                <div
+                  key={p.id}
+                  className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-2.5"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <div className="font-mono text-[12.5px] font-bold text-[#0F172A]">
+                        {p.receipt_no}
+                      </div>
+                      <div className="text-[11px] text-[#64748B] mt-0.5">
+                        {formatDate(p.paid_on)} · Invoice {p.invoice_no}
+                      </div>
+                    </div>
+                    <div className="text-right font-mono font-bold text-[14px] text-[#059669]">
+                      {formatMoney(p.amount)}
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between text-[11px] pt-2 border-t border-[#E5EAEB]">
+                    <Badge variant="outline" className="text-[10px]">
+                      {formatPaymentMethod(p.method)}
+                    </Badge>
+                    <span className="font-mono text-[#64748B]">{p.reference_no || '—'}</span>
+                  </div>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="w-full h-9 text-xs gap-1.5 border-[#E5EAEB] text-[#0F766E]"
+                    onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
+                  >
+                    <Download className="h-3.5 w-3.5" /> Download Receipt PDF
+                  </Button>
+                </div>
+              ))
+            )}
+          </div>
         </TabsContent>
       </Tabs>
 
@@ -482,7 +663,7 @@ export default function TenantInvoicesPage() {
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Payment Method:</span>
-                  <span>ONLINE_MOCK ({gateway})</span>
+                  <span>Online Payment ({formatPaymentMethod(gateway)})</span>
                 </div>
                 <div className="flex justify-between">
                   <span className="text-muted-foreground">Remaining Invoice Due:</span>

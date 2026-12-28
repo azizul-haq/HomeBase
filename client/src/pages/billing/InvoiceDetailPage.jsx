@@ -23,7 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Receipt,
@@ -430,7 +430,7 @@ export default function InvoiceDetailPage() {
                     <TableCell className="font-mono text-xs">{formatDate(p.paid_on)}</TableCell>
                     <TableCell>
                       <Badge variant="outline" className="text-[10px]">
-                        {p.method}
+                        {formatPaymentMethod(p.method)}
                       </Badge>
                     </TableCell>
                     <TableCell className="text-right font-mono font-bold text-xs text-green-600 dark:text-green-400">

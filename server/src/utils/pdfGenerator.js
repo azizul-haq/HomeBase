@@ -1,5 +1,133 @@
 const PDFDocument = require('pdfkit');
 
+// Executive Teal Design System Palette
+const COLORS = {
+  headerBg: '#122D2D',
+  primary: '#147A6E',
+  primarySoft: '#E6F4F2',
+  dark: '#0F172A',
+  secondary: '#475569',
+  muted: '#64748B',
+  border: '#E2E8F0',
+  rowAlt: '#F8FAFC',
+  emerald: '#059669',
+  amber: '#D97706',
+  crimson: '#DC2626',
+  slate: '#64748B',
+  white: '#FFFFFF',
+};
+
+const METHOD_LABELS = {
+  CASH: 'Cash',
+  BANK: 'Bank Transfer',
+  BKASH: 'bKash',
+  NAGAD: 'Nagad',
+  CHEQUE: 'Cheque',
+  ONLINE_MOCK: 'Online Payment',
+  ADVANCE_ADJUST: 'Advance Adjusted',
+};
+
+function formatBdt(amount) {
+  const num = Number(amount) || 0;
+  return `BDT ${num.toLocaleString('en-IN', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`;
+}
+
+function formatMethodLabel(method) {
+  if (!method) return '—';
+  const key = String(method).trim().toUpperCase();
+  if (METHOD_LABELS[key]) return METHOD_LABELS[key];
+  return String(method)
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+function formatPdfDate(val) {
+  if (!val) return 'N/A';
+  const d = new Date(val);
+  if (isNaN(d.getTime())) return String(val);
+  return d.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
+}
+
+function drawExecutiveHeader(doc, { brandName, buildingLine, docLabel, docNo, statusText, statusColor }) {
+  // Deep Teal top banner
+  doc.rect(0, 0, doc.page.width, 102).fill(COLORS.headerBg);
+  // Crisp Executive Teal accent stripe
+  doc.rect(0, 102, doc.page.width, 4).fill(COLORS.primary);
+
+  // Left side: Workspace Brand & Property
+  doc
+    .fillColor(COLORS.white)
+    .fontSize(20)
+    .font('Helvetica-Bold')
+    .text(brandName || 'HomeBase', 40, 28, { width: 320, ellipsis: true });
+
+  if (buildingLine) {
+    doc
+      .fillColor('#C2D8D8')
+      .fontSize(9)
+      .font('Helvetica')
+      .text(buildingLine, 40, 56, { width: 320, ellipsis: true });
+  }
+
+  doc
+    .fillColor('#84A7A7')
+    .fontSize(8)
+    .font('Helvetica')
+    .text('Property Management & Billing Statement', 40, 72);
+
+  // Right side: Document Type, No, Status
+  doc
+    .fillColor('#C2D8D8')
+    .fontSize(11)
+    .font('Helvetica-Bold')
+    .text(docLabel, 360, 28, { width: 195, align: 'right' });
+
+  doc
+    .fillColor(COLORS.white)
+    .fontSize(13)
+    .font('Helvetica-Bold')
+    .text(docNo || '', 360, 44, { width: 195, align: 'right' });
+
+  if (statusText) {
+    const pillWidth = Math.max(76, statusText.length * 6.5 + 18);
+    const pillX = 555 - pillWidth;
+    doc.roundedRect(pillX, 68, pillWidth, 18, 9).fill(statusColor || COLORS.primary);
+    doc
+      .fillColor(COLORS.white)
+      .fontSize(8)
+      .font('Helvetica-Bold')
+      .text(statusText, pillX, 73, { width: pillWidth, align: 'center' });
+  }
+}
+
+function drawFooters(doc, disclaimer) {
+  const range = doc.bufferedPageRange();
+  for (let i = range.start; i < range.start + range.count; i++) {
+    doc.switchToPage(i);
+    doc
+      .strokeColor(COLORS.border)
+      .lineWidth(0.5)
+      .moveTo(40, 790)
+      .lineTo(555, 790)
+      .stroke();
+
+    doc
+      .fillColor(COLORS.muted)
+      .fontSize(7.5)
+      .font('Helvetica')
+      .text(disclaimer, 40, 798, { width: 410 })
+      .text(`Page ${i + 1} of ${range.count}`, 470, 798, { width: 85, align: 'right' });
+  }
+}
+
 function generateInvoicePdf(invoice, stream) {
   return new Promise((resolve, reject) => {
     try {
@@ -11,167 +139,136 @@ function generateInvoicePdf(invoice, stream) {
 
       doc.pipe(stream);
 
-      // Colors
-      const primaryColor = '#1e3a8a'; // Deep blue
-      const secondaryColor = '#475569'; // Slate
-      const borderColor = '#e2e8f0'; // Light gray
-      const darkColor = '#0f172a';
+      const brandName = invoice.workspace_name || 'HomeBase';
+      const buildingLine = [invoice.building_name, invoice.building_address]
+        .filter(Boolean)
+        .join('  •  ');
 
-      // 1. Header Banner
-      doc
-        .fillColor(primaryColor)
-        .fontSize(20)
-        .font('Helvetica-Bold')
-        .text('APARTMENT MANAGEMENT SYSTEM', 40, 40);
-
-      doc
-        .fillColor(secondaryColor)
-        .fontSize(9)
-        .font('Helvetica')
-        .text(`${invoice.building_name} • ${invoice.building_address}`, 40, 65)
-        .text(`Owner / Management Workspace`, 40, 78);
-
-      // Top Right: Invoice Details
-      doc
-        .fillColor(darkColor)
-        .fontSize(18)
-        .font('Helvetica-Bold')
-        .text('INVOICE', 380, 40, { align: 'right' });
-
-      doc
-        .fontSize(11)
-        .font('Helvetica-Bold')
-        .fillColor(primaryColor)
-        .text(invoice.invoice_no, 380, 62, { align: 'right' });
-
-      // Status Pill
+      const statusUpper = String(invoice.status || 'UNPAID').toUpperCase();
       const statusColor =
-        invoice.status === 'PAID'
-          ? '#16a34a'
-          : invoice.status === 'PARTIAL'
-          ? '#d97706'
-          : invoice.status === 'CANCELLED'
-          ? '#64748b'
-          : '#dc2626';
+        statusUpper === 'PAID'
+          ? COLORS.emerald
+          : statusUpper === 'PARTIAL'
+          ? COLORS.amber
+          : statusUpper === 'CANCELLED'
+          ? COLORS.slate
+          : COLORS.crimson;
 
-      doc
-        .fontSize(9)
-        .font('Helvetica-Bold')
-        .fillColor(statusColor)
-        .text(`STATUS: ${invoice.status}`, 380, 78, { align: 'right' });
-
-      // Dividing Line
-      doc
-        .strokeColor(borderColor)
-        .lineWidth(1)
-        .moveTo(40, 100)
-        .lineTo(555, 100)
-        .stroke();
+      drawExecutiveHeader(doc, {
+        brandName,
+        buildingLine,
+        docLabel: 'INVOICE',
+        docNo: invoice.invoice_no,
+        statusText: statusUpper,
+        statusColor,
+      });
 
       // 2. Billing & Tenant Info Box
-      const topY = 115;
+      const topY = 128;
 
-      // Left Column: Tenant
       doc
-        .fillColor(secondaryColor)
+        .fillColor(COLORS.primary)
         .fontSize(8)
         .font('Helvetica-Bold')
-        .text('BILLED TO / TENANT', 40, topY);
+        .text('BILLED TO / RESIDENT', 40, topY);
 
       doc
-        .fillColor(darkColor)
+        .fillColor(COLORS.dark)
         .fontSize(12)
         .font('Helvetica-Bold')
-        .text(invoice.tenant_name, 40, topY + 14);
+        .text(invoice.tenant_name || '—', 40, topY + 14);
 
       doc
-        .fillColor(secondaryColor)
+        .fillColor(COLORS.secondary)
         .fontSize(9)
         .font('Helvetica')
-        .text(`Phone: ${invoice.tenant_phone}`, 40, topY + 30)
-        .text(`Email: ${invoice.tenant_email || 'N/A'}`, 40, topY + 44)
-        .text(`National ID: ${invoice.tenant_nid || 'Verified on file'}`, 40, topY + 58);
+        .text(`Phone: ${invoice.tenant_phone || 'N/A'}`, 40, topY + 32)
+        .text(`Email: ${invoice.tenant_email || 'N/A'}`, 40, topY + 46)
+        .text(`National ID: ${invoice.tenant_nid || 'Verified on file'}`, 40, topY + 60);
 
       // Right Column: Property & Dates
       doc
-        .fillColor(secondaryColor)
+        .fillColor(COLORS.primary)
         .fontSize(8)
         .font('Helvetica-Bold')
-        .text('PROPERTY & LEASE DETAILS', 340, topY);
+        .text('PROPERTY & BILLING DETAILS', 330, topY);
 
       doc
-        .fillColor(darkColor)
-        .fontSize(10)
+        .fillColor(COLORS.dark)
+        .fontSize(11)
         .font('Helvetica-Bold')
-        .text(`Unit ${invoice.unit_no} (${invoice.building_name})`, 340, topY + 14);
+        .text(`Unit ${invoice.unit_no} (${invoice.building_name})`, 330, topY + 14);
 
       doc
-        .fillColor(secondaryColor)
+        .fillColor(COLORS.secondary)
         .fontSize(9)
         .font('Helvetica')
-        .text(`Billing Month: ${invoice.billing_month ? String(invoice.billing_month).slice(0, 7) : 'N/A'}`, 340, topY + 30)
-        .text(`Issue Date: ${new Date(invoice.issue_date).toLocaleDateString()}`, 340, topY + 44)
-        .text(`Payment Due Date: ${new Date(invoice.due_date).toLocaleDateString()}`, 340, topY + 58);
+        .text(
+          `Billing Month: ${invoice.billing_month ? String(invoice.billing_month).slice(0, 7) : 'N/A'}`,
+          330,
+          topY + 32
+        )
+        .text(`Issue Date: ${formatPdfDate(invoice.issue_date)}`, 330, topY + 46)
+        .text(`Payment Due Date: ${formatPdfDate(invoice.due_date)}`, 330, topY + 60);
 
       // 3. Line Items Table Header
-      let tableY = 205;
+      let tableY = 216;
 
+      doc.rect(40, tableY, 515, 24).fill(COLORS.primarySoft);
       doc
-        .rect(40, tableY, 515, 22)
-        .fill('#f8fafc');
-
-      doc
-        .strokeColor(borderColor)
-        .lineWidth(1)
-        .rect(40, tableY, 515, 22)
+        .strokeColor(COLORS.primary)
+        .lineWidth(0.75)
+        .moveTo(40, tableY + 24)
+        .lineTo(555, tableY + 24)
         .stroke();
 
       doc
-        .fillColor(darkColor)
-        .fontSize(9)
+        .fillColor(COLORS.headerBg)
+        .fontSize(8.5)
         .font('Helvetica-Bold')
-        .text('Category', 50, tableY + 6)
-        .text('Description / Consumption', 130, tableY + 6)
-        .text('Qty', 340, tableY + 6, { width: 40, align: 'right' })
-        .text('Rate', 390, tableY + 6, { width: 70, align: 'right' })
-        .text('Total (BDT)', 470, tableY + 6, { width: 75, align: 'right' });
+        .text('CATEGORY', 50, tableY + 8)
+        .text('DESCRIPTION', 130, tableY + 8)
+        .text('QTY', 330, tableY + 8, { width: 35, align: 'right' })
+        .text('RATE', 372, tableY + 8, { width: 82, align: 'right' })
+        .text('AMOUNT', 462, tableY + 8, { width: 83, align: 'right' });
 
-      tableY += 22;
+      tableY += 24;
 
       // Line Items Rows
       const items = invoice.items || [];
       items.forEach((item, index) => {
-        const rowHeight = 22;
-        const isEven = index % 2 === 0;
-
-        if (isEven) {
-          doc.rect(40, tableY, 515, rowHeight).fill('#ffffff');
-        } else {
-          doc.rect(40, tableY, 515, rowHeight).fill('#f1f5f9');
-        }
-
+        const rowHeight = 23;
+        doc.rect(40, tableY, 515, rowHeight).fill(index % 2 === 0 ? COLORS.white : COLORS.rowAlt);
         doc
-          .strokeColor(borderColor)
+          .strokeColor(COLORS.border)
           .lineWidth(0.5)
-          .rect(40, tableY, 515, rowHeight)
+          .moveTo(40, tableY + rowHeight)
+          .lineTo(555, tableY + rowHeight)
           .stroke();
 
+        const catLabel = String(item.item_type || '').replace(/_/g, ' ');
         doc
-          .fillColor(darkColor)
+          .fillColor(COLORS.secondary)
+          .fontSize(8)
+          .font('Helvetica-Bold')
+          .text(catLabel, 50, tableY + 7, { width: 75, ellipsis: true })
+          .fillColor(COLORS.dark)
           .fontSize(8.5)
           .font('Helvetica')
-          .text(item.item_type, 50, tableY + 6, { width: 75, ellipsis: true })
-          .text(item.description, 130, tableY + 6, { width: 200, ellipsis: true })
-          .text(String(Number(item.quantity).toFixed(0)), 340, tableY + 6, { width: 40, align: 'right' })
-          .text(Number(item.unit_price).toFixed(2), 390, tableY + 6, { width: 70, align: 'right' })
+          .text(item.description || '—', 130, tableY + 7, { width: 195, ellipsis: true })
+          .text(String(Number(item.quantity || 0).toFixed(0)), 330, tableY + 7, {
+            width: 35,
+            align: 'right',
+          })
+          .text(formatBdt(item.unit_price), 372, tableY + 7, { width: 82, align: 'right' })
           .font('Helvetica-Bold')
-          .text(Number(item.amount).toFixed(2), 470, tableY + 6, { width: 75, align: 'right' });
+          .text(formatBdt(item.amount), 462, tableY + 7, { width: 83, align: 'right' });
 
         tableY += rowHeight;
       });
 
       // 4. Financial Totals Box
-      tableY += 15;
+      tableY += 18;
 
       const subtotal = Number(invoice.subtotal) || 0;
       const lateFee = Number(invoice.late_fee) || 0;
@@ -180,79 +277,84 @@ function generateInvoicePdf(invoice, stream) {
       const paid = Number(invoice.paid_amount) || 0;
       const due = Math.max(0, total - paid);
 
-      const summaryX = 350;
-      const summaryWidth = 195;
+      const boxHeight = 104 + (lateFee > 0 ? 15 : 0) + (discount > 0 ? 15 : 0);
+      const summaryX = 335;
+      const summaryWidth = 220;
 
       doc
-        .strokeColor(borderColor)
-        .lineWidth(1)
-        .rect(summaryX, tableY, summaryWidth, 100)
-        .fillAndStroke('#f8fafc', borderColor);
+        .roundedRect(summaryX, tableY, summaryWidth, boxHeight, 6)
+        .fillAndStroke(COLORS.rowAlt, COLORS.border);
 
-      let sumLineY = tableY + 8;
+      let sumLineY = tableY + 12;
 
       doc
-        .fillColor(secondaryColor)
+        .fillColor(COLORS.secondary)
         .fontSize(9)
         .font('Helvetica')
-        .text('Subtotal:', summaryX + 10, sumLineY)
-        .text(`BDT ${subtotal.toFixed(2)}`, summaryX + 90, sumLineY, { width: 95, align: 'right' });
+        .text('Subtotal', summaryX + 12, sumLineY)
+        .text(formatBdt(subtotal), summaryX + 90, sumLineY, { width: 118, align: 'right' });
 
       if (lateFee > 0) {
         sumLineY += 15;
         doc
-          .fillColor('#dc2626')
-          .text('Late Fee:', summaryX + 10, sumLineY)
-          .text(`+ BDT ${lateFee.toFixed(2)}`, summaryX + 90, sumLineY, { width: 95, align: 'right' });
+          .fillColor(COLORS.crimson)
+          .text('Late Fee', summaryX + 12, sumLineY)
+          .text(`+ ${formatBdt(lateFee)}`, summaryX + 90, sumLineY, {
+            width: 118,
+            align: 'right',
+          });
       }
 
       if (discount > 0) {
         sumLineY += 15;
         doc
-          .fillColor('#16a34a')
-          .text('Discount:', summaryX + 10, sumLineY)
-          .text(`- BDT ${discount.toFixed(2)}`, summaryX + 90, sumLineY, { width: 95, align: 'right' });
+          .fillColor(COLORS.emerald)
+          .text('Discount', summaryX + 12, sumLineY)
+          .text(`- ${formatBdt(discount)}`, summaryX + 90, sumLineY, {
+            width: 118,
+            align: 'right',
+          });
       }
 
-      sumLineY += 16;
+      sumLineY += 18;
       doc
-        .strokeColor(borderColor)
-        .lineWidth(0.5)
-        .moveTo(summaryX + 10, sumLineY)
-        .lineTo(summaryX + summaryWidth - 10, sumLineY)
+        .strokeColor(COLORS.border)
+        .lineWidth(0.75)
+        .moveTo(summaryX + 12, sumLineY)
+        .lineTo(summaryX + summaryWidth - 12, sumLineY)
         .stroke();
 
-      sumLineY += 6;
+      sumLineY += 8;
       doc
-        .fillColor(darkColor)
+        .fillColor(COLORS.dark)
         .fontSize(10)
         .font('Helvetica-Bold')
-        .text('Total Invoiced:', summaryX + 10, sumLineY)
-        .text(`BDT ${total.toFixed(2)}`, summaryX + 90, sumLineY, { width: 95, align: 'right' });
+        .text('Total Invoiced', summaryX + 12, sumLineY)
+        .text(formatBdt(total), summaryX + 90, sumLineY, { width: 118, align: 'right' });
 
-      sumLineY += 16;
+      sumLineY += 17;
       doc
-        .fillColor('#16a34a')
+        .fillColor(COLORS.emerald)
         .fontSize(9)
         .font('Helvetica')
-        .text('Amount Paid:', summaryX + 10, sumLineY)
-        .text(`BDT ${paid.toFixed(2)}`, summaryX + 90, sumLineY, { width: 95, align: 'right' });
+        .text('Amount Paid', summaryX + 12, sumLineY)
+        .text(formatBdt(paid), summaryX + 90, sumLineY, { width: 118, align: 'right' });
 
-      sumLineY += 16;
+      sumLineY += 18;
       doc
-        .fillColor(primaryColor)
+        .fillColor(COLORS.primary)
         .fontSize(11)
         .font('Helvetica-Bold')
-        .text('Balance Due:', summaryX + 10, sumLineY)
-        .text(`BDT ${due.toFixed(2)}`, summaryX + 90, sumLineY, { width: 95, align: 'right' });
+        .text('Balance Due', summaryX + 12, sumLineY)
+        .text(formatBdt(due), summaryX + 90, sumLineY, { width: 118, align: 'right' });
 
       // 5. Payment Receipts History (if any)
       if (invoice.payments && invoice.payments.length > 0) {
-        let payY = Math.max(tableY + 120, sumLineY + 30);
+        let payY = Math.max(tableY + boxHeight + 22, 390);
 
         doc
-          .fillColor(secondaryColor)
-          .fontSize(9)
+          .fillColor(COLORS.primary)
+          .fontSize(8.5)
           .font('Helvetica-Bold')
           .text('PAYMENT RECEIPTS RECORDED', 40, payY);
 
@@ -262,34 +364,20 @@ function generateInvoicePdf(invoice, stream) {
           doc
             .fontSize(8)
             .font('Helvetica')
-            .fillColor(darkColor)
+            .fillColor(p.is_void ? COLORS.crimson : COLORS.dark)
             .text(
-              `Receipt #${p.receipt_no} • Paid on ${new Date(p.paid_on).toLocaleDateString()} • Method: ${p.method} • Amount: BDT ${Number(p.amount).toFixed(2)}${p.is_void ? ' (VOIDED)' : ''}`,
+              `Receipt #${p.receipt_no}  •  ${formatPdfDate(p.paid_on)}  •  ${formatMethodLabel(p.method)}  •  ${formatBdt(p.amount)}${p.is_void ? ' (VOIDED)' : ''}`,
               40,
               payY
             );
-          payY += 12;
+          payY += 13;
         });
       }
 
-      // 6. Footer on all pages
-      const range = doc.bufferedPageRange();
-      for (let i = range.start; i < range.start + range.count; i++) {
-        doc.switchToPage(i);
-        doc
-          .strokeColor(borderColor)
-          .lineWidth(0.5)
-          .moveTo(40, 790)
-          .lineTo(555, 790)
-          .stroke();
-
-        doc
-          .fillColor('#94a3b8')
-          .fontSize(8)
-          .font('Helvetica')
-          .text('This is a computer-generated invoice and requires no physical seal or signature.', 40, 798)
-          .text(`Page ${i + 1} of ${range.count}`, 470, 798, { width: 85, align: 'right' });
-      }
+      drawFooters(
+        doc,
+        `Generated by ${brandName} • Computer-generated invoice; no physical signature required.`
+      );
 
       doc.end();
       stream.on('finish', resolve);
@@ -300,4 +388,243 @@ function generateInvoicePdf(invoice, stream) {
   });
 }
 
-module.exports = { generateInvoicePdf };
+function generateReceiptPdf(receipt, stream) {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        size: 'A4',
+        margin: 40,
+        bufferPages: true,
+      });
+
+      doc.pipe(stream);
+
+      const brandName = receipt.workspace_name || 'HomeBase';
+      const buildingLine = [receipt.building_name, receipt.building_address]
+        .filter(Boolean)
+        .join('  •  ');
+      const isVoid = Boolean(receipt.is_void);
+
+      drawExecutiveHeader(doc, {
+        brandName,
+        buildingLine,
+        docLabel: 'MONEY RECEIPT',
+        docNo: receipt.receipt_no,
+        statusText: isVoid ? 'VOIDED' : 'PAID',
+        statusColor: isVoid ? COLORS.crimson : COLORS.emerald,
+      });
+
+      // Highlight Amount Paid Banner
+      const heroY = 128;
+      doc
+        .roundedRect(40, heroY, 515, 74, 8)
+        .fillAndStroke(isVoid ? '#FEF2F2' : COLORS.primarySoft, isVoid ? '#FECACA' : COLORS.primary);
+
+      doc
+        .fillColor(isVoid ? COLORS.crimson : COLORS.primary)
+        .fontSize(8.5)
+        .font('Helvetica-Bold')
+        .text(isVoid ? 'AMOUNT RECEIVED (VOIDED)' : 'AMOUNT RECEIVED', 58, heroY + 14);
+
+      doc
+        .fillColor(isVoid ? COLORS.crimson : COLORS.headerBg)
+        .fontSize(24)
+        .font('Helvetica-Bold')
+        .text(formatBdt(receipt.amount), 58, heroY + 29);
+
+      // Stamp badge on right of hero banner
+      doc
+        .fillColor(COLORS.secondary)
+        .fontSize(8.5)
+        .font('Helvetica')
+        .text(`Payment Date: ${formatPdfDate(receipt.paid_on)}`, 360, heroY + 22, {
+          width: 175,
+          align: 'right',
+        })
+        .text(`Method: ${formatMethodLabel(receipt.method)}`, 360, heroY + 38, {
+          width: 175,
+          align: 'right',
+        })
+        .text(`Ref / TrxID: ${receipt.reference_no || '—'}`, 360, heroY + 52, {
+          width: 175,
+          align: 'right',
+        });
+
+      // 2. Payer & Property Info Grid
+      const infoY = 224;
+
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8)
+        .font('Helvetica-Bold')
+        .text('RECEIVED FROM', 40, infoY);
+
+      doc
+        .fillColor(COLORS.dark)
+        .fontSize(12)
+        .font('Helvetica-Bold')
+        .text(receipt.tenant_name || '—', 40, infoY + 14);
+
+      doc
+        .fillColor(COLORS.secondary)
+        .fontSize(9)
+        .font('Helvetica')
+        .text(`Phone: ${receipt.tenant_phone || 'N/A'}`, 40, infoY + 32)
+        .text(`Email: ${receipt.tenant_email || 'N/A'}`, 40, infoY + 46);
+
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8)
+        .font('Helvetica-Bold')
+        .text('PROPERTY & RECEIPT DETAILS', 330, infoY);
+
+      doc
+        .fillColor(COLORS.dark)
+        .fontSize(11)
+        .font('Helvetica-Bold')
+        .text(`Unit ${receipt.unit_no} (${receipt.building_name})`, 330, infoY + 14);
+
+      doc
+        .fillColor(COLORS.secondary)
+        .fontSize(9)
+        .font('Helvetica')
+        .text(
+          `Received By: ${receipt.received_by_name || 'Online / Auto-Adjustment'}`,
+          330,
+          infoY + 32
+        )
+        .text(`Receipt Date: ${formatPdfDate(receipt.paid_on)}`, 330, infoY + 46);
+
+      // 3. Invoice Allocation Breakdown
+      let tblY = 300;
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8.5)
+        .font('Helvetica-Bold')
+        .text('INVOICE ALLOCATION BREAKDOWN', 40, tblY);
+
+      tblY += 16;
+      doc.rect(40, tblY, 515, 24).fill(COLORS.primarySoft);
+      doc
+        .strokeColor(COLORS.primary)
+        .lineWidth(0.75)
+        .moveTo(40, tblY + 24)
+        .lineTo(555, tblY + 24)
+        .stroke();
+
+      doc
+        .fillColor(COLORS.headerBg)
+        .fontSize(8.5)
+        .font('Helvetica-Bold')
+        .text('INVOICE NO', 50, tblY + 8)
+        .text('MONTH', 155, tblY + 8)
+        .text('TOTAL BILLED', 225, tblY + 8, { width: 85, align: 'right' })
+        .text('TOTAL PAID', 320, tblY + 8, { width: 85, align: 'right' })
+        .text('REMAINING DUE', 415, tblY + 8, { width: 85, align: 'right' })
+        .text('STATUS', 505, tblY + 8, { width: 45, align: 'right' });
+
+      tblY += 24;
+      doc.rect(40, tblY, 515, 26).fill(COLORS.white);
+      doc
+        .strokeColor(COLORS.border)
+        .lineWidth(0.5)
+        .rect(40, tblY, 515, 26)
+        .stroke();
+
+      const dueAmount = Math.max(
+        0,
+        Number(receipt.invoice_due_amount ?? (Number(receipt.invoice_total || 0) - Number(receipt.invoice_paid_amount || 0)))
+      );
+
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8.5)
+        .font('Helvetica-Bold')
+        .text(receipt.invoice_no || '—', 50, tblY + 9)
+        .fillColor(COLORS.dark)
+        .font('Helvetica')
+        .text(receipt.billing_month ? String(receipt.billing_month).slice(0, 7) : '—', 155, tblY + 9)
+        .text(formatBdt(receipt.invoice_total), 225, tblY + 9, { width: 85, align: 'right' })
+        .fillColor(COLORS.emerald)
+        .text(formatBdt(receipt.invoice_paid_amount), 320, tblY + 9, { width: 85, align: 'right' })
+        .fillColor(dueAmount > 0 ? COLORS.crimson : COLORS.dark)
+        .font('Helvetica-Bold')
+        .text(formatBdt(dueAmount), 415, tblY + 9, { width: 85, align: 'right' })
+        .fillColor(COLORS.secondary)
+        .fontSize(7.5)
+        .text(String(receipt.invoice_status || '—').toUpperCase(), 505, tblY + 9, {
+          width: 45,
+          align: 'right',
+        });
+
+      let extraY = tblY + 46;
+
+      // Void notice or Payment note
+      if (isVoid) {
+        doc
+          .roundedRect(40, extraY, 515, 52, 6)
+          .fillAndStroke('#FEF2F2', '#FECACA');
+        doc
+          .fillColor(COLORS.crimson)
+          .fontSize(9)
+          .font('Helvetica-Bold')
+          .text('THIS PAYMENT RECEIPT HAS BEEN VOIDED', 52, extraY + 12);
+        doc
+          .fillColor(COLORS.dark)
+          .fontSize(8.5)
+          .font('Helvetica')
+          .text(
+            `Reason: ${receipt.void_reason || 'Administrative reversal'}  •  Voided by: ${receipt.voided_by_name || 'Admin'}`,
+            52,
+            extraY + 29,
+            { width: 490 }
+          );
+        extraY += 70;
+      } else if (receipt.note) {
+        doc
+          .roundedRect(40, extraY, 515, 44, 6)
+          .fillAndStroke(COLORS.rowAlt, COLORS.border);
+        doc
+          .fillColor(COLORS.muted)
+          .fontSize(8)
+          .font('Helvetica-Bold')
+          .text('PAYMENT NOTE', 52, extraY + 10);
+        doc
+          .fillColor(COLORS.dark)
+          .fontSize(8.5)
+          .font('Helvetica')
+          .text(receipt.note, 52, extraY + 23, { width: 490 });
+        extraY += 62;
+      }
+
+      // Clean PAID / VOID Stamp Box
+      const stampColor = isVoid ? COLORS.crimson : COLORS.emerald;
+      doc
+        .roundedRect(40, extraY + 12, 160, 40, 6)
+        .lineWidth(1.5)
+        .strokeColor(stampColor)
+        .stroke();
+      doc
+        .fillColor(stampColor)
+        .fontSize(13)
+        .font('Helvetica-Bold')
+        .text(isVoid ? 'VOIDED' : 'PAYMENT RECEIVED', 40, extraY + 25, {
+          width: 160,
+          align: 'center',
+        });
+
+      drawFooters(
+        doc,
+        `Generated by ${brandName} • Official electronic money receipt; no physical signature required.`
+      );
+
+      doc.end();
+      stream.on('finish', resolve);
+      stream.on('error', reject);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+module.exports = { generateInvoicePdf, generateReceiptPdf };

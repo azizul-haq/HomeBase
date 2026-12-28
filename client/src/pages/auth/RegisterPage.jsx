@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -26,6 +27,7 @@ export default function RegisterPage() {
 
   // Role toggle: 'OWNER' | 'TENANT'
   const [role, setRole] = useState('TENANT');
+  const [allowOwnerSignup, setAllowOwnerSignup] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -35,9 +37,32 @@ export default function RegisterPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  useEffect(() => {
+    let cancelled = false;
+    async function loadSignupConfig() {
+      try {
+        const res = await api.get('/auth/config');
+        if (!cancelled && res?.data?.allow_public_owner_signup === false) {
+          setAllowOwnerSignup(false);
+        }
+      } catch (_) {
+        // Keep default; server-side 403 handling still protects registration
+      }
+    }
+    loadSignupConfig();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+
+    if (role === 'OWNER' && !allowOwnerSignup) {
+      setError('Public owner registration is currently disabled. Please contact the platform administrator to provision your workspace.');
+      return;
+    }
 
     if (password.length < 8) {
       setError('Password must be at least 8 characters long');
@@ -68,20 +93,25 @@ export default function RegisterPage() {
         navigate('/dashboard', { replace: true });
       }
     } catch (err) {
-      setError(err.message || 'Registration failed. Please try again.');
+      if (role === 'OWNER' && err?.status === 403) {
+        setAllowOwnerSignup(false);
+        setError('Public owner registration is currently disabled. Property Owner workspaces are provisioned by the platform administrator.');
+      } else {
+        setError(err.message || 'Registration failed. Please try again.');
+      }
     } finally {
       setLoading(false);
     }
   };
 
   return (
-    <Card className="shadow-lg border-muted w-full max-w-lg mx-auto">
+    <Card className="shadow-xl border-[#E5EAEB] bg-white rounded-[14px] w-full max-w-lg mx-auto">
       <CardHeader className="space-y-1 text-center pb-4">
         <div className="mx-auto flex justify-center mb-2">
           <HomeBaseIcon className="h-12 w-12" />
         </div>
-        <CardTitle className="text-2xl font-bold tracking-tight">Create Your HomeBase Account</CardTitle>
-        <CardDescription>
+        <CardTitle className="text-2xl font-bold tracking-tight text-[#0F172A]">Create Your HomeBase Account</CardTitle>
+        <CardDescription className="text-[#64748B]">
           Choose your account type below to get started with property management or resident services.
         </CardDescription>
       </CardHeader>
@@ -89,7 +119,7 @@ export default function RegisterPage() {
       <form onSubmit={handleSubmit}>
         <CardContent className="space-y-5">
           {error && (
-            <div className="flex items-center gap-2 p-3 text-sm rounded-md bg-destructive/15 text-destructive border border-destructive/20">
+            <div className="flex items-center gap-2 p-3 text-sm rounded-md bg-[#FEF2F2] text-[#D63333] border border-[#FECACA]">
               <AlertCircle className="h-4 w-4 shrink-0" />
               <span>{error}</span>
             </div>
@@ -147,10 +177,14 @@ export default function RegisterPage() {
                   <Badge
                     variant="outline"
                     className={`text-[10px] ${
-                      role === 'OWNER' ? 'border-primary/40 text-primary bg-primary/10' : 'text-muted-foreground'
+                      !allowOwnerSignup
+                        ? 'border-amber-500/40 text-amber-700 bg-amber-500/10'
+                        : role === 'OWNER'
+                        ? 'border-primary/40 text-primary bg-primary/10'
+                        : 'text-muted-foreground'
                     }`}
                   >
-                    Admin
+                    {allowOwnerSignup ? 'Admin' : 'Invite Only'}
                   </Badge>
                 </div>
                 <span className="font-semibold text-sm text-foreground">Property Owner</span>
@@ -170,6 +204,31 @@ export default function RegisterPage() {
                 <p className="text-[11px] text-muted-foreground mt-0.5">
                   After signing up, you will immediately fill out your verification application (NID, personal details, and property selection) for property manager approval.
                 </p>
+              </div>
+            </div>
+          ) : !allowOwnerSignup ? (
+            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-foreground flex items-start gap-2.5">
+              <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+              <div className="space-y-1.5">
+                <p className="font-semibold text-amber-800 dark:text-amber-300">Public Owner Registration Disabled</p>
+                <p className="text-[11px] text-muted-foreground">
+                  Property Owner workspaces are provisioned directly by the platform administrator. If you already have an owner account, please sign in — or switch to Tenant / Resident registration.
+                </p>
+                <div className="flex flex-wrap items-center gap-3 pt-0.5">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setRole('TENANT');
+                      setError('');
+                    }}
+                    className="text-[11px] font-semibold text-emerald-700 hover:underline"
+                  >
+                    Switch to Tenant / Resident
+                  </button>
+                  <Link to="/login" className="text-[11px] font-semibold text-primary hover:underline">
+                    Sign in instead
+                  </Link>
+                </div>
               </div>
             </div>
           ) : (
@@ -264,10 +323,8 @@ export default function RegisterPage() {
         <CardFooter className="flex flex-col space-y-4 pt-2">
           <Button
             type="submit"
-            className={`w-full gap-2 ${
-              role === 'TENANT' ? 'bg-emerald-600 hover:bg-emerald-700 text-white' : ''
-            }`}
-            disabled={loading}
+            className="w-full gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+            disabled={loading || (role === 'OWNER' && !allowOwnerSignup)}
           >
             {loading ? (
               <Loader2 className="h-4 w-4 animate-spin" />
@@ -282,9 +339,9 @@ export default function RegisterPage() {
             )}
           </Button>
 
-          <p className="text-xs text-center text-muted-foreground">
+          <p className="text-xs text-center text-[#64748B]">
             Already have an account?{' '}
-            <Link to="/login" className="text-primary font-semibold hover:underline">
+            <Link to="/login" className="text-[#147A6E] font-semibold hover:underline">
               Sign in
             </Link>
           </p>

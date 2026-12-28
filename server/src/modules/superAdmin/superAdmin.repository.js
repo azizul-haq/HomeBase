@@ -117,6 +117,30 @@ async function createOwnerAndLicense({
       ]
     );
 
+    // Auto-seed sensible default bill types so new Owners never land on empty dropdowns
+    await client.query(
+      `INSERT INTO bill_types (owner_id, name, calc, default_amount, fixed_service_charge, is_system, is_active)
+       VALUES
+         ($1, 'Electricity', 'METERED', 10, 0, TRUE, TRUE),
+         ($1, 'Water', 'FIXED', 500, 0, TRUE, TRUE),
+         ($1, 'Gas', 'FIXED', 1080, 0, TRUE, TRUE),
+         ($1, 'Service Charge', 'FIXED', 2000, 0, TRUE, TRUE)
+       ON CONFLICT (owner_id, name) DO NOTHING`,
+      [owner.id]
+    );
+
+    // Auto-seed default expense categories
+    await client.query(
+      `INSERT INTO expense_categories (owner_id, name)
+       VALUES
+         ($1, 'Maintenance & Repairs'),
+         ($1, 'Utilities'),
+         ($1, 'Staff Salary'),
+         ($1, 'Security & Cleaning')
+       ON CONFLICT (owner_id, name) DO NOTHING`,
+      [owner.id]
+    );
+
     await client.query('COMMIT');
     return { owner, license: licRes.rows[0] };
   } catch (err) {
