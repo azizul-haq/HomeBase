@@ -2,10 +2,15 @@ const { supabaseAdmin } = require('../src/config/supabase');
 const { query, pool } = require('../src/config/db');
 
 async function provisionDemoAccounts() {
-  const OWNER_ID = 16;
-  console.log('Provisioning Manager and Tenant demo users for Owner:', OWNER_ID);
-
   try {
+    const ownerLookup = await query(
+      `SELECT id FROM users WHERE email = 'azizul@ams.com' OR role = 'OWNER' ORDER BY id ASC LIMIT 1`
+    );
+    if (ownerLookup.rows.length === 0) {
+      throw new Error('No OWNER user found in database to provision demo accounts for.');
+    }
+    const OWNER_ID = ownerLookup.rows[0].id;
+    console.log('Provisioning Manager and Tenant demo users for Owner:', OWNER_ID);
     // 1. Check or create Manager
     let mgrUser = (await query('SELECT * FROM users WHERE email = $1', ['manager.azizul@ams.com'])).rows[0];
     if (!mgrUser) {

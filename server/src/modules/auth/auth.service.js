@@ -1,10 +1,18 @@
 const { supabase, supabaseAdmin } = require('../../config/supabase');
 const { query } = require('../../config/db');
+const { ALLOW_PUBLIC_OWNER_SIGNUP } = require('../../config/env');
 const authRepository = require('./auth.repository');
 const tenantsRepository = require('../tenants/tenants.repository');
 const { AppError } = require('../../middleware/error');
 
 async function registerOwner({ name, email, password, phone }) {
+  if (!ALLOW_PUBLIC_OWNER_SIGNUP) {
+    throw new AppError(
+      'Public owner registration is disabled. Please contact the administrator to set up your workspace.',
+      403
+    );
+  }
+
   // Check if email already registered in DB
   const existing = await authRepository.findUserByEmail(email);
   if (existing) {
@@ -38,6 +46,14 @@ async function registerOwner({ name, email, password, phone }) {
     role: 'OWNER',
     owner_id: null,
   });
+
+  // Provision default 1-year license for dev self-signup
+  await query(
+    `INSERT INTO owner_licenses (owner_id, workspace_name, billing_cycle, setup_fee_paid, maintenance_fee, status, expires_at, grace_days)
+     VALUES ($1, $2, 'YEARLY', 0, 10000, 'ACTIVE', (CURRENT_DATE + INTERVAL '1 year')::date, 7)
+     ON CONFLICT (owner_id) DO NOTHING`,
+    [dbUser.id, `${name}'s Workspace`]
+  );
 
   // Log in to get immediate session tokens
   const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({

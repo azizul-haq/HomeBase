@@ -3,7 +3,7 @@
 
 -- ENUM Types
 DO $$ BEGIN
-    CREATE TYPE user_role AS ENUM ('OWNER', 'MANAGER', 'TENANT');
+    CREATE TYPE user_role AS ENUM ('OWNER', 'MANAGER', 'TENANT', 'SUPER_ADMIN');
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 
 DO $$ BEGIN
@@ -104,25 +104,49 @@ CREATE TABLE IF NOT EXISTS units (
 -- 3. TENANTS & FAMILY
 CREATE TABLE IF NOT EXISTS tenants (
     id BIGSERIAL PRIMARY KEY,
-    owner_id BIGINT NOT NULL REFERENCES users(id),
+    owner_id BIGINT REFERENCES users(id),
     user_id BIGINT UNIQUE REFERENCES users(id), -- Portal login link
     full_name VARCHAR(120) NOT NULL,
     phone VARCHAR(20) NOT NULL,
+    alt_phone VARCHAR(20),
     email VARCHAR(150),
     father_name VARCHAR(120),
     occupation VARCHAR(100),
+    workplace VARCHAR(120),
     permanent_address TEXT,
+    emergency_contact_name VARCHAR(120),
+    emergency_contact_phone VARCHAR(20),
+    emergency_contact_relation VARCHAR(40),
     nid_number VARCHAR(20),
     nid_image_url TEXT,
     photo_url TEXT,
     nid_verified BOOLEAN DEFAULT FALSE,
     nid_verified_by BIGINT REFERENCES users(id),
     nid_verified_at TIMESTAMPTZ,
-    status VARCHAR(10) DEFAULT 'ACTIVE', -- ACTIVE | FORMER
+    applied_building_id BIGINT REFERENCES buildings(id),
+    applied_unit_id BIGINT REFERENCES units(id),
+    applied_at TIMESTAMPTZ,
+    rejection_reason TEXT,
+    is_active BOOLEAN DEFAULT TRUE,
+    status VARCHAR(20) DEFAULT 'ACTIVE', -- PENDING | ACTIVE | FORMER | REJECTED
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
     UNIQUE (owner_id, nid_number)
 );
+
+CREATE TABLE IF NOT EXISTS tenant_invitations (
+    id BIGSERIAL PRIMARY KEY,
+    tenant_id BIGINT NOT NULL REFERENCES tenants(id) ON DELETE CASCADE,
+    owner_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    email VARCHAR(150) NOT NULL,
+    token VARCHAR(100) UNIQUE NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    expires_at TIMESTAMPTZ NOT NULL,
+    accepted_at TIMESTAMPTZ,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_tenant_invitations_token ON tenant_invitations(token);
+CREATE INDEX IF NOT EXISTS idx_tenant_invitations_tenant ON tenant_invitations(tenant_id, status);
 
 CREATE TABLE IF NOT EXISTS tenant_family_members (
     id BIGSERIAL PRIMARY KEY,
@@ -373,3 +397,39 @@ CREATE INDEX IF NOT EXISTS idx_payments_invoice ON payments(invoice_id);
 CREATE INDEX IF NOT EXISTS idx_payments_owner_date ON payments(owner_id, paid_on);
 CREATE INDEX IF NOT EXISTS idx_expenses_owner_date ON expenses(owner_id, expense_date);
 CREATE INDEX IF NOT EXISTS idx_tenants_name ON tenants(owner_id, lower(full_name));
+
+-- 9. SAAS LICENSING & MAINTENANCE RENEWALS
+CREATE TABLE IF NOT EXISTS owner_licenses (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    workspace_name VARCHAR(150),
+    logo_url TEXT,
+    billing_cycle VARCHAR(20) NOT NULL DEFAULT 'YEARLY' CHECK (billing_cycle IN ('MONTHLY', 'YEARLY')),
+    setup_fee_paid NUMERIC(12,2) NOT NULL DEFAULT 0,
+    maintenance_fee NUMERIC(12,2) NOT NULL DEFAULT 10000,
+    max_units INTEGER NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'GRACE', 'READ_ONLY', 'SUSPENDED')),
+    expires_at DATE NOT NULL,
+    grace_days INTEGER NOT NULL DEFAULT 7,
+    notes TEXT,
+    created_at TIMESTAMPTZ DEFAULT NOW(),
+    updated_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS maintenance_payments (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    billing_cycle VARCHAR(20) NOT NULL CHECK (billing_cycle IN ('MONTHLY', 'YEARLY')),
+    amount NUMERIC(12,2) NOT NULL CHECK (amount > 0),
+    payment_method VARCHAR(30) NOT NULL CHECK (payment_method IN ('BKASH', 'NAGAD', 'BANK', 'CASH')),
+    trx_id VARCHAR(100) NOT NULL,
+    sender_phone VARCHAR(30),
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'APPROVED', 'REJECTED')),
+    admin_note TEXT,
+    approved_by BIGINT NULL REFERENCES users(id),
+    approved_at TIMESTAMPTZ NULL,
+    created_at TIMESTAMPTZ DEFAULT NOW()
+);
+
+CREATE INDEX IF NOT EXISTS idx_owner_licenses_status_expires ON owner_licenses(status, expires_at);
+CREATE INDEX IF NOT EXISTS idx_maintenance_payments_owner_status ON maintenance_payments(owner_id, status);

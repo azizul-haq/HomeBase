@@ -37,6 +37,8 @@ import TenantDashboardPage from '@/pages/portal/TenantDashboardPage';
 import TenantInvoicesPage from '@/pages/portal/TenantInvoicesPage';
 import TenantServiceDeskPage from '@/pages/portal/TenantServiceDeskPage';
 import TenantSelfOnboardingPage from '@/pages/portal/TenantSelfOnboardingPage';
+import SuperAdminPage from '@/pages/superAdmin/SuperAdminPage';
+import LicensePage from '@/pages/settings/LicensePage';
 import { useAuth } from '@/context/AuthContext';
 
 function RootRedirect() {
@@ -49,6 +51,9 @@ function RootRedirect() {
     );
   }
   if (!isAuthenticated) return <Navigate to="/login" replace />;
+  if (user?.role === 'SUPER_ADMIN') {
+    return <Navigate to="/super-admin" replace />;
+  }
   if (user?.role === 'TENANT') {
     if (user.tenant_status !== 'ACTIVE') {
       return <Navigate to="/portal/onboarding" replace />;
@@ -116,7 +121,18 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         />
+        <Route path="/settings/license" element={<LicensePage />} />
       </Route>
+
+      {/* Protected Super Admin Route */}
+      <Route
+        path="/super-admin"
+        element={
+          <ProtectedRoute roles={['SUPER_ADMIN']}>
+            <SuperAdminPage />
+          </ProtectedRoute>
+        }
+      />
 
       {/* Protected Tenant Portal Routes (AP-20) */}
       <Route

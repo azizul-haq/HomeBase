@@ -1,80 +1,128 @@
-@import "@fontsource-variable/outfit";
-@import "@fontsource-variable/space-grotesk";
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222.2 84% 4.9%;
+    /* Shadcn HSL tokens aligned to Executive Teal */
+    --background: 210 20% 96.5%; /* #F4F6F8 */
+    --foreground: 180 28% 12%;
 
-    --card: 0 0% 100%;
-    --card-foreground: 222.2 84% 4.9%;
+    --card: 0 0% 100%; /* #FFFFFF */
+    --card-foreground: 180 28% 12%;
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222.2 84% 4.9%;
+    --popover-foreground: 180 28% 12%;
 
-    --primary: 162 80% 42%;
+    --primary: 173 72% 28%; /* #147A6E */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%;
-    --secondary-foreground: 222.2 47.4% 11.2%;
+    --secondary: 204 20% 96%;
+    --secondary-foreground: 180 28% 15%;
 
-    --muted: 210 40% 96.1%;
-    --muted-foreground: 215.4 16.3% 46.9%;
+    --muted: 200 20% 96%;
+    --muted-foreground: 186 12% 45%;
 
-    --accent: 210 40% 96.1%;
-    --accent-foreground: 222.2 47.4% 11.2%;
+    --accent: 200 20% 95%;
+    --accent-foreground: 180 28% 15%;
 
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 0 67% 52%; /* #D63333 */
+    --destructive-foreground: 0 0% 100%;
 
-    --border: 214.3 31.8% 91.4%;
-    --input: 214.3 31.8% 91.4%;
-    --ring: 162 80% 42%;
+    --border: 190 14% 91%; /* #E5EAEB */
+    --input: 196 18% 85%; /* #D4DCDF */
+    --ring: 173 72% 28%; /* #147A6E */
 
-    --radius: 0.5rem;
+    --radius: 0.625rem;
+
+    /* HomeBase Executive Teal Design System Tokens */
+    --hb-canvas-bg: #F4F6F8;
+    --hb-card-surface: #FFFFFF;
+    --hb-border-subtle: #E5EAEB;
+    --hb-input-border: #D4DCDF;
+    --hb-table-header-bg: #F8FAFB;
+
+    --hb-sidebar-bg: #122D2D;
+    --hb-sidebar-hover: #1A3E3E;
+    --hb-sidebar-active: #147A6E;
+    --hb-sidebar-section: #698E8E;
+    --hb-sidebar-text: #C2D8D8;
+    --hb-sidebar-user-bg: #183939;
+    --hb-sidebar-user-border: #244D4D;
+
+    --hb-hero-bg: #122E2E;
+    --hb-hero-divider: #234949;
+
+    --hb-primary: #147A6E;
+    --hb-primary-hover: #0F5E55;
+    --hb-brand-orange: #DF7B22;
+
+    /* Semantic accents */
+    --hb-teal: #0F766E;
+    --hb-emerald: #059669;
+    --hb-blue: #2563EB;
+    --hb-sky: #4B9CD3;
+    --hb-indigo: #4F46E5;
+    --hb-amber: #D97706;
+    --hb-orange: #EA580C;
+    --hb-red: #D63333;
+    --hb-purple: #7C3AED;
+    --hb-cyan: #0284C7;
   }
 
   .dark {
-    --background: 222.2 84% 4.9%;
+    --background: 180 28% 8%;
     --foreground: 210 40% 98%;
 
-    --card: 222.2 84% 6.5%;
+    --card: 180 25% 11%;
     --card-foreground: 210 40% 98%;
 
-    --popover: 222.2 84% 6.5%;
+    --popover: 180 25% 11%;
     --popover-foreground: 210 40% 98%;
 
-    --primary: 162 75% 48%;
-    --primary-foreground: 222.2 47.4% 11.2%;
+    --primary: 173 68% 36%;
+    --primary-foreground: 0 0% 100%;
 
-    --secondary: 217.2 32.6% 17.5%;
+    --secondary: 180 20% 17%;
     --secondary-foreground: 210 40% 98%;
 
-    --muted: 217.2 32.6% 17.5%;
-    --muted-foreground: 215 20.2% 65.1%;
+    --muted: 180 20% 17%;
+    --muted-foreground: 185 15% 65%;
 
-    --accent: 217.2 32.6% 17.5%;
+    --accent: 180 20% 17%;
     --accent-foreground: 210 40% 98%;
 
-    --destructive: 0 62.8% 30.6%;
+    --destructive: 0 62.8% 45%;
     --destructive-foreground: 210 40% 98%;
 
-    --border: 217.2 32.6% 17.5%;
-    --input: 217.2 32.6% 17.5%;
-    --ring: 162 75% 48%;
+    --border: 180 20% 19%;
+    --input: 180 20% 22%;
+    --ring: 173 68% 36%;
   }
 
   * {
     @apply border-border;
   }
+
   body {
-    @apply bg-background text-foreground;
-    font-family: 'Outfit Variable', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    @apply bg-background text-foreground antialiased;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
+
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Space Grotesk Variable', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  }
+}
+
+@layer utilities {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media print {
+  .hb-no-print {
+    display: none !important;
   }
 }

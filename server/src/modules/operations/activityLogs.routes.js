@@ -2,10 +2,10 @@ const express = require('express');
 const router = express.Router();
 const operationsController = require('./operations.controller');
 const { authenticate } = require('../../middleware/auth');
-const { rbac } = require('../../middleware/rbac');
+const { authorize } = require('../../middleware/rbac');
 
 router.use(authenticate);
 
-router.get('/', rbac(['staff.manage']), operationsController.listActivityLogs);
+router.get('/', authorize('OWNER'), operationsController.listActivityLogs);
 
 module.exports = router;

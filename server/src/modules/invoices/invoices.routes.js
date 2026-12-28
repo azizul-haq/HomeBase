@@ -12,13 +12,11 @@ const router = Router();
 
 router.use(authenticate);
 
-// Dues & Aging Buckets (AP-15)
-router.get('/dues', invoicesController.getAgingDues);
-
 // List & view
-router.get('/', invoicesController.listInvoices);
-router.get('/:id', invoicesController.getInvoice);
-router.get('/:id/pdf', invoicesController.downloadInvoicePdf);
+router.get('/', rbac([], ['OWNER', 'MANAGER']), invoicesController.listInvoices);
+router.get('/dues', rbac(['invoice.manage']), invoicesController.getAgingDues);
+router.get('/:id', rbac([], ['OWNER', 'MANAGER', 'TENANT']), invoicesController.getInvoice);
+router.get('/:id/pdf', rbac([], ['OWNER', 'MANAGER', 'TENANT']), invoicesController.downloadInvoicePdf);
 
 // Late fees (AP-15)
 router.post(

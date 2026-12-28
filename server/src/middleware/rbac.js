@@ -28,7 +28,7 @@ function rbac(requiredPermissions = [], allowedRoles = ['OWNER', 'MANAGER']) {
     }
 
     // OWNER has full access
-    if (role === 'OWNER') {
+    if (role === 'OWNER' || role === 'SUPER_ADMIN') {
       return next();
     }
 

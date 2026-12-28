@@ -1,0 +1,93 @@
+import React from 'react';
+import { cn } from '@/lib/utils';
+
+const STATUS_VARIANTS = {
+  emerald: 'bg-[#ECFDF5] text-[#059669]',
+  blue: 'bg-[#EFF6FF] text-[#2563EB]',
+  amber: 'bg-[#FFFBEB] text-[#D97706]',
+  red: 'bg-[#FEF2F2] text-[#D63333]',
+  purple: 'bg-[#F5F3FF] text-[#7C3AED]',
+  slate: 'bg-[#F1F5F9] text-[#475569]',
+};
+
+const STATUS_MAP = {
+  ACTIVE: 'emerald',
+  PAID: 'emerald',
+  OCCUPIED: 'emerald',
+  CLEARED: 'emerald',
+  RESOLVED: 'emerald',
+  NID_VERIFIED: 'emerald',
+  VERIFIED: 'emerald',
+  OWNER: 'emerald',
+
+  VACANT: 'blue',
+  ASSIGNED: 'blue',
+  MANAGER: 'blue',
+  NORMAL: 'blue',
+
+  PENDING: 'amber',
+  PARTIAL: 'amber',
+  NOTICE_GIVEN: 'amber',
+  IN_PROGRESS: 'amber',
+  PENDING_KYC: 'amber',
+  HIGH: 'amber',
+
+  UNPAID: 'red',
+  OVERDUE: 'red',
+  EMERGENCY: 'red',
+  REJECTED: 'red',
+  VOID: 'red',
+  VOIDED: 'red',
+
+  MAINTENANCE: 'purple',
+
+  FORMER: 'slate',
+  CANCELLED: 'slate',
+  DRAFT: 'slate',
+  EXPIRED: 'slate',
+  TERMINATED: 'slate',
+  INACTIVE: 'slate',
+};
+
+const LABEL_OVERRIDES = {
+  NID_VERIFIED: 'NID Verified',
+  PENDING_KYC: 'Pending KYC',
+  NOTICE_GIVEN: 'Notice Given',
+  IN_PROGRESS: 'In Progress',
+};
+
+function formatStatusLabel(status) {
+  if (!status) return '';
+  const key = String(status).trim().toUpperCase().replace(/[\s-]+/g, '_');
+  if (LABEL_OVERRIDES[key]) return LABEL_OVERRIDES[key];
+  return String(status)
+    .replace(/_/g, ' ')
+    .toLowerCase()
+    .replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/**
+ * Semantic pastel status pill matching the Executive Teal Design System.
+ */
+export function StatusBadge({ status, label, variant, className }) {
+  const normalized = String(status || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+  const resolvedVariant = variant || STATUS_MAP[normalized] || 'slate';
+  const displayLabel = label ?? formatStatusLabel(status);
+
+  return (
+    <span
+      className={cn(
+        'inline-flex items-center justify-center rounded-full px-2.5 py-0.5 text-[11px] font-semibold leading-4 whitespace-nowrap',
+        STATUS_VARIANTS[resolvedVariant] || STATUS_VARIANTS.slate,
+        className
+      )}
+    >
+      {displayLabel}
+    </span>
+  );
+}
+
+export default StatusBadge;

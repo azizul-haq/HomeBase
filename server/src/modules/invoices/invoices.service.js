@@ -1,15 +1,23 @@
 const invoicesRepo = require('./invoices.repository');
 const buildingsRepo = require('../buildings/buildings.repository');
+const { query } = require('../../config/db');
 const { AppError } = require('../../middleware/error');
 
 async function getInvoices(ownerId, queryParams) {
   return invoicesRepo.listInvoices(ownerId, queryParams);
 }
 
-async function getInvoiceById(id, ownerId) {
+async function getInvoiceById(id, ownerId, user = null) {
   const invoice = await invoicesRepo.findInvoiceById(id, ownerId);
   if (!invoice) {
     throw new AppError('Invoice not found in your workspace', 404);
+  }
+  if (user && user.role === 'TENANT') {
+    const tRes = await query(`SELECT id FROM tenants WHERE user_id = $1 LIMIT 1`, [user.id]);
+    const tenantId = tRes.rows[0]?.id;
+    if (!tenantId || Number(invoice.tenant_id) !== Number(tenantId)) {
+      throw new AppError('Forbidden: You can only view your own invoices', 403);
+    }
   }
   return invoice;
 }

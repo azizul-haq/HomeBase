@@ -62,7 +62,9 @@ export default function LoginPage() {
 
     try {
       const loggedUser = await login(email, password);
-      if (loggedUser?.role === 'TENANT') {
+      if (loggedUser?.role === 'SUPER_ADMIN') {
+        navigate('/super-admin', { replace: true });
+      } else if (loggedUser?.role === 'TENANT') {
         if (loggedUser.tenant_status !== 'ACTIVE') {
           navigate('/portal/onboarding', { replace: true });
         } else {

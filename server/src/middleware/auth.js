@@ -1,6 +1,7 @@
 const { supabaseAdmin } = require('../config/supabase');
 const { query } = require('../config/db');
 const { AppError } = require('./error');
+const { licenseGuard } = require('./licenseGuard');
 
 const tokenCache = new Map();
 
@@ -90,11 +91,11 @@ async function authenticate(req, res, next) {
       phone: dbUser.phone,
       role: dbUser.role,
       // Workspace root isolation: Owner's own ID is workspace root; for staff/tenants it's owner_id
-      owner_id: dbUser.role === 'OWNER' ? dbUser.id : dbUser.owner_id,
+      owner_id: dbUser.role === 'OWNER' ? dbUser.id : dbUser.role === 'SUPER_ADMIN' ? null : dbUser.owner_id,
       permissions,
     };
 
-    next();
+    return licenseGuard(req, res, next);
   } catch (err) {
     next(err);
   }

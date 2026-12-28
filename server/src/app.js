@@ -22,8 +22,20 @@ const app = express();
 
 // Security and utility middleware
 app.use(helmet({ crossOriginResourcePolicy: { policy: 'cross-origin' } }));
+const allowedOrigins = (CLIENT_URL || '')
+  .split(',')
+  .map((o) => o.trim().replace(/\/$/, ''))
+  .filter(Boolean);
+
 app.use(cors({
-  origin: CLIENT_URL,
+  origin: (origin, callback) => {
+    if (!origin) return callback(null, true);
+    const cleanOrigin = origin.replace(/\/$/, '');
+    if (allowedOrigins.length === 0 || allowedOrigins.includes(cleanOrigin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS policy: origin ${origin} not allowed`));
+  },
   credentials: true,
 }));
 app.use(morgan('dev'));
@@ -122,6 +134,12 @@ app.use('/api/v1/reports', reportsRoutes);
 // Cron Jobs via Vercel Cron
 const cronRoutes = require('./modules/cron/cron.routes');
 app.use('/api/v1/cron', cronRoutes);
+
+// SaaS Licensing & Super Admin
+const superAdminRoutes = require('./modules/superAdmin/superAdmin.routes');
+const licenseRoutes = require('./modules/license/license.routes');
+app.use('/api/v1/super-admin', superAdminRoutes);
+app.use('/api/v1/license', licenseRoutes);
 
 // Root API response
 app.get('/api/v1', (req, res) => {

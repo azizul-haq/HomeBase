@@ -1,4 +1,5 @@
 import axios from 'axios';
+import { toast } from 'sonner';
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_URL || '/api/v1',
@@ -27,6 +28,40 @@ api.interceptors.response.use(
         localStorage.removeItem('ams-token');
         localStorage.removeItem('ams-user');
         window.location.href = '/login';
+      }
+    }
+    if (error.response?.status === 402) {
+      let currentUser = null;
+      try {
+        currentUser = JSON.parse(localStorage.getItem('ams-user') || 'null');
+      } catch (_) {
+        currentUser = null;
+      }
+
+      if (currentUser?.role === 'OWNER') {
+        const msg =
+          error.response?.data?.message ||
+          'Maintenance license expired. Workspace is in Read-Only mode.';
+        toast.error(msg, {
+          id: 'license-expired-402',
+          duration: 6000,
+          action: {
+            label: 'Renew License',
+            onClick: () => {
+              if (!window.location.pathname.includes('/settings/license')) {
+                window.location.href = '/settings/license';
+              }
+            },
+          },
+        });
+      } else {
+        toast.error(
+          'Workspace is currently in read-only mode. Please contact your property owner.',
+          {
+            id: 'license-expired-402',
+            duration: 6000,
+          }
+        );
       }
     }
     const errPayload = error.response?.data || {};

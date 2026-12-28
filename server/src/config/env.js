@@ -4,6 +4,9 @@ require('dotenv').config({ path: path.join(__dirname, '../../.env') });
 module.exports = {
   PORT: process.env.PORT || 5000,
   NODE_ENV: process.env.NODE_ENV || 'development',
+  ALLOW_PUBLIC_OWNER_SIGNUP: process.env.ALLOW_PUBLIC_OWNER_SIGNUP !== undefined
+    ? process.env.ALLOW_PUBLIC_OWNER_SIGNUP === 'true'
+    : (process.env.NODE_ENV || 'development') !== 'production',
   DATABASE_URL: process.env.DATABASE_URL,
   JWT_SECRET: process.env.JWT_SECRET || 'ams-dev-secret-key-1234567890',
   JWT_EXPIRES_IN: process.env.JWT_EXPIRES_IN || '1d',

@@ -1,7 +1,32 @@
 const unitsRepository = require('./units.repository');
 const buildingsRepository = require('../buildings/buildings.repository');
 const floorsRepository = require('../floors/floors.repository');
+const { query } = require('../../config/db');
 const { AppError } = require('../../middleware/error');
+
+async function enforceUnitCap(ownerId, additionalUnits = 1) {
+  const licRes = await query(
+    `SELECT max_units FROM owner_licenses WHERE owner_id = $1 LIMIT 1`,
+    [ownerId]
+  );
+  const maxUnits = licRes.rows[0]?.max_units;
+  if (maxUnits === null || maxUnits === undefined) return;
+
+  const countRes = await query(
+    `SELECT COUNT(*)::int AS total
+     FROM units u
+     JOIN buildings b ON b.id = u.building_id
+     WHERE b.owner_id = $1`,
+    [ownerId]
+  );
+  const currentTotal = countRes.rows[0]?.total || 0;
+  if (currentTotal + additionalUnits > maxUnits) {
+    throw new AppError(
+      `Unit limit reached (${currentTotal}/${maxUnits} units used). Please contact admin to increase your unit cap.`,
+      403
+    );
+  }
+}
 
 async function getUnits(ownerId, queryParams) {
   return unitsRepository.listUnits(ownerId, queryParams);
@@ -34,6 +59,8 @@ async function createUnit(ownerId, data) {
     throw new AppError(`Unit "${data.unit_no}" already exists in this building.`, 409);
   }
 
+  await enforceUnitCap(ownerId, 1);
+
   return unitsRepository.createUnit(data);
 }
 
@@ -43,6 +70,9 @@ async function bulkCreateUnits(ownerId, data) {
   if (!building) {
     throw new AppError('Building not found in your workspace', 404);
   }
+
+  const requestedCount = Number(data.total_floors || 0) * Number(data.units_per_floor || 0);
+  await enforceUnitCap(ownerId, requestedCount);
 
   const created = await unitsRepository.bulkCreateUnits(data);
   return {

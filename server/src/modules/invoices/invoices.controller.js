@@ -15,7 +15,7 @@ async function listInvoices(req, res, next) {
 
 async function getInvoice(req, res, next) {
   try {
-    const invoice = await invoicesService.getInvoiceById(req.params.id, req.user.owner_id);
+    const invoice = await invoicesService.getInvoiceById(req.params.id, req.user.owner_id, req.user);
     res.status(200).json({
       success: true,
       data: invoice,
@@ -64,7 +64,7 @@ const { generateInvoicePdf } = require('../../utils/pdfGenerator');
 
 async function downloadInvoicePdf(req, res, next) {
   try {
-    const invoice = await invoicesService.getInvoiceById(req.params.id, req.user.owner_id);
+    const invoice = await invoicesService.getInvoiceById(req.params.id, req.user.owner_id, req.user);
     res.setHeader('Content-Type', 'application/pdf');
     res.setHeader(
       'Content-Disposition',

@@ -6,23 +6,52 @@
 
 const { pool, query, getClient } = require('../src/config/db');
 
-const OWNER_ID = 16;
-const BUILDING_SUBASH_ID = 3;
-const BUILDING_SWAPNER_ID = 4;
-
 async function seed() {
   const client = await getClient();
-  console.log('🚀 Starting comprehensive data seed for Owner ID:', OWNER_ID);
 
   try {
     await client.query('BEGIN');
 
-    // 0. Verify Owner
-    const ownerRes = await client.query('SELECT id, name, email FROM users WHERE id = $1', [OWNER_ID]);
+    // 0. Lookup Owner dynamically
+    const ownerRes = await client.query(
+      `SELECT id, name, email FROM users WHERE email = 'azizul@ams.com' OR role = 'OWNER' ORDER BY id ASC LIMIT 1`
+    );
     if (ownerRes.rows.length === 0) {
-      throw new Error(`Owner with ID ${OWNER_ID} not found.`);
+      throw new Error('No OWNER user found in database.');
     }
-    console.log(`✅ Verified Owner: ${ownerRes.rows[0].name} (${ownerRes.rows[0].email})`);
+    const OWNER_ID = ownerRes.rows[0].id;
+    console.log(`🚀 Starting comprehensive data seed for Owner ID: ${OWNER_ID} (${ownerRes.rows[0].email})`);
+
+    // Lookup or create the two demo buildings dynamically
+    async function ensureBuilding(name, address, division, district, upazila) {
+      const existing = await client.query(
+        `SELECT id FROM buildings WHERE owner_id = $1 AND name = $2 LIMIT 1`,
+        [OWNER_ID, name]
+      );
+      if (existing.rows.length > 0) return existing.rows[0].id;
+      const inserted = await client.query(
+        `INSERT INTO buildings (owner_id, name, address, division, district, upazila, total_floors, is_active)
+         VALUES ($1, $2, $3, $4, $5, $6, 5, TRUE)
+         RETURNING id`,
+        [OWNER_ID, name, address, division, district, upazila]
+      );
+      return inserted.rows[0].id;
+    }
+
+    const BUILDING_SUBASH_ID = await ensureBuilding(
+      'Subash Villa',
+      'House 14, Road 6, Dhanmondi, Dhaka',
+      'Dhaka',
+      'Dhaka',
+      'Dhanmondi'
+    );
+    const BUILDING_SWAPNER_ID = await ensureBuilding(
+      'Swapner Bari',
+      'House 22, Block C, Banani, Dhaka',
+      'Dhaka',
+      'Dhaka',
+      'Banani'
+    );
 
     // Clean up any existing data for owner 16 to ensure an idempotent, clean seed
     console.log('🧹 Cleaning existing tenant, agreement, invoice, expense, and operations records for Owner...');
