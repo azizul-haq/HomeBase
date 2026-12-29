@@ -6,7 +6,7 @@
   :root,
   .dark {
     /* Shadcn HSL tokens aligned to Executive Teal light canvas */
-    --background: 210 20% 96.5%; /* #F4F6F8 */
+    --background: 210 33% 97%; /* #F4F7FA */
     --foreground: 221 39% 11%; /* #111827 */
 
     --card: 0 0% 100%; /* #FFFFFF */
@@ -37,11 +37,11 @@
     --radius: 0.625rem;
 
     /* HomeBase Executive Teal Design System Tokens */
-    --hb-canvas-bg: #F4F6F8;
+    --hb-canvas-bg: #F4F7FA;
     --hb-card-surface: #FFFFFF;
-    --hb-border-subtle: #E5EAEB;
+    --hb-border-subtle: #EEF2F6;
     --hb-input-border: #D4DCDF;
-    --hb-table-header-bg: #F8FAFB;
+    --hb-table-header-bg: #F4F7FA;
 
     --hb-sidebar-bg: #122D2D;
     --hb-sidebar-hover: #1A3E3E;

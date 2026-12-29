@@ -26,7 +26,7 @@ export function DataTableShell({
   return (
     <div
       className={cn(
-        'bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden',
+        'bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden',
         className
       )}
     >
@@ -51,7 +51,7 @@ export function DataTableShell({
                 onClick={primaryAction.onClick}
                 disabled={primaryAction.disabled}
                 className={cn(
-                  'inline-flex items-center gap-1.5 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                  'inline-flex items-center gap-1.5 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
                   primaryAction.className
                 )}
               >
@@ -110,7 +110,7 @@ export function DataTableShell({
         <table className="w-full border-collapse text-left">
           {columns.length > 0 && (
             <thead>
-              <tr className="bg-[#F8FAFB] border-y border-[#E5EAEB]">
+              <tr className="bg-[#F4F7FA] border-y border-[#EEF2F6]">
                 {columns.map((col, idx) => (
                   <th
                     key={col.key || idx}

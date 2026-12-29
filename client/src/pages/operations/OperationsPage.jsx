@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
+import { useAuth } from '@/context/AuthContext';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
@@ -68,6 +69,7 @@ import {
 } from 'lucide-react';
 
 export default function OperationsPage() {
+  const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -417,10 +419,66 @@ export default function OperationsPage() {
     return matchesSearch && matchesStatus && matchesBuilding;
   });
 
+  const userInitials = String(user?.name || 'OP')
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      {/* Personalized Maintenance & Operations Header */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          <div className="h-12 w-12 rounded-full bg-[#E6F4F2] border border-[#147A6E]/20 text-[#0F766E] font-bold text-base flex items-center justify-center shrink-0">
+            {userInitials}
+          </div>
+          <div className="min-w-0">
+            <h1 className="text-[20px] sm:text-[22px] font-bold text-[#0F172A] tracking-tight truncate">
+              Welcome, {user?.name || 'Operations Team'}
+            </h1>
+            <p className="text-[12.5px] text-[#64748B] truncate">
+              Maintenance &amp; Operations · Manage work orders, complaints, notices &amp; mechanics
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('maintenance');
+              setMaintStatusFilter('OPEN');
+            }}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/35"
+          >
+            <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
+            {openMaintCount} Open Tickets
+          </button>
+          <Button
+            size="sm"
+            onClick={() => {
+              setActiveTab('maintenance');
+              setMaintForm({
+                building_id: buildings[0]?.id ? String(buildings[0].id) : '',
+                unit_id: '',
+                title: '',
+                description: '',
+                category: 'Plumbing',
+                priority: 'MEDIUM',
+              });
+              setMaintModalOpen(true);
+            }}
+            className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5"
+          >
+            <PlusCircle className="h-4 w-4" /> New Work Order
+          </Button>
+        </div>
+      </div>
+
       {/* 4 Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard
           label="OPEN WORK ORDERS"
           value={openMaintCount}
@@ -593,12 +651,27 @@ export default function OperationsPage() {
 
                   return (
                     <tr key={ticket.id} className="hover:bg-[#F8FAFB] transition-colors">
-                      <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
-                        {ticketCode}
+                      <td className="px-5 py-3.5 whitespace-nowrap">
+                        <div
+                          className={`inline-flex flex-col items-start rounded-xl px-2.5 py-1.5 border ${
+                            prioStatus === 'EMERGENCY'
+                              ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
+                              : prioStatus === 'HIGH'
+                                ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
+                                : 'bg-[#F0F9FF] border-[#BAE6FD] text-[#0369A1]'
+                          }`}
+                        >
+                          <span className="font-mono text-[10.5px] font-bold leading-none">
+                            {ticketCode}
+                          </span>
+                          <span className="text-[9.5px] font-semibold uppercase tracking-wide mt-0.5 leading-none opacity-85">
+                            {prioLabel}
+                          </span>
+                        </div>
                       </td>
                       <td className="px-5 py-3.5">
-                        <div className="font-semibold text-[#0F172A]">{ticket.title}</div>
-                        <div className="text-[11px] text-[#64748B] mt-0.5">
+                        <div className="font-bold text-[#0F172A]">{ticket.title}</div>
+                        <div className="text-[11.5px] text-[#64748B] mt-0.5">
                           {ticket.building_name}{' '}
                           {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
                         </div>
@@ -628,7 +701,7 @@ export default function OperationsPage() {
                                 setAssignMechanicId(mechanics[0]?.id ? String(mechanics[0].id) : '');
                                 setAssignModalOpen(true);
                               }}
-                              className="h-7 px-2 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[11px] font-medium text-[#334155]"
+                              className="h-7 px-3 rounded-lg border border-[#D4DCDF] bg-white hover:bg-[#E6F4F2] text-[11px] font-semibold text-[#0F766E] transition-colors"
                             >
                               Assign
                             </button>
@@ -653,10 +726,9 @@ export default function OperationsPage() {
                                 });
                                 setStatusModalOpen(true);
                               }}
-                              title="Update repair status"
-                              className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                              className="h-7 px-3 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-[11px] font-semibold text-white inline-flex items-center justify-center transition-colors"
                             >
-                              <Pencil className="h-3.5 w-3.5" />
+                              Update Status
                             </button>
                           )}
                         </div>

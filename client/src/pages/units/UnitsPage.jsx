@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useSearchParams, useNavigate } from 'react-router-dom';
+import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import api from '@/api/axios';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
@@ -55,6 +55,12 @@ import {
   Loader2,
   Pencil,
   Trash2,
+  LayoutGrid,
+  List,
+  Building2,
+  Gauge,
+  FileText,
+  ArrowRight,
 } from 'lucide-react';
 
 export default function UnitsPage() {
@@ -85,6 +91,7 @@ export default function UnitsPage() {
   const [selectedUnit, setSelectedUnit] = useState(null);
   const [saving, setSaving] = useState(false);
   const [modalError, setModalError] = useState('');
+  const [viewMode, setViewMode] = useState('table');
 
   const [singleForm, setSingleForm] = useState({
     building_id: '',
@@ -341,7 +348,8 @@ export default function UnitsPage() {
         />
       </div>
 
-      {/* Units DataTableShell */}
+      {/* Units View: Table / Cards Toggle */}
+      {viewMode === 'table' ? (
       <DataTableShell
         title="Units"
         subtitle="Click an action to edit unit specs or start the Move-In wizard"
@@ -397,6 +405,24 @@ export default function UnitsPage() {
               ))}
             </select>
           </>
+        }
+        toolbarRight={
+          <div className="inline-flex rounded-xl border border-[#EEF2F6] bg-[#F4F7FA] p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm"
+            >
+              <List className="h-3.5 w-3.5" /> Table
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+            >
+              <LayoutGrid className="h-3.5 w-3.5" /> Cards
+            </button>
+          </div>
         }
         columns={columns}
         isEmpty={!loading && units.length === 0}
@@ -520,6 +546,248 @@ export default function UnitsPage() {
           })
         )}
       </DataTableShell>
+      ) : (
+        <div className="space-y-4">
+          {/* Card View Toolbar */}
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1">
+              <Input
+                value={search}
+                onChange={(e) => updateParam('search', e.target.value)}
+                placeholder="Search unit #, tenant, building..."
+                className="w-full sm:w-60 h-9 rounded-xl border-[#D4DCDF]"
+              />
+              <select
+                value={statusFilter}
+                onChange={(e) => updateParam('status', e.target.value)}
+                className="h-9 rounded-xl border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155]"
+              >
+                <option value="ALL">All statuses</option>
+                <option value="VACANT">Vacant</option>
+                <option value="OCCUPIED">Occupied</option>
+                <option value="MAINTENANCE">Maintenance</option>
+              </select>
+              <select
+                value={buildingFilter}
+                onChange={(e) => updateParam('building_id', e.target.value)}
+                className="h-9 rounded-xl border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155]"
+              >
+                <option value="ALL">All buildings</option>
+                {buildings.map((b) => (
+                  <option key={b.id} value={String(b.id)}>
+                    {formatEntityId('building', b.id)} · {b.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-xl border border-[#EEF2F6] bg-[#F4F7FA] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                >
+                  <List className="h-3.5 w-3.5" /> Table
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" /> Cards
+                </button>
+              </div>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setModalError('');
+                  setSingleModalOpen(true);
+                }}
+                className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+              >
+                <Plus className="h-3.5 w-3.5" /> New unit
+              </Button>
+            </div>
+          </div>
+
+          {/* 3-Column Unit Cards Grid */}
+          {loading ? (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {Array.from({ length: 6 }).map((_, i) => (
+                <Skeleton key={i} className="h-44 rounded-2xl" />
+              ))}
+            </div>
+          ) : units.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-[#EEF2F6] p-10 text-center text-sm text-[#64748B]">
+              No units match your current filter criteria.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {units.map((unit) => {
+                const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
+                const dotClass =
+                  unit.status === 'OCCUPIED'
+                    ? 'bg-[#10B981]'
+                    : unit.status === 'MAINTENANCE'
+                      ? 'bg-[#F59E0B]'
+                      : 'bg-[#0284C7]';
+                return (
+                  <div
+                    key={unit.id}
+                    className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className={`h-2 w-2 rounded-full ${dotClass}`} />
+                            <span className="font-mono text-[10.5px] font-bold text-[#0F766E]">
+                              {unitCode}
+                            </span>
+                          </div>
+                          <h3 className="text-[15.5px] font-bold text-[#0F172A] mt-0.5 truncate">
+                            {unit.building_name} #{unit.unit_no}
+                          </h3>
+                        </div>
+                        <StatusBadge status={unit.status} />
+                      </div>
+
+                      <div className="text-[12px] text-[#64748B]">
+                        Floor {unit.floor_no} · {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
+                        {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
+                      </div>
+
+                      <div className="rounded-xl bg-[#F4F7FA] px-3 py-2 text-[12px]">
+                        {unit.status === 'OCCUPIED' ? (
+                          <span className="text-[#0F172A] font-medium">
+                            Resident: {unit.tenant_name || 'Active Resident'}
+                          </span>
+                        ) : unit.status === 'MAINTENANCE' ? (
+                          <span className="text-[#B45309] font-medium">
+                            Under maintenance turnaround
+                          </span>
+                        ) : (
+                          <span className="text-[#0284C7] font-medium">
+                            Vacant {unit.vacant_days ?? 0} day(s)
+                          </span>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#EEF2F6] flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">
+                          Base Rent
+                        </div>
+                        <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
+                          {formatMoney(unit.base_rent)}
+                        </div>
+                      </div>
+                      {unit.status === 'VACANT' ? (
+                        <Button
+                          size="sm"
+                          onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
+                          className="h-8 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs"
+                        >
+                          Start Move-In
+                        </Button>
+                      ) : (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => openEditModal(unit)}
+                          className="h-8 rounded-xl border-[#D4DCDF] text-[#334155] text-xs"
+                        >
+                          Edit Specs
+                        </Button>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
+          {/* Pagination */}
+          {meta.totalPages > 1 && (
+            <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
+              <span>
+                Page {meta.page} of {meta.totalPages} ({meta.total} units)
+              </span>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={meta.page <= 1}
+                  onClick={() => updateParam('page', String(meta.page - 1))}
+                  className="h-8 rounded-lg"
+                >
+                  Prev
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  disabled={meta.page >= meta.totalPages}
+                  onClick={() => updateParam('page', String(meta.page + 1))}
+                  className="h-8 rounded-lg"
+                >
+                  Next
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3-Card Bottom Quick-Link Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Link
+          to="/buildings"
+          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-[#E6F4F2] text-[#147A6E] flex items-center justify-center shrink-0">
+              <Building2 className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-[13.5px] font-bold text-[#0F172A]">Buildings Portfolio</div>
+              <div className="text-[11.5px] text-[#64748B]">View towers &amp; floor maps</div>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
+        </Link>
+        <Link
+          to="/billing/meter-readings"
+          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-[#F5F3FF] text-[#7C3AED] flex items-center justify-center shrink-0">
+              <Gauge className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-[13.5px] font-bold text-[#0F172A]">Meter Readings</div>
+              <div className="text-[11.5px] text-[#64748B]">Batch enter utility consumption</div>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
+        </Link>
+        <Link
+          to="/agreements"
+          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
+              <FileText className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-[13.5px] font-bold text-[#0F172A]">Lease Agreements</div>
+              <div className="text-[11.5px] text-[#64748B]">Renewals, PDFs &amp; settlements</div>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
+        </Link>
+      </div>
 
       {/* 1. Add Single Unit Modal */}
       <Dialog open={singleModalOpen} onOpenChange={setSingleModalOpen}>

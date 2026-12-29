@@ -63,29 +63,29 @@ export function KpiCard({
     <div
       onClick={onClick}
       className={cn(
-        'bg-white rounded-[10px] border border-[#E5EAEB] border-l-4 px-4 py-3.5 transition-shadow',
+        'bg-white rounded-2xl border border-[#EEF2F6] border-l-4 shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] px-5 py-4 transition-shadow',
         palette.border,
-        onClick && 'cursor-pointer hover:shadow-sm',
+        onClick && 'cursor-pointer hover:shadow-[0_10px_28px_-6px_rgba(18,45,45,0.12)]',
         className
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B] leading-tight pt-0.5">
+        <span className="text-[10.5px] font-bold uppercase tracking-[0.6px] text-[#64748B] leading-tight pt-0.5">
           {label}
         </span>
         {Icon && (
           <div
             className={cn(
-              'h-7 w-7 rounded-lg flex items-center justify-center shrink-0',
+              'h-9 w-9 rounded-xl flex items-center justify-center shrink-0',
               palette.chip
             )}
           >
-            <Icon className="h-3.5 w-3.5" strokeWidth={2.2} />
+            <Icon className="h-4 w-4" strokeWidth={2.2} />
           </div>
         )}
       </div>
 
-      <div className="mt-1.5 text-[22px] font-bold leading-tight text-[#0F172A] tabular-nums tracking-[-0.01em]">
+      <div className="mt-2 text-[23px] font-bold leading-tight text-[#0F172A] tabular-nums tracking-[-0.015em]">
         {value}
       </div>
 

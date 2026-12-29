@@ -1,27 +1,56 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
+import { Link } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { ChangePasswordModal } from '@/components/common/ChangePasswordModal';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Skeleton } from '@/components/ui/skeleton';
-import { formatEntityId } from '@/lib/utils';
+import {
+  formatEntityId,
+  formatMoney,
+  formatDate,
+  formatPaymentMethod,
+} from '@/lib/utils';
 import { toast } from 'sonner';
 import {
-  User,
   ShieldCheck,
+  Mail,
   Phone,
+  MapPin,
+  Calendar,
+  FileText,
+  Receipt,
+  Wrench,
+  KeyRound,
+  Pencil,
   Loader2,
-  Lock,
+  X,
 } from 'lucide-react';
+
+const getDocumentUrl = (url) => {
+  if (!url) return '';
+  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:')) return url;
+  const apiBase = import.meta.env.VITE_API_URL || '';
+  if (apiBase) {
+    const origin = apiBase.replace(/\/api\/v1\/?$/, '');
+    return `${origin}${url}`;
+  }
+  return url;
+};
 
 export default function TenantProfilePage() {
   const { user, refreshUser } = useAuth();
   const [record, setRecord] = useState(null);
+  const [leaseData, setLeaseData] = useState(null);
+  const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [passwordOpen, setPasswordOpen] = useState(false);
 
   const [form, setForm] = useState({
     phone: '',
@@ -35,18 +64,32 @@ export default function TenantProfilePage() {
   const fetchProfile = async () => {
     try {
       setLoading(true);
-      const res = await api.get('/portal/onboarding-status');
-      const data = res.data || null;
-      setRecord(data);
-      if (data) {
-        setForm({
-          phone: data.phone || user?.phone || '',
-          occupation: data.occupation || '',
-          permanent_address: data.permanent_address || '',
-          emergency_contact_name: data.emergency_contact_name || '',
-          emergency_contact_phone: data.emergency_contact_phone || '',
-          emergency_contact_relation: data.emergency_contact_relation || 'Family',
-        });
+      const [statusRes, leaseRes, payRes] = await Promise.allSettled([
+        api.get('/portal/onboarding-status'),
+        api.get('/portal/lease-details'),
+        api.get('/portal/payments'),
+      ]);
+
+      if (statusRes.status === 'fulfilled') {
+        const data = statusRes.value.data || null;
+        setRecord(data);
+        if (data) {
+          setForm({
+            phone: data.phone || user?.phone || '',
+            occupation: data.occupation || '',
+            permanent_address: data.permanent_address || '',
+            emergency_contact_name: data.emergency_contact_name || '',
+            emergency_contact_phone: data.emergency_contact_phone || '',
+            emergency_contact_relation: data.emergency_contact_relation || 'Family',
+          });
+        }
+      }
+      if (leaseRes.status === 'fulfilled') {
+        setLeaseData(leaseRes.value.data || null);
+      }
+      if (payRes.status === 'fulfilled') {
+        const list = payRes.value.data?.data || payRes.value.data || [];
+        setPayments(Array.isArray(list) ? list : []);
       }
     } catch (err) {
       console.error('Failed to load profile:', err);
@@ -77,6 +120,7 @@ export default function TenantProfilePage() {
         emergency_contact_relation: form.emergency_contact_relation.trim(),
       });
       toast.success('Profile contact details updated');
+      setEditing(false);
       await refreshUser();
       await fetchProfile();
     } catch (err) {
@@ -86,206 +130,367 @@ export default function TenantProfilePage() {
     }
   };
 
+  const lease = leaseData?.lease || null;
+  const deposits = leaseData?.deposits || { security_balance: 0, advance_balance: 0 };
+
+  const summaryFeed = useMemo(() => {
+    const items = [];
+    if (lease) {
+      items.push({
+        id: `lease-${lease.id}`,
+        title: `Active lease ${formatEntityId('agreement', lease.id)} · Unit ${lease.unit_no}`,
+        meta: `${formatDate(lease.start_date)} to ${formatDate(lease.end_date)}`,
+        dot: 'bg-[#147A6E]',
+      });
+    }
+    payments.slice(0, 3).forEach((p) => {
+      items.push({
+        id: `pay-${p.id}`,
+        title: `Paid ${formatMoney(p.amount)} (${p.receipt_no})`,
+        meta: `${formatDate(p.paid_on)} · ${formatPaymentMethod(p.method)}`,
+        dot: 'bg-[#10B981]',
+      });
+    });
+    if (record?.emergency_contact_name) {
+      items.push({
+        id: 'ec',
+        title: `Emergency Contact: ${record.emergency_contact_name}`,
+        meta: `${record.emergency_contact_relation || 'Family'}${
+          record.emergency_contact_phone ? ` · ${record.emergency_contact_phone}` : ''
+        }`,
+        dot: 'bg-[#17CF97]',
+      });
+    }
+    return items.slice(0, 5);
+  }, [lease, payments, record]);
+
   if (loading) {
     return (
-      <div className="max-w-3xl mx-auto space-y-4">
-        <Skeleton className="h-16 rounded-[10px]" />
-        <Skeleton className="h-64 rounded-[10px]" />
+      <div className="max-w-5xl mx-auto">
+        <Skeleton className="h-[460px] rounded-2xl" />
       </div>
     );
   }
 
+  const displayName = record?.full_name || user?.name || 'Resident Profile';
+  const initials = String(displayName)
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
+
   return (
-    <div className="max-w-3xl mx-auto space-y-4">
-      {/* Header */}
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div className="flex items-center gap-3">
-          <div className="h-11 w-11 rounded-full bg-[#E6F4F2] text-[#0F766E] font-bold flex items-center justify-center text-base border border-[#147A6E]/20 shrink-0">
-            {(record?.full_name || user?.name || 'R').charAt(0).toUpperCase()}
-          </div>
-          <div>
-            <div className="flex items-center gap-2 flex-wrap">
-              {record?.id && (
-                <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
-                  {formatEntityId('tenant', record.id)}
-                </span>
+    <div className="max-w-5xl mx-auto space-y-5">
+      {/* Main Signature 2-Column Rounded-2xl Profile Card */}
+      <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-6 sm:p-8">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+          {/* Left Identity Column */}
+          <div className="lg:col-span-4 space-y-5 lg:border-r lg:border-[#EEF2F6] lg:pr-8">
+            <div className="flex items-center justify-between gap-2">
+              <StatusBadge
+                status={record?.nid_verified ? 'ACTIVE' : 'PENDING'}
+                label={record?.nid_verified ? 'NID Verified' : 'Pending Verification'}
+              />
+            </div>
+
+            <div className="space-y-3">
+              {record?.photo_url ? (
+                <img
+                  src={getDocumentUrl(record.photo_url)}
+                  alt={displayName}
+                  className="h-24 w-24 rounded-2xl object-cover border border-[#EEF2F6] shadow-sm"
+                />
+              ) : (
+                <div className="h-24 w-24 rounded-2xl bg-gradient-to-br from-[#122D2D] to-[#147A6E] text-white text-2xl font-bold flex items-center justify-center shadow-sm">
+                  {initials}
+                </div>
               )}
-              <h1 className="text-[18px] font-bold text-[#0F172A]">
-                {record?.full_name || user?.name || 'Resident Profile'}
-              </h1>
+
+              <div>
+                <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">
+                  {displayName}
+                </h1>
+                <p className="text-[13px] text-[#64748B] mt-0.5">
+                  {lease
+                    ? `Unit ${lease.unit_no} · ${lease.building_name}`
+                    : record?.applied_building_name
+                      ? `Applied: ${record.applied_building_name}`
+                      : 'Resident Account'}
+                </p>
+              </div>
             </div>
-            <p className="text-[12px] text-[#64748B]">
-              {record?.email || user?.email}
-            </p>
+
+            {/* Clean Icon List */}
+            <div className="space-y-2.5 text-[12.5px] text-[#475569] pt-1">
+              <div className="flex items-center gap-2.5">
+                <ShieldCheck className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <span>
+                  ID:{' '}
+                  <strong className="font-mono text-[#0F172A]">
+                    {record?.id ? formatEntityId('tenant', record.id) : '—'}
+                  </strong>
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5 min-w-0">
+                <Mail className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <span className="truncate text-[#0F766E] font-medium">
+                  {record?.email || user?.email || '—'}
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Phone className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <span className="font-mono">{record?.phone || user?.phone || '—'}</span>
+              </div>
+              <div className="flex items-start gap-2.5">
+                <MapPin className="h-4 w-4 text-[#147A6E] shrink-0 mt-0.5" />
+                <span>{record?.permanent_address || 'Address not provided'}</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <FileText className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <span>
+                  NID:{' '}
+                  <span className="font-mono text-[#0F172A]">
+                    {record?.nid_number || '—'}
+                  </span>
+                </span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <Calendar className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <span>
+                  Move-in:{' '}
+                  {lease?.start_date ? formatDate(lease.start_date) : 'Pending assignment'}
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="button"
+              onClick={() => setEditing((prev) => !prev)}
+              className="w-full h-10 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13px] font-semibold gap-2"
+            >
+              {editing ? (
+                <>
+                  <X className="h-4 w-4" /> Close Edit Form
+                </>
+              ) : (
+                <>
+                  <Pencil className="h-4 w-4" /> Edit Contact &amp; Emergency Details
+                </>
+              )}
+            </Button>
+          </div>
+
+          {/* Right KPIs, Summary Feed & Shortcuts */}
+          <div className="lg:col-span-8 flex flex-col justify-between gap-6">
+            {/* 4 Clean Light KPI Tiles */}
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
+                <div className="text-[18px] font-bold text-[#147A6E] tabular-nums">
+                  {formatMoney(lease?.monthly_rent || 0)}
+                </div>
+                <div className="text-[11px] font-medium text-[#64748B] mt-1">Monthly Rent</div>
+              </div>
+              <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
+                <div className="text-[18px] font-bold text-[#10B981] tabular-nums">
+                  {formatMoney(deposits.security_balance || 0)}
+                </div>
+                <div className="text-[11px] font-medium text-[#64748B] mt-1">Security Deposit</div>
+              </div>
+              <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
+                <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
+                  {formatMoney(deposits.advance_balance || 0)}
+                </div>
+                <div className="text-[11px] font-medium text-[#64748B] mt-1">Advance Balance</div>
+              </div>
+              <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
+                <div className="text-[18px] font-bold text-[#147A6E] font-mono">
+                  {lease ? formatEntityId('agreement', lease.id) : '—'}
+                </div>
+                <div className="text-[11px] font-medium text-[#64748B] mt-1">Active Lease</div>
+              </div>
+            </div>
+
+            {/* Inline Edit Form (when toggled) OR Recent Summary List */}
+            {editing ? (
+              <form
+                onSubmit={handleSave}
+                className="rounded-2xl border border-[#EEF2F6] bg-[#F4F7FA]/60 p-5 space-y-4"
+              >
+                <div>
+                  <h2 className="text-[15px] font-bold text-[#0F172A]">
+                    Edit Contact &amp; Emergency Details
+                  </h2>
+                  <p className="text-[11.5px] text-[#64748B]">
+                    Your verified NID, legal name, and active lease stay locked and safe.
+                  </p>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="space-y-1">
+                    <Label htmlFor="tp_phone" className="text-xs font-semibold">
+                      Mobile Phone *
+                    </Label>
+                    <Input
+                      id="tp_phone"
+                      required
+                      className="bg-white font-mono"
+                      value={form.phone}
+                      onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="tp_occ" className="text-xs font-semibold">
+                      Occupation / Workplace
+                    </Label>
+                    <Input
+                      id="tp_occ"
+                      className="bg-white"
+                      value={form.occupation}
+                      onChange={(e) => setForm({ ...form, occupation: e.target.value })}
+                      placeholder="e.g. Software Engineer"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-1">
+                  <Label htmlFor="tp_addr" className="text-xs font-semibold">
+                    Permanent Address
+                  </Label>
+                  <Textarea
+                    id="tp_addr"
+                    rows={2}
+                    className="bg-white"
+                    value={form.permanent_address}
+                    onChange={(e) => setForm({ ...form, permanent_address: e.target.value })}
+                  />
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#EEF2F6]">
+                  <div className="space-y-1">
+                    <Label htmlFor="tp_ec_name" className="text-xs font-semibold">
+                      Emergency Contact
+                    </Label>
+                    <Input
+                      id="tp_ec_name"
+                      className="bg-white"
+                      value={form.emergency_contact_name}
+                      onChange={(e) =>
+                        setForm({ ...form, emergency_contact_name: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="tp_ec_phone" className="text-xs font-semibold">
+                      Phone
+                    </Label>
+                    <Input
+                      id="tp_ec_phone"
+                      className="bg-white font-mono"
+                      value={form.emergency_contact_phone}
+                      onChange={(e) =>
+                        setForm({ ...form, emergency_contact_phone: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1">
+                    <Label htmlFor="tp_ec_rel" className="text-xs font-semibold">
+                      Relationship
+                    </Label>
+                    <Input
+                      id="tp_ec_rel"
+                      className="bg-white"
+                      value={form.emergency_contact_relation}
+                      onChange={(e) =>
+                        setForm({ ...form, emergency_contact_relation: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => setEditing(false)}
+                    className="rounded-xl bg-white"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={saving}
+                    className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl gap-2"
+                  >
+                    {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+                    Save Changes
+                  </Button>
+                </div>
+              </form>
+            ) : (
+              <div className="space-y-3">
+                <h2 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
+                  <FileText className="h-4 w-4 text-[#147A6E]" />
+                  Recent Lease &amp; Billing Summary
+                </h2>
+                {summaryFeed.length === 0 ? (
+                  <div className="rounded-xl bg-[#F4F7FA] p-6 text-center text-[12.5px] text-[#64748B]">
+                    No lease or payment history recorded yet.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {summaryFeed.map((item) => (
+                      <div
+                        key={item.id}
+                        className="rounded-xl bg-[#F4F7FA] px-4 py-3 flex items-start gap-3"
+                      >
+                        <span className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${item.dot}`} />
+                        <div>
+                          <div className="text-[13px] font-semibold text-[#0F172A]">
+                            {item.title}
+                          </div>
+                          <div className="text-[11.5px] text-[#64748B] mt-0.5">{item.meta}</div>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* Quick Shortcut Pills */}
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#EEF2F6]">
+              <Link
+                to="/portal/lease"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#E6F4F2]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
+              >
+                <FileText className="h-3.5 w-3.5 text-[#147A6E]" /> My Lease
+              </Link>
+              <Link
+                to="/portal/invoices"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#E6F4F2]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
+              >
+                <Receipt className="h-3.5 w-3.5 text-[#147A6E]" /> Bills &amp; Receipts
+              </Link>
+              <Link
+                to="/portal/service-desk"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#E6F4F2]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
+              >
+                <Wrench className="h-3.5 w-3.5 text-[#147A6E]" /> Service Desk
+              </Link>
+              <button
+                type="button"
+                onClick={() => setPasswordOpen(true)}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#E6F4F2]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
+              >
+                <KeyRound className="h-3.5 w-3.5 text-[#147A6E]" /> Change Password
+              </button>
+            </div>
           </div>
         </div>
-
-        <StatusBadge
-          status={record?.nid_verified ? 'ACTIVE' : 'PENDING'}
-          label={record?.nid_verified ? 'NID Verified' : 'Pending Verification'}
-        />
       </div>
 
-      {/* Read-Only Verified Identity */}
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-        <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between">
-          <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-[#147A6E]" /> Verified Identity &amp; Residency
-          </h3>
-          <span className="inline-flex items-center gap-1 text-[10.5px] font-medium text-[#64748B]">
-            <Lock className="h-3 w-3" /> Managed by admin
-          </span>
-        </div>
-        <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12.5px]">
-          <div>
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
-              Full Legal Name
-            </span>
-            <span className="font-medium text-[#0F172A] mt-0.5 block">
-              {record?.full_name || user?.name || '—'}
-            </span>
-          </div>
-          <div>
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
-              National ID (NID)
-            </span>
-            <span className="font-mono font-medium text-[#0F172A] mt-0.5 block">
-              {record?.nid_number || '—'}
-            </span>
-          </div>
-          <div>
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
-              Account Email
-            </span>
-            <span className="text-[#0F172A] mt-0.5 block">{user?.email || '—'}</span>
-          </div>
-          <div>
-            <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
-              Property &amp; Unit
-            </span>
-            <span className="text-[#0F172A] mt-0.5 block">
-              {record?.building_name
-                ? `${record.building_name}${record.unit_no ? ` · Unit ${record.unit_no}` : ''}`
-                : 'Assigned upon move-in'}
-            </span>
-          </div>
-        </div>
-      </div>
-
-      {/* Safe Editable Contact & Emergency Info */}
-      <form
-        onSubmit={handleSave}
-        className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden"
-      >
-        <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
-          <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-            <Phone className="h-4 w-4 text-[#147A6E]" /> Contact &amp; Emergency Details
-          </h3>
-          <p className="text-[11px] text-[#64748B] mt-0.5">
-            Updating these fields keeps your verified residency and active lease unchanged.
-          </p>
-        </div>
-
-        <div className="p-5 space-y-4">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div className="space-y-1.5">
-              <Label htmlFor="tp_phone" className="text-[12px] font-semibold text-[#0F172A]">
-                Mobile Phone *
-              </Label>
-              <Input
-                id="tp_phone"
-                required
-                className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
-                value={form.phone}
-                onChange={(e) => setForm({ ...form, phone: e.target.value })}
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="tp_occ" className="text-[12px] font-semibold text-[#0F172A]">
-                Occupation / Workplace
-              </Label>
-              <Input
-                id="tp_occ"
-                className="border-[#D4DCDF] focus:border-[#147A6E]"
-                value={form.occupation}
-                onChange={(e) => setForm({ ...form, occupation: e.target.value })}
-                placeholder="e.g. Software Engineer"
-              />
-            </div>
-          </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="tp_addr" className="text-[12px] font-semibold text-[#0F172A]">
-              Permanent Address
-            </Label>
-            <Textarea
-              id="tp_addr"
-              rows={2}
-              className="border-[#D4DCDF] focus:border-[#147A6E]"
-              value={form.permanent_address}
-              onChange={(e) => setForm({ ...form, permanent_address: e.target.value })}
-            />
-          </div>
-
-          <div className="pt-2 border-t border-[#E5EAEB] space-y-3">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
-              EMERGENCY CONTACT
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-              <div className="space-y-1.5">
-                <Label htmlFor="tp_ec_name" className="text-[12px] font-semibold text-[#0F172A]">
-                  Contact Name
-                </Label>
-                <Input
-                  id="tp_ec_name"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
-                  value={form.emergency_contact_name}
-                  onChange={(e) =>
-                    setForm({ ...form, emergency_contact_name: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="tp_ec_phone" className="text-[12px] font-semibold text-[#0F172A]">
-                  Phone
-                </Label>
-                <Input
-                  id="tp_ec_phone"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
-                  value={form.emergency_contact_phone}
-                  onChange={(e) =>
-                    setForm({ ...form, emergency_contact_phone: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label htmlFor="tp_ec_rel" className="text-[12px] font-semibold text-[#0F172A]">
-                  Relationship
-                </Label>
-                <Input
-                  id="tp_ec_rel"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
-                  value={form.emergency_contact_relation}
-                  onChange={(e) =>
-                    setForm({ ...form, emergency_contact_relation: e.target.value })
-                  }
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div className="px-5 py-3.5 border-t border-[#E5EAEB] bg-[#F8FAFB] flex justify-end">
-          <Button
-            type="submit"
-            disabled={saving}
-            className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
-          >
-            {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-            Save Contact Details
-          </Button>
-        </div>
-      </form>
+      <ChangePasswordModal open={passwordOpen} onOpenChange={setPasswordOpen} />
     </div>
   );
 }

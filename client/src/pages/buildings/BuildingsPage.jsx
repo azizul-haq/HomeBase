@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, Link } from 'react-router-dom';
 import api from '@/api/axios';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
@@ -47,7 +47,16 @@ import {
   Trash2,
   Loader2,
   ExternalLink,
+  LayoutGrid,
+  List,
+  ArrowRight,
+  DoorOpen,
+  UserPlus,
+  Wallet,
 } from 'lucide-react';
+
+const PORTFOLIO_BANNER_IMAGE =
+  'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80';
 
 export default function BuildingsPage() {
   const navigate = useNavigate();
@@ -58,6 +67,7 @@ export default function BuildingsPage() {
   const [loading, setLoading] = useState(true);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
+  const [viewMode, setViewMode] = useState('table');
   const [page, setPage] = useState(1);
   const pageSize = 10;
 
@@ -175,48 +185,62 @@ export default function BuildingsPage() {
   ];
 
   return (
-    <div className="space-y-4">
-      {/* Top KPI Cards */}
-      {loading && buildings.length === 0 ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-[10px]" />
-          ))}
+    <div className="space-y-5">
+      {/* Architectural Portfolio Hero Banner (Library Management.jpg style) */}
+      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0E2424] via-[#122D2D] to-[#17403C] text-white p-6 sm:p-7 shadow-[0_4px_20px_-2px_rgba(18,45,45,0.2)]">
+        <img
+          src={PORTFOLIO_BANNER_IMAGE}
+          alt="Residential apartment portfolio"
+          loading="lazy"
+          onError={(e) => {
+            e.currentTarget.style.display = 'none';
+          }}
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-35"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-[#0E2424]/92 via-[#122D2D]/82 to-[#122D2D]/50"
+        />
+        <div className="relative space-y-5 max-w-3xl">
+          <div>
+            <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-white">
+              Buildings Portfolio
+            </h1>
+            <p className="text-[13.5px] text-[#C2D8D8] mt-1">
+              Manage residential towers, floor inventories, flat occupancy, and scheduled monthly rent roll.
+            </p>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-1">
+            <div>
+              <div className="text-[22px] sm:text-[24px] font-bold text-[#17CF97] tabular-nums leading-tight">
+                {stats.totalBuildings}
+              </div>
+              <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Buildings</div>
+            </div>
+            <div>
+              <div className="text-[22px] sm:text-[24px] font-bold text-[#17CF97] tabular-nums leading-tight">
+                {stats.totalUnits}
+              </div>
+              <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Total Units</div>
+            </div>
+            <div>
+              <div className="text-[22px] sm:text-[24px] font-bold text-[#17CF97] tabular-nums leading-tight">
+                {stats.occupiedUnits}
+              </div>
+              <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Occupied Flats</div>
+            </div>
+            <div>
+              <div className="text-[22px] sm:text-[24px] font-bold text-[#17CF97] tabular-nums leading-tight">
+                {formatMoney(stats.rentRoll)}
+              </div>
+              <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Monthly Rent Roll</div>
+            </div>
+          </div>
         </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
-          <KpiCard
-            label="BUILDINGS"
-            value={stats.totalBuildings}
-            subtitle="Residential towers under management"
-            icon={Building2}
-            accent="teal"
-          />
-          <KpiCard
-            label="TOTAL UNITS"
-            value={stats.totalUnits}
-            subtitle={`${stats.occupiedUnits} occupied · ${stats.vacantUnits} vacant`}
-            icon={Home}
-            accent="blue"
-          />
-          <KpiCard
-            label="MONTHLY RENT ROLL"
-            value={formatMoney(stats.rentRoll)}
-            subtitle="Scheduled monthly base rent"
-            icon={Receipt}
-            accent="emerald"
-          />
-          <KpiCard
-            label="AVG OCCUPANCY"
-            value={`${stats.avgOcc}%`}
-            subtitle="Across portfolio"
-            icon={Percent}
-            accent="indigo"
-          />
-        </div>
-      )}
+      </section>
 
-      {/* Buildings Data Table */}
+      {/* Buildings Data View: Table / Cards Toggle */}
+      {viewMode === 'table' ? (
       <DataTableShell
         title="Buildings"
         subtitle="Click a building to manage floors, units and expenses"
@@ -251,6 +275,24 @@ export default function BuildingsPage() {
             <option value="ACTIVE">Active</option>
             <option value="INACTIVE">Inactive</option>
           </select>
+        }
+        toolbarRight={
+          <div className="inline-flex rounded-xl border border-[#EEF2F6] bg-[#F4F7FA] p-0.5">
+            <button
+              type="button"
+              onClick={() => setViewMode('table')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm"
+            >
+              <List className="h-3.5 w-3.5" /> Table
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('cards')}
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+            >
+              <LayoutGrid className="h-3.5 w-3.5" /> Cards
+            </button>
+          </div>
         }
         columns={columns}
         isEmpty={!loading && pagedBuildings.length === 0}
@@ -383,6 +425,206 @@ export default function BuildingsPage() {
           })
         )}
       </DataTableShell>
+      ) : (
+        <div className="space-y-4">
+          {/* Card View Toolbar */}
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+            <div className="flex flex-wrap items-center gap-2.5 flex-1">
+              <Input
+                value={search}
+                onChange={(e) => {
+                  setSearch(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Search by name, ID or address..."
+                className="w-full sm:w-64 h-9 rounded-xl border-[#D4DCDF]"
+              />
+              <select
+                value={statusFilter}
+                onChange={(e) => {
+                  setStatusFilter(e.target.value);
+                  setPage(1);
+                }}
+                className="h-9 rounded-xl border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155]"
+              >
+                <option value="ALL">All statuses</option>
+                <option value="ACTIVE">Active</option>
+                <option value="INACTIVE">Inactive</option>
+              </select>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="inline-flex rounded-xl border border-[#EEF2F6] bg-[#F4F7FA] p-0.5">
+                <button
+                  type="button"
+                  onClick={() => setViewMode('table')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                >
+                  <List className="h-3.5 w-3.5" /> Table
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setViewMode('cards')}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm"
+                >
+                  <LayoutGrid className="h-3.5 w-3.5" /> Cards
+                </button>
+              </div>
+              <Button
+                size="sm"
+                onClick={() => setModalOpen(true)}
+                className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+              >
+                <Plus className="h-3.5 w-3.5" /> New building
+              </Button>
+            </div>
+          </div>
+
+          {/* 3-Column Building Cards Grid */}
+          {pagedBuildings.length === 0 ? (
+            <div className="bg-white rounded-2xl border border-[#EEF2F6] p-10 text-center text-sm text-[#64748B]">
+              No buildings found.
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+              {pagedBuildings.map((b) => {
+                const total = Number(b.total_units) || 0;
+                const occupied = Number(b.occupied_units) || 0;
+                const occupancyPct = total > 0 ? Math.round((occupied / total) * 100) : 0;
+                const rentRoll = Number(b.monthly_rent_roll ?? b.rent_roll ?? 0) || 0;
+                const code = `BLD-${String(b.id).padStart(3, '0')}`;
+                return (
+                  <div
+                    key={b.id}
+                    className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
+                  >
+                    <div className="space-y-3">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="h-11 w-11 rounded-xl bg-[#E6F4F2] text-[#147A6E] flex items-center justify-center shrink-0">
+                            <Building2 className="h-5 w-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <span className="font-mono text-[10.5px] font-bold text-[#0F766E]">
+                              {code}
+                            </span>
+                            <h3 className="text-[15.5px] font-bold text-[#0F172A] truncate">
+                              {b.name}
+                            </h3>
+                          </div>
+                        </div>
+                        <span
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                            b.is_active
+                              ? 'bg-[#ECFDF5] text-[#059669]'
+                              : 'bg-[#F1F5F9] text-[#64748B]'
+                          }`}
+                        >
+                          <span
+                            className={`h-1.5 w-1.5 rounded-full ${
+                              b.is_active ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                            }`}
+                          />
+                          {b.is_active ? 'Active' : 'Inactive'}
+                        </span>
+                      </div>
+
+                      <p className="text-[12px] text-[#64748B] truncate">
+                        {b.address || b.district || 'Dhaka'}
+                      </p>
+
+                      <div className="space-y-1.5">
+                        <div className="flex items-center justify-between text-[12px]">
+                          <span className="text-[#64748B]">
+                            {b.total_floors} Floors · {occupied}/{total} Occupied
+                          </span>
+                          <span className="font-bold text-[#0F766E] tabular-nums">
+                            {occupancyPct}%
+                          </span>
+                        </div>
+                        <div className="h-2 rounded-full bg-[#EEF2F6] overflow-hidden">
+                          <div
+                            className="h-full rounded-full bg-[#147A6E]"
+                            style={{ width: `${occupancyPct}%` }}
+                          />
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="pt-3 border-t border-[#EEF2F6] flex items-center justify-between gap-2">
+                      <div>
+                        <div className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">
+                          Rent Roll
+                        </div>
+                        <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
+                          {formatMoney(rentRoll)}
+                        </div>
+                      </div>
+                      <Button
+                        size="sm"
+                        onClick={() => navigate(`/buildings/${b.id}`)}
+                        className="h-8 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs"
+                      >
+                        View Details
+                      </Button>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* 3-Card Bottom Quick-Link Row */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <Link
+          to="/units"
+          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
+              <DoorOpen className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-[13.5px] font-bold text-[#0F172A]">Units &amp; Occupancy</div>
+              <div className="text-[11.5px] text-[#64748B]">
+                {stats.totalUnits} total · {stats.vacantUnits} vacant
+              </div>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
+        </Link>
+        <Link
+          to="/move-in"
+          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
+              <UserPlus className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-[13.5px] font-bold text-[#0F172A]">Move-In Wizard</div>
+              <div className="text-[11.5px] text-[#64748B]">Assign vacant flats &amp; deposits</div>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
+        </Link>
+        <Link
+          to="/expenses"
+          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
+        >
+          <div className="flex items-center gap-3">
+            <div className="h-10 w-10 rounded-xl bg-[#F5F3FF] text-[#7C3AED] flex items-center justify-center shrink-0">
+              <Wallet className="h-5 w-5" />
+            </div>
+            <div>
+              <div className="text-[13.5px] font-bold text-[#0F172A]">Property Expenses</div>
+              <div className="text-[11.5px] text-[#64748B]">Track repairs &amp; operating spend</div>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
+        </Link>
+      </div>
 
       {/* Add Building Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
