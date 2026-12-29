@@ -28,4 +28,30 @@ const upload = multer({
   fileFilter,
 });
 
+const allowedImageMimeTypes = ['image/jpeg', 'image/png', 'image/webp'];
+
+function imageOnlyFilter(req, file, cb) {
+  if (allowedImageMimeTypes.includes(file.mimetype)) {
+    cb(null, true);
+  } else {
+    cb(
+      new AppError(
+        `Invalid image type (${file.mimetype}). Allowed types: JPG, PNG, and WEBP only.`,
+        400
+      ),
+      false
+    );
+  }
+}
+
+const profilePhotoUpload = multer({
+  storage,
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5 MB limit for profile photos
+  },
+  fileFilter: imageOnlyFilter,
+});
+
+upload.profilePhoto = profilePhotoUpload;
+
 module.exports = upload;

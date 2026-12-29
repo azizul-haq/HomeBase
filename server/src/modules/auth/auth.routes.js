@@ -3,12 +3,14 @@ const rateLimit = require('express-rate-limit');
 const authController = require('./auth.controller');
 const { validate } = require('../../middleware/validate');
 const { authenticate } = require('../../middleware/auth');
+const upload = require('../../middleware/upload');
 const {
   registerSchema,
   registerTenantSchema,
   loginSchema,
   changePasswordSchema,
   acceptTenantInviteSchema,
+  updateProfileSchema,
 } = require('./auth.schema');
 
 const router = Router();
@@ -34,6 +36,14 @@ router.post('/accept-invite', authRateLimiter, validate(acceptTenantInviteSchema
 
 // Protected routes
 router.get('/me', authenticate, authController.getMe);
+router.get('/profile', authenticate, authController.getProfile);
+router.patch('/profile', authenticate, validate(updateProfileSchema), authController.updateProfile);
+router.post(
+  '/profile/photo',
+  authenticate,
+  upload.profilePhoto.single('file'),
+  authController.uploadProfilePhoto
+);
 router.post(
   '/change-password',
   authenticate,

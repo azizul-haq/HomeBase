@@ -86,6 +86,7 @@ const ENTITY_PREFIX_MAP = {
   mechanic: { prefix: 'MEC', pad: 3 },
   expense: { prefix: 'EXP', pad: 4 },
   staff: { prefix: 'STF', pad: 3 },
+  user: { prefix: 'USR', pad: 3 },
   license: { prefix: 'LIC', pad: 3 },
   renewal: { prefix: 'RNW', pad: 4 },
   log: { prefix: 'LOG', pad: 4 },

@@ -72,7 +72,11 @@ export function DataTableShell({
                       action.className
                     )}
                   >
-                    {action.icon && <action.icon className="h-3.5 w-3.5 text-[#64748B]" />}
+                    {action.icon && (
+                      <action.icon
+                        className={cn('h-3.5 w-3.5', action.iconClassName || 'text-[#64748B]')}
+                      />
+                    )}
                     <span>{action.label}</span>
                   </button>
                 ))

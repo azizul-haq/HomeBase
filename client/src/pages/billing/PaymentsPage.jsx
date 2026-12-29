@@ -492,7 +492,7 @@ export default function PaymentsPage() {
                     type="button"
                     onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
                     title="Download Receipt PDF"
-                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#0F766E] transition-colors"
+                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#ECFDF5] hover:border-[#A7F3D0] inline-flex items-center justify-center text-[#059669] transition-colors"
                   >
                     <Download className="h-3.5 w-3.5" />
                   </button>
@@ -500,7 +500,7 @@ export default function PaymentsPage() {
                     type="button"
                     onClick={() => handleOpenReceipt(p.id)}
                     title="View / Print Slip"
-                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] inline-flex items-center justify-center text-[#0284C7] transition-colors"
                   >
                     <Printer className="h-3.5 w-3.5" />
                   </button>
@@ -513,7 +513,7 @@ export default function PaymentsPage() {
                         setVoidAlertOpen(true);
                       }}
                       title="Void Receipt"
-                      className="h-7 w-7 rounded-md border border-[#FECACA] bg-white hover:bg-[#FEF2F2] inline-flex items-center justify-center text-[#D63333] transition-colors"
+                      className="h-7 w-7 rounded-md border border-[#FECDD3] bg-white hover:bg-[#FFF1F2] inline-flex items-center justify-center text-[#E11D48] transition-colors"
                     >
                       <Ban className="h-3.5 w-3.5" />
                     </button>

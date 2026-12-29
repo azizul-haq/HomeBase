@@ -61,6 +61,50 @@ async function getMe(req, res, next) {
   }
 }
 
+async function getProfile(req, res, next) {
+  try {
+    const profile = await authService.getProfile(req.user.id);
+    res.status(200).json({
+      success: true,
+      data: profile,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateProfile(req, res, next) {
+  try {
+    const profile = await authService.updateProfile(req.user.id, req.body);
+    res.status(200).json({
+      success: true,
+      message: 'Profile updated successfully',
+      data: profile,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function uploadProfilePhoto(req, res, next) {
+  try {
+    if (!req.file) {
+      return res.status(400).json({
+        success: false,
+        message: 'No image file uploaded. Please select a JPG, PNG, or WEBP image.',
+      });
+    }
+    const result = await authService.uploadProfilePhoto(req.user.id, req.file);
+    res.status(200).json({
+      success: true,
+      message: 'Profile photo updated successfully',
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function changePassword(req, res, next) {
   try {
     const result = await authService.changePassword(
@@ -107,6 +151,9 @@ module.exports = {
   registerTenant,
   login,
   getMe,
+  getProfile,
+  updateProfile,
+  uploadProfilePhoto,
   changePassword,
   getInvite,
   acceptInvite,

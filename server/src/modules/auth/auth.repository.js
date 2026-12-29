@@ -2,7 +2,7 @@ const { query } = require('../../config/db');
 
 async function findUserByEmail(email) {
   const res = await query(
-    `SELECT u.id, u.auth_user_id, u.owner_id, u.name, u.email, u.phone, u.role, u.is_active
+    `SELECT u.id, u.auth_user_id, u.owner_id, u.name, u.email, u.phone, u.role, u.is_active, u.photo_url, u.created_at
      FROM users u
      WHERE lower(u.email) = lower($1)`,
     [email]
@@ -12,7 +12,7 @@ async function findUserByEmail(email) {
 
 async function findUserById(id) {
   const res = await query(
-    `SELECT u.id, u.auth_user_id, u.owner_id, u.name, u.email, u.phone, u.role, u.is_active
+    `SELECT u.id, u.auth_user_id, u.owner_id, u.name, u.email, u.phone, u.role, u.is_active, u.photo_url, u.created_at
      FROM users u
      WHERE u.id = $1`,
     [id]
@@ -22,7 +22,7 @@ async function findUserById(id) {
 
 async function findUserByAuthId(authUserId) {
   const res = await query(
-    `SELECT u.id, u.auth_user_id, u.owner_id, u.name, u.email, u.phone, u.role, u.is_active
+    `SELECT u.id, u.auth_user_id, u.owner_id, u.name, u.email, u.phone, u.role, u.is_active, u.photo_url, u.created_at
      FROM users u
      WHERE u.auth_user_id = $1`,
     [authUserId]
@@ -62,7 +62,7 @@ async function getUserPermissions(userId) {
   return res.rows.map((r) => r.code);
 }
 
-const ALLOWED_USER_FIELDS = ['name', 'phone', 'avatar_url', 'is_active', 'role', 'auth_user_id', 'owner_id'];
+const ALLOWED_USER_FIELDS = ['name', 'phone', 'photo_url', 'is_active', 'role', 'auth_user_id', 'owner_id'];
 
 async function updateUser(userId, fields) {
   const updates = [];

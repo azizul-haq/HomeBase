@@ -8,6 +8,7 @@ import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import TenantOnboardingPage from '@/pages/auth/TenantOnboardingPage';
 import DashboardPage from '@/pages/DashboardPage';
+import ProfilePage from '@/pages/ProfilePage';
 
 import StaffPage from '@/pages/staff/StaffPage';
 
@@ -82,6 +83,7 @@ export default function AppRoutes() {
         }
       >
         <Route path="/dashboard" element={<DashboardPage />} />
+        <Route path="/profile" element={<ProfilePage />} />
         <Route
           path="/buildings"
           element={

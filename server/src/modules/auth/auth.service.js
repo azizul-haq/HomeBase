@@ -2,6 +2,7 @@ const { supabase, supabaseAdmin } = require('../../config/supabase');
 const { query } = require('../../config/db');
 const { ALLOW_PUBLIC_OWNER_SIGNUP } = require('../../config/env');
 const { generateUniqueJoinCode } = require('../../utils/joinCode');
+const { uploadFile } = require('../../utils/storage');
 const authRepository = require('./auth.repository');
 const tenantsRepository = require('../tenants/tenants.repository');
 const { AppError } = require('../../middleware/error');
@@ -243,7 +244,7 @@ async function login({ email, password }) {
       tenant_status: tenantStatus,
       nid_verified: nidVerified,
       rejection_reason: rejectionReason,
-      photo_url: photoUrl,
+      photo_url: dbUser.photo_url || photoUrl || null,
     },
     session: authData.session,
   };
@@ -301,7 +302,7 @@ async function getMe(userId) {
     tenant_status: tenantStatus,
     nid_verified: nidVerified,
     rejection_reason: rejectionReason,
-    photo_url: photoUrl,
+    photo_url: dbUser.photo_url || photoUrl || null,
   };
 }
 
@@ -475,11 +476,177 @@ async function acceptTenantInvite({ token, name, password, phone, permanent_addr
   };
 }
 
+async function getProfile(userId) {
+  const dbUser = await authRepository.findUserById(userId);
+  if (!dbUser) {
+    throw new AppError('User profile not found', 404);
+  }
+
+  let permissions = [];
+  if (dbUser.role === 'MANAGER') {
+    permissions = await authRepository.getUserPermissions(dbUser.id);
+  }
+
+  const opsOnlyCodes = ['maintenance.manage', 'complaint.manage', 'notice.manage'];
+  const roleVariant =
+    dbUser.role === 'OWNER'
+      ? 'OWNER'
+      : dbUser.role === 'MANAGER' &&
+          permissions.length > 0 &&
+          permissions.every((p) => opsOnlyCodes.includes(p))
+        ? 'MAINTENANCE_STAFF'
+        : dbUser.role;
+
+  const resolvedOwnerId = dbUser.role === 'OWNER' ? dbUser.id : dbUser.owner_id;
+  let workspaceName = null;
+  let joinCode = null;
+  if (resolvedOwnerId) {
+    const licRes = await query(
+      `SELECT workspace_name, join_code FROM owner_licenses WHERE owner_id = $1 LIMIT 1`,
+      [resolvedOwnerId]
+    );
+    workspaceName = licRes.rows[0]?.workspace_name || null;
+    if (dbUser.role === 'OWNER') {
+      joinCode = licRes.rows[0]?.join_code || null;
+    }
+  }
+
+  let tenantPhotoUrl = null;
+  if (dbUser.role === 'TENANT') {
+    const tRes = await query(`SELECT photo_url FROM tenants WHERE user_id = $1 LIMIT 1`, [dbUser.id]);
+    tenantPhotoUrl = tRes.rows[0]?.photo_url || null;
+  }
+
+  let stats = {};
+  if (resolvedOwnerId && (roleVariant === 'OWNER' || roleVariant === 'MANAGER')) {
+    const [bRes, uRes, tRes, extraRes] = await Promise.all([
+      query(`SELECT COUNT(*)::int AS cnt FROM buildings WHERE owner_id = $1 AND is_active = TRUE`, [resolvedOwnerId]),
+      query(`SELECT COUNT(*)::int AS cnt FROM units u JOIN buildings b ON b.id = u.building_id WHERE b.owner_id = $1`, [resolvedOwnerId]),
+      query(`SELECT COUNT(*)::int AS cnt FROM tenants WHERE owner_id = $1 AND status = 'ACTIVE'`, [resolvedOwnerId]),
+      roleVariant === 'OWNER'
+        ? query(`SELECT COUNT(*)::int AS cnt FROM users WHERE owner_id = $1 AND role = 'MANAGER' AND is_active = TRUE`, [resolvedOwnerId])
+        : query(
+            `SELECT COUNT(*)::int AS cnt FROM maintenance_requests WHERE owner_id = $1 AND status NOT IN ('RESOLVED', 'CLOSED', 'CANCELLED')`,
+            [resolvedOwnerId]
+          ),
+    ]);
+
+    if (roleVariant === 'OWNER') {
+      stats = {
+        total_buildings: bRes.rows[0]?.cnt || 0,
+        total_units: uRes.rows[0]?.cnt || 0,
+        active_tenants: tRes.rows[0]?.cnt || 0,
+        staff_count: extraRes.rows[0]?.cnt || 0,
+      };
+    } else {
+      stats = {
+        total_buildings: bRes.rows[0]?.cnt || 0,
+        total_units: uRes.rows[0]?.cnt || 0,
+        active_tenants: tRes.rows[0]?.cnt || 0,
+        open_maintenance: extraRes.rows[0]?.cnt || 0,
+      };
+    }
+  } else if (resolvedOwnerId && roleVariant === 'MAINTENANCE_STAFF') {
+    const [openRes, progRes, resRes, cmpRes] = await Promise.all([
+      query(`SELECT COUNT(*)::int AS cnt FROM maintenance_requests WHERE owner_id = $1 AND status = 'OPEN'`, [resolvedOwnerId]),
+      query(`SELECT COUNT(*)::int AS cnt FROM maintenance_requests WHERE owner_id = $1 AND status IN ('ASSIGNED', 'IN_PROGRESS')`, [resolvedOwnerId]),
+      query(`SELECT COUNT(*)::int AS cnt FROM maintenance_requests WHERE owner_id = $1 AND status IN ('RESOLVED', 'CLOSED')`, [resolvedOwnerId]),
+      query(`SELECT COUNT(*)::int AS cnt FROM complaints WHERE owner_id = $1 AND status NOT IN ('RESOLVED', 'REJECTED')`, [resolvedOwnerId]),
+    ]);
+    stats = {
+      open_maintenance: openRes.rows[0]?.cnt || 0,
+      in_progress_maintenance: progRes.rows[0]?.cnt || 0,
+      resolved_maintenance: resRes.rows[0]?.cnt || 0,
+      open_complaints: cmpRes.rows[0]?.cnt || 0,
+    };
+  }
+
+  const activityRes = await query(
+    `SELECT id, action, entity, entity_id, details, created_at
+     FROM activity_logs
+     WHERE user_id = $1
+     ORDER BY created_at DESC
+     LIMIT 5`,
+    [dbUser.id]
+  );
+
+  return {
+    id: dbUser.id,
+    name: dbUser.name,
+    email: dbUser.email,
+    phone: dbUser.phone,
+    role: dbUser.role,
+    role_variant: roleVariant,
+    photo_url: dbUser.photo_url || tenantPhotoUrl || null,
+    created_at: dbUser.created_at,
+    workspace_name: workspaceName,
+    join_code: joinCode,
+    permissions,
+    stats,
+    recent_activity: activityRes.rows,
+  };
+}
+
+async function updateProfile(userId, { name, phone }) {
+  const fields = {};
+  if (name !== undefined) fields.name = name;
+  if (phone !== undefined) fields.phone = phone === '' ? null : phone;
+
+  const updated = await authRepository.updateUser(userId, fields);
+  if (!updated) {
+    throw new AppError('User profile not found', 404);
+  }
+
+  if (updated.role === 'TENANT' && phone !== undefined && phone !== '') {
+    await query(
+      `UPDATE tenants SET phone = $1, updated_at = NOW() WHERE user_id = $2`,
+      [phone, userId]
+    );
+  }
+
+  return {
+    id: updated.id,
+    name: updated.name,
+    email: updated.email,
+    phone: updated.phone,
+    role: updated.role,
+    photo_url: updated.photo_url || null,
+    updated_at: updated.updated_at,
+  };
+}
+
+async function uploadProfilePhoto(userId, file) {
+  if (!file) {
+    throw new AppError('No image file provided. Please select a JPG, PNG, or WEBP image.', 400);
+  }
+
+  const uploadResult = await uploadFile(file, 'profile-photos');
+  const updated = await authRepository.updateUser(userId, { photo_url: uploadResult.url });
+  if (!updated) {
+    throw new AppError('User profile not found', 404);
+  }
+
+  if (updated.role === 'TENANT') {
+    await query(
+      `UPDATE tenants SET photo_url = $1, updated_at = NOW() WHERE user_id = $2`,
+      [uploadResult.url, userId]
+    );
+  }
+
+  return {
+    photo_url: uploadResult.url,
+    provider: uploadResult.provider,
+  };
+}
+
 module.exports = {
   registerOwner,
   registerTenant,
   login,
   getMe,
+  getProfile,
+  updateProfile,
+  uploadProfilePhoto,
   changePassword,
   getInviteDetails,
   acceptTenantInvite,

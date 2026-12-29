@@ -282,7 +282,7 @@ export default function AgreementsPage() {
                       type="button"
                       onClick={() => navigate(`/agreements/${a.id}`)}
                       title="Inspect Agreement"
-                      className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                      className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] flex items-center justify-center text-[#0284C7] transition-colors"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>

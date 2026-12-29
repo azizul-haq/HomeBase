@@ -44,66 +44,71 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ChangePasswordModal } from '@/components/common/ChangePasswordModal';
 import { NotificationsDropdown } from '@/components/common/NotificationsDropdown';
-import { cn, getDefaultRouteForUser } from '@/lib/utils';
+import { cn, getDefaultRouteForUser, getDocumentUrl } from '@/lib/utils';
 
 const NAV_SECTIONS = [
   {
     title: 'OVERVIEW',
     items: [
-      { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+      { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, iconColor: 'text-[#2DD4BF]' },
     ],
   },
   {
     title: 'PORTFOLIO',
     items: [
-      { label: 'Buildings', path: '/buildings', icon: Building2, permission: 'building.manage' },
-      { label: 'Units & occupancy', path: '/units', icon: DoorOpen, permission: 'unit.manage' },
+      { label: 'Buildings', path: '/buildings', icon: Building2, permission: 'building.manage', iconColor: 'text-[#2DD4BF]' },
+      { label: 'Units & occupancy', path: '/units', icon: DoorOpen, permission: 'unit.manage', iconColor: 'text-[#2DD4BF]' },
     ],
   },
   {
     title: 'LEASING',
     items: [
-      { label: 'Tenants', path: '/tenants', icon: Users, permission: 'tenant.manage' },
-      { label: 'Agreements', path: '/agreements', icon: FileText, permission: 'agreement.manage' },
-      { label: 'Move-In wizard', path: '/move-in', icon: UserPlus, permission: 'agreement.manage' },
+      { label: 'Tenants', path: '/tenants', icon: Users, permission: 'tenant.manage', iconColor: 'text-[#38BDF8]' },
+      { label: 'Agreements', path: '/agreements', icon: FileText, permission: 'agreement.manage', iconColor: 'text-[#38BDF8]' },
+      { label: 'Move-In wizard', path: '/move-in', icon: UserPlus, permission: 'agreement.manage', iconColor: 'text-[#38BDF8]' },
     ],
   },
   {
     title: 'BILLING',
     items: [
-      { label: 'Meter readings', path: '/billing/meter-readings', icon: Gauge, permission: 'meter.enter' },
-      { label: 'Invoices', path: '/billing/invoices', icon: Receipt, permission: 'invoice.manage' },
-      { label: 'Payments', path: '/billing/payments', icon: CreditCard, permission: 'payment.collect' },
-      { label: 'Dues & aging', path: '/billing/dues', icon: Clock, permission: 'invoice.manage' },
-      { label: 'Bill types', path: '/billing/bill-types', icon: SlidersHorizontal, ownerOnly: true },
+      { label: 'Meter readings', path: '/billing/meter-readings', icon: Gauge, permission: 'meter.enter', iconColor: 'text-[#FBBF24]' },
+      { label: 'Invoices', path: '/billing/invoices', icon: Receipt, permission: 'invoice.manage', iconColor: 'text-[#34D399]' },
+      { label: 'Payments', path: '/billing/payments', icon: CreditCard, permission: 'payment.collect', iconColor: 'text-[#34D399]' },
+      { label: 'Dues & aging', path: '/billing/dues', icon: Clock, permission: 'invoice.manage', iconColor: 'text-[#FB7185]' },
+      { label: 'Bill types', path: '/billing/bill-types', icon: SlidersHorizontal, ownerOnly: true, iconColor: 'text-[#34D399]' },
     ],
   },
   {
     title: 'OPERATIONS',
     items: [
-      { label: 'Maintenance', path: '/operations/maintenance', icon: Wrench, permission: 'maintenance.manage' },
-      { label: 'Complaints', path: '/operations/complaints', icon: MessageSquareWarning, permission: 'complaint.manage' },
-      { label: 'Notices', path: '/operations/notices', icon: Megaphone, permission: 'notice.manage' },
-      { label: 'Expenses', path: '/expenses', icon: Wallet, permission: 'expense.manage' },
+      { label: 'Maintenance', path: '/operations/maintenance', icon: Wrench, permission: 'maintenance.manage', iconColor: 'text-[#FBBF24]' },
+      { label: 'Complaints', path: '/operations/complaints', icon: MessageSquareWarning, permission: 'complaint.manage', iconColor: 'text-[#FB7185]' },
+      { label: 'Notices', path: '/operations/notices', icon: Megaphone, permission: 'notice.manage', iconColor: 'text-[#FBBF24]' },
+      { label: 'Expenses', path: '/expenses', icon: Wallet, permission: 'expense.manage', iconColor: 'text-[#34D399]' },
     ],
   },
   {
     title: 'INSIGHT',
     items: [
-      { label: 'Reports', path: '/reports', icon: BarChart3, permission: 'report.view' },
+      { label: 'Reports', path: '/reports', icon: BarChart3, permission: 'report.view', iconColor: 'text-[#A78BFA]' },
     ],
   },
   {
     title: 'ADMINISTRATION',
     items: [
-      { label: 'Staff & roles', path: '/staff', icon: ShieldCheck, ownerOnly: true },
-      { label: 'Activity log', path: '/activity-log', icon: History, ownerOnly: true },
-      { label: 'License & settings', path: '/settings/license', icon: BadgeCheck, ownerOnly: true },
+      { label: 'Staff & roles', path: '/staff', icon: ShieldCheck, ownerOnly: true, iconColor: 'text-[#38BDF8]' },
+      { label: 'Activity log', path: '/activity-log', icon: History, ownerOnly: true, iconColor: 'text-[#A78BFA]' },
+      { label: 'License & settings', path: '/settings/license', icon: BadgeCheck, ownerOnly: true, iconColor: 'text-[#A78BFA]' },
     ],
   },
 ];
 
 const PAGE_META = [
+  {
+    match: (p) => p === '/profile',
+    title: 'My Profile',
+    subtitle: 'Manage your profile photo, contact details, password and role access scope',
+  },
   {
     match: (p) => p === '/dashboard',
     title: 'Dashboard',
@@ -257,11 +262,18 @@ export default function DashboardLayout() {
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [licenseInfo, setLicenseInfo] = useState(null);
   const [bannerDismissed, setBannerDismissed] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
   const [now, setNow] = useState(() => new Date());
 
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, hasPermission } = useAuth();
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.photo_url]);
+
+  const showAvatarImg = Boolean(user?.photo_url && !avatarFailed);
 
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60000);
@@ -421,7 +433,7 @@ export default function DashboardLayout() {
                       <Icon
                         className={cn(
                           'h-4 w-4 shrink-0',
-                          isActive ? 'text-white' : 'text-[#8CB0B0]'
+                          isActive ? 'text-white' : item.iconColor || 'text-[#8CB0B0]'
                         )}
                       />
                       {!sidebarCollapsed && (
@@ -443,11 +455,25 @@ export default function DashboardLayout() {
               sidebarCollapsed && 'md:justify-center md:p-2'
             )}
           >
-            <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
-              {getInitials(user?.name)}
-            </div>
-            {!sidebarCollapsed && (
-              <>
+            <Link
+              to="/profile"
+              onClick={() => setSidebarOpen(false)}
+              title="Open My Profile"
+              className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity"
+            >
+              {showAvatarImg ? (
+                <img
+                  src={getDocumentUrl(user.photo_url)}
+                  alt={user?.name || 'User'}
+                  onError={() => setAvatarFailed(true)}
+                  className="h-8 w-8 rounded-full object-cover border border-[#17CF97]/40 shrink-0"
+                />
+              ) : (
+                <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                  {getInitials(user?.name)}
+                </div>
+              )}
+              {!sidebarCollapsed && (
                 <div className="min-w-0 flex-1">
                   <div className="text-[12px] font-semibold text-white truncate leading-tight">
                     {user?.name || 'Workspace User'}
@@ -456,15 +482,17 @@ export default function DashboardLayout() {
                     {roleLabel}
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  title="Sign Out"
-                  className="h-7 w-7 rounded-md border border-[#244D4D] flex items-center justify-center text-[#84A7A7] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
-                >
-                  <LogOut className="h-3.5 w-3.5" />
-                </button>
-              </>
+              )}
+            </Link>
+            {!sidebarCollapsed && (
+              <button
+                type="button"
+                onClick={handleLogout}
+                title="Sign Out"
+                className="h-7 w-7 rounded-md border border-[#244D4D] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+              </button>
             )}
           </div>
         </div>
@@ -501,7 +529,7 @@ export default function DashboardLayout() {
 
             {/* Existing Notifications Dropdown */}
             <div className="rounded-lg border border-[#E5EAEB] bg-white">
-              <NotificationsDropdown />
+              <NotificationsDropdown iconClassName="text-[#D97706]" />
             </div>
 
             {/* Print Button */}
@@ -509,7 +537,7 @@ export default function DashboardLayout() {
               type="button"
               onClick={() => window.print()}
               title="Print current view"
-              className="h-9 w-9 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+              className="h-9 w-9 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F0F9FF] flex items-center justify-center text-[#0284C7] transition-colors"
             >
               <Printer className="h-4 w-4" />
             </button>
@@ -520,9 +548,18 @@ export default function DashboardLayout() {
                 <button
                   type="button"
                   title="Account & Profile"
-                  className="h-9 w-9 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                  className="h-9 w-9 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F0FDFA] flex items-center justify-center text-[#147A6E] overflow-hidden transition-colors"
                 >
-                  <User className="h-4 w-4" />
+                  {showAvatarImg ? (
+                    <img
+                      src={getDocumentUrl(user.photo_url)}
+                      alt={user?.name || 'User'}
+                      onError={() => setAvatarFailed(true)}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <User className="h-4 w-4" />
+                  )}
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-56">
@@ -531,16 +568,21 @@ export default function DashboardLayout() {
                   <p className="text-xs text-[#64748B] truncate">{user?.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
+                <DropdownMenuItem asChild>
+                  <Link to="/profile" className="gap-2 cursor-pointer">
+                    <User className="h-4 w-4 text-[#0284C7]" /> My Profile
+                  </Link>
+                </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setPasswordModalOpen(true)}
                   className="gap-2 cursor-pointer"
                 >
-                  <KeyRound className="h-4 w-4" /> Change Password
+                  <KeyRound className="h-4 w-4 text-[#D97706]" /> Change Password
                 </DropdownMenuItem>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleLogout}
-                  className="text-[#D63333] gap-2 cursor-pointer"
+                  className="text-[#E11D48] gap-2 cursor-pointer"
                 >
                   <LogOut className="h-4 w-4" /> Sign Out
                 </DropdownMenuItem>

@@ -51,14 +51,14 @@ export default function TenantLayout() {
 
   const navLinks = isVerified
     ? [
-        { label: 'Dashboard', path: '/portal/dashboard', icon: Home },
-        { label: 'My Lease', path: '/portal/lease', icon: FileText },
-        { label: 'Bills & Receipts', path: '/portal/invoices', icon: Receipt },
-        { label: 'Service Desk', path: '/portal/service-desk', icon: Wrench },
-        { label: 'Profile', path: '/portal/profile', icon: User },
+        { label: 'Dashboard', path: '/portal/dashboard', icon: Home, iconColor: 'text-[#2DD4BF]' },
+        { label: 'My Lease', path: '/portal/lease', icon: FileText, iconColor: 'text-[#38BDF8]' },
+        { label: 'Bills & Receipts', path: '/portal/invoices', icon: Receipt, iconColor: 'text-[#34D399]' },
+        { label: 'Service Desk', path: '/portal/service-desk', icon: Wrench, iconColor: 'text-[#FBBF24]' },
+        { label: 'Profile', path: '/portal/profile', icon: User, iconColor: 'text-[#38BDF8]' },
       ]
     : [
-        { label: 'Onboarding & Verification', path: '/portal/onboarding', icon: ShieldCheck },
+        { label: 'Onboarding & Verification', path: '/portal/onboarding', icon: ShieldCheck, iconColor: 'text-[#2DD4BF]' },
       ];
 
   const showAvatarImg = Boolean(user?.photo_url && !avatarFailed);
@@ -102,7 +102,7 @@ export default function TenantLayout() {
                       : 'text-[#C2D8D8] hover:bg-[#1A3E3E] hover:text-white'
                   }`}
                 >
-                  <Icon className="h-3.5 w-3.5" />
+                  <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-white' : item.iconColor}`} />
                   <span>{item.label}</span>
                 </Link>
               );
@@ -127,7 +127,7 @@ export default function TenantLayout() {
 
           <div className="rounded-lg bg-[#183939] border border-[#244D4D]">
             <NotificationsDropdown
-              iconClassName="text-[#D7E7E7]"
+              iconClassName="text-[#FBBF24]"
               triggerClassName="hover:bg-[#1A3E3E] hover:text-white"
             />
           </div>

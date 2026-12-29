@@ -733,7 +733,7 @@ export default function OperationsPage() {
                                 setAssignMechanicId(mechanics[0]?.id ? String(mechanics[0].id) : '');
                                 setAssignModalOpen(true);
                               }}
-                              className="h-7 px-3 rounded-lg border border-[#D4DCDF] bg-white hover:bg-[#E6F4F2] text-[11px] font-semibold text-[#0F766E] transition-colors"
+                              className="h-7 px-3 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[11px] font-semibold text-[#D97706] transition-colors"
                             >
                               Assign
                             </button>

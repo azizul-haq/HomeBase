@@ -572,3 +572,81 @@ describe('8. Tenant Portal Security, Notifications & Sandbox', () => {
     assert.equal(res.status, 400);
   });
 });
+
+describe('9. Staff Profile API & Role-Aware Metrics', () => {
+  it('returns 200 and role-specific stats on GET /api/v1/auth/profile for OWNER, MANAGER, and MAINTENANCE STAFF', async () => {
+    const ownerRes = await fetch(`${baseUrl}/auth/profile`, {
+      headers: { Authorization: `Bearer ${tokens.owner}` },
+    });
+    const ownerJson = await ownerRes.json();
+    assert.equal(ownerRes.status, 200);
+    assert.equal(ownerJson.data.role_variant, 'OWNER');
+    assert.ok('photo_url' in ownerJson.data);
+    assert.ok('join_code' in ownerJson.data);
+    assert.ok(Array.isArray(ownerJson.data.recent_activity));
+    assert.ok(
+      'total_buildings' in ownerJson.data.stats &&
+        'total_units' in ownerJson.data.stats &&
+        'active_tenants' in ownerJson.data.stats &&
+        'staff_count' in ownerJson.data.stats
+    );
+
+    const mgrRes = await fetch(`${baseUrl}/auth/profile`, {
+      headers: { Authorization: `Bearer ${tokens.manager}` },
+    });
+    const mgrJson = await mgrRes.json();
+    assert.equal(mgrRes.status, 200);
+    assert.equal(mgrJson.data.role_variant, 'MANAGER');
+    assert.ok('total_buildings' in mgrJson.data.stats && 'open_maintenance' in mgrJson.data.stats);
+    assert.equal(mgrJson.data.join_code, null);
+    assert.ok(Array.isArray(mgrJson.data.permissions));
+
+    const maintRes = await fetch(`${baseUrl}/auth/profile`, {
+      headers: { Authorization: `Bearer ${tokens.maintenance}` },
+    });
+    const maintJson = await maintRes.json();
+    assert.equal(maintRes.status, 200);
+    assert.equal(maintJson.data.role_variant, 'MAINTENANCE_STAFF');
+    assert.ok(
+      'open_maintenance' in maintJson.data.stats &&
+        'in_progress_maintenance' in maintJson.data.stats &&
+        'resolved_maintenance' in maintJson.data.stats &&
+        'open_complaints' in maintJson.data.stats
+    );
+  });
+
+  it('updates name/phone cleanly on PATCH /api/v1/auth/profile, restores original values, and rejects invalid BD phone', async () => {
+    const headers = {
+      Authorization: `Bearer ${tokens.owner}`,
+      'Content-Type': 'application/json',
+    };
+
+    const origRes = await fetch(`${baseUrl}/auth/profile`, { headers });
+    const orig = (await origRes.json()).data;
+
+    try {
+      const badRes = await fetch(`${baseUrl}/auth/profile`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ phone: '12345' }),
+      });
+      assert.equal(badRes.status, 400);
+
+      const updRes = await fetch(`${baseUrl}/auth/profile`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ name: 'Md Azizul Haque QA', phone: '01711223344' }),
+      });
+      const updJson = await updRes.json();
+      assert.equal(updRes.status, 200);
+      assert.equal(updJson.data.name, 'Md Azizul Haque QA');
+      assert.equal(updJson.data.phone, '01711223344');
+    } finally {
+      await fetch(`${baseUrl}/auth/profile`, {
+        method: 'PATCH',
+        headers,
+        body: JSON.stringify({ name: orig.name, phone: orig.phone || '' }),
+      });
+    }
+  });
+});

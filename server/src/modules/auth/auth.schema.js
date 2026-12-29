@@ -45,10 +45,21 @@ const acceptTenantInviteSchema = z.object({
 
 const registerTenantSchema = registerSchema;
 
+const updateProfileSchema = z.object({
+  name: z.string().trim().min(2, 'Name must be at least 2 characters').max(100, 'Name must be 100 characters or fewer').optional(),
+  phone: z
+    .string()
+    .trim()
+    .regex(bdPhoneRegex, 'Phone number must be a valid 11-digit BD number (e.g. 01712345678)')
+    .optional()
+    .or(z.literal('')),
+});
+
 module.exports = {
   registerSchema,
   registerTenantSchema,
   loginSchema,
   changePasswordSchema,
   acceptTenantInviteSchema,
+  updateProfileSchema,
 };

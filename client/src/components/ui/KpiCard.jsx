@@ -3,19 +3,19 @@ import { cn } from '@/lib/utils';
 
 const ACCENT_STYLES = {
   teal: {
-    border: 'border-l-[#0F766E]',
-    chip: 'bg-[#F0FDFA] text-[#0F766E]',
+    border: 'border-l-[#147A6E]',
+    chip: 'bg-[#F0FDFA] text-[#147A6E]',
   },
   emerald: {
     border: 'border-l-[#059669]',
     chip: 'bg-[#ECFDF5] text-[#059669]',
   },
   blue: {
-    border: 'border-l-[#2563EB]',
-    chip: 'bg-[#EFF6FF] text-[#2563EB]',
+    border: 'border-l-[#0284C7]',
+    chip: 'bg-[#F0F9FF] text-[#0284C7]',
   },
   sky: {
-    border: 'border-l-[#4B9CD3]',
+    border: 'border-l-[#0284C7]',
     chip: 'bg-[#F0F9FF] text-[#0284C7]',
   },
   indigo: {
@@ -30,9 +30,17 @@ const ACCENT_STYLES = {
     border: 'border-l-[#EA580C]',
     chip: 'bg-[#FFF7ED] text-[#EA580C]',
   },
+  rose: {
+    border: 'border-l-[#E11D48]',
+    chip: 'bg-[#FFF1F2] text-[#E11D48]',
+  },
   red: {
-    border: 'border-l-[#D63333]',
-    chip: 'bg-[#FEF2F2] text-[#D63333]',
+    border: 'border-l-[#E11D48]',
+    chip: 'bg-[#FFF1F2] text-[#E11D48]',
+  },
+  violet: {
+    border: 'border-l-[#7C3AED]',
+    chip: 'bg-[#F5F3FF] text-[#7C3AED]',
   },
   purple: {
     border: 'border-l-[#7C3AED]',
