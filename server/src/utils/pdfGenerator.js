@@ -682,4 +682,598 @@ function generateReceiptPdf(receipt, stream) {
   });
 }
 
-module.exports = { generateInvoicePdf, generateReceiptPdf };
+function drawSignatureBlocks(doc, y, { landlordName, tenantName }) {
+  let sigY = y;
+  if (sigY > 665) {
+    doc.addPage();
+    sigY = 72;
+  }
+
+  const leftX = 40;
+  const rightX = 325;
+  const lineW = 225;
+
+  doc
+    .fillColor(COLORS.primary)
+    .fontSize(8)
+    .font('Helvetica-Bold')
+    .text('SIGNATURES & ACKNOWLEDGEMENT', leftX, sigY);
+
+  sigY += 42;
+
+  // Landlord signature line
+  doc
+    .strokeColor(COLORS.secondary)
+    .lineWidth(0.75)
+    .moveTo(leftX, sigY)
+    .lineTo(leftX + lineW, sigY)
+    .stroke();
+
+  doc
+    .fillColor(COLORS.dark)
+    .fontSize(9)
+    .font('Helvetica-Bold')
+    .text('Landlord / Authorized Representative', leftX, sigY + 6)
+    .fillColor(COLORS.secondary)
+    .fontSize(8.5)
+    .font('Helvetica')
+    .text(landlordName || 'Property Management', leftX, sigY + 19)
+    .fillColor(COLORS.muted)
+    .fontSize(8)
+    .text('Date: ________________________', leftX, sigY + 34);
+
+  // Tenant signature line
+  doc
+    .strokeColor(COLORS.secondary)
+    .lineWidth(0.75)
+    .moveTo(rightX, sigY)
+    .lineTo(rightX + lineW, sigY)
+    .stroke();
+
+  doc
+    .fillColor(COLORS.dark)
+    .fontSize(9)
+    .font('Helvetica-Bold')
+    .text('Tenant / Resident', rightX, sigY + 6)
+    .fillColor(COLORS.secondary)
+    .fontSize(8.5)
+    .font('Helvetica')
+    .text(tenantName || 'Resident', rightX, sigY + 19)
+    .fillColor(COLORS.muted)
+    .fontSize(8)
+    .text('Date: ________________________', rightX, sigY + 34);
+
+  return sigY + 54;
+}
+
+function formatLateFeePolicy(agreement) {
+  const type = String(agreement.late_fee_type || 'NONE').toUpperCase();
+  const val = Number(agreement.late_fee_value) || 0;
+  if (type === 'NONE' || val <= 0) return 'No late fee';
+  if (type === 'PERCENT') return `${val}% of overdue rent`;
+  return `${formatBdt(val)} flat fee`;
+}
+
+function generateAgreementPdf(agreementData, stream) {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        size: 'A4',
+        margin: 40,
+        bufferPages: true,
+      });
+
+      doc.pipe(stream);
+
+      const brandName = agreementData.workspace_name || 'HomeBase';
+      const agrCode = formatEntityId('agreement', agreementData.id);
+      const bldCode = agreementData.building_id ? formatEntityId('building', agreementData.building_id) : '';
+      const unitCode = agreementData.unit_id ? formatEntityId('unit', agreementData.unit_id) : '';
+      const tenantCode = agreementData.tenant_id ? formatEntityId('tenant', agreementData.tenant_id) : '';
+
+      const buildingLine = [bldCode, agreementData.building_name, agreementData.building_address]
+        .filter(Boolean)
+        .join('  •  ');
+
+      const statusUpper = String(agreementData.status || 'ACTIVE').toUpperCase();
+      const statusColor =
+        statusUpper === 'ACTIVE'
+          ? COLORS.emerald
+          : statusUpper === 'EXPIRED'
+          ? COLORS.amber
+          : COLORS.crimson;
+
+      drawExecutiveHeader(doc, {
+        brandName,
+        buildingLine,
+        docLabel: 'TENANCY AGREEMENT',
+        docNo: agrCode,
+        statusText: statusUpper,
+        statusColor,
+      });
+
+      // 1. Landlord & Tenant Details
+      const topY = 126;
+
+      doc
+        .roundedRect(40, topY, 248, 96, 6)
+        .fillAndStroke(COLORS.rowAlt, COLORS.border);
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8)
+        .font('Helvetica-Bold')
+        .text('LANDLORD / MANAGEMENT', 52, topY + 10);
+      doc
+        .fillColor(COLORS.dark)
+        .fontSize(11)
+        .font('Helvetica-Bold')
+        .text(brandName, 52, topY + 24, { width: 224, ellipsis: true });
+      doc
+        .fillColor(COLORS.secondary)
+        .fontSize(8.5)
+        .font('Helvetica')
+        .text(`Representative: ${agreementData.landlord_name || 'Property Owner'}`, 52, topY + 41, { width: 224, ellipsis: true })
+        .text(`Phone: ${agreementData.landlord_phone || 'N/A'}`, 52, topY + 55)
+        .text(`Email: ${agreementData.landlord_email || 'N/A'}`, 52, topY + 69, { width: 224, ellipsis: true });
+
+      doc
+        .roundedRect(307, topY, 248, 96, 6)
+        .fillAndStroke(COLORS.rowAlt, COLORS.border);
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8)
+        .font('Helvetica-Bold')
+        .text('TENANT / RESIDENT', 319, topY + 10);
+      doc
+        .fillColor(COLORS.dark)
+        .fontSize(11)
+        .font('Helvetica-Bold')
+        .text(`${tenantCode ? `${tenantCode} · ` : ''}${agreementData.tenant_name || '—'}`, 319, topY + 24, { width: 224, ellipsis: true });
+      const emergencyLine = agreementData.emergency_contact_name
+        ? `${agreementData.emergency_contact_name}${agreementData.emergency_contact_relation ? ` (${agreementData.emergency_contact_relation})` : ''}${agreementData.emergency_contact_phone ? ` · ${agreementData.emergency_contact_phone}` : ''}`
+        : 'Not provided';
+      doc
+        .fillColor(COLORS.secondary)
+        .fontSize(8.5)
+        .font('Helvetica')
+        .text(`Phone: ${agreementData.tenant_phone || 'N/A'}`, 319, topY + 41)
+        .text(`National ID: ${agreementData.tenant_nid || 'Verified on file'}`, 319, topY + 55)
+        .text(`Emergency: ${emergencyLine}`, 319, topY + 69, { width: 224, ellipsis: true });
+
+      // 2. Property & Lease Terms Table
+      let y = 240;
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8.5)
+        .font('Helvetica-Bold')
+        .text('PROPERTY & LEASE TERMS', 40, y);
+
+      y += 14;
+      const floorText = agreementData.floor_label || (agreementData.floor_no !== undefined ? `Floor ${agreementData.floor_no}` : '—');
+      const unitSpecs = [
+        agreementData.bedrooms ? `${agreementData.bedrooms} Bed` : null,
+        agreementData.bathrooms ? `${agreementData.bathrooms} Bath` : null,
+        agreementData.area_sqft ? `${agreementData.area_sqft} sqft` : null,
+      ].filter(Boolean).join(' · ');
+
+      const noticeText = agreementData.notice_period_days
+        ? `${agreementData.notice_period_days} Days`
+        : '30 Days (Standard)';
+
+      const termRows = [
+        ['Building', `${bldCode ? `${bldCode} · ` : ''}${agreementData.building_name || '—'}`, 'Apartment Unit', `${unitCode ? `${unitCode} · ` : ''}Unit ${agreementData.unit_no || '—'}`],
+        ['Floor & Specs', `${floorText}${unitSpecs ? ` (${unitSpecs})` : ''}`, 'Lease Period', `${formatPdfDate(agreementData.start_date)} to ${formatPdfDate(agreementData.end_date)}`],
+        ['Monthly Rent', formatBdt(agreementData.monthly_rent), 'Service Charge', formatBdt(agreementData.service_charge || 0)],
+        ['Due Day / Grace', `Day ${agreementData.due_day || 10}  •  ${agreementData.grace_days || 0} day(s) grace`, 'Notice Period', noticeText],
+        ['Annual Increment', `${Number(agreementData.annual_increment_percent || 0)}% per year`, 'Late Fee Policy', formatLateFeePolicy(agreementData)],
+      ];
+
+      termRows.forEach((row, idx) => {
+        const rh = 24;
+        doc.rect(40, y, 515, rh).fill(idx % 2 === 0 ? COLORS.white : COLORS.rowAlt);
+        doc
+          .strokeColor(COLORS.border)
+          .lineWidth(0.5)
+          .rect(40, y, 515, rh)
+          .stroke();
+
+        doc
+          .fillColor(COLORS.muted)
+          .fontSize(8)
+          .font('Helvetica-Bold')
+          .text(row[0], 50, y + 8, { width: 88 })
+          .fillColor(COLORS.dark)
+          .fontSize(8.5)
+          .font(idx === 2 ? 'Helvetica-Bold' : 'Helvetica')
+          .text(row[1], 140, y + 8, { width: 152, ellipsis: true })
+          .fillColor(COLORS.muted)
+          .fontSize(8)
+          .font('Helvetica-Bold')
+          .text(row[2], 304, y + 8, { width: 88 })
+          .fillColor(COLORS.dark)
+          .fontSize(8.5)
+          .font(idx === 2 ? 'Helvetica-Bold' : 'Helvetica')
+          .text(row[3], 394, y + 8, { width: 152, ellipsis: true });
+        y += rh;
+      });
+
+      // 3. Deposit Balances Summary Bar
+      y += 18;
+      doc
+        .roundedRect(40, y, 248, 52, 6)
+        .fillAndStroke(COLORS.primarySoft, COLORS.primary);
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(7.5)
+        .font('Helvetica-Bold')
+        .text('SECURITY DEPOSIT BALANCE (HELD IN TRUST)', 52, y + 11);
+      doc
+        .fillColor(COLORS.headerBg)
+        .fontSize(15)
+        .font('Helvetica-Bold')
+        .text(formatBdt(agreementData.security_balance ?? agreementData.security_deposit ?? 0), 52, y + 25);
+
+      doc
+        .roundedRect(307, y, 248, 52, 6)
+        .fillAndStroke(COLORS.primarySoft, COLORS.primary);
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(7.5)
+        .font('Helvetica-Bold')
+        .text(`ADVANCE RENT BALANCE (${agreementData.advance_months || 0} MO INITIAL)`, 319, y + 11);
+      doc
+        .fillColor(COLORS.headerBg)
+        .fontSize(15)
+        .font('Helvetica-Bold')
+        .text(formatBdt(agreementData.advance_balance ?? 0), 319, y + 25);
+
+      y += 70;
+
+      // 4. Assigned Monthly Utilities Table
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8.5)
+        .font('Helvetica-Bold')
+        .text('ASSIGNED MONTHLY UTILITIES', 40, y);
+
+      y += 14;
+      doc.rect(40, y, 515, 22).fill(COLORS.primarySoft);
+      doc
+        .strokeColor(COLORS.primary)
+        .lineWidth(0.75)
+        .moveTo(40, y + 22)
+        .lineTo(555, y + 22)
+        .stroke();
+
+      doc
+        .fillColor(COLORS.headerBg)
+        .fontSize(8)
+        .font('Helvetica-Bold')
+        .text('UTILITY / BILL NAME', 50, y + 7)
+        .text('BILLING TYPE', 235, y + 7)
+        .text('EFFECTIVE RATE', 340, y + 7, { width: 100, align: 'right' })
+        .text('FIXED SVC CHARGE', 450, y + 7, { width: 95, align: 'right' });
+      y += 22;
+
+      const bills = agreementData.bills || [];
+      if (bills.length === 0) {
+        doc.rect(40, y, 515, 24).fill(COLORS.white);
+        doc.strokeColor(COLORS.border).lineWidth(0.5).rect(40, y, 515, 24).stroke();
+        doc
+          .fillColor(COLORS.muted)
+          .fontSize(8.5)
+          .font('Helvetica')
+          .text('No separate monthly utility charges are currently assigned to this agreement.', 50, y + 8);
+        y += 24;
+      } else {
+        bills.forEach((b, idx) => {
+          const rh = 22;
+          doc.rect(40, y, 515, rh).fill(idx % 2 === 0 ? COLORS.white : COLORS.rowAlt);
+          doc.strokeColor(COLORS.border).lineWidth(0.5).moveTo(40, y + rh).lineTo(555, y + rh).stroke();
+
+          const effRate = b.override_amount !== null && b.override_amount !== undefined
+            ? Number(b.override_amount)
+            : Number(b.default_amount ?? b.rate ?? 0);
+          const suffix = String(b.calc || '').toUpperCase() === 'METERED' ? '/unit' : '/mo';
+
+          doc
+            .fillColor(COLORS.dark)
+            .fontSize(8.5)
+            .font('Helvetica-Bold')
+            .text(b.bill_name || b.name || 'Utility', 50, y + 7, { width: 175, ellipsis: true })
+            .fillColor(COLORS.secondary)
+            .font('Helvetica')
+            .text(String(b.calc || 'FIXED').toUpperCase(), 235, y + 7)
+            .fillColor(COLORS.dark)
+            .font('Helvetica-Bold')
+            .text(`${formatBdt(effRate)}${suffix}`, 340, y + 7, { width: 100, align: 'right' })
+            .font('Helvetica')
+            .text(formatBdt(b.fixed_service_charge || 0), 450, y + 7, { width: 95, align: 'right' });
+          y += rh;
+        });
+      }
+
+      // 5. Standard Clauses Note
+      y += 18;
+      doc
+        .roundedRect(40, y, 515, 48, 6)
+        .fillAndStroke(COLORS.rowAlt, COLORS.border);
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(7.5)
+        .font('Helvetica-Bold')
+        .text('STANDARD SUMMARY TERMS', 52, y + 9);
+      doc
+        .fillColor(COLORS.secondary)
+        .fontSize(8)
+        .font('Helvetica')
+        .text(
+          'This document summarizes the active digital tenancy terms recorded in HomeBase. Rent and assigned utility invoices are due monthly by the specified due day. Security deposit refunds are settled upon move-out inspection after adjusting any unpaid invoices or documented damages.',
+          52,
+          y + 21,
+          { width: 491, lineGap: 2 }
+        );
+      y += 66;
+
+      // 6. Signature Blocks
+      drawSignatureBlocks(doc, y, {
+        landlordName: agreementData.landlord_name || brandName,
+        tenantName: agreementData.tenant_name,
+      });
+
+      drawFooters(
+        doc,
+        `Generated by ${brandName} • Official tenancy agreement summary • Ref: ${agrCode}`
+      );
+
+      doc.end();
+      stream.on('finish', resolve);
+      stream.on('error', reject);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+function generateMoveOutSettlementPdf(settlementData, stream) {
+  return new Promise((resolve, reject) => {
+    try {
+      const doc = new PDFDocument({
+        size: 'A4',
+        margin: 40,
+        bufferPages: true,
+      });
+
+      doc.pipe(stream);
+
+      const brandName = settlementData.workspace_name || 'HomeBase';
+      const agrId = settlementData.agreement_id || settlementData.id;
+      const agrCode = formatEntityId('agreement', agrId);
+      const unitCode = settlementData.unit_id ? formatEntityId('unit', settlementData.unit_id) : '';
+      const tenantCode = settlementData.tenant_id ? formatEntityId('tenant', settlementData.tenant_id) : '';
+      const bldCode = settlementData.building_id ? formatEntityId('building', settlementData.building_id) : '';
+
+      const buildingLine = [bldCode, settlementData.building_name, settlementData.building_address]
+        .filter(Boolean)
+        .join('  •  ');
+
+      drawExecutiveHeader(doc, {
+        brandName,
+        buildingLine,
+        docLabel: 'MOVE-OUT SETTLEMENT',
+        docNo: agrCode,
+        statusText: 'TERMINATED',
+        statusColor: COLORS.crimson,
+      });
+
+      // 1. Parties & Move-Out Details
+      const topY = 128;
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8)
+        .font('Helvetica-Bold')
+        .text('RESIDENT DETAILS', 40, topY);
+      doc
+        .fillColor(COLORS.dark)
+        .fontSize(12)
+        .font('Helvetica-Bold')
+        .text(`${tenantCode ? `${tenantCode} · ` : ''}${settlementData.tenant_name || '—'}`, 40, topY + 14, { width: 270, ellipsis: true });
+      doc
+        .fillColor(COLORS.secondary)
+        .fontSize(9)
+        .font('Helvetica')
+        .text(`Phone: ${settlementData.tenant_phone || 'N/A'}`, 40, topY + 32)
+        .text(`Email: ${settlementData.tenant_email || 'N/A'}`, 40, topY + 46)
+        .text(`National ID: ${settlementData.tenant_nid || 'Verified on file'}`, 40, topY + 60);
+
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8)
+        .font('Helvetica-Bold')
+        .text('MOVE-OUT SUMMARY', 330, topY);
+      doc
+        .fillColor(COLORS.dark)
+        .fontSize(10.5)
+        .font('Helvetica-Bold')
+        .text(
+          `${unitCode ? `${unitCode} · ` : ''}Unit ${settlementData.unit_no || '—'} (${settlementData.building_name || '—'})`,
+          330,
+          topY + 14,
+          { width: 225, ellipsis: true }
+        );
+      doc
+        .fillColor(COLORS.secondary)
+        .fontSize(9)
+        .font('Helvetica')
+        .text(`Agreement: ${agrCode}`, 330, topY + 32)
+        .text(`Move-Out Date: ${formatPdfDate(settlementData.move_out_date)}`, 330, topY + 46)
+        .text(`Reason: ${settlementData.termination_reason || 'Lease terminated'}`, 330, topY + 60, { width: 225, ellipsis: true });
+
+      // 2. Itemized Settlement Table
+      let y = 224;
+      doc
+        .fillColor(COLORS.primary)
+        .fontSize(8.5)
+        .font('Helvetica-Bold')
+        .text('ITEMIZED FINANCIAL SETTLEMENT', 40, y);
+
+      y += 14;
+      doc.rect(40, y, 515, 24).fill(COLORS.primarySoft);
+      doc
+        .strokeColor(COLORS.primary)
+        .lineWidth(0.75)
+        .moveTo(40, y + 24)
+        .lineTo(555, y + 24)
+        .stroke();
+
+      doc
+        .fillColor(COLORS.headerBg)
+        .fontSize(8.5)
+        .font('Helvetica-Bold')
+        .text('SETTLEMENT LINE ITEM', 50, y + 8)
+        .text('TYPE', 325, y + 8)
+        .text('AMOUNT (BDT)', 430, y + 8, { width: 115, align: 'right' });
+      y += 24;
+
+      const secHeld = Number(settlementData.security_deposit_held) || 0;
+      const advBal = Number(settlementData.advance_rent_balance) || 0;
+      const unpaidDed = Number(settlementData.unpaid_invoices_deducted) || 0;
+      const dmgTotal = Number(settlementData.damages_claimed ?? settlementData.damages_deducted) || 0;
+      const dmgItems = Array.isArray(settlementData.damages_items) ? settlementData.damages_items : [];
+
+      const rows = [
+        { label: 'Security Deposit Held', type: 'Credit (+)', amount: `+ ${formatBdt(secHeld)}`, color: COLORS.emerald },
+        { label: 'Advance Rent Balance', type: 'Credit (+)', amount: `+ ${formatBdt(advBal)}`, color: COLORS.emerald },
+        { label: 'Outstanding Unpaid Invoices Deducted', type: 'Deduction (−)', amount: `− ${formatBdt(unpaidDed)}`, color: unpaidDed > 0 ? COLORS.crimson : COLORS.secondary },
+        { label: 'Damage / Cleaning Deductions', type: 'Deduction (−)', amount: `− ${formatBdt(dmgTotal)}`, color: dmgTotal > 0 ? COLORS.crimson : COLORS.secondary },
+      ];
+
+      rows.forEach((r, idx) => {
+        const rh = 28;
+        doc.rect(40, y, 515, rh).fill(idx % 2 === 0 ? COLORS.white : COLORS.rowAlt);
+        doc.strokeColor(COLORS.border).lineWidth(0.5).moveTo(40, y + rh).lineTo(555, y + rh).stroke();
+
+        doc
+          .fillColor(COLORS.dark)
+          .fontSize(9)
+          .font('Helvetica-Bold')
+          .text(r.label, 50, y + 9, { width: 265 })
+          .fillColor(COLORS.secondary)
+          .fontSize(8.5)
+          .font('Helvetica')
+          .text(r.type, 325, y + 9, { width: 95 })
+          .fillColor(r.color)
+          .fontSize(9.5)
+          .font('Helvetica-Bold')
+          .text(r.amount, 430, y + 9, { width: 115, align: 'right' });
+        y += rh;
+      });
+
+      // Optional damage sub-items breakdown
+      if (dmgItems.length > 0) {
+        y += 10;
+        doc
+          .fillColor(COLORS.muted)
+          .fontSize(7.5)
+          .font('Helvetica-Bold')
+          .text('DAMAGE / CLEANING ITEM BREAKDOWN', 50, y);
+        y += 12;
+        dmgItems.forEach((item) => {
+          doc
+            .fillColor(COLORS.secondary)
+            .fontSize(8)
+            .font('Helvetica')
+            .text(`• ${item.description || 'Deduction item'}`, 56, y, { width: 365, ellipsis: true })
+            .fillColor(COLORS.crimson)
+            .font('Helvetica-Bold')
+            .text(formatBdt(item.amount || 0), 430, y, { width: 115, align: 'right' });
+          y += 14;
+        });
+      }
+
+      // 3. Final Outcome Hero Box
+      y += 22;
+      const netRefund = Number(settlementData.net_refund_to_tenant) || 0;
+      const balanceDue = Number(settlementData.balance_due_from_tenant) || 0;
+
+      if (netRefund > 0) {
+        doc.roundedRect(40, y, 515, 78, 8).fillAndStroke('#ECFDF5', COLORS.emerald);
+        doc
+          .fillColor(COLORS.emerald)
+          .fontSize(9)
+          .font('Helvetica-Bold')
+          .text('NET REFUND TO TENANT', 58, y + 16);
+        doc
+          .fillColor(COLORS.headerBg)
+          .fontSize(22)
+          .font('Helvetica-Bold')
+          .text(formatBdt(netRefund), 58, y + 32);
+        doc
+          .fillColor(COLORS.secondary)
+          .fontSize(8.5)
+          .font('Helvetica')
+          .text('Payable back to the departing resident after clearing dues and deductions.', 58, y + 58);
+      } else if (balanceDue > 0) {
+        doc.roundedRect(40, y, 515, 78, 8).fillAndStroke('#FEF2F2', COLORS.crimson);
+        doc
+          .fillColor(COLORS.crimson)
+          .fontSize(9)
+          .font('Helvetica-Bold')
+          .text('FINAL BALANCE DUE FROM TENANT', 58, y + 16);
+        doc
+          .fillColor(COLORS.crimson)
+          .fontSize(22)
+          .font('Helvetica-Bold')
+          .text(formatBdt(balanceDue), 58, y + 32);
+        doc
+          .fillColor(COLORS.secondary)
+          .fontSize(8.5)
+          .font('Helvetica')
+          .text('Remaining unpaid balance owed to property management after deposit adjustments.', 58, y + 58);
+      } else {
+        doc.roundedRect(40, y, 515, 78, 8).fillAndStroke(COLORS.primarySoft, COLORS.primary);
+        doc
+          .fillColor(COLORS.primary)
+          .fontSize(9)
+          .font('Helvetica-Bold')
+          .text('SETTLED IN FULL — ZERO BALANCE DUE', 58, y + 16);
+        doc
+          .fillColor(COLORS.headerBg)
+          .fontSize(22)
+          .font('Helvetica-Bold')
+          .text(formatBdt(0), 58, y + 32);
+        doc
+          .fillColor(COLORS.secondary)
+          .fontSize(8.5)
+          .font('Helvetica')
+          .text('All deposits, invoices, and deductions have been balanced to zero.', 58, y + 58);
+      }
+
+      y += 108;
+
+      // 4. Signature Blocks
+      drawSignatureBlocks(doc, y, {
+        landlordName: settlementData.landlord_name || brandName,
+        tenantName: settlementData.tenant_name,
+      });
+
+      drawFooters(
+        doc,
+        `Generated by ${brandName} • Official final move-out settlement statement • Ref: ${agrCode}`
+      );
+
+      doc.end();
+      stream.on('finish', resolve);
+      stream.on('error', reject);
+    } catch (err) {
+      reject(err);
+    }
+  });
+}
+
+module.exports = {
+  generateInvoicePdf,
+  generateReceiptPdf,
+  generateAgreementPdf,
+  generateMoveOutSettlementPdf,
+};

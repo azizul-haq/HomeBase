@@ -5,6 +5,23 @@ const updateBrandingSchema = z.object({
   logo_url: z.string().max(1000).optional().nullable().or(z.literal('')),
 });
 
+const updateJoinCodeSchema = z
+  .object({
+    join_code: z
+      .string()
+      .trim()
+      .transform((v) => v.toUpperCase())
+      .refine((v) => /^[A-Z0-9][A-Z0-9-]{2,18}[A-Z0-9]$/.test(v), {
+        message:
+          'Join code must be 4–20 characters (uppercase letters, numbers, and hyphens, e.g. HB-AZIZUL)',
+      })
+      .optional(),
+    regenerate: z.boolean().optional(),
+  })
+  .refine((data) => Boolean(data.join_code || data.regenerate), {
+    message: 'Either a custom join_code or regenerate: true is required',
+  });
+
 const renewLicenseSchema = z.object({
   billing_cycle: z.enum(['MONTHLY', 'YEARLY']),
   amount: z.coerce.number().positive('Amount must be greater than 0'),
@@ -15,5 +32,6 @@ const renewLicenseSchema = z.object({
 
 module.exports = {
   updateBrandingSchema,
+  updateJoinCodeSchema,
   renewLicenseSchema,
 };

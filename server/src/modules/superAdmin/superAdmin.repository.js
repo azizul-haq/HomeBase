@@ -1,4 +1,5 @@
 const { query, getClient } = require('../../config/db');
+const { generateUniqueJoinCode } = require('../../utils/joinCode');
 
 async function getOverviewStats() {
   const ownersRes = await query(`
@@ -42,6 +43,7 @@ async function listOwnersWithLicenses() {
       u.created_at,
       ol.id AS license_id,
       ol.workspace_name,
+      ol.join_code,
       ol.logo_url,
       ol.billing_cycle,
       ol.setup_fee_paid,
@@ -97,16 +99,22 @@ async function createOwnerAndLicense({
     );
     const owner = userRes.rows[0];
 
+    const joinCode = await generateUniqueJoinCode(
+      (sql, params) => client.query(sql, params),
+      workspace_name || name
+    );
+
     const licRes = await client.query(
       `INSERT INTO owner_licenses (
-         owner_id, workspace_name, billing_cycle, setup_fee_paid,
+         owner_id, workspace_name, join_code, billing_cycle, setup_fee_paid,
          maintenance_fee, max_units, status, expires_at, grace_days, notes
        )
-       VALUES ($1, $2, $3, $4, $5, $6, 'ACTIVE', $7, $8, $9)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, 'ACTIVE', $8, $9, $10)
        RETURNING *`,
       [
         owner.id,
         workspace_name || `${name}'s Workspace`,
+        joinCode,
         billing_cycle,
         setup_fee_paid,
         maintenance_fee,

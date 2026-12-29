@@ -17,6 +17,32 @@ async function getAgreementById(id, ownerId) {
   return agreement;
 }
 
+async function getAgreementForPdf(id, ownerId, user = null) {
+  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
+  if (!agreement) {
+    throw new AppError('Agreement not found in your workspace', 404);
+  }
+  if (user && user.role === 'TENANT') {
+    const tRes = await query(`SELECT id FROM tenants WHERE user_id = $1 LIMIT 1`, [user.id]);
+    const tenantId = tRes.rows[0]?.id;
+    if (!tenantId || Number(agreement.tenant_id) !== Number(tenantId)) {
+      throw new AppError('Forbidden: You can only access your own lease agreement documents', 403);
+    }
+  }
+  return agreement;
+}
+
+async function getSettlementForPdf(id, ownerId, user = null) {
+  const agreement = await getAgreementForPdf(id, ownerId, user);
+  if (String(agreement.status || '').toUpperCase() !== 'TERMINATED') {
+    throw new AppError(
+      'Move-out settlement statement is only available for TERMINATED agreements.',
+      400
+    );
+  }
+  return agreementsRepository.getMoveOutSettlementData(id, ownerId);
+}
+
 async function moveIn(ownerId, userId, data) {
   // 1. Verify tenant belongs to owner
   const tenant = await tenantsRepository.findTenantById(data.tenant_id, ownerId);
@@ -227,6 +253,8 @@ async function deleteAgreement(id, ownerId) {
 module.exports = {
   getAgreements,
   getAgreementById,
+  getAgreementForPdf,
+  getSettlementForPdf,
   moveIn,
   updateAgreement,
   deleteAgreement,

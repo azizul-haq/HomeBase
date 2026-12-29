@@ -104,7 +104,7 @@ async function getComplaints(req, res, next) {
 
 async function getAvailableBuildings(req, res, next) {
   try {
-    const data = await portalService.getAvailableBuildings();
+    const data = await portalService.getAvailableBuildings(req.query.join_code);
     res.json({ success: true, data });
   } catch (err) {
     next(err);

@@ -11,6 +11,16 @@ router.use(authenticate);
 
 // List and detail
 router.get('/', rbac(['agreement.manage', 'invoice.manage', 'report.view']), agreementsController.listAgreements);
+router.get(
+  '/:id/pdf',
+  rbac(['agreement.manage', 'report.view'], ['OWNER', 'MANAGER', 'TENANT']),
+  agreementsController.downloadAgreementPdf
+);
+router.get(
+  '/:id/settlement/pdf',
+  rbac(['agreement.manage', 'report.view'], ['OWNER', 'MANAGER', 'TENANT']),
+  agreementsController.downloadSettlementPdf
+);
 router.get('/:id', rbac(['agreement.manage', 'invoice.manage', 'report.view']), agreementsController.getAgreement);
 
 // Deposit ledger & live balance (AP-08)

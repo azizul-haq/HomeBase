@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate, Link } from 'react-router-dom';
+import { useNavigate, Link, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/api/axios';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
@@ -38,6 +38,7 @@ import {
   Trash2,
   Image as ImageIcon,
   FileCheck,
+  KeyRound,
 } from 'lucide-react';
 import { formatDate, formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -56,6 +57,7 @@ const getDocumentUrl = (url) => {
 export default function TenantSelfOnboardingPage() {
   const { user, refreshUser } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -77,7 +79,11 @@ export default function TenantSelfOnboardingPage() {
     emergency_contact_relation: 'Family',
   });
 
-  // Available buildings & units
+  // Available buildings & units (scoped strictly by Workspace Join Code)
+  const [joinCodeInput, setJoinCodeInput] = useState('');
+  const [verifiedWorkspace, setVerifiedWorkspace] = useState(null);
+  const [verifyingJoinCode, setVerifyingJoinCode] = useState(false);
+  const [joinCodeError, setJoinCodeError] = useState('');
   const [buildings, setBuildings] = useState([]);
   const [units, setUnits] = useState([]);
   const [loadingUnits, setLoadingUnits] = useState(false);
@@ -107,17 +113,82 @@ export default function TenantSelfOnboardingPage() {
     emergency_contact_relation: 'Family',
   });
 
+  const verifyJoinCode = async (rawCode, preserveBuildingId = null) => {
+    const code = String(rawCode || '').trim().toUpperCase();
+    if (!code) {
+      setJoinCodeError('Please enter the Workspace Join Code provided by your landlord.');
+      setVerifiedWorkspace(null);
+      setBuildings([]);
+      setUnits([]);
+      return false;
+    }
+
+    setVerifyingJoinCode(true);
+    setJoinCodeError('');
+    try {
+      const res = await api.get('/portal/available-buildings', {
+        params: { join_code: code },
+      });
+      const wsBuildings = res.data?.buildings || [];
+      const wsJoinCode = res.data?.join_code || code;
+      const wsName = res.data?.workspace_name || 'Verified Property Workspace';
+
+      setJoinCodeInput(wsJoinCode);
+      setVerifiedWorkspace({ workspace_name: wsName, join_code: wsJoinCode });
+      setBuildings(wsBuildings);
+
+      try {
+        sessionStorage.setItem('homebase_join_code', wsJoinCode);
+      } catch (_) {
+        // ignore storage errors
+      }
+
+      const targetBuildingId = preserveBuildingId ? String(preserveBuildingId) : '';
+      const stillMatches =
+        targetBuildingId && wsBuildings.some((b) => String(b.id) === targetBuildingId);
+
+      if (stillMatches) {
+        setFormData((prev) => ({ ...prev, building_id: targetBuildingId }));
+        loadUnits(targetBuildingId);
+      } else {
+        setFormData((prev) => ({ ...prev, building_id: '', unit_id: '' }));
+        setUnits([]);
+      }
+      return true;
+    } catch (err) {
+      setVerifiedWorkspace(null);
+      setBuildings([]);
+      setUnits([]);
+      setFormData((prev) => ({ ...prev, building_id: '', unit_id: '' }));
+      setJoinCodeError(
+        err.message ||
+          'No property found for that Join Code. Please double-check the code from your landlord.'
+      );
+      return false;
+    } finally {
+      setVerifyingJoinCode(false);
+    }
+  };
+
   const fetchData = async () => {
     try {
       setLoading(true);
-      const [statusRes, buildingsRes] = await Promise.all([
-        api.get('/portal/onboarding-status'),
-        api.get('/portal/available-buildings'),
-      ]);
+      const statusRes = await api.get('/portal/onboarding-status');
 
       const record = statusRes.data || null;
       setTenantRecord(record);
-      setBuildings(buildingsRes.data || []);
+
+      let initialCode = (searchParams.get('join') || '').trim().toUpperCase();
+      if (!initialCode) {
+        try {
+          initialCode = (sessionStorage.getItem('homebase_join_code') || '').trim().toUpperCase();
+        } catch (_) {
+          initialCode = '';
+        }
+      }
+      if (!initialCode && record?.applied_join_code) {
+        initialCode = String(record.applied_join_code).trim().toUpperCase();
+      }
 
       if (record) {
         setFormData({
@@ -145,17 +216,17 @@ export default function TenantSelfOnboardingPage() {
           emergency_contact_relation: record.emergency_contact_relation || 'Family',
         });
 
-        // Load units for building if already selected
-        if (record.applied_building_id) {
-          loadUnits(record.applied_building_id);
-        }
-
         // Only open full onboarding editor for non-verified / non-active records with no draft yet
         const alreadyVerified = record.status === 'ACTIVE' || Boolean(record.nid_verified);
         if (!alreadyVerified && !record.nid_number && !record.applied_building_id) {
           setIsEditing(true);
         } else if (alreadyVerified) {
           setIsEditing(false);
+        }
+
+        if (!alreadyVerified && initialCode) {
+          setJoinCodeInput(initialCode);
+          await verifyJoinCode(initialCode, record.applied_building_id);
         }
       } else {
         // Pre-fill with user info from signup
@@ -165,6 +236,11 @@ export default function TenantSelfOnboardingPage() {
           phone: user?.phone || '',
         }));
         setIsEditing(true);
+
+        if (initialCode) {
+          setJoinCodeInput(initialCode);
+          await verifyJoinCode(initialCode);
+        }
       }
     } catch (err) {
       console.error('Failed to load onboarding data:', err);
@@ -289,6 +365,11 @@ export default function TenantSelfOnboardingPage() {
     setSubmitting(true);
     try {
       await api.post('/portal/submit-onboarding', formData);
+      try {
+        sessionStorage.removeItem('homebase_join_code');
+      } catch (_) {
+        // ignore storage errors
+      }
       setSuccessMsg('Your tenant verification application has been submitted successfully!');
       setIsEditing(false);
       await refreshUser();
@@ -757,15 +838,94 @@ export default function TenantSelfOnboardingPage() {
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
+              {/* Workspace Join Code Verification Box */}
+              <div className="rounded-xl border border-[#147A6E]/25 bg-[#F8FAFB] p-4 space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <Label
+                    htmlFor="workspace_join_code"
+                    className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5"
+                  >
+                    <KeyRound className="h-3.5 w-3.5 text-[#147A6E]" />
+                    Workspace Join Code *
+                  </Label>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setJoinCodeInput('HB-AZIZUL');
+                      verifyJoinCode('HB-AZIZUL');
+                    }}
+                    className="text-[11px] font-medium text-[#0F766E] hover:underline"
+                  >
+                    Demo Join Code: <span className="font-mono font-bold">HB-AZIZUL</span>
+                  </button>
+                </div>
+
+                <div className="flex flex-col sm:flex-row gap-2">
+                  <Input
+                    id="workspace_join_code"
+                    value={joinCodeInput}
+                    onChange={(e) => {
+                      setJoinCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''));
+                      setJoinCodeError('');
+                    }}
+                    placeholder="e.g. HB-AZIZUL"
+                    maxLength={20}
+                    className="font-mono uppercase tracking-wider bg-white"
+                  />
+                  <Button
+                    type="button"
+                    onClick={() => verifyJoinCode(joinCodeInput)}
+                    disabled={verifyingJoinCode || !joinCodeInput.trim()}
+                    className="bg-[#147A6E] hover:bg-[#0F5E55] text-white shrink-0"
+                  >
+                    {verifyingJoinCode ? (
+                      <>
+                        <Loader2 className="h-4 w-4 mr-1.5 animate-spin" />
+                        Verifying...
+                      </>
+                    ) : (
+                      'Verify Code'
+                    )}
+                  </Button>
+                </div>
+
+                {joinCodeError && (
+                  <p className="text-[11.5px] font-medium text-destructive flex items-center gap-1.5">
+                    <AlertTriangle className="h-3.5 w-3.5 shrink-0" />
+                    {joinCodeError}
+                  </p>
+                )}
+
+                {verifiedWorkspace && (
+                  <div className="inline-flex items-center gap-1.5 rounded-md bg-emerald-500/10 border border-emerald-500/30 px-2.5 py-1 text-[11.5px] text-emerald-800 dark:text-emerald-300">
+                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                    Applying to:{' '}
+                    <span className="font-bold">{verifiedWorkspace.workspace_name}</span>{' '}
+                    <span className="font-mono text-[10.5px] opacity-80">
+                      ({verifiedWorkspace.join_code})
+                    </span>
+                  </div>
+                )}
+              </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
                   <Label htmlFor="building">Select Building / Property *</Label>
                   <Select
                     value={formData.building_id || undefined}
                     onValueChange={handleBuildingChange}
+                    disabled={!verifiedWorkspace || buildings.length === 0}
                   >
                     <SelectTrigger id="building">
-                      <SelectValue placeholder="Choose a building..." />
+                      <SelectValue
+                        placeholder={
+                          !verifiedWorkspace
+                            ? 'Verify your Workspace Join Code first...'
+                            : buildings.length === 0
+                            ? 'No active buildings listed yet'
+                            : 'Choose a building...'
+                        }
+                      />
                     </SelectTrigger>
                     <SelectContent>
                       {buildings.map((b) => (

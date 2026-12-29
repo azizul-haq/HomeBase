@@ -92,8 +92,16 @@ async function findAgreementById(id, ownerId) {
       t.phone as tenant_phone,
       t.email as tenant_email,
       t.nid_number as tenant_nid,
+      t.permanent_address as tenant_permanent_address,
+      t.emergency_contact_name,
+      t.emergency_contact_phone,
+      t.emergency_contact_relation,
       t.photo_url as tenant_photo,
       t.nid_verified,
+      owner_u.name as landlord_name,
+      owner_u.email as landlord_email,
+      owner_u.phone as landlord_phone,
+      ol.workspace_name,
       u.unit_no,
       u.base_rent as unit_base_rent,
       u.area_sqft,
@@ -107,6 +115,8 @@ async function findAgreementById(id, ownerId) {
       (a.end_date - CURRENT_DATE) as days_until_expiry
     FROM agreements a
     JOIN tenants t ON t.id = a.tenant_id
+    JOIN users owner_u ON owner_u.id = a.owner_id
+    LEFT JOIN owner_licenses ol ON ol.owner_id = a.owner_id
     JOIN units u ON u.id = a.unit_id
     JOIN buildings b ON b.id = u.building_id
     JOIN floors f ON f.id = u.floor_id
@@ -806,7 +816,13 @@ async function executeMoveOutSettlement({
           tenant_name: ag.tenant_name,
           move_out_date,
           initial_dues: initialTotalDues,
+          initial_advance: initialAdvanceBalance,
+          initial_security: initialSecurityBalance,
+          advance_dues_applied: advDuesApplied,
+          security_dues_applied: secDuesApplied,
           damages: totalDamages,
+          damages_deducted: secDamagesDeducted,
+          damages_items: damages || [],
           net_refund: totalRefund,
           tenant_payable: tenantPayable,
           unit_status: targetUnitStatus,
@@ -1167,6 +1183,152 @@ async function getAgreementsForExpiryMonitoring(ownerId = null) {
   return res.rows;
 }
 
+async function getMoveOutSettlementData(id, ownerId) {
+  const agreement = await findAgreementById(id, ownerId);
+  if (!agreement) return null;
+
+  const [txnsRes, logRes, unpaidRes] = await Promise.all([
+    query(
+      `SELECT id, kind, txn, amount, note, txn_date, created_at
+       FROM deposit_transactions
+       WHERE agreement_id = $1
+       ORDER BY txn_date ASC, id ASC`,
+      [id]
+    ),
+    query(
+      `SELECT details, created_at
+       FROM activity_logs
+       WHERE owner_id = $1 AND entity = 'agreements' AND entity_id = $2 AND action = 'MOVE_OUT_SETTLEMENT'
+       ORDER BY created_at DESC
+       LIMIT 1`,
+      [ownerId, id]
+    ),
+    query(
+      `SELECT invoice_no, billing_month, total, paid_amount, (total - paid_amount) AS due_amount, status
+       FROM invoices
+       WHERE agreement_id = $1 AND owner_id = $2 AND status IN ('UNPAID', 'PARTIAL')
+       ORDER BY billing_month ASC, id ASC`,
+      [id, ownerId]
+    ),
+  ]);
+
+  let logDetails = logRes.rows[0]?.details || null;
+  if (typeof logDetails === 'string') {
+    try {
+      logDetails = JSON.parse(logDetails);
+    } catch (_) {
+      logDetails = null;
+    }
+  }
+
+  const txns = txnsRes.rows || [];
+  let secReceived = 0;
+  let secDuesDeducted = 0;
+  let secDamagesDeducted = 0;
+  let secRefunded = 0;
+  let advReceived = 0;
+  let advDuesAdjusted = 0;
+  let advRefunded = 0;
+  const fallbackDamageNotes = [];
+
+  for (const t of txns) {
+    const amt = Number(t.amount) || 0;
+    const note = String(t.note || '').toLowerCase();
+    if (t.kind === 'SECURITY') {
+      if (t.txn === 'RECEIVED') secReceived += amt;
+      else if (t.txn === 'REFUNDED') secRefunded += amt;
+      else if (t.txn === 'DEDUCTED') {
+        if (note.includes('damage') || note.includes('repair') || note.includes('cleaning')) {
+          secDamagesDeducted += amt;
+          if (t.note) fallbackDamageNotes.push({ description: t.note, amount: amt });
+        } else {
+          secDuesDeducted += amt;
+        }
+      }
+    } else if (t.kind === 'ADVANCE_RENT') {
+      if (t.txn === 'RECEIVED') advReceived += amt;
+      else if (t.txn === 'REFUNDED') advRefunded += amt;
+      else if (t.txn === 'ADJUSTED' && note.includes('move-out')) {
+        advDuesAdjusted += amt;
+      }
+    }
+  }
+
+  const unpaidInvoices = unpaidRes.rows || [];
+  const unpaidSum = unpaidInvoices.reduce((s, r) => s + (Number(r.due_amount) || 0), 0);
+
+  const securityDepositHeld =
+    logDetails?.initial_security !== undefined
+      ? Number(logDetails.initial_security)
+      : secReceived || secDuesDeducted + secDamagesDeducted + secRefunded;
+
+  const advanceRentBalance =
+    logDetails?.initial_advance !== undefined
+      ? Number(logDetails.initial_advance)
+      : advDuesAdjusted + advRefunded + Math.max(0, Number(agreement.advance_balance || 0));
+
+  const unpaidInvoicesDeducted =
+    logDetails?.advance_dues_applied !== undefined || logDetails?.security_dues_applied !== undefined
+      ? (Number(logDetails?.advance_dues_applied) || 0) + (Number(logDetails?.security_dues_applied) || 0)
+      : advDuesAdjusted + secDuesDeducted;
+
+  const damagesClaimed =
+    logDetails?.damages !== undefined ? Number(logDetails.damages) : secDamagesDeducted;
+
+  const damagesDeducted =
+    logDetails?.damages_deducted !== undefined
+      ? Number(logDetails.damages_deducted)
+      : secDamagesDeducted;
+
+  const damagesItems =
+    Array.isArray(logDetails?.damages_items) && logDetails.damages_items.length > 0
+      ? logDetails.damages_items
+      : fallbackDamageNotes;
+
+  const netRefund =
+    logDetails?.net_refund !== undefined
+      ? Number(logDetails.net_refund)
+      : advRefunded + secRefunded;
+
+  const balanceDueFromTenant =
+    logDetails?.tenant_payable !== undefined
+      ? Number(logDetails.tenant_payable)
+      : unpaidSum;
+
+  return {
+    agreement_id: agreement.id,
+    workspace_name: agreement.workspace_name || 'HomeBase',
+    building_id: agreement.building_id,
+    building_name: agreement.building_name,
+    building_address: agreement.building_address,
+    unit_id: agreement.unit_id,
+    unit_no: agreement.unit_no,
+    floor_no: agreement.floor_no,
+    floor_label: agreement.floor_label,
+    landlord_name: agreement.landlord_name,
+    landlord_phone: agreement.landlord_phone,
+    landlord_email: agreement.landlord_email,
+    tenant_id: agreement.tenant_id,
+    tenant_name: agreement.tenant_name,
+    tenant_phone: agreement.tenant_phone,
+    tenant_email: agreement.tenant_email,
+    tenant_nid: agreement.tenant_nid,
+    start_date: agreement.start_date,
+    end_date: agreement.end_date,
+    move_out_date: agreement.terminated_at || logDetails?.move_out_date || new Date().toISOString().slice(0, 10),
+    termination_reason: agreement.termination_reason || 'Lease terminated',
+    security_deposit_held: securityDepositHeld,
+    advance_rent_balance: advanceRentBalance,
+    unpaid_invoices_deducted: unpaidInvoicesDeducted,
+    damages_claimed: damagesClaimed,
+    damages_deducted: damagesDeducted,
+    damages_items: damagesItems,
+    net_refund_to_tenant: netRefund,
+    balance_due_from_tenant: balanceDueFromTenant,
+    unpaid_invoices: unpaidInvoices,
+  };
+}
+
 module.exports = {
   listAgreements,
   findAgreementById,
@@ -1175,6 +1337,7 @@ module.exports = {
   getAgreementDeposits,
   addDepositTransaction,
   executeMoveOutSettlement,
+  getMoveOutSettlementData,
   executeRenewalTransaction,
   getAgreementsForExpiryMonitoring,
 };

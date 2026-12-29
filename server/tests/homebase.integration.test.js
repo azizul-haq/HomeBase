@@ -391,3 +391,74 @@ describe('6. Sprint 4-6 Security, Entity IDs & Portal Coverage', () => {
     assert.equal(tRes.status, 403);
   });
 });
+
+describe('7. Sprint 7A: Join Code Privacy & Agreement/Settlement PDFs', () => {
+  it('enforces Join Code scoping on GET /api/v1/portal/available-buildings', async () => {
+    const headers = { Authorization: `Bearer ${tokens.tenant}` };
+
+    const ownerRow = (await query(`SELECT id FROM users WHERE email = 'azizul@ams.com' LIMIT 1`)).rows[0];
+    assert.ok(ownerRow, 'Seeded owner azizul@ams.com is required');
+
+    const validRes = await fetch(`${baseUrl}/portal/available-buildings?join_code=HB-AZIZUL`, { headers });
+    const validJson = await validRes.json();
+    assert.equal(validRes.status, 200);
+    assert.equal(validJson.data.join_code, 'HB-AZIZUL');
+    assert.ok(validJson.data.workspace_name);
+    assert.ok(Array.isArray(validJson.data.buildings) && validJson.data.buildings.length > 0);
+    for (const b of validJson.data.buildings) {
+      assert.equal(String(b.owner_id), String(ownerRow.id));
+    }
+
+    const invalidRes = await fetch(`${baseUrl}/portal/available-buildings?join_code=INVALID99`, { headers });
+    const invalidJson = await invalidRes.json();
+    assert.equal(invalidRes.status, 404);
+    assert.match(invalidJson.message, /No property found for that Join Code/i);
+
+    const missingRes = await fetch(`${baseUrl}/portal/available-buildings`, { headers });
+    assert.equal(missingRes.status, 400);
+  });
+
+  it('allows Owner and owning Tenant to download agreement PDF while blocking other Tenants', async () => {
+    const tRow = (await query(`SELECT id, owner_id FROM tenants WHERE user_id = $1 LIMIT 1`, [tenantUserId])).rows[0];
+    assert.ok(tRow);
+    const ownAgrId = (
+      await query(`SELECT id FROM agreements WHERE tenant_id = $1 AND status = 'ACTIVE' ORDER BY id DESC LIMIT 1`, [tRow.id])
+    ).rows[0]?.id;
+    const otherAgrId = (
+      await query(`SELECT id FROM agreements WHERE owner_id = $1 AND tenant_id != $2 ORDER BY id DESC LIMIT 1`, [tRow.owner_id, tRow.id])
+    ).rows[0]?.id;
+    assert.ok(ownAgrId && otherAgrId, 'Seeded own & other agreements are required');
+
+    const ownerPdf = await fetch(`${baseUrl}/agreements/${ownAgrId}/pdf`, {
+      headers: { Authorization: `Bearer ${tokens.owner}` },
+    });
+    assert.equal(ownerPdf.status, 200);
+    assert.match(ownerPdf.headers.get('content-type') || '', /application\/pdf/);
+    assert.equal(Buffer.from(await ownerPdf.arrayBuffer()).slice(0, 5).toString(), '%PDF-');
+
+    const tenantPdf = await fetch(`${baseUrl}/agreements/${ownAgrId}/pdf`, {
+      headers: { Authorization: `Bearer ${tokens.tenant}` },
+    });
+    assert.equal(tenantPdf.status, 200);
+    assert.match(tenantPdf.headers.get('content-type') || '', /application\/pdf/);
+    assert.equal(Buffer.from(await tenantPdf.arrayBuffer()).slice(0, 5).toString(), '%PDF-');
+
+    const otherPdf = await fetch(`${baseUrl}/agreements/${otherAgrId}/pdf`, {
+      headers: { Authorization: `Bearer ${tokens.tenant}` },
+    });
+    assert.equal(otherPdf.status, 403);
+  });
+
+  it('returns 400 on GET /api/v1/agreements/:id/settlement/pdf for an active agreement', async () => {
+    const tRow = (await query(`SELECT id FROM tenants WHERE user_id = $1 LIMIT 1`, [tenantUserId])).rows[0];
+    const activeAgrId = (
+      await query(`SELECT id FROM agreements WHERE tenant_id = $1 AND status = 'ACTIVE' ORDER BY id DESC LIMIT 1`, [tRow.id])
+    ).rows[0]?.id;
+    assert.ok(activeAgrId, 'Active agreement is required');
+
+    const res = await fetch(`${baseUrl}/agreements/${activeAgrId}/settlement/pdf`, {
+      headers: { Authorization: `Bearer ${tokens.owner}` },
+    });
+    assert.equal(res.status, 400);
+  });
+});

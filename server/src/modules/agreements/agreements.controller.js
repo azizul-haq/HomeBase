@@ -1,4 +1,6 @@
 const agreementsService = require('./agreements.service');
+const { generateAgreementPdf, generateMoveOutSettlementPdf } = require('../../utils/pdfGenerator');
+const { formatEntityId } = require('../../utils/entityId');
 
 async function listAgreements(req, res, next) {
   try {
@@ -20,6 +22,38 @@ async function getAgreement(req, res, next) {
       success: true,
       data: agreement,
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function downloadAgreementPdf(req, res, next) {
+  try {
+    const agreement = await agreementsService.getAgreementForPdf(
+      req.params.id,
+      req.user.owner_id,
+      req.user
+    );
+    const code = formatEntityId('agreement', agreement.id);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="Agreement-${code}.pdf"`);
+    await generateAgreementPdf(agreement, res);
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function downloadSettlementPdf(req, res, next) {
+  try {
+    const settlement = await agreementsService.getSettlementForPdf(
+      req.params.id,
+      req.user.owner_id,
+      req.user
+    );
+    const code = formatEntityId('agreement', settlement.agreement_id);
+    res.setHeader('Content-Type', 'application/pdf');
+    res.setHeader('Content-Disposition', `inline; filename="MoveOut-Settlement-${code}.pdf"`);
+    await generateMoveOutSettlementPdf(settlement, res);
   } catch (err) {
     next(err);
   }
@@ -159,6 +193,8 @@ async function deleteAgreement(req, res, next) {
 module.exports = {
   listAgreements,
   getAgreement,
+  downloadAgreementPdf,
+  downloadSettlementPdf,
   moveIn,
   updateAgreement,
   deleteAgreement,

@@ -5,6 +5,7 @@ import { ShieldAlert, ArrowLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
+import { getDefaultRouteForUser } from '@/lib/utils';
 
 export function ProtectedRoute({ roles, permission, children }) {
   const { user, isAuthenticated, loading, hasPermission } = useAuth();
@@ -48,8 +49,8 @@ export function ProtectedRoute({ roles, permission, children }) {
           </CardContent>
           <CardFooter>
             <Button asChild variant="outline" className="gap-2">
-              <Link to="/">
-                <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+              <Link to={getDefaultRouteForUser(user)}>
+                <ArrowLeft className="h-4 w-4" /> Back to Workspace
               </Link>
             </Button>
           </CardFooter>
@@ -86,8 +87,8 @@ export function ProtectedRoute({ roles, permission, children }) {
           </CardContent>
           <CardFooter>
             <Button asChild variant="outline" className="gap-2">
-              <Link to="/">
-                <ArrowLeft className="h-4 w-4" /> Back to Dashboard
+              <Link to={getDefaultRouteForUser(user)}>
+                <ArrowLeft className="h-4 w-4" /> Back to Workspace
               </Link>
             </Button>
           </CardFooter>

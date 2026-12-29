@@ -20,9 +20,17 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
 import { useAuth } from '@/context/AuthContext';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
 import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
+import WorkspaceJoinShare from '@/components/common/WorkspaceJoinShare';
 import { toast } from 'sonner';
 import {
   Users,
@@ -37,6 +45,8 @@ import {
   ShieldCheck,
   Mail,
   Trash2,
+  QrCode,
+  Loader2,
 } from 'lucide-react';
 
 export default function TenantsPage() {
@@ -58,6 +68,27 @@ export default function TenantsPage() {
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [deletingTenant, setDeletingTenant] = useState(null);
   const [deleting, setDeleting] = useState(false);
+
+  const [shareJoinOpen, setShareJoinOpen] = useState(false);
+  const [loadingJoinInfo, setLoadingJoinInfo] = useState(false);
+  const [joinInfo, setJoinInfo] = useState(null);
+
+  const handleOpenShareJoin = async () => {
+    setShareJoinOpen(true);
+    if (joinInfo) return;
+    try {
+      setLoadingJoinInfo(true);
+      const res = await api.get('/license/me');
+      setJoinInfo({
+        join_code: res.data?.license?.join_code || '',
+        workspace_name: res.data?.license?.workspace_name || '',
+      });
+    } catch (err) {
+      toast.error(err.message || 'Failed to load Workspace Join Code');
+    } finally {
+      setLoadingJoinInfo(false);
+    }
+  };
 
   const search = searchParams.get('search') || '';
   const statusFilter = searchParams.get('status') || 'ALL';
@@ -199,6 +230,11 @@ export default function TenantsPage() {
           onClick: () => navigate('/tenants/new'),
         }}
         secondaryActions={[
+          {
+            label: 'Share Join Link / QR',
+            icon: QrCode,
+            onClick: handleOpenShareJoin,
+          },
           {
             label: 'Refresh',
             icon: RefreshCw,
@@ -396,6 +432,32 @@ export default function TenantsPage() {
         tenant={selectedForVerification}
         onSuccess={fetchTenants}
       />
+
+      <Dialog open={shareJoinOpen} onOpenChange={setShareJoinOpen}>
+        <DialogContent className="max-w-md rounded-[14px]">
+          <DialogHeader>
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
+              <QrCode className="h-4 w-4 text-[#147A6E]" />
+              Share Resident Join Link / QR
+            </DialogTitle>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              Prospective tenants scanning this code will only see buildings in your workspace.
+            </DialogDescription>
+          </DialogHeader>
+          {loadingJoinInfo ? (
+            <div className="py-10 flex items-center justify-center text-xs text-[#64748B] gap-2">
+              <Loader2 className="h-4 w-4 animate-spin text-[#147A6E]" />
+              Loading workspace join code...
+            </div>
+          ) : (
+            <WorkspaceJoinShare
+              joinCode={joinInfo?.join_code}
+              workspaceName={joinInfo?.workspace_name}
+              compact
+            />
+          )}
+        </DialogContent>
+      </Dialog>
 
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
         <AlertDialogContent>

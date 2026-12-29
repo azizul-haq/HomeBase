@@ -1,6 +1,8 @@
 const crypto = require('crypto');
 const tenantsRepository = require('./tenants.repository');
+const { query } = require('../../config/db');
 const { uploadFile } = require('../../utils/storage');
+const { sendTenantInviteEmail } = require('../../utils/mailer');
 const { CLIENT_URL } = require('../../config/env');
 const { AppError } = require('../../middleware/error');
 
@@ -160,7 +162,31 @@ async function inviteTenant(id, ownerId, invitedByUserId, data = {}) {
     expires_at: expiresAt,
   });
 
-  const inviteUrl = `${CLIENT_URL}/invite?token=${token}`;
+  const primaryClientUrl = String(CLIENT_URL || 'http://localhost:5173')
+    .split(',')[0]
+    .trim()
+    .replace(/\/$/, '');
+  const inviteUrl = `${primaryClientUrl}/invite?token=${token}`;
+
+  // Non-blocking email notification
+  query(`SELECT workspace_name FROM owner_licenses WHERE owner_id = $1 LIMIT 1`, [ownerId])
+    .then((licRes) => {
+      const workspaceName = licRes.rows[0]?.workspace_name || 'HomeBase';
+      const unitLabel = tenant.unit_no
+        ? `Unit ${tenant.unit_no}${tenant.building_name ? ` · ${tenant.building_name}` : ''}`
+        : tenant.building_name || undefined;
+      return sendTenantInviteEmail({
+        to: email,
+        tenantName: tenant.full_name,
+        workspaceName,
+        unitLabel,
+        inviteUrl,
+        expiresAt,
+      });
+    })
+    .catch((err) => {
+      console.warn('[Mailer] Tenant invite email error:', err.message);
+    });
 
   return {
     invitation_id: invitation.id,

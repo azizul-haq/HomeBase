@@ -13,7 +13,10 @@ import {
   Clock,
   AlertTriangle,
   ShieldAlert,
+  RefreshCw,
+  QrCode,
 } from 'lucide-react';
+import WorkspaceJoinShare from '@/components/common/WorkspaceJoinShare';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -64,6 +67,11 @@ export default function LicensePage() {
   const [logoUrl, setLogoUrl] = useState('');
   const [savingBranding, setSavingBranding] = useState(false);
 
+  // Join code form
+  const [joinCodeInput, setJoinCodeInput] = useState('');
+  const [savingJoinCode, setSavingJoinCode] = useState(false);
+  const [regeneratingCode, setRegeneratingCode] = useState(false);
+
   // Renewal modal
   const [renewOpen, setRenewOpen] = useState(false);
   const [renewSubmitting, setRenewSubmitting] = useState(false);
@@ -82,6 +90,7 @@ export default function LicensePage() {
       if (res.data?.license) {
         setWorkspaceName(res.data.license.workspace_name || '');
         setLogoUrl(res.data.license.logo_url || '');
+        setJoinCodeInput(res.data.license.join_code || '');
       }
     } catch (err) {
       toast.error(err.message || 'Failed to load license details');
@@ -108,6 +117,38 @@ export default function LicensePage() {
       toast.error(err.message || 'Failed to update branding');
     } finally {
       setSavingBranding(false);
+    }
+  };
+
+  const handleSaveJoinCode = async (e) => {
+    e.preventDefault();
+    const cleaned = joinCodeInput.trim().toUpperCase();
+    if (!/^[A-Z0-9][A-Z0-9-]{2,18}[A-Z0-9]$/.test(cleaned)) {
+      toast.error('Join Code must be 4–20 chars (uppercase letters, numbers, and hyphens).');
+      return;
+    }
+    setSavingJoinCode(true);
+    try {
+      const res = await api.patch('/license/join-code', { join_code: cleaned });
+      toast.success(`Join Code updated to ${res.data?.join_code || cleaned}`);
+      fetchLicense();
+    } catch (err) {
+      toast.error(err.message || 'Failed to update Join Code');
+    } finally {
+      setSavingJoinCode(false);
+    }
+  };
+
+  const handleRegenerateJoinCode = async () => {
+    setRegeneratingCode(true);
+    try {
+      const res = await api.patch('/license/join-code', { regenerate: true });
+      toast.success(`Generated new Join Code: ${res.data?.join_code || ''}`);
+      fetchLicense();
+    } catch (err) {
+      toast.error(err.message || 'Failed to regenerate Join Code');
+    } finally {
+      setRegeneratingCode(false);
     }
   };
 
@@ -221,6 +262,66 @@ export default function LicensePage() {
           accent="teal"
         />
       </div>
+
+      {/* Workspace Join Code & QR Sharing */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-lg flex items-center gap-2">
+            <QrCode className="h-5 w-5 text-[#147A6E]" />
+            Workspace Join Code &amp; Resident Onboarding QR
+          </CardTitle>
+          <CardDescription>
+            Prospective tenants need this code (or your QR/signup link) to view your buildings and submit residency applications privately.
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-5">
+          <WorkspaceJoinShare
+            joinCode={license.join_code}
+            workspaceName={license.workspace_name}
+          />
+
+          {isOwner && (
+            <form
+              onSubmit={handleSaveJoinCode}
+              className="pt-4 border-t border-[#E5EAEB] flex flex-col sm:flex-row sm:items-end gap-3"
+            >
+              <div className="space-y-1.5 flex-1 max-w-xs">
+                <Label htmlFor="custom_join_code">Customize Join Code (4–20 chars)</Label>
+                <Input
+                  id="custom_join_code"
+                  value={joinCodeInput}
+                  onChange={(e) =>
+                    setJoinCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))
+                  }
+                  placeholder="HB-AZIZUL"
+                  maxLength={20}
+                  className="font-mono uppercase tracking-wider"
+                />
+              </div>
+              <div className="flex items-center gap-2">
+                <Button
+                  type="submit"
+                  disabled={savingJoinCode || !joinCodeInput.trim()}
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                >
+                  {savingJoinCode && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
+                  Save Code
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={regeneratingCode}
+                  onClick={handleRegenerateJoinCode}
+                  className="gap-1.5 border-[#E5EAEB]"
+                >
+                  <RefreshCw className={`h-3.5 w-3.5 ${regeneratingCode ? 'animate-spin' : ''}`} />
+                  Regenerate
+                </Button>
+              </div>
+            </form>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Workspace Branding (Owner Only Editable) */}
       <Card>
@@ -424,7 +525,7 @@ export default function LicensePage() {
               </Button>
               <Button type="submit" disabled={renewSubmitting} className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
                 {renewSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Submit {formatBDT(selectedAmount)} Renewal
+                Submit {formatMoney(selectedAmount)} Renewal
               </Button>
             </DialogFooter>
           </form>

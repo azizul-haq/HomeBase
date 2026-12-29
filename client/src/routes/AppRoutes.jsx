@@ -3,6 +3,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
+import LandingPage from '@/pages/LandingPage';
 import LoginPage from '@/pages/auth/LoginPage';
 import RegisterPage from '@/pages/auth/RegisterPage';
 import TenantOnboardingPage from '@/pages/auth/TenantOnboardingPage';
@@ -62,8 +63,8 @@ function RootRedirect() {
 export default function AppRoutes() {
   return (
     <Routes>
-      {/* Smart Root Redirect */}
-      <Route path="/" element={<RootRedirect />} />
+      {/* Public Commercial Landing Page */}
+      <Route path="/" element={<LandingPage />} />
 
       {/* Public Auth Routes */}
       <Route element={<AuthLayout />}>

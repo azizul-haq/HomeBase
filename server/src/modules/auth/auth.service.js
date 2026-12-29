@@ -1,6 +1,7 @@
 const { supabase, supabaseAdmin } = require('../../config/supabase');
 const { query } = require('../../config/db');
 const { ALLOW_PUBLIC_OWNER_SIGNUP } = require('../../config/env');
+const { generateUniqueJoinCode } = require('../../utils/joinCode');
 const authRepository = require('./auth.repository');
 const tenantsRepository = require('../tenants/tenants.repository');
 const { AppError } = require('../../middleware/error');
@@ -48,11 +49,13 @@ async function registerOwner({ name, email, password, phone }) {
   });
 
   // Provision default 1-year license for dev self-signup
+  const workspaceName = `${name}'s Workspace`;
+  const joinCode = await generateUniqueJoinCode(query, workspaceName);
   await query(
-    `INSERT INTO owner_licenses (owner_id, workspace_name, billing_cycle, setup_fee_paid, maintenance_fee, status, expires_at, grace_days)
-     VALUES ($1, $2, 'YEARLY', 0, 10000, 'ACTIVE', (CURRENT_DATE + INTERVAL '1 year')::date, 7)
+    `INSERT INTO owner_licenses (owner_id, workspace_name, join_code, billing_cycle, setup_fee_paid, maintenance_fee, status, expires_at, grace_days)
+     VALUES ($1, $2, $3, 'YEARLY', 0, 10000, 'ACTIVE', (CURRENT_DATE + INTERVAL '1 year')::date, 7)
      ON CONFLICT (owner_id) DO NOTHING`,
-    [dbUser.id, `${name}'s Workspace`]
+    [dbUser.id, workspaceName, joinCode]
   );
 
   // Log in to get immediate session tokens

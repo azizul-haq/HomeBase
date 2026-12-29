@@ -2,6 +2,8 @@ const { supabaseAdmin } = require('../../config/supabase');
 const authRepository = require('../auth/auth.repository');
 const superAdminRepository = require('./superAdmin.repository');
 const { computeLicenseState, invalidateLicenseCache } = require('../../middleware/licenseGuard');
+const { sendOwnerWelcomeEmail } = require('../../utils/mailer');
+const { CLIENT_URL } = require('../../config/env');
 const { AppError } = require('../../middleware/error');
 
 async function getOverview() {
@@ -124,6 +126,23 @@ async function createOwner(payload) {
       grace_days: payload.grace_days ?? 7,
       notes: payload.notes || null,
     });
+    const primaryClientUrl = String(CLIENT_URL || 'http://localhost:5173')
+      .split(',')[0]
+      .trim()
+      .replace(/\/$/, '');
+
+    // Non-blocking welcome email
+    sendOwnerWelcomeEmail({
+      to: created.owner.email,
+      ownerName: created.owner.name,
+      workspaceName: created.license?.workspace_name || `${payload.name}'s Workspace`,
+      loginUrl: `${primaryClientUrl}/login`,
+      joinCode: created.license?.join_code,
+      tempPassword: payload.password,
+    }).catch((err) => {
+      console.warn('[Mailer] Owner welcome email error:', err.message);
+    });
+
     return created;
   } catch (err) {
     // Rollback Supabase auth user if DB insert fails

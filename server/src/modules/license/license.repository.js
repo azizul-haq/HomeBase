@@ -43,6 +43,33 @@ async function updateBranding(ownerId, { workspace_name, logo_url }) {
   return res.rows[0] || null;
 }
 
+async function findLicenseByJoinCode(joinCode, excludeOwnerId = null) {
+  if (excludeOwnerId !== null && excludeOwnerId !== undefined) {
+    const res = await query(
+      `SELECT id, owner_id, join_code FROM owner_licenses WHERE UPPER(join_code) = UPPER($1) AND owner_id != $2 LIMIT 1`,
+      [joinCode, excludeOwnerId]
+    );
+    return res.rows[0] || null;
+  }
+  const res = await query(
+    `SELECT id, owner_id, join_code FROM owner_licenses WHERE UPPER(join_code) = UPPER($1) LIMIT 1`,
+    [joinCode]
+  );
+  return res.rows[0] || null;
+}
+
+async function updateJoinCode(ownerId, joinCode) {
+  const res = await query(
+    `UPDATE owner_licenses
+     SET join_code = $1,
+         updated_at = NOW()
+     WHERE owner_id = $2
+     RETURNING *`,
+    [joinCode, ownerId]
+  );
+  return res.rows[0] || null;
+}
+
 async function createRenewalPayment(ownerId, { billing_cycle, amount, payment_method, trx_id, sender_phone }) {
   const res = await query(
     `INSERT INTO maintenance_payments (owner_id, billing_cycle, amount, payment_method, trx_id, sender_phone, status)
@@ -58,5 +85,7 @@ module.exports = {
   countUnitsByOwnerId,
   listPaymentsByOwnerId,
   updateBranding,
+  findLicenseByJoinCode,
+  updateJoinCode,
   createRenewalPayment,
 };

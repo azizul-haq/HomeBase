@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '@/api/axios';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   formatDate,
@@ -19,12 +20,38 @@ import {
   Receipt,
   Zap,
   Wallet,
+  Download,
 } from 'lucide-react';
 
 export default function TenantLeasePage() {
   const [leaseData, setLeaseData] = useState(null);
   const [meterReadings, setMeterReadings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [downloadingPdf, setDownloadingPdf] = useState(false);
+
+  const handleDownloadAgreementPdf = async () => {
+    const leaseId = leaseData?.lease?.id;
+    if (!leaseId) return;
+    try {
+      setDownloadingPdf(true);
+      const blob = await api.get(`/agreements/${leaseId}/pdf`, {
+        responseType: 'blob',
+      });
+      const code = formatEntityId('agreement', leaseId);
+      const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Agreement-${code}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(err.message || 'Failed to download Agreement PDF');
+    } finally {
+      setDownloadingPdf(false);
+    }
+  };
 
   useEffect(() => {
     async function load() {
@@ -83,7 +110,21 @@ export default function TenantLeasePage() {
               : 'No active lease contract is currently linked to your account.'}
           </p>
         </div>
-        {lease && <StatusBadge status={lease.status} />}
+        {lease && (
+          <div className="flex items-center gap-2 shrink-0">
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={downloadingPdf}
+              onClick={handleDownloadAgreementPdf}
+              className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2]"
+            >
+              <Download className="h-3.5 w-3.5" />
+              {downloadingPdf ? 'Generating...' : 'Download Agreement PDF'}
+            </Button>
+            <StatusBadge status={lease.status} />
+          </div>
+        )}
       </div>
 
       {!lease ? (

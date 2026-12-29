@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
@@ -23,9 +23,33 @@ import {
 export default function RegisterPage() {
   const { register, registerTenant } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
 
+  const initialJoinCode = (() => {
+    const fromUrl = (searchParams.get('join') || '').trim().toUpperCase();
+    if (fromUrl) return fromUrl;
+    try {
+      return (sessionStorage.getItem('homebase_join_code') || '').trim().toUpperCase();
+    } catch (_) {
+      return '';
+    }
+  })();
+
+  const [joinCode] = useState(initialJoinCode);
   // Role toggle: 'OWNER' | 'TENANT'
   const [role, setRole] = useState('TENANT');
+
+  useEffect(() => {
+    const fromUrl = (searchParams.get('join') || '').trim().toUpperCase();
+    if (fromUrl) {
+      try {
+        sessionStorage.setItem('homebase_join_code', fromUrl);
+      } catch (_) {
+        // ignore storage errors
+      }
+      setRole('TENANT');
+    }
+  }, [searchParams]);
   const [allowOwnerSignup, setAllowOwnerSignup] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -84,9 +108,21 @@ export default function RegisterPage() {
     setLoading(true);
     try {
       if (role === 'TENANT') {
+        if (joinCode) {
+          try {
+            sessionStorage.setItem('homebase_join_code', joinCode);
+          } catch (_) {
+            // ignore storage errors
+          }
+        }
         await registerTenant({ name, email, password, phone: phone || undefined });
         // Tenants proceed immediately to the self-onboarding verification page
-        navigate('/portal/onboarding', { replace: true });
+        navigate(
+          joinCode
+            ? `/portal/onboarding?join=${encodeURIComponent(joinCode)}`
+            : '/portal/onboarding',
+          { replace: true }
+        );
       } else {
         await register({ name, email, password, phone: phone || undefined });
         navigate('/dashboard', { replace: true });
@@ -195,11 +231,17 @@ export default function RegisterPage() {
           {role === 'TENANT' ? (
             <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-foreground flex items-start gap-2.5">
               <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-              <div>
+              <div className="space-y-1">
                 <p className="font-semibold text-emerald-700 dark:text-emerald-400">Resident Self-Onboarding</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
+                <p className="text-[11px] text-muted-foreground">
                   After signing up, you will immediately fill out your verification application (NID, personal details, and property selection) for property manager approval.
                 </p>
+                {joinCode && (
+                  <p className="inline-flex items-center gap-1.5 rounded-md bg-white border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-[#0F766E]">
+                    Joining workspace via Join Code:{' '}
+                    <span className="font-mono font-bold tracking-wider">{joinCode}</span>
+                  </p>
+                )}
               </div>
             </div>
           ) : !allowOwnerSignup ? (

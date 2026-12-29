@@ -59,6 +59,7 @@ import {
   Sliders,
   LogOut,
   Trash2,
+  Download,
 } from 'lucide-react';
 
 export default function AgreementDetailPage() {
@@ -91,6 +92,54 @@ export default function AgreementDetailPage() {
   const canDeleteAgreement = user?.role === 'OWNER' || hasPermission('agreement.manage');
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [downloadingAgreementPdf, setDownloadingAgreementPdf] = useState(false);
+  const [downloadingSettlementPdf, setDownloadingSettlementPdf] = useState(false);
+
+  const handleDownloadAgreementPdf = async () => {
+    if (!agreement) return;
+    try {
+      setDownloadingAgreementPdf(true);
+      const blob = await api.get(`/agreements/${agreement.id}/pdf`, {
+        responseType: 'blob',
+      });
+      const code = formatEntityId('agreement', agreement.id);
+      const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `Agreement-${code}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(err.message || 'Failed to download Agreement PDF');
+    } finally {
+      setDownloadingAgreementPdf(false);
+    }
+  };
+
+  const handleDownloadSettlementPdf = async () => {
+    const targetId = agreement?.id || settlementSummary?.agreement_id || id;
+    try {
+      setDownloadingSettlementPdf(true);
+      const blob = await api.get(`/agreements/${targetId}/settlement/pdf`, {
+        responseType: 'blob',
+      });
+      const code = formatEntityId('agreement', targetId);
+      const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `MoveOut-Settlement-${code}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.URL.revokeObjectURL(url);
+    } catch (err) {
+      toast.error(err.message || 'Failed to download Settlement PDF');
+    } finally {
+      setDownloadingSettlementPdf(false);
+    }
+  };
 
   const handleDeleteAgreement = async () => {
     setDeleting(true);
@@ -425,7 +474,7 @@ export default function AgreementDetailPage() {
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center flex-wrap gap-2">
           {agreement.status === 'ACTIVE' && (
             <Button
               variant="outline"
@@ -434,6 +483,18 @@ export default function AgreementDetailPage() {
               className="gap-1.5 text-destructive hover:bg-destructive/10 border-destructive/30"
             >
               <LogOut className="h-4 w-4" /> Move-Out Settlement
+            </Button>
+          )}
+          {agreement.status === 'TERMINATED' && (
+            <Button
+              variant="outline"
+              size="sm"
+              disabled={downloadingSettlementPdf}
+              onClick={handleDownloadSettlementPdf}
+              className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2]"
+            >
+              <Download className="h-4 w-4" />
+              {downloadingSettlementPdf ? 'Generating...' : 'Download Settlement PDF'}
             </Button>
           )}
           {(agreement.status === 'ACTIVE' || agreement.status === 'EXPIRED') && (
@@ -445,6 +506,16 @@ export default function AgreementDetailPage() {
               <RefreshCw className="h-4 w-4" /> Renew Lease
             </Button>
           )}
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={downloadingAgreementPdf}
+            onClick={handleDownloadAgreementPdf}
+            className="gap-1.5"
+          >
+            <Download className="h-4 w-4" />
+            {downloadingAgreementPdf ? 'Generating...' : 'Download Agreement PDF'}
+          </Button>
           <Button
             variant="outline"
             size="sm"
@@ -1328,10 +1399,22 @@ export default function AgreementDetailPage() {
             </div>
           )}
 
-          <DialogFooter className="flex items-center justify-between sm:justify-between">
-            <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-1.5">
-              <Printer className="h-4 w-4" /> Print Statement
-            </Button>
+          <DialogFooter className="flex flex-wrap items-center justify-between gap-2 sm:justify-between">
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                disabled={downloadingSettlementPdf}
+                onClick={handleDownloadSettlementPdf}
+                className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2]"
+              >
+                <Download className="h-4 w-4" />
+                {downloadingSettlementPdf ? 'Generating...' : 'Download Settlement PDF'}
+              </Button>
+              <Button variant="outline" size="sm" onClick={() => window.print()} className="gap-1.5">
+                <Printer className="h-4 w-4" /> Print
+              </Button>
+            </div>
             <Button size="sm" onClick={() => setSettlementResultOpen(false)}>
               Done
             </Button>

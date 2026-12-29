@@ -22,6 +22,19 @@ async function updateBranding(req, res, next) {
   }
 }
 
+async function updateJoinCode(req, res, next) {
+  try {
+    const data = await licenseService.updateJoinCode(req.user.owner_id, req.body);
+    res.status(200).json({
+      success: true,
+      message: 'Workspace Join Code updated successfully',
+      data,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function submitRenewal(req, res, next) {
   try {
     const data = await licenseService.submitRenewal(req.user.owner_id, req.body);
@@ -38,5 +51,6 @@ async function submitRenewal(req, res, next) {
 module.exports = {
   getMe,
   updateBranding,
+  updateJoinCode,
   submitRenewal,
 };

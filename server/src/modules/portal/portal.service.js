@@ -91,8 +91,19 @@ async function getComplaints(userId) {
   }
 }
 
-async function getAvailableBuildings() {
-  return portalRepo.getAvailableBuildings();
+async function getAvailableBuildings(joinCode) {
+  const normalized = String(joinCode || '').trim().toUpperCase();
+  if (!normalized) {
+    throw new AppError('Please enter a Workspace Join Code from your landlord.', 400);
+  }
+  const result = await portalRepo.getAvailableBuildingsByJoinCode(normalized);
+  if (!result) {
+    throw new AppError(
+      'No property found for that Join Code. Please double-check the code from your landlord.',
+      404
+    );
+  }
+  return result;
 }
 
 async function getAvailableUnits(buildingId) {
