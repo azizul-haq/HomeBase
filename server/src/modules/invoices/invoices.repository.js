@@ -13,6 +13,15 @@ function formatMonthDate(monthStr) {
   return `${parts[0]}-${parts[1]}-01`;
 }
 
+function toUtcDateOnly(val) {
+  if (val instanceof Date) {
+    return new Date(Date.UTC(val.getFullYear(), val.getMonth(), val.getDate()));
+  }
+  const str = String(val || '').slice(0, 10);
+  const [y, m, d] = str.split('-').map(Number);
+  return new Date(Date.UTC(y, m - 1, d));
+}
+
 async function listInvoices(ownerId, queryParams = {}) {
   const baseSelect = `
     SELECT 
@@ -199,9 +208,9 @@ async function generateMonthlyInvoices(ownerId, userId, options = {}) {
 
   const [yearStr, monthStr] = billingMonth.split('-');
   const yyyymm = `${yearStr}${monthStr}`;
-  const daysInMonth = new Date(Number(yearStr), Number(monthStr), 0).getDate();
-  const monthStartDate = new Date(`${yearStr}-${monthStr}-01`);
-  const monthEndDate = new Date(`${yearStr}-${monthStr}-${daysInMonth}`);
+  const daysInMonth = new Date(Date.UTC(Number(yearStr), Number(monthStr), 0)).getUTCDate();
+  const monthStartDate = new Date(Date.UTC(Number(yearStr), Number(monthStr) - 1, 1));
+  const monthEndDate = new Date(Date.UTC(Number(yearStr), Number(monthStr) - 1, daysInMonth));
 
   // Query eligible active agreements
   let agSql = `
@@ -274,14 +283,14 @@ async function generateMonthlyInvoices(ownerId, userId, options = {}) {
       const dueDay = Math.min(ag.due_day || 10, daysInMonth);
       const dueDate = `${yearStr}-${monthStr}-${String(dueDay).padStart(2, '0')}`;
 
-      // 4. Rent calculation with pro-rata logic (BR-A6)
-      const agStartDate = new Date(ag.start_date);
+      // 4. Rent calculation with pro-rata logic (BR-A6) — timezone-safe UTC calendar days
+      const agStartDate = toUtcDateOnly(ag.start_date);
       let rentAmount = Number(ag.monthly_rent);
       let rentDesc = 'Monthly Rent';
 
       if (agStartDate > monthStartDate && agStartDate <= monthEndDate) {
         // Agreement started mid-month
-        const activeDays = Math.ceil((monthEndDate - agStartDate) / (1000 * 60 * 60 * 24)) + 1;
+        const activeDays = Math.round((monthEndDate - agStartDate) / (1000 * 60 * 60 * 24)) + 1;
         rentAmount = Math.round((Number(ag.monthly_rent) * (activeDays / daysInMonth)) * 100) / 100;
         rentDesc = `Pro-rata Rent (${activeDays}/${daysInMonth} days)`;
       }
