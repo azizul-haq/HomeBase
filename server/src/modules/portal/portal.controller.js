@@ -163,11 +163,17 @@ async function uploadDocument(req, res, next) {
         message: 'No file was uploaded. Please select a valid document or image file.',
       });
     }
-    const docType = req.query.type === 'photo' ? 'photo' : 'nid';
+    const rawType = String(req.query.type || 'nid').toLowerCase();
+    const docType = ['photo', 'maintenance', 'nid'].includes(rawType) ? rawType : 'nid';
     const result = await portalService.uploadDocument(req.user.id, req.file, docType);
+    const labelMap = {
+      photo: 'Photo',
+      maintenance: 'Maintenance photo',
+      nid: 'Verification Document',
+    };
     res.status(200).json({
       success: true,
-      message: `${docType === 'photo' ? 'Photo' : 'Verification Document'} uploaded successfully`,
+      message: `${labelMap[docType]} uploaded successfully`,
       data: result,
     });
   } catch (err) {

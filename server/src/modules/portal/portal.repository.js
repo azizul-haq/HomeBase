@@ -137,6 +137,7 @@ async function getTenantDashboard(userId) {
       phone: tenant.phone,
       email: tenant.email || tenant.account_email,
       nid_verified: tenant.nid_verified,
+      photo_url: tenant.photo_url || null,
     },
     lease: agreement,
     financials: {
@@ -206,7 +207,7 @@ async function getTenantPayments(userId) {
       i.billing_month
     FROM payments p
     JOIN invoices i ON i.id = p.invoice_id
-    WHERE p.tenant_id = $1
+    WHERE p.tenant_id = $1 AND p.is_void = FALSE
     ORDER BY p.paid_on DESC, p.id DESC;
   `;
   const res = await query(sql, [tenant.id]);
@@ -255,11 +256,31 @@ async function processOnlineMockPayment(userId, { invoice_id, amount, gateway = 
     const randPart = crypto.randomBytes(4).toString('hex').toUpperCase();
     const receiptNo = `REC-MOCK-${dateStr}-${invoice_id}-${randPart}`;
 
-    // 3. Insert Payment record
+    // 3. Map gateway safely to valid PostgreSQL payment_method enum
+    const gatewayKey = String(gateway || 'BKASH').toUpperCase();
+    const methodMap = {
+      BKASH: 'BKASH',
+      NAGAD: 'NAGAD',
+      BANK: 'BANK',
+      CARD: 'BANK',
+      ONLINE_MOCK: 'ONLINE_MOCK',
+    };
+    const labelMap = {
+      BKASH: 'bKash',
+      NAGAD: 'Nagad',
+      BANK: 'Bank Transfer',
+      CARD: 'Debit / Credit Card',
+      ONLINE_MOCK: 'Online Sandbox',
+    };
+    const dbMethod = methodMap[gatewayKey] || 'ONLINE_MOCK';
+    const gatewayLabel = labelMap[gatewayKey] || gatewayKey;
+    const cleanRef = reference_no || `${gatewayKey}-${Date.now().toString().slice(-6)}`;
+
+    // 4. Insert Payment record
     const paySql = `
       INSERT INTO payments (
         owner_id, invoice_id, tenant_id, receipt_no, amount, method, reference_no, paid_on, received_by, note
-      ) VALUES ($1, $2, $3, $4, $5, 'ONLINE_MOCK', $6, CURRENT_DATE, NULL, $7)
+      ) VALUES ($1, $2, $3, $4, $5, $6, $7, CURRENT_DATE, NULL, $8)
       RETURNING *;
     `;
     const payRes = await client.query(paySql, [
@@ -268,8 +289,9 @@ async function processOnlineMockPayment(userId, { invoice_id, amount, gateway = 
       tenant.id,
       receiptNo,
       payAmount,
-      reference_no || `${gateway}-${Date.now().toString().slice(-6)}`,
-      `Online Mock Payment via ${gateway}`,
+      dbMethod,
+      cleanRef,
+      `Online Sandbox Payment via ${gatewayLabel}`,
     ]);
     const payment = payRes.rows[0];
 
@@ -343,7 +365,7 @@ async function processOnlineMockPayment(userId, { invoice_id, amount, gateway = 
   }
 }
 
-async function createTenantMaintenance(userId, { title, description, category, priority }) {
+async function createTenantMaintenance(userId, { title, description, category, priority, photo_url }) {
   const tenant = await getTenantProfileByUserId(userId);
   if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
 
@@ -364,8 +386,8 @@ async function createTenantMaintenance(userId, { title, description, category, p
 
   const sql = `
     INSERT INTO maintenance_requests (
-      owner_id, building_id, unit_id, raised_by, title, description, category, priority, status
-    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'OPEN')
+      owner_id, building_id, unit_id, raised_by, title, description, category, priority, status, photo_url
+    ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'OPEN', $9)
     RETURNING *;
   `;
   const res = await query(sql, [
@@ -377,6 +399,7 @@ async function createTenantMaintenance(userId, { title, description, category, p
     description || null,
     category || 'General',
     priority || 'MEDIUM',
+    photo_url || null,
   ]);
 
   // Notify owner and every active manager with maintenance.manage permission
@@ -422,17 +445,29 @@ async function createTenantComplaint(userId, { subject, description }) {
     description,
   ]);
 
-  // Notify owner
-  await query(
-    `INSERT INTO notifications (user_id, title, message, link)
-     VALUES ($1, $2, $3, $4)`,
-    [
-      tenant.owner_id,
-      `New Complaint Filed: ${subject}`,
-      `Tenant ${tenant.full_name} submitted a complaint for review.`,
-      `/operations`,
-    ]
+  // Notify owner and every active manager with complaint.manage permission
+  const mgrRes = await query(
+    `SELECT u.id
+     FROM users u
+     JOIN user_permissions up ON up.user_id = u.id
+     JOIN permissions p ON p.id = up.permission_id
+     WHERE u.owner_id = $1 AND u.role = 'MANAGER' AND u.is_active = TRUE AND p.code = 'complaint.manage'`,
+    [tenant.owner_id]
   );
+  const recipientIds = new Set([tenant.owner_id, ...mgrRes.rows.map((r) => r.id)]);
+  for (const recipientId of recipientIds) {
+    if (!recipientId) continue;
+    await query(
+      `INSERT INTO notifications (user_id, title, message, link)
+       VALUES ($1, $2, $3, $4)`,
+      [
+        recipientId,
+        `New Complaint Filed: ${subject}`,
+        `Tenant ${tenant.full_name} submitted a complaint for review.`,
+        `/operations/complaints`,
+      ]
+    );
+  }
 
   return res.rows[0];
 }

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
@@ -14,9 +14,12 @@ import {
   formatMoney,
   formatDate,
   formatPaymentMethod,
+  getDocumentUrl,
 } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
+  AlertCircle,
+  Camera,
   ShieldCheck,
   Mail,
   Phone,
@@ -28,19 +31,11 @@ import {
   KeyRound,
   Pencil,
   Loader2,
+  RefreshCw,
   X,
 } from 'lucide-react';
 
-const getDocumentUrl = (url) => {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:')) return url;
-  const apiBase = import.meta.env.VITE_API_URL || '';
-  if (apiBase) {
-    const origin = apiBase.replace(/\/api\/v1\/?$/, '');
-    return `${origin}${url}`;
-  }
-  return url;
-};
+const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
 
 export default function TenantProfilePage() {
   const { user, refreshUser } = useAuth();
@@ -48,9 +43,13 @@ export default function TenantProfilePage() {
   const [leaseData, setLeaseData] = useState(null);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [editing, setEditing] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [photoError, setPhotoError] = useState(false);
   const [passwordOpen, setPasswordOpen] = useState(false);
+  const photoInputRef = useRef(null);
 
   const [form, setForm] = useState({
     phone: '',
@@ -64,6 +63,7 @@ export default function TenantProfilePage() {
   const fetchProfile = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const [statusRes, leaseRes, payRes] = await Promise.allSettled([
         api.get('/portal/onboarding-status'),
         api.get('/portal/lease-details'),
@@ -73,6 +73,7 @@ export default function TenantProfilePage() {
       if (statusRes.status === 'fulfilled') {
         const data = statusRes.value.data || null;
         setRecord(data);
+        setPhotoError(false);
         if (data) {
           setForm({
             phone: data.phone || user?.phone || '',
@@ -83,17 +84,20 @@ export default function TenantProfilePage() {
             emergency_contact_relation: data.emergency_contact_relation || 'Family',
           });
         }
+      } else {
+        setLoadError(statusRes.reason?.message || 'Could not load resident profile');
       }
+
       if (leaseRes.status === 'fulfilled') {
         setLeaseData(leaseRes.value.data || null);
       }
       if (payRes.status === 'fulfilled') {
         const list = payRes.value.data?.data || payRes.value.data || [];
-        setPayments(Array.isArray(list) ? list : []);
+        setPayments(Array.isArray(list) ? list.filter((p) => !p.is_void) : []);
       }
     } catch (err) {
       console.error('Failed to load profile:', err);
-      toast.error('Could not load resident profile');
+      setLoadError(err.message || 'Could not load resident profile');
     } finally {
       setLoading(false);
     }
@@ -103,20 +107,60 @@ export default function TenantProfilePage() {
     fetchProfile();
   }, []);
 
-  const handleSave = async (e) => {
-    e.preventDefault();
-    if (!form.phone.trim()) {
-      toast.error('Phone number is required');
+  const handlePhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Photo must be 2MB or smaller');
       return;
     }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error('Allowed photo formats: JPG, PNG, or WEBP');
+      return;
+    }
+
+    const payload = new FormData();
+    payload.append('file', file);
+    try {
+      setUploadingPhoto(true);
+      await api.post('/portal/upload?type=photo', payload, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      setPhotoError(false);
+      toast.success('Profile photo updated');
+      await refreshUser();
+      await fetchProfile();
+    } catch (err) {
+      toast.error(err.message || 'Failed to upload profile photo');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
+  const handleSave = async (e) => {
+    e.preventDefault();
+    const cleanPhone = form.phone.trim();
+    const cleanEmergencyPhone = form.emergency_contact_phone.trim();
+
+    if (!BD_PHONE_REGEX.test(cleanPhone)) {
+      toast.error('Phone must be a valid 11-digit BD number (e.g. 01712345678)');
+      return;
+    }
+    if (cleanEmergencyPhone && !BD_PHONE_REGEX.test(cleanEmergencyPhone)) {
+      toast.error('Emergency contact phone must be a valid 11-digit BD number');
+      return;
+    }
+
     try {
       setSaving(true);
       await api.patch('/portal/profile', {
-        phone: form.phone.trim(),
+        phone: cleanPhone,
         occupation: form.occupation.trim(),
         permanent_address: form.permanent_address.trim(),
         emergency_contact_name: form.emergency_contact_name.trim(),
-        emergency_contact_phone: form.emergency_contact_phone.trim(),
+        emergency_contact_phone: cleanEmergencyPhone,
         emergency_contact_relation: form.emergency_contact_relation.trim(),
       });
       toast.success('Profile contact details updated');
@@ -173,6 +217,8 @@ export default function TenantProfilePage() {
   }
 
   const displayName = record?.full_name || user?.name || 'Resident Profile';
+  const activePhotoUrl = record?.photo_url || user?.photo_url || null;
+  const showPhoto = Boolean(activePhotoUrl && !photoError);
   const initials = String(displayName)
     .split(/\s+/)
     .slice(0, 2)
@@ -182,6 +228,24 @@ export default function TenantProfilePage() {
 
   return (
     <div className="max-w-5xl mx-auto space-y-5">
+      {loadError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span className="truncate">{loadError}</span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={fetchProfile}
+            className="h-8 border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] gap-1.5"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Retry
+          </Button>
+        </div>
+      )}
+
       {/* Main Signature 2-Column Rounded-2xl Profile Card */}
       <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-6 sm:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
@@ -195,17 +259,54 @@ export default function TenantProfilePage() {
             </div>
 
             <div className="space-y-3">
-              {record?.photo_url ? (
-                <img
-                  src={getDocumentUrl(record.photo_url)}
-                  alt={displayName}
-                  className="h-24 w-24 rounded-2xl object-cover border border-[#EEF2F6] shadow-sm"
+              <div className="relative w-fit">
+                {showPhoto ? (
+                  <img
+                    src={getDocumentUrl(activePhotoUrl)}
+                    alt={displayName}
+                    onError={() => setPhotoError(true)}
+                    className="h-24 w-24 rounded-2xl object-cover border border-[#EEF2F6] shadow-sm"
+                  />
+                ) : (
+                  <div className="h-24 w-24 rounded-2xl bg-gradient-to-br from-[#122D2D] to-[#147A6E] text-white text-2xl font-bold flex items-center justify-center shadow-sm">
+                    {initials}
+                  </div>
+                )}
+
+                <input
+                  ref={photoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={handlePhotoUpload}
                 />
-              ) : (
-                <div className="h-24 w-24 rounded-2xl bg-gradient-to-br from-[#122D2D] to-[#147A6E] text-white text-2xl font-bold flex items-center justify-center shadow-sm">
-                  {initials}
-                </div>
-              )}
+                <button
+                  type="button"
+                  disabled={uploadingPhoto}
+                  onClick={() => photoInputRef.current?.click()}
+                  title="Upload or change profile photo"
+                  className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-[#147A6E] hover:bg-[#0F5E55] text-white border-2 border-white shadow-sm flex items-center justify-center disabled:opacity-60 transition-colors"
+                >
+                  {uploadingPhoto ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Camera className="h-3.5 w-3.5" />
+                  )}
+                </button>
+              </div>
+
+              <button
+                type="button"
+                disabled={uploadingPhoto}
+                onClick={() => photoInputRef.current?.click()}
+                className="text-[12px] font-semibold text-[#147A6E] hover:underline block"
+              >
+                {uploadingPhoto
+                  ? 'Uploading photo...'
+                  : activePhotoUrl
+                    ? 'Change profile photo'
+                    : 'Upload profile photo'}
+              </button>
 
               <div>
                 <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">
@@ -235,7 +336,7 @@ export default function TenantProfilePage() {
               <div className="flex items-center gap-2.5 min-w-0">
                 <Mail className="h-4 w-4 text-[#147A6E] shrink-0" />
                 <span className="truncate text-[#0F766E] font-medium">
-                  {record?.email || user?.email || '—'}
+                  {user?.email || record?.email || '—'}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
@@ -329,7 +430,7 @@ export default function TenantProfilePage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                   <div className="space-y-1">
                     <Label htmlFor="tp_phone" className="text-xs font-semibold">
-                      Mobile Phone *
+                      Mobile Phone (01XXXXXXXXX) *
                     </Label>
                     <Input
                       id="tp_phone"
@@ -337,6 +438,7 @@ export default function TenantProfilePage() {
                       className="bg-white font-mono"
                       value={form.phone}
                       onChange={(e) => setForm({ ...form, phone: e.target.value })}
+                      placeholder="01712345678"
                     />
                   </div>
                   <div className="space-y-1">
@@ -387,6 +489,7 @@ export default function TenantProfilePage() {
                     <Input
                       id="tp_ec_phone"
                       className="bg-white font-mono"
+                      placeholder="017XXXXXXXX"
                       value={form.emergency_contact_phone}
                       onChange={(e) =>
                         setForm({ ...form, emergency_contact_phone: e.target.value })

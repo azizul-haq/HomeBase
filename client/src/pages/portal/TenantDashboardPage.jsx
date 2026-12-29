@@ -13,7 +13,14 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
+import {
+  formatDate,
+  formatBillingMonth,
+  formatMoney,
+  formatEntityId,
+  formatHumanLabel,
+  getDocumentUrl,
+} from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   AlertCircle,
@@ -21,6 +28,7 @@ import {
   ChevronRight,
   CreditCard,
   Download,
+  Eye,
   FileText,
   Home,
   Loader2,
@@ -30,13 +38,6 @@ import {
   UserCog,
   Wrench,
 } from 'lucide-react';
-
-function formatMonthYear(val) {
-  if (!val) return '—';
-  const d = new Date(val);
-  if (isNaN(d.getTime())) return String(val).slice(0, 7);
-  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
-}
 
 function formatOrdinal(n) {
   const num = Number(n);
@@ -71,8 +72,10 @@ export default function TenantDashboardPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [selectedNotice, setSelectedNotice] = useState(null);
+  const [breakdownInvoice, setBreakdownInvoice] = useState(null);
   const [downloadingAgreement, setDownloadingAgreement] = useState(false);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
+  const [avatarFailed, setAvatarFailed] = useState(false);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -86,6 +89,7 @@ export default function TenantDashboardPage() {
       if (dashRes.status === 'fulfilled') {
         const payload = dashRes.value?.data || null;
         setData(payload);
+        setAvatarFailed(false);
       } else {
         setLoadError(
           dashRes.reason?.message || 'Could not load your resident summary right now.'
@@ -165,7 +169,10 @@ export default function TenantDashboardPage() {
   const computedDue = useMemo(() => {
     return invoices
       .filter((i) => i.status !== 'CANCELLED')
-      .reduce((sum, i) => sum + Math.max(0, (Number(i.total) || 0) - (Number(i.paid_amount) || 0)), 0);
+      .reduce(
+        (sum, i) => sum + Math.max(0, (Number(i.total) || 0) - (Number(i.paid_amount) || 0)),
+        0
+      );
   }, [invoices]);
 
   if (loading) {
@@ -195,6 +202,8 @@ export default function TenantDashboardPage() {
   const notices = Array.isArray(data?.notices) ? data.notices : [];
 
   const displayName = tenant.full_name || user?.name || 'Resident';
+  const avatarUrl = tenant.photo_url || user?.photo_url || null;
+  const showAvatarImg = Boolean(avatarUrl && !avatarFailed);
   const tenantId = tenant.id ? formatEntityId('tenant', tenant.id) : null;
   const agreementId = lease?.id ? formatEntityId('agreement', lease.id) : null;
   const unitId = lease?.unit_id ? formatEntityId('unit', lease.unit_id) : null;
@@ -237,9 +246,18 @@ export default function TenantDashboardPage() {
       {/* Compact Dark-Teal Resident Banner */}
       <section className="rounded-2xl bg-[#122D2D] py-5 px-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start sm:items-center gap-3.5 min-w-0">
-          <div className="h-11 w-11 rounded-full bg-[#147A6E] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
-            {getInitials(displayName)}
-          </div>
+          {showAvatarImg ? (
+            <img
+              src={getDocumentUrl(avatarUrl)}
+              alt={displayName}
+              onError={() => setAvatarFailed(true)}
+              className="h-11 w-11 rounded-full object-cover border-2 border-[#17CF97]/50 shrink-0"
+            />
+          ) : (
+            <div className="h-11 w-11 rounded-full bg-[#147A6E] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
+              {getInitials(displayName)}
+            </div>
+          )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
               <h1 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-white truncate">
@@ -345,7 +363,7 @@ export default function TenantDashboardPage() {
             <div>
               <h2 className="text-[15px] font-bold text-[#0F172A]">Recent Monthly Bills</h2>
               <p className="text-[12px] text-[#64748B] mt-0.5">
-                Latest rent and metered utility invoices
+                Base rent, service charge &amp; metered utilities
               </p>
             </div>
             <Link
@@ -387,7 +405,7 @@ export default function TenantDashboardPage() {
                           {inv.invoice_no || formatEntityId('invoice', inv.id)}
                         </td>
                         <td className="py-3 px-3 text-[#334155] whitespace-nowrap">
-                          {formatMonthYear(inv.billing_month)}
+                          {formatBillingMonth(inv.billing_month)}
                         </td>
                         <td className="py-3 px-3 text-right font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
                           {formatMoney(tot)}
@@ -399,13 +417,21 @@ export default function TenantDashboardPage() {
                           <StatusBadge status={inv.status} />
                         </td>
                         <td className="py-3 px-5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-2">
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              onClick={() => setBreakdownInvoice(inv)}
+                              title="View Bill Breakdown"
+                              className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F4F7FA] inline-flex items-center justify-center text-[#475569] transition-colors"
+                            >
+                              <Eye className="h-3.5 w-3.5" />
+                            </button>
                             <button
                               type="button"
                               onClick={() => handleDownloadInvoicePdf(inv)}
                               disabled={downloadingInvoiceId === inv.id}
                               title="Download Invoice PDF"
-                              className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F4F7FA] inline-flex items-center justify-center text-[#475569] disabled:opacity-50 transition-colors"
+                              className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F4F7FA] inline-flex items-center justify-center text-[#0F766E] disabled:opacity-50 transition-colors"
                             >
                               {downloadingInvoiceId === inv.id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#147A6E]" />
@@ -568,6 +594,113 @@ export default function TenantDashboardPage() {
           </section>
         </div>
       </div>
+
+      {/* Bill Breakdown Modal */}
+      <Dialog
+        open={Boolean(breakdownInvoice)}
+        onOpenChange={(open) => !open && setBreakdownInvoice(null)}
+      >
+        <DialogContent className="max-w-lg p-0 overflow-hidden rounded-2xl border-[#EEF2F6]">
+          <DialogHeader className="px-6 py-4 border-b border-[#EEF2F6]">
+            <div className="flex items-center justify-between gap-2 pr-6">
+              <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+                {breakdownInvoice?.invoice_no} Breakdown
+              </DialogTitle>
+              {breakdownInvoice && <StatusBadge status={breakdownInvoice.status} />}
+            </div>
+            <DialogDescription className="text-[12px] text-[#64748B]">
+              {breakdownInvoice?.building_name} · Unit {breakdownInvoice?.unit_no} ·{' '}
+              {formatBillingMonth(breakdownInvoice?.billing_month)}
+            </DialogDescription>
+          </DialogHeader>
+
+          <div className="px-6 py-4 space-y-4 max-h-[60vh] overflow-y-auto text-[12px]">
+            {Array.isArray(breakdownInvoice?.items) && breakdownInvoice.items.length > 0 ? (
+              <div className="border border-[#EEF2F6] rounded-xl overflow-hidden">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase text-[#64748B]">
+                      <th className="px-3 py-2">Charge</th>
+                      <th className="px-3 py-2 text-right">Qty</th>
+                      <th className="px-3 py-2 text-right">Amount</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#EEF2F6]">
+                    {breakdownInvoice.items.map((item) => (
+                      <tr key={item.id}>
+                        <td className="px-3 py-2">
+                          <span className="font-medium text-[#0F172A] block">{item.description}</span>
+                          <span className="text-[10px] text-[#64748B]">
+                            {formatHumanLabel(item.item_type)}
+                          </span>
+                        </td>
+                        <td className="px-3 py-2 text-right tabular-nums text-[#475569]">
+                          {Number(item.quantity || 0).toFixed(0)}
+                        </td>
+                        <td className="px-3 py-2 text-right font-semibold tabular-nums text-[#0F172A]">
+                          {formatMoney(item.amount)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            ) : (
+              <p className="text-[#64748B] text-center py-4">
+                No itemized lines available. Download the PDF statement for details.
+              </p>
+            )}
+
+            <div className="rounded-xl bg-[#F4F7FA] border border-[#EEF2F6] p-3.5 space-y-1.5">
+              <div className="flex justify-between">
+                <span className="text-[#64748B]">Total Billed</span>
+                <span className="font-semibold text-[#0F172A] tabular-nums">
+                  {formatMoney(breakdownInvoice?.total)}
+                </span>
+              </div>
+              <div className="flex justify-between text-[#059669]">
+                <span>Amount Paid</span>
+                <span className="tabular-nums">{formatMoney(breakdownInvoice?.paid_amount)}</span>
+              </div>
+              <div className="flex justify-between pt-1.5 border-t border-[#EEF2F6] text-[13px] font-bold text-[#0F172A]">
+                <span>Balance Due</span>
+                <span className="tabular-nums text-[#0F766E]">
+                  {formatMoney(
+                    Math.max(
+                      0,
+                      Number(breakdownInvoice?.total || 0) -
+                        Number(breakdownInvoice?.paid_amount || 0)
+                    )
+                  )}
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <DialogFooter className="px-6 py-3.5 border-t border-[#EEF2F6] gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              onClick={() => breakdownInvoice && handleDownloadInvoicePdf(breakdownInvoice)}
+              disabled={downloadingInvoiceId === breakdownInvoice?.id}
+              className="border-[#E2E8F0] rounded-lg gap-1.5"
+            >
+              {downloadingInvoiceId === breakdownInvoice?.id ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              PDF
+            </Button>
+            {breakdownInvoice &&
+              Number(breakdownInvoice.total) - Number(breakdownInvoice.paid_amount) > 0 && (
+                <Button asChild className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg">
+                  <Link to="/portal/invoices">Pay Now</Link>
+                </Button>
+              )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
 
       {/* Notice Reader Modal */}
       <Dialog

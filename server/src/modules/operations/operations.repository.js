@@ -118,12 +118,14 @@ async function listMaintenance(ownerId, queryParams = {}) {
       mr.status,
       mr.mechanic_id,
       mr.cost,
+      mr.photo_url,
       mr.resolved_at,
       mr.created_at,
       mr.updated_at,
       b.name as building_name,
       u.unit_no,
       r.name as raised_by_name,
+      r.role as raised_by_role,
       m.name as mechanic_name,
       m.phone as mechanic_phone,
       m.skill as mechanic_skill,
@@ -181,6 +183,7 @@ async function findMaintenanceById(id, ownerId) {
       b.name as building_name,
       u.unit_no,
       r.name as raised_by_name,
+      r.role as raised_by_role,
       m.name as mechanic_name,
       m.phone as mechanic_phone,
       m.skill as mechanic_skill,
@@ -325,7 +328,9 @@ async function updateMaintenanceStatus(id, ownerId, userId, { status, cost, crea
     [ownerId, userId, id, JSON.stringify({ old_status: mr.status, new_status: status, cost })]
   );
 
-  // Notification for raised_by user
+  // Notification for raised_by user (route tenants to resident service desk)
+  const targetLink =
+    mr.raised_by_role === 'TENANT' ? '/portal/service-desk' : '/operations/maintenance';
   await query(
     `INSERT INTO notifications (user_id, title, message, link)
      VALUES ($1, $2, $3, $4)`,
@@ -333,7 +338,7 @@ async function updateMaintenanceStatus(id, ownerId, userId, { status, cost, crea
       mr.raised_by,
       `Maintenance Ticket ${status}: ${mr.title}`,
       `Your maintenance ticket for Unit ${mr.unit_no || 'Common Area'} has transitioned to ${status}.`,
-      `/operations/maintenance`,
+      targetLink,
     ]
   );
 
@@ -461,7 +466,7 @@ async function respondComplaint(id, ownerId, userId, { status, response }) {
         c.tenant_user_id,
         `Complaint ${status}: ${c.subject}`,
         `Management response: "${response}"`,
-        `/portal/dashboard`,
+        `/portal/service-desk`,
       ]
     );
   }

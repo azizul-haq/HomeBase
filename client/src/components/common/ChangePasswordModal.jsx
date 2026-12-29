@@ -11,12 +11,14 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { KeyRound, Loader2 } from 'lucide-react';
+import { KeyRound, Loader2, Eye, EyeOff } from 'lucide-react';
 
 export function ChangePasswordModal({ open, onOpenChange }) {
   const { changePassword } = useAuth();
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showNewPassword, setShowNewPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
@@ -83,28 +85,48 @@ export function ChangePasswordModal({ open, onOpenChange }) {
 
           <div className="space-y-1.5">
             <Label htmlFor="new_password" className="text-[12px] font-semibold text-[#0F172A]">New Password</Label>
-            <Input
-              id="new_password"
-              type="password"
-              placeholder="Minimum 8 chars with letter & number"
-              className="border-[#D4DCDF] focus:border-[#147A6E]"
-              value={newPassword}
-              onChange={(e) => setNewPassword(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <Input
+                id="new_password"
+                type={showNewPassword ? 'text' : 'password'}
+                placeholder="Minimum 8 chars with letter & number"
+                className="border-[#D4DCDF] focus:border-[#147A6E] pr-9"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowNewPassword((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
+              >
+                {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           <div className="space-y-1.5">
             <Label htmlFor="confirm_password" className="text-[12px] font-semibold text-[#0F172A]">Confirm New Password</Label>
-            <Input
-              id="confirm_password"
-              type="password"
-              placeholder="Re-enter new password"
-              className="border-[#D4DCDF] focus:border-[#147A6E]"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
+            <div className="relative">
+              <Input
+                id="confirm_password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                placeholder="Re-enter new password"
+                className="border-[#D4DCDF] focus:border-[#147A6E] pr-9"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                required
+              />
+              <button
+                type="button"
+                onClick={() => setShowConfirmPassword((v) => !v)}
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+              >
+                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
+            </div>
           </div>
 
           <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">

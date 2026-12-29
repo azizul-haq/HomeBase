@@ -27,7 +27,7 @@ api.interceptors.response.use(
       if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register') && !window.location.pathname.includes('/invite')) {
         localStorage.removeItem('ams-token');
         localStorage.removeItem('ams-user');
-        window.location.href = '/login';
+        window.location.href = '/login?expired=1';
       }
     }
     if (error.response?.status === 402) {

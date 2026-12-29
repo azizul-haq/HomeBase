@@ -214,15 +214,17 @@ async function login({ email, password }) {
   let tenantStatus = null;
   let nidVerified = false;
   let rejectionReason = null;
+  let photoUrl = null;
   if (dbUser.role === 'TENANT') {
     const tRes = await query(
-      `SELECT status, nid_verified, rejection_reason FROM tenants WHERE user_id = $1 LIMIT 1`,
+      `SELECT status, nid_verified, rejection_reason, photo_url FROM tenants WHERE user_id = $1 LIMIT 1`,
       [dbUser.id]
     );
     if (tRes.rows.length > 0) {
       tenantStatus = tRes.rows[0].status;
       nidVerified = tRes.rows[0].nid_verified;
       rejectionReason = tRes.rows[0].rejection_reason;
+      photoUrl = tRes.rows[0].photo_url || null;
     } else {
       tenantStatus = 'PENDING';
     }
@@ -241,6 +243,7 @@ async function login({ email, password }) {
       tenant_status: tenantStatus,
       nid_verified: nidVerified,
       rejection_reason: rejectionReason,
+      photo_url: photoUrl,
     },
     session: authData.session,
   };
@@ -270,15 +273,17 @@ async function getMe(userId) {
   let tenantStatus = null;
   let nidVerified = false;
   let rejectionReason = null;
+  let photoUrl = null;
   if (dbUser.role === 'TENANT') {
     const tRes = await query(
-      `SELECT status, nid_verified, rejection_reason FROM tenants WHERE user_id = $1 LIMIT 1`,
+      `SELECT status, nid_verified, rejection_reason, photo_url FROM tenants WHERE user_id = $1 LIMIT 1`,
       [dbUser.id]
     );
     if (tRes.rows.length > 0) {
       tenantStatus = tRes.rows[0].status;
       nidVerified = tRes.rows[0].nid_verified;
       rejectionReason = tRes.rows[0].rejection_reason;
+      photoUrl = tRes.rows[0].photo_url || null;
     } else {
       tenantStatus = 'PENDING';
     }
@@ -296,6 +301,7 @@ async function getMe(userId) {
     tenant_status: tenantStatus,
     nid_verified: nidVerified,
     rejection_reason: rejectionReason,
+    photo_url: photoUrl,
   };
 }
 
@@ -438,10 +444,17 @@ async function acceptTenantInvite({ token, name, password, phone, permanent_addr
   });
 
   // Sign in tenant to return session token
-  const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
+  const { data: loginData } = await supabase.auth.signInWithPassword({
     email: invite.email,
     password,
   });
+
+  const [licRes, tRes] = await Promise.all([
+    query(`SELECT workspace_name FROM owner_licenses WHERE owner_id = $1 LIMIT 1`, [invite.owner_id]),
+    query(`SELECT status, nid_verified, rejection_reason, photo_url FROM tenants WHERE user_id = $1 LIMIT 1`, [dbUser.id]),
+  ]);
+  const workspaceName = licRes.rows[0]?.workspace_name || null;
+  const tenantRow = tRes.rows[0] || {};
 
   return {
     user: {
@@ -451,7 +464,12 @@ async function acceptTenantInvite({ token, name, password, phone, permanent_addr
       phone: finalPhone,
       role: 'TENANT',
       owner_id: invite.owner_id,
+      workspace_name: workspaceName,
       permissions: [],
+      tenant_status: tenantRow.status || 'ACTIVE',
+      nid_verified: Boolean(tenantRow.nid_verified),
+      rejection_reason: tenantRow.rejection_reason || null,
+      photo_url: tenantRow.photo_url || null,
     },
     session: loginData?.session || null,
   };

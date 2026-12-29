@@ -45,7 +45,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Switch } from '@/components/ui/switch';
-import { formatDate, formatMoney, formatHumanLabel, formatEntityId } from '@/lib/utils';
+import { formatDate, formatMoney, formatHumanLabel, formatEntityId, getDocumentUrl } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Wrench,
@@ -63,6 +63,7 @@ import {
   Phone,
   ArrowRight,
   ShieldAlert,
+  Image as ImageIcon,
   RefreshCw,
   Receipt,
   Pencil,
@@ -670,10 +671,41 @@ export default function OperationsPage() {
                         </div>
                       </td>
                       <td className="px-5 py-3.5">
-                        <div className="font-bold text-[#0F172A]">{ticket.title}</div>
-                        <div className="text-[11.5px] text-[#64748B] mt-0.5">
-                          {ticket.building_name}{' '}
-                          {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
+                        <div className="flex items-start gap-2.5">
+                          {ticket.photo_url && (
+                            <a
+                              href={getDocumentUrl(ticket.photo_url)}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              title="Open tenant-uploaded repair photo"
+                              className="h-9 w-9 rounded-lg overflow-hidden border border-[#E5EAEB] shrink-0 hover:opacity-90 transition-opacity"
+                            >
+                              <img
+                                src={getDocumentUrl(ticket.photo_url)}
+                                alt={ticket.title}
+                                className="h-full w-full object-cover"
+                              />
+                            </a>
+                          )}
+                          <div className="min-w-0">
+                            <div className="font-bold text-[#0F172A]">{ticket.title}</div>
+                            <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#64748B] mt-0.5">
+                              <span>
+                                {ticket.building_name}{' '}
+                                {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
+                              </span>
+                              {ticket.photo_url && (
+                                <a
+                                  href={getDocumentUrl(ticket.photo_url)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#147A6E] hover:underline"
+                                >
+                                  <ImageIcon className="h-3 w-3" /> View Photo
+                                </a>
+                              )}
+                            </div>
+                          </div>
                         </div>
                       </td>
                       <td className="px-5 py-3.5 text-[#334155]">{ticket.category}</td>
@@ -826,6 +858,24 @@ export default function OperationsPage() {
                         {ticket.cost ? formatMoney(ticket.cost) : 'No cost logged'}
                       </span>
                     </div>
+
+                    {ticket.photo_url && (
+                      <a
+                        href={getDocumentUrl(ticket.photo_url)}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex items-center gap-2.5 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-2 hover:bg-[#E6F4F2]/40 transition-colors"
+                      >
+                        <img
+                          src={getDocumentUrl(ticket.photo_url)}
+                          alt={ticket.title}
+                          className="h-10 w-10 rounded-md object-cover border border-[#E5EAEB] shrink-0"
+                        />
+                        <span className="text-[11.5px] font-semibold text-[#147A6E] inline-flex items-center gap-1">
+                          <ImageIcon className="h-3.5 w-3.5" /> View Uploaded Repair Photo
+                        </span>
+                      </a>
+                    )}
 
                     <div className="flex items-center justify-between text-[11.5px] pt-2 border-t border-[#E5EAEB]">
                       <span className="text-[#475569]">

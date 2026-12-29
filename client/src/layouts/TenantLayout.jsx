@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import {
   Home,
@@ -10,11 +10,14 @@ import {
   ShieldCheck,
   ArrowLeft,
   LayoutDashboard,
+  KeyRound,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { Button } from '@/components/ui/button';
 import { NotificationsDropdown } from '@/components/common/NotificationsDropdown';
+import { ChangePasswordModal } from '@/components/common/ChangePasswordModal';
+import { getDocumentUrl } from '@/lib/utils';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -28,6 +31,12 @@ export default function TenantLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
+  const [passwordModalOpen, setPasswordModalOpen] = useState(false);
+  const [avatarFailed, setAvatarFailed] = useState(false);
+
+  useEffect(() => {
+    setAvatarFailed(false);
+  }, [user?.photo_url]);
 
   const handleLogout = async () => {
     await logout();
@@ -51,6 +60,15 @@ export default function TenantLayout() {
     : [
         { label: 'Onboarding & Verification', path: '/portal/onboarding', icon: ShieldCheck },
       ];
+
+  const showAvatarImg = Boolean(user?.photo_url && !avatarFailed);
+  const initials = String(user?.name || 'T')
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
 
   return (
     <div className="h-screen flex flex-col overflow-hidden bg-[#F4F6F8]">
@@ -107,8 +125,11 @@ export default function TenantLayout() {
             </Button>
           )}
 
-          <div className="rounded-lg bg-[#183939] border border-[#244D4D] text-white">
-            <NotificationsDropdown />
+          <div className="rounded-lg bg-[#183939] border border-[#244D4D]">
+            <NotificationsDropdown
+              iconClassName="text-[#D7E7E7]"
+              triggerClassName="hover:bg-[#1A3E3E] hover:text-white"
+            />
           </div>
 
           <DropdownMenu>
@@ -117,9 +138,18 @@ export default function TenantLayout() {
                 type="button"
                 className="flex items-center gap-2 px-2 py-1 rounded-lg hover:bg-[#1A3E3E] transition-colors"
               >
-                <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white font-bold flex items-center justify-center text-xs">
-                  {user?.name?.charAt(0)?.toUpperCase() || 'T'}
-                </div>
+                {showAvatarImg ? (
+                  <img
+                    src={getDocumentUrl(user.photo_url)}
+                    alt={user?.name || 'Resident'}
+                    onError={() => setAvatarFailed(true)}
+                    className="h-8 w-8 rounded-full object-cover border border-[#17CF97]/40"
+                  />
+                ) : (
+                  <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white font-bold flex items-center justify-center text-xs">
+                    {initials}
+                  </div>
+                )}
                 <div className="text-left hidden sm:block">
                   <p className="text-[12px] font-semibold text-white leading-none">
                     {user?.name || 'Resident'}
@@ -143,6 +173,12 @@ export default function TenantLayout() {
                   </Link>
                 </DropdownMenuItem>
               )}
+              <DropdownMenuItem
+                onClick={() => setPasswordModalOpen(true)}
+                className="gap-2 cursor-pointer text-xs"
+              >
+                <KeyRound className="h-3.5 w-3.5 text-[#147A6E]" /> Change Password
+              </DropdownMenuItem>
               {user?.role === 'OWNER' && (
                 <>
                   <DropdownMenuItem asChild>
@@ -153,6 +189,7 @@ export default function TenantLayout() {
                   <DropdownMenuSeparator />
                 </>
               )}
+              <DropdownMenuSeparator />
               <DropdownMenuItem
                 onClick={handleLogout}
                 className="text-[#D63333] gap-2 cursor-pointer text-xs"
@@ -190,6 +227,8 @@ export default function TenantLayout() {
       <main className="flex-1 overflow-y-auto p-4 sm:p-6 max-w-6xl w-full mx-auto bg-[#F4F6F8]">
         <Outlet />
       </main>
+
+      <ChangePasswordModal open={passwordModalOpen} onOpenChange={setPasswordModalOpen} />
     </div>
   );
 }

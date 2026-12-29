@@ -462,3 +462,113 @@ describe('7. Sprint 7A: Join Code Privacy & Agreement/Settlement PDFs', () => {
     assert.equal(res.status, 400);
   });
 });
+
+describe('8. Tenant Portal Security, Notifications & Sandbox', () => {
+  it('blocks verified TENANT from overwriting verified NID via POST /api/v1/portal/upload?type=nid', async () => {
+    const tinyPng = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
+      'base64'
+    );
+    const form = new FormData();
+    form.append('file', new Blob([tinyPng], { type: 'image/png' }), 'fake-nid.png');
+
+    const res = await fetch(`${baseUrl}/portal/upload?type=nid`, {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${tokens.tenant}` },
+      body: form,
+    });
+    const json = await res.json();
+    assert.ok(res.status === 400 || res.status === 403, `Expected 400/403, got ${res.status}`);
+    assert.match(json.message, /verified|locked/i);
+  });
+
+  it('excludes voided payments from GET /api/v1/portal/payments', async () => {
+    const res = await fetch(`${baseUrl}/portal/payments`, {
+      headers: { Authorization: `Bearer ${tokens.tenant}` },
+    });
+    const json = await res.json();
+    assert.equal(res.status, 200);
+    assert.ok(Array.isArray(json.data));
+    for (const row of json.data) {
+      assert.equal(row.is_void, false);
+    }
+  });
+
+  it('routes tenant maintenance status update notification to /portal/service-desk (never /operations/maintenance)', async () => {
+    let createdTicketId = null;
+    try {
+      const createRes = await fetch(`${baseUrl}/portal/maintenance`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${tokens.tenant}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          title: '__TEST_PORTAL_NOTIF_CHECK__ Tap check',
+          description: 'Ephemeral integration test ticket for notification route check.',
+          category: 'Plumbing',
+          priority: 'LOW',
+        }),
+      });
+      const createJson = await createRes.json();
+      assert.equal(createRes.status, 201);
+      createdTicketId = createJson.data.id;
+
+      const updRes = await fetch(`${baseUrl}/maintenance/${createdTicketId}/status`, {
+        method: 'PATCH',
+        headers: {
+          Authorization: `Bearer ${tokens.owner}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ status: 'IN_PROGRESS' }),
+      });
+      assert.equal(updRes.status, 200);
+
+      const notifRes = await query(
+        `SELECT id, title, link FROM notifications
+         WHERE user_id = $1 AND title LIKE '%__TEST_PORTAL_NOTIF_CHECK__%'
+         ORDER BY id DESC LIMIT 1`,
+        [tenantUserId]
+      );
+      assert.equal(notifRes.rows.length, 1);
+      assert.equal(notifRes.rows[0].link, '/portal/service-desk');
+    } finally {
+      if (createdTicketId) {
+        await query(`DELETE FROM activity_logs WHERE entity = 'maintenance_requests' AND entity_id = $1`, [createdTicketId]);
+        await query(`DELETE FROM maintenance_requests WHERE id = $1`, [createdTicketId]);
+      }
+      await query(`DELETE FROM notifications WHERE title LIKE '%__TEST_PORTAL_NOTIF_CHECK__%'`);
+    }
+  });
+
+  it('returns photo_url, tenant_status, nid_verified, and workspace_name on /auth/me and /portal/dashboard', async () => {
+    const headers = { Authorization: `Bearer ${tokens.tenant}` };
+
+    const meRes = await fetch(`${baseUrl}/auth/me`, { headers });
+    const meJson = await meRes.json();
+    assert.equal(meRes.status, 200);
+    assert.ok('photo_url' in meJson.data);
+    assert.ok('tenant_status' in meJson.data);
+    assert.ok('nid_verified' in meJson.data);
+    assert.ok('workspace_name' in meJson.data);
+
+    const dashRes = await fetch(`${baseUrl}/portal/dashboard`, { headers });
+    const dashJson = await dashRes.json();
+    assert.equal(dashRes.status, 200);
+    assert.ok('photo_url' in dashJson.data.tenant);
+    assert.ok('nid_verified' in dashJson.data.tenant);
+    assert.ok('workspace_name' in dashJson.data);
+  });
+
+  it('rejects invalid BD phone number on PATCH /api/v1/portal/profile with 400', async () => {
+    const res = await fetch(`${baseUrl}/portal/profile`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${tokens.tenant}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ phone: '12345' }),
+    });
+    assert.equal(res.status, 400);
+  });
+});

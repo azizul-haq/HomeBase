@@ -6,12 +6,14 @@ import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   formatDate,
+  formatBillingMonth,
   formatMoney,
   formatHumanLabel,
   formatEntityId,
 } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
+  AlertCircle,
   FileText,
   Home,
   ShieldCheck,
@@ -21,56 +23,63 @@ import {
   Zap,
   Wallet,
   Download,
+  RefreshCw,
 } from 'lucide-react';
 
 export default function TenantLeasePage() {
   const [leaseData, setLeaseData] = useState(null);
   const [meterReadings, setMeterReadings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
 
   const handleDownloadAgreementPdf = async () => {
     const leaseId = leaseData?.lease?.id;
     if (!leaseId) return;
+    let url = null;
     try {
       setDownloadingPdf(true);
       const blob = await api.get(`/agreements/${leaseId}/pdf`, {
         responseType: 'blob',
       });
       const code = formatEntityId('agreement', leaseId);
-      const url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
       const link = document.createElement('a');
       link.href = url;
       link.setAttribute('download', `Agreement-${code}.pdf`);
       document.body.appendChild(link);
       link.click();
       link.remove();
-      window.URL.revokeObjectURL(url);
+      toast.success('Agreement PDF downloaded');
     } catch (err) {
       toast.error(err.message || 'Failed to download Agreement PDF');
     } finally {
       setDownloadingPdf(false);
+      if (url) setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    }
+  };
+
+  const loadLease = async () => {
+    try {
+      setLoading(true);
+      setLoadError('');
+      const [lRes, mRes] = await Promise.all([
+        api.get('/portal/lease-details'),
+        api.get('/portal/meter-readings'),
+      ]);
+      setLeaseData(lRes.data || null);
+      setMeterReadings(Array.isArray(mRes.data) ? mRes.data : []);
+    } catch (err) {
+      console.error('Failed to load lease details:', err);
+      setLoadError(err.message || 'Could not load lease and utility details');
+      toast.error('Could not load lease and utility details');
+    } finally {
+      setLoading(false);
     }
   };
 
   useEffect(() => {
-    async function load() {
-      try {
-        setLoading(true);
-        const [lRes, mRes] = await Promise.all([
-          api.get('/portal/lease-details'),
-          api.get('/portal/meter-readings'),
-        ]);
-        setLeaseData(lRes.data || null);
-        setMeterReadings(Array.isArray(mRes.data) ? mRes.data : []);
-      } catch (err) {
-        console.error('Failed to load lease details:', err);
-        toast.error('Could not load lease and utility details');
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
+    loadLease();
   }, []);
 
   if (loading) {
@@ -94,7 +103,25 @@ export default function TenantLeasePage() {
   return (
     <div className="space-y-4">
       {/* Header */}
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      {loadError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span className="truncate">{loadError}</span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={loadLease}
+            className="h-8 border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] gap-1.5"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Retry
+          </Button>
+        </div>
+      )}
+
+      <div className="bg-white rounded-xl border border-[#E5EAEB] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-[18px] font-bold text-[#0F172A]">My Lease &amp; Utilities</h1>
@@ -128,7 +155,7 @@ export default function TenantLeasePage() {
       </div>
 
       {!lease ? (
-        <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-10 text-center space-y-2">
+        <div className="bg-white rounded-xl border border-[#E5EAEB] p-10 text-center space-y-2">
           <Home className="h-8 w-8 text-[#94A3B8] mx-auto" />
           <h3 className="text-[14px] font-bold text-[#0F172A]">No Active Lease</h3>
           <p className="text-[12px] text-[#64748B] max-w-md mx-auto">
@@ -171,7 +198,7 @@ export default function TenantLeasePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Active Lease Terms */}
-            <div className="lg:col-span-2 bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
+            <div className="lg:col-span-2 bg-white rounded-xl border border-[#E5EAEB] overflow-hidden">
               <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
                 <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                   <FileText className="h-4 w-4 text-[#147A6E]" /> Agreement Terms
@@ -236,7 +263,7 @@ export default function TenantLeasePage() {
             </div>
 
             {/* Assigned Utility Tariffs */}
-            <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
+            <div className="bg-white rounded-xl border border-[#E5EAEB] overflow-hidden">
               <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
                 <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                   <Zap className="h-4 w-4 text-[#147A6E]" /> Assigned Utilities
@@ -274,7 +301,7 @@ export default function TenantLeasePage() {
           </div>
 
           {/* Deposit Ledger */}
-          <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
+          <div className="bg-white rounded-xl border border-[#E5EAEB] overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
               <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-[#147A6E]" /> Deposit Ledger
@@ -326,7 +353,7 @@ export default function TenantLeasePage() {
           </div>
 
           {/* Monthly Meter Consumption History */}
-          <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
+          <div className="bg-white rounded-xl border border-[#E5EAEB] overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
               <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                 <Gauge className="h-4 w-4 text-[#147A6E]" /> Monthly Meter Reading History
@@ -365,7 +392,7 @@ export default function TenantLeasePage() {
                           {formatEntityId('meter', mr.id)}
                         </td>
                         <td className="px-5 py-3 font-medium text-[#0F172A]">
-                          {String(mr.billing_month || '').slice(0, 7)}
+                          {formatBillingMonth(mr.billing_month)}
                         </td>
                         <td className="px-5 py-3 text-[#334155]">{mr.utility_name}</td>
                         <td className="px-5 py-3 text-right font-mono text-[#64748B] tabular-nums">
@@ -408,19 +435,22 @@ export default function TenantLeasePage() {
                           {formatEntityId('meter', mr.id)}
                         </span>
                         <h4 className="font-bold text-[#0F172A]">
-                          {mr.utility_name} · {String(mr.billing_month || '').slice(0, 7)}
+                          {mr.utility_name} · {formatBillingMonth(mr.billing_month)}
                         </h4>
                       </div>
                       <span className="font-bold text-[#0F172A] tabular-nums">
                         {formatMoney(mr.calculated_cost)}
                       </span>
                     </div>
-                    <div className="flex items-center justify-between text-[11px] text-[#475569] border-t border-[#E5EAEB] pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569] border-t border-[#E5EAEB] pt-2">
                       <span>
                         {Number(mr.previous_reading || 0).toFixed(1)} → {Number(mr.current_reading || 0).toFixed(1)}
                       </span>
                       <span className="font-semibold text-[#0F766E]">
                         {Number(mr.units_consumed || 0).toFixed(1)} units × {formatMoney(mr.rate)}
+                        {Number(mr.fixed_service_charge || 0) > 0
+                          ? ` + ${formatMoney(mr.fixed_service_charge)} fixed`
+                          : ''}
                       </span>
                     </div>
                   </div>

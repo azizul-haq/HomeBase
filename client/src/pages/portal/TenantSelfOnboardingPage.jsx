@@ -40,19 +40,8 @@ import {
   FileCheck,
   KeyRound,
 } from 'lucide-react';
-import { formatDate, formatMoney } from '@/lib/utils';
+import { formatDate, formatMoney, getDocumentUrl } from '@/lib/utils';
 import { toast } from 'sonner';
-
-const getDocumentUrl = (url) => {
-  if (!url) return '';
-  if (url.startsWith('http://') || url.startsWith('https://') || url.startsWith('blob:')) return url;
-  const apiBase = import.meta.env.VITE_API_URL || '';
-  if (apiBase) {
-    const origin = apiBase.replace(/\/api\/v1\/?$/, '');
-    return `${origin}${url}`;
-  }
-  return url;
-};
 
 export default function TenantSelfOnboardingPage() {
   const { user, refreshUser } = useAuth();
@@ -93,6 +82,8 @@ export default function TenantSelfOnboardingPage() {
   const photoInputRef = useRef(null);
   const [uploadingNid, setUploadingNid] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
+  const [draggingNid, setDraggingNid] = useState(false);
+  const [draggingPhoto, setDraggingPhoto] = useState(false);
   const [nidFileName, setNidFileName] = useState('');
   const [photoFileName, setPhotoFileName] = useState('');
 
@@ -275,12 +266,8 @@ export default function TenantSelfOnboardingPage() {
     loadUnits(bId);
   };
 
-  const handleFileUpload = async (e, type) => {
-    const file = e.target.files?.[0];
+  const processSelectedFile = async (file, type) => {
     if (!file) return;
-
-    // Reset input so re-selecting same file triggers onChange
-    e.target.value = '';
 
     // File size check: 2MB limit
     if (file.size > 2 * 1024 * 1024) {
@@ -334,6 +321,22 @@ export default function TenantSelfOnboardingPage() {
         setUploadingPhoto(false);
       }
     }
+  };
+
+  const handleFileUpload = async (e, type) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    await processSelectedFile(file, type);
+  };
+
+  const handleDropUpload = async (e, type) => {
+    e.preventDefault();
+    e.stopPropagation();
+    if (type === 'nid') setDraggingNid(false);
+    else setDraggingPhoto(false);
+    if ((type === 'nid' && uploadingNid) || (type === 'photo' && uploadingPhoto)) return;
+    const file = e.dataTransfer?.files?.[0];
+    await processSelectedFile(file, type);
   };
 
   const handleSubmit = async (e) => {
@@ -452,133 +455,40 @@ export default function TenantSelfOnboardingPage() {
 
       {/* State Banner 1: APPROVED */}
       {isApproved && (
-        <>
-          <Card className="border-emerald-500/30 bg-emerald-500/10">
-            <CardHeader className="pb-3">
-              <div className="flex items-center gap-3">
-                <div className="p-2 rounded-full bg-emerald-600 text-white">
-                  <CheckCircle2 className="h-6 w-6" />
-                </div>
-                <div>
-                  <CardTitle className="text-lg text-emerald-700 dark:text-emerald-400">
-                    Verification Approved & Active!
-                  </CardTitle>
-                  <CardDescription className="text-emerald-800/80 dark:text-emerald-300/80">
-                    Your tenant profile has been officially verified by property management.
-                  </CardDescription>
-                </div>
+        <Card className="rounded-xl border-[#147A6E]/25 bg-[#E6F4F2]/50">
+          <CardHeader className="pb-3">
+            <div className="flex items-center gap-3">
+              <div className="p-2 rounded-full bg-[#147A6E] text-white">
+                <CheckCircle2 className="h-6 w-6" />
               </div>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <p className="text-sm">
-                You now have full access to view lease details, pay monthly invoices, report maintenance issues, and communicate with building administration. Identity fields (NID, full name, and unit assignment) are locked — use the form below to update your contact or emergency details safely.
-              </p>
-              <Button asChild className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white">
+              <div>
+                <CardTitle className="text-lg text-[#0F172A]">
+                  Verification Approved &amp; Active
+                </CardTitle>
+                <CardDescription className="text-[#334155]">
+                  Your identity documents are verified and locked for lease security.
+                </CardDescription>
+              </div>
+            </div>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-sm text-[#334155]">
+              Your resident portal is unlocked. To update your profile photo, contact phone, or emergency details, use your Resident Profile page.
+            </p>
+            <div className="flex flex-wrap gap-2.5">
+              <Button asChild className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg">
                 <Link to="/portal/dashboard">
-                  Enter Resident Portal <ArrowRight className="h-4 w-4" />
+                  Open Resident Dashboard <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-base flex items-center gap-2">
-                <Phone className="h-4 w-4 text-primary" /> Update Contact & Emergency Details
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Changes here do not affect your verified status, NID, or active lease assignment.
-              </CardDescription>
-            </CardHeader>
-            <form onSubmit={handleProfileSave}>
-              <CardContent className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prof_phone">Contact Phone *</Label>
-                    <Input
-                      id="prof_phone"
-                      required
-                      value={profileForm.phone}
-                      onChange={(e) => setProfileForm({ ...profileForm, phone: e.target.value })}
-                      placeholder="01712345678"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prof_occ">Occupation / Workplace</Label>
-                    <Input
-                      id="prof_occ"
-                      value={profileForm.occupation}
-                      onChange={(e) => setProfileForm({ ...profileForm, occupation: e.target.value })}
-                      placeholder="e.g. Software Engineer"
-                    />
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label htmlFor="prof_addr">Permanent Address</Label>
-                  <Textarea
-                    id="prof_addr"
-                    rows={2}
-                    value={profileForm.permanent_address}
-                    onChange={(e) =>
-                      setProfileForm({ ...profileForm, permanent_address: e.target.value })
-                    }
-                    placeholder="Permanent home address"
-                  />
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2 border-t">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prof_ec_name">Emergency Contact Name</Label>
-                    <Input
-                      id="prof_ec_name"
-                      value={profileForm.emergency_contact_name}
-                      onChange={(e) =>
-                        setProfileForm({ ...profileForm, emergency_contact_name: e.target.value })
-                      }
-                      placeholder="Contact person name"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prof_ec_phone">Emergency Contact Phone</Label>
-                    <Input
-                      id="prof_ec_phone"
-                      value={profileForm.emergency_contact_phone}
-                      onChange={(e) =>
-                        setProfileForm({ ...profileForm, emergency_contact_phone: e.target.value })
-                      }
-                      placeholder="017xxxxxxxx"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="prof_ec_rel">Relationship</Label>
-                    <Input
-                      id="prof_ec_rel"
-                      value={profileForm.emergency_contact_relation}
-                      onChange={(e) =>
-                        setProfileForm({
-                          ...profileForm,
-                          emergency_contact_relation: e.target.value,
-                        })
-                      }
-                      placeholder="Spouse / Parent / Sibling"
-                    />
-                  </div>
-                </div>
-              </CardContent>
-              <CardFooter className="border-t pt-4 flex justify-end">
-                <Button
-                  type="submit"
-                  disabled={savingProfile}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
-                >
-                  {savingProfile && <Loader2 className="h-4 w-4 animate-spin" />}
-                  Save Contact Details
-                </Button>
-              </CardFooter>
-            </form>
-          </Card>
-        </>
+              <Button asChild variant="outline" className="gap-2 border-[#147A6E]/30 bg-white text-[#0F766E] hover:bg-[#E6F4F2] rounded-lg">
+                <Link to="/portal/profile">
+                  Edit Contact &amp; Photo in Profile
+                </Link>
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
       )}
 
       {/* State Banner 2: REJECTED */}
@@ -1049,10 +959,21 @@ export default function TenantSelfOnboardingPage() {
                   {!formData.nid_image_url ? (
                     <div
                       onClick={() => !uploadingNid && nidInputRef.current?.click()}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (!uploadingNid) setDraggingNid(true);
+                      }}
+                      onDragLeave={(e) => {
+                        e.preventDefault();
+                        setDraggingNid(false);
+                      }}
+                      onDrop={(e) => handleDropUpload(e, 'nid')}
                       className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
                         uploadingNid
                           ? 'bg-muted/40 border-muted-foreground/30 pointer-events-none'
-                          : 'border-muted-foreground/25 hover:border-primary/60 hover:bg-muted/30'
+                          : draggingNid
+                            ? 'border-[#147A6E] bg-[#E6F4F2]/60'
+                            : 'border-muted-foreground/25 hover:border-[#147A6E]/60 hover:bg-muted/30'
                       }`}
                     >
                       {uploadingNid ? (
@@ -1173,10 +1094,21 @@ export default function TenantSelfOnboardingPage() {
                   {!formData.photo_url ? (
                     <div
                       onClick={() => !uploadingPhoto && photoInputRef.current?.click()}
+                      onDragOver={(e) => {
+                        e.preventDefault();
+                        if (!uploadingPhoto) setDraggingPhoto(true);
+                      }}
+                      onDragLeave={(e) => {
+                        e.preventDefault();
+                        setDraggingPhoto(false);
+                      }}
+                      onDrop={(e) => handleDropUpload(e, 'photo')}
                       className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
                         uploadingPhoto
                           ? 'bg-muted/40 border-muted-foreground/30 pointer-events-none'
-                          : 'border-muted-foreground/25 hover:border-primary/60 hover:bg-muted/30'
+                          : draggingPhoto
+                            ? 'border-[#147A6E] bg-[#E6F4F2]/60'
+                            : 'border-muted-foreground/25 hover:border-[#147A6E]/60 hover:bg-muted/30'
                       }`}
                     >
                       {uploadingPhoto ? (
@@ -1277,7 +1209,7 @@ export default function TenantSelfOnboardingPage() {
               )}
               <Button
                 type="submit"
-                className="gap-2 bg-emerald-600 hover:bg-emerald-700 text-white ml-auto"
+                className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white ml-auto"
                 disabled={submitting}
               >
                 {submitting ? (

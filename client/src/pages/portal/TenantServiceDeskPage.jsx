@@ -1,10 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import api from '@/api/axios';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   Dialog,
@@ -21,33 +20,95 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select';
-import {
-  Table,
-  TableBody,
-  TableCell,
-  TableHead,
-  TableHeader,
-  TableRow,
-} from '@/components/ui/table';
-import { formatDate, formatHumanLabel, formatEntityId } from '@/lib/utils';
+import { formatDate, formatHumanLabel, formatEntityId, getDocumentUrl } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { toast } from 'sonner';
 import {
-  Wrench,
   AlertCircle,
-  PlusCircle,
-  Clock,
-  CheckCircle2,
-  UserCheck,
-  Phone,
-  HelpCircle,
+  Camera,
+  Check,
+  Image as ImageIcon,
+  Loader2,
   MessageSquareWarning,
+  Phone,
+  PlusCircle,
+  RefreshCw,
+  Trash2,
+  UserCheck,
+  Wrench,
 } from 'lucide-react';
+
+const PROGRESS_STAGES = [
+  { key: 'OPEN', label: 'Open' },
+  { key: 'ASSIGNED', label: 'Assigned' },
+  { key: 'IN_PROGRESS', label: 'In Progress' },
+  { key: 'RESOLVED', label: 'Resolved' },
+];
+
+function getStageIndex(status) {
+  const s = String(status || 'OPEN').toUpperCase();
+  if (s === 'CLOSED' || s === 'RESOLVED') return 3;
+  if (s === 'IN_PROGRESS') return 2;
+  if (s === 'ASSIGNED') return 1;
+  return 0;
+}
+
+function RepairProgressStepper({ status }) {
+  const upper = String(status || 'OPEN').toUpperCase();
+  if (upper === 'CANCELLED') {
+    return (
+      <span className="text-[11px] font-medium text-[#64748B] italic">Request cancelled</span>
+    );
+  }
+  const activeIdx = getStageIndex(upper);
+
+  return (
+    <div className="flex items-center gap-1.5 w-full">
+      {PROGRESS_STAGES.map((stage, idx) => {
+        const done = idx <= activeIdx;
+        const isCurrent = idx === activeIdx;
+        return (
+          <React.Fragment key={stage.key}>
+            <div className="flex items-center gap-1 shrink-0">
+              <span
+                className={`h-4 w-4 rounded-full flex items-center justify-center text-[9px] font-bold transition-colors ${
+                  done
+                    ? isCurrent && upper !== 'RESOLVED' && upper !== 'CLOSED'
+                      ? 'bg-[#147A6E] text-white ring-2 ring-[#147A6E]/25'
+                      : 'bg-[#10B981] text-white'
+                    : 'bg-[#E5EAEB] text-[#64748B]'
+                }`}
+              >
+                {done ? <Check className="h-2.5 w-2.5" /> : idx + 1}
+              </span>
+              <span
+                className={`text-[10.5px] font-medium hidden sm:inline ${
+                  done ? 'text-[#0F172A]' : 'text-[#94A3B8]'
+                }`}
+              >
+                {stage.label}
+              </span>
+            </div>
+            {idx < PROGRESS_STAGES.length - 1 && (
+              <div
+                className={`h-0.5 flex-1 rounded-full min-w-[10px] ${
+                  idx < activeIdx ? 'bg-[#10B981]' : 'bg-[#E5EAEB]'
+                }`}
+              />
+            )}
+          </React.Fragment>
+        );
+      })}
+    </div>
+  );
+}
 
 export default function TenantServiceDeskPage() {
   const [maintenanceTickets, setMaintenanceTickets] = useState([]);
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [previewPhotoUrl, setPreviewPhotoUrl] = useState(null);
 
   // Maintenance dialog state
   const [maintDialogOpen, setMaintDialogOpen] = useState(false);
@@ -55,7 +116,11 @@ export default function TenantServiceDeskPage() {
   const [maintCategory, setMaintCategory] = useState('Plumbing');
   const [maintPriority, setMaintPriority] = useState('MEDIUM');
   const [maintDesc, setMaintDesc] = useState('');
+  const [maintPhotoUrl, setMaintPhotoUrl] = useState('');
+  const [maintPhotoName, setMaintPhotoName] = useState('');
+  const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [submittingMaint, setSubmittingMaint] = useState(false);
+  const maintPhotoInputRef = useRef(null);
 
   // Complaint dialog state
   const [complaintDialogOpen, setComplaintDialogOpen] = useState(false);
@@ -66,15 +131,16 @@ export default function TenantServiceDeskPage() {
   const fetchServiceData = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const [mRes, cRes] = await Promise.all([
         api.get('/portal/maintenance'),
         api.get('/portal/complaints'),
       ]);
-      setMaintenanceTickets(mRes.data?.data || mRes.data || []);
-      setComplaints(cRes.data?.data || cRes.data || []);
+      setMaintenanceTickets(Array.isArray(mRes.data?.data || mRes.data) ? mRes.data?.data || mRes.data : []);
+      setComplaints(Array.isArray(cRes.data?.data || cRes.data) ? cRes.data?.data || cRes.data : []);
     } catch (err) {
       console.error('Failed to load service desk data:', err);
-      toast.error('Could not load service requests');
+      setLoadError(err.message || 'Could not load service requests');
     } finally {
       setLoading(false);
     }
@@ -84,20 +150,53 @@ export default function TenantServiceDeskPage() {
     fetchServiceData();
   }, []);
 
+  const handleMaintPhotoUpload = async (e) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error('Photo must be 2MB or smaller');
+      return;
+    }
+    if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
+      toast.error('Allowed photo formats: JPG, PNG, or WEBP');
+      return;
+    }
+
+    const payload = new FormData();
+    payload.append('file', file);
+    try {
+      setUploadingPhoto(true);
+      const res = await api.post('/portal/upload?type=maintenance', payload, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const url = res.data?.url || res.data;
+      setMaintPhotoUrl(url);
+      setMaintPhotoName(file.name);
+      toast.success('Issue photo attached');
+    } catch (err) {
+      toast.error(err.message || 'Failed to upload issue photo');
+    } finally {
+      setUploadingPhoto(false);
+    }
+  };
+
   const handleCreateMaintenance = async (e) => {
     e.preventDefault();
-    if (!maintTitle.trim()) {
-      toast.error('Please enter a request title');
+    if (maintTitle.trim().length < 3) {
+      toast.error('Please enter a descriptive issue title (min 3 characters)');
       return;
     }
 
     try {
       setSubmittingMaint(true);
       await api.post('/portal/maintenance', {
-        title: maintTitle,
+        title: maintTitle.trim(),
         category: maintCategory,
         priority: maintPriority,
-        description: maintDesc,
+        description: maintDesc.trim(),
+        photo_url: maintPhotoUrl || null,
       });
 
       toast.success('Maintenance ticket submitted to management');
@@ -106,10 +205,12 @@ export default function TenantServiceDeskPage() {
       setMaintDesc('');
       setMaintCategory('Plumbing');
       setMaintPriority('MEDIUM');
+      setMaintPhotoUrl('');
+      setMaintPhotoName('');
       fetchServiceData();
     } catch (err) {
       console.error('Failed to submit maintenance request:', err);
-      toast.error(err.response?.data?.message || 'Failed to submit request');
+      toast.error(err.message || 'Failed to submit request');
     } finally {
       setSubmittingMaint(false);
     }
@@ -117,16 +218,16 @@ export default function TenantServiceDeskPage() {
 
   const handleCreateComplaint = async (e) => {
     e.preventDefault();
-    if (!complaintSubject.trim() || !complaintDesc.trim()) {
-      toast.error('Please provide both subject and description');
+    if (complaintSubject.trim().length < 3 || complaintDesc.trim().length < 5) {
+      toast.error('Please provide a clear subject and complaint description');
       return;
     }
 
     try {
       setSubmittingComplaint(true);
       await api.post('/portal/complaints', {
-        subject: complaintSubject,
-        description: complaintDesc,
+        subject: complaintSubject.trim(),
+        description: complaintDesc.trim(),
       });
 
       toast.success('Complaint submitted for property review');
@@ -136,7 +237,7 @@ export default function TenantServiceDeskPage() {
       fetchServiceData();
     } catch (err) {
       console.error('Failed to submit complaint:', err);
-      toast.error(err.response?.data?.message || 'Failed to submit complaint');
+      toast.error(err.message || 'Failed to submit complaint');
     } finally {
       setSubmittingComplaint(false);
     }
@@ -156,309 +257,264 @@ export default function TenantServiceDeskPage() {
     }
   };
 
-  const getStatusBadge = (status) => {
-    return <StatusBadge status={status} label={formatHumanLabel(status)} />;
-  };
-
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <div className="space-y-5">
+      {/* Header */}
+      <div className="bg-white rounded-xl border border-[#E5EAEB] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h2 className="text-2xl font-bold tracking-tight">Resident Service Desk</h2>
-          <p className="text-muted-foreground text-sm">
-            Report maintenance issues, track repairs, or submit feedback to property management.
+          <h1 className="text-[20px] font-bold tracking-tight text-[#0F172A]">
+            Resident Service Desk
+          </h1>
+          <p className="text-[12.5px] text-[#64748B] mt-0.5">
+            Report apartment repairs with optional photos, track progress live, or send private complaints.
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Button size="sm" className="gap-1.5" onClick={() => setMaintDialogOpen(true)}>
+        <div className="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
+          <Button
+            size="sm"
+            onClick={() => setMaintDialogOpen(true)}
+            className="h-9 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5 text-[12.5px] font-semibold"
+          >
             <PlusCircle className="h-4 w-4" /> Request Repair
           </Button>
-          <Button variant="outline" size="sm" className="gap-1.5" onClick={() => setComplaintDialogOpen(true)}>
-            <MessageSquareWarning className="h-4 w-4" /> Lodge Complaint
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setComplaintDialogOpen(true)}
+            className="h-9 rounded-lg border-[#D4DCDF] text-[#334155] hover:bg-[#F4F7FA] gap-1.5 text-[12.5px] font-semibold"
+          >
+            <MessageSquareWarning className="h-4 w-4 text-[#147A6E]" /> Lodge Complaint
           </Button>
         </div>
       </div>
 
+      {loadError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span className="truncate">{loadError}</span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={fetchServiceData}
+            className="h-8 border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] gap-1.5"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Retry
+          </Button>
+        </div>
+      )}
+
       <Tabs defaultValue="maintenance" className="space-y-4">
-        <TabsList>
-          <TabsTrigger value="maintenance" className="gap-1.5 text-xs">
+        <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-xl">
+          <TabsTrigger
+            value="maintenance"
+            className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#147A6E] data-[state=active]:text-white"
+          >
             <Wrench className="h-3.5 w-3.5" /> Maintenance Tickets ({maintenanceTickets.length})
           </TabsTrigger>
-          <TabsTrigger value="complaints" className="gap-1.5 text-xs">
-            <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints & Feedback ({complaints.length})
+          <TabsTrigger
+            value="complaints"
+            className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#147A6E] data-[state=active]:text-white"
+          >
+            <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints ({complaints.length})
           </TabsTrigger>
         </TabsList>
 
         {/* TAB 1: MAINTENANCE */}
-        <TabsContent value="maintenance">
-          {/* Desktop Table */}
-          <div className="hidden md:block">
-            <Card>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Ticket #</TableHead>
-                      <TableHead>Issue / Subject</TableHead>
-                      <TableHead>Category</TableHead>
-                      <TableHead>Priority</TableHead>
-                      <TableHead>Date Filed</TableHead>
-                      <TableHead>Status</TableHead>
-                      <TableHead>Assigned Technician</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {loading ? (
-                      <TableRow>
-                        <TableCell colSpan={7} className="text-center py-8 text-xs text-muted-foreground">
-                          Loading maintenance history...
-                        </TableCell>
-                      </TableRow>
-                    ) : maintenanceTickets.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={7} className="text-center py-12 text-xs text-muted-foreground">
-                          No maintenance requests filed. Everything looks good in your home!
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      maintenanceTickets.map((m) => (
-                        <TableRow key={m.id}>
-                          <TableCell className="font-mono text-xs font-semibold text-primary">
-                            {formatEntityId('maintenance', m.id)}
-                          </TableCell>
-                          <TableCell>
-                            <div className="space-y-0.5">
-                              <p className="font-semibold text-xs text-foreground">{m.title}</p>
-                              {m.description && (
-                                <p className="text-[11px] text-muted-foreground line-clamp-1">{m.description}</p>
-                              )}
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-xs">{m.category}</TableCell>
-                          <TableCell>{getPriorityBadge(m.priority)}</TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{formatDate(m.created_at)}</TableCell>
-                          <TableCell>{getStatusBadge(m.status)}</TableCell>
-                          <TableCell className="text-xs">
-                            {m.mechanic_name ? (
-                              <div className="flex items-center gap-1.5 text-foreground">
-                                <UserCheck className="h-3.5 w-3.5 text-emerald-600" />
-                                <span className="font-medium">{m.mechanic_name}</span>
-                                {m.mechanic_phone && (
-                                  <a
-                                    href={`tel:${m.mechanic_phone}`}
-                                    className="text-[11px] text-[#0F766E] font-mono hover:underline"
-                                  >
-                                    ({m.mechanic_phone})
-                                  </a>
-                                )}
-                              </div>
-                            ) : (
-                              <span className="text-muted-foreground italic text-[11px]">Unassigned</span>
-                            )}
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Mobile Maintenance Cards */}
-          <div className="md:hidden space-y-3">
-            {loading ? (
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
-                Loading maintenance history...
+        <TabsContent value="maintenance" className="space-y-3.5">
+          {loading ? (
+            <div className="space-y-3">
+              {[...Array(2)].map((_, i) => (
+                <Skeleton key={i} className="h-32 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : maintenanceTickets.length === 0 ? (
+            <div className="bg-white rounded-xl border border-[#E5EAEB] p-10 text-center space-y-3">
+              <Wrench className="h-8 w-8 text-[#94A3B8] mx-auto" />
+              <div>
+                <h3 className="text-[14px] font-bold text-[#0F172A]">No maintenance tickets yet</h3>
+                <p className="text-[12.5px] text-[#64748B] mt-0.5">
+                  Everything looks good in your flat. Need a repair? Open a ticket anytime.
+                </p>
               </div>
-            ) : maintenanceTickets.length === 0 ? (
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-8 text-center text-xs text-[#64748B]">
-                No maintenance requests filed. Everything looks good in your home!
-              </div>
-            ) : (
-              maintenanceTickets.map((m) => (
-                <div
+              <Button
+                size="sm"
+                onClick={() => setMaintDialogOpen(true)}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg gap-1.5"
+              >
+                <PlusCircle className="h-3.5 w-3.5" /> Request Repair
+              </Button>
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              {maintenanceTickets.map((m) => (
+                <article
                   key={m.id}
-                  className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-2.5"
+                  className="bg-white rounded-xl border border-[#E5EAEB] p-4 sm:p-5 space-y-4"
                 >
-                  <div className="flex items-start justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="font-mono text-[10.5px] font-semibold text-[#64748B]">
-                        {formatEntityId('maintenance', m.id)} · {m.category}
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="flex items-start gap-3.5 min-w-0">
+                      {m.photo_url ? (
+                        <button
+                          type="button"
+                          onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
+                          className="h-14 w-14 rounded-lg overflow-hidden border border-[#E5EAEB] shrink-0 hover:opacity-90 transition-opacity"
+                          title="View attached photo"
+                        >
+                          <img
+                            src={getDocumentUrl(m.photo_url)}
+                            alt={m.title}
+                            className="h-full w-full object-cover"
+                          />
+                        </button>
+                      ) : (
+                        <div className="h-10 w-10 rounded-lg bg-[#E6F4F2] text-[#147A6E] flex items-center justify-center shrink-0">
+                          <Wrench className="h-4.5 w-4.5" />
+                        </div>
+                      )}
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-mono text-[11px] font-bold text-[#0F766E]">
+                            {formatEntityId('maintenance', m.id)}
+                          </span>
+                          <span className="text-[11px] text-[#94A3B8]">·</span>
+                          <span className="text-[11.5px] text-[#64748B]">{m.category}</span>
+                          <span className="text-[11px] text-[#94A3B8]">·</span>
+                          <span className="text-[11.5px] text-[#64748B]">
+                            {formatDate(m.created_at)}
+                          </span>
+                        </div>
+                        <h3 className="text-[14.5px] font-bold text-[#0F172A] mt-0.5">
+                          {m.title}
+                        </h3>
+                        {m.description && (
+                          <p className="text-[12.5px] text-[#475569] mt-1 leading-relaxed">
+                            {m.description}
+                          </p>
+                        )}
                       </div>
-                      <h4 className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 leading-snug">
-                        {m.title}
-                      </h4>
                     </div>
-                    {getStatusBadge(m.status)}
+
+                    <div className="flex flex-wrap items-center gap-2 shrink-0">
+                      {getPriorityBadge(m.priority)}
+                      <StatusBadge status={m.status} label={formatHumanLabel(m.status)} />
+                    </div>
                   </div>
-                  {m.description && (
-                    <p className="text-[11.5px] text-[#475569]">{m.description}</p>
-                  )}
-                  <div className="flex items-center justify-between pt-2 border-t border-[#E5EAEB] text-[11px]">
-                    {getPriorityBadge(m.priority)}
-                    <span className="text-[#64748B]">{formatDate(m.created_at)}</span>
+
+                  {/* 4-Stage Visual Repair Progress Stepper */}
+                  <div className="rounded-lg bg-[#F7F9FA] border border-[#EEF2F6] px-3.5 py-2.5">
+                    <RepairProgressStepper status={m.status} />
                   </div>
-                  <div className="flex items-center justify-between text-[11.5px]">
-                    <span className="text-[#475569]">
-                      Tech: <strong className="text-[#0F172A]">{m.mechanic_name || 'Unassigned'}</strong>
-                    </span>
-                    {m.mechanic_phone && (
-                      <a
-                        href={`tel:${m.mechanic_phone}`}
-                        className="inline-flex items-center gap-1 rounded-md bg-[#E6F4F2] text-[#0F766E] px-2.5 py-1 font-semibold text-[11px]"
+
+                  {/* Footer: Mechanic & Photo link */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px]">
+                    <div className="flex flex-wrap items-center gap-2 text-[#475569]">
+                      <UserCheck className="h-4 w-4 text-[#147A6E] shrink-0" />
+                      {m.mechanic_name ? (
+                        <>
+                          <span>
+                            Technician:{' '}
+                            <strong className="text-[#0F172A]">{m.mechanic_name}</strong>
+                          </span>
+                          {m.mechanic_phone && (
+                            <a
+                              href={`tel:${m.mechanic_phone}`}
+                              className="inline-flex items-center gap-1 rounded-md bg-[#E6F4F2] text-[#0F766E] px-2 py-0.5 font-mono text-[11px] font-semibold hover:bg-[#D0EBE7] transition-colors"
+                            >
+                              <Phone className="h-3 w-3" /> {m.mechanic_phone}
+                            </a>
+                          )}
+                        </>
+                      ) : (
+                        <span className="italic text-[#64748B]">Awaiting mechanic assignment</span>
+                      )}
+                    </div>
+
+                    {m.photo_url && (
+                      <button
+                        type="button"
+                        onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
+                        className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#147A6E] hover:underline"
                       >
-                        <Phone className="h-3 w-3" /> Call
-                      </a>
+                        <ImageIcon className="h-3.5 w-3.5" /> View Issue Photo
+                      </button>
                     )}
                   </div>
-                </div>
-              ))
-            )}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </TabsContent>
 
         {/* TAB 2: COMPLAINTS */}
-        <TabsContent value="complaints">
-          {/* Desktop Table */}
-          <div className="hidden md:block">
-            <Card>
-              <CardContent className="p-0">
-                <Table>
-                  <TableHeader>
-                    <TableRow>
-                      <TableHead>Case #</TableHead>
-                      <TableHead>Subject</TableHead>
-                      <TableHead>Description</TableHead>
-                      <TableHead>Date Logged</TableHead>
-                      <TableHead>Resolution Status</TableHead>
-                    </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                    {loading ? (
-                      <TableRow>
-                        <TableCell colSpan={5} className="text-center py-8 text-xs text-muted-foreground">
-                          Loading complaints history...
-                        </TableCell>
-                      </TableRow>
-                    ) : complaints.length === 0 ? (
-                      <TableRow>
-                        <TableCell colSpan={5} className="text-center py-12 text-xs text-muted-foreground">
-                          No complaints logged on your resident account.
-                        </TableCell>
-                      </TableRow>
-                    ) : (
-                      complaints.map((c) => (
-                        <TableRow key={c.id}>
-                          <TableCell className="font-mono text-xs font-semibold text-primary">
-                            {formatEntityId('complaint', c.id)}
-                          </TableCell>
-                          <TableCell className="font-semibold text-xs text-foreground">
-                            {c.subject}
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground max-w-sm">
-                            <p className="line-clamp-2">{c.description}</p>
-                            {c.response && (
-                              <div className="mt-2 rounded-md border border-[#147A6E]/20 bg-[#E6F4F2]/60 px-2.5 py-1.5 text-[11px] text-[#0F172A]">
-                                <span className="font-semibold text-[#0F766E]">Management Reply: </span>
-                                <span>{c.response}</span>
-                                {c.responded_at && (
-                                  <span className="block text-[10px] text-[#64748B] mt-0.5">
-                                    {formatDate(c.responded_at)}
-                                  </span>
-                                )}
-                              </div>
-                            )}
-                          </TableCell>
-                          <TableCell className="text-xs text-muted-foreground">{formatDate(c.created_at)}</TableCell>
-                          <TableCell>
-                            <Badge
-                              variant={
-                                c.status === 'RESOLVED'
-                                  ? 'success'
-                                  : c.status === 'INVESTIGATING' || c.status === 'IN_REVIEW'
-                                  ? 'secondary'
-                                  : 'outline'
-                              }
-                              className="text-[10px]"
-                            >
-                              {formatHumanLabel(c.status)}
-                            </Badge>
-                          </TableCell>
-                        </TableRow>
-                      ))
-                    )}
-                  </TableBody>
-                </Table>
-              </CardContent>
-            </Card>
-          </div>
-
-          {/* Mobile Complaint Cards */}
-          <div className="md:hidden space-y-3">
-            {loading ? (
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
-                Loading complaints history...
-              </div>
-            ) : complaints.length === 0 ? (
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-8 text-center text-xs text-[#64748B]">
-                No complaints logged on your resident account.
-              </div>
-            ) : (
-              complaints.map((c) => (
-                <div
+        <TabsContent value="complaints" className="space-y-3.5">
+          {loading ? (
+            <div className="space-y-3">
+              {[...Array(2)].map((_, i) => (
+                <Skeleton key={i} className="h-28 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : complaints.length === 0 ? (
+            <div className="bg-white rounded-xl border border-[#E5EAEB] p-10 text-center space-y-2">
+              <MessageSquareWarning className="h-8 w-8 text-[#94A3B8] mx-auto" />
+              <h3 className="text-[14px] font-bold text-[#0F172A]">No complaints logged</h3>
+              <p className="text-[12.5px] text-[#64748B]">
+                Submit private feedback or building complaints directly to management.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3.5">
+              {complaints.map((c) => (
+                <article
                   key={c.id}
-                  className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-2"
+                  className="bg-white rounded-xl border border-[#E5EAEB] p-4 sm:p-5 space-y-3"
                 >
-                  <div className="flex items-start justify-between gap-2">
+                  <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
-                      <div className="font-mono text-[10.5px] font-semibold text-[#64748B]">
-                        {formatEntityId('complaint', c.id)} · {formatDate(c.created_at)}
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="font-mono text-[11px] font-bold text-[#0F766E]">
+                          {formatEntityId('complaint', c.id)}
+                        </span>
+                        <span className="text-[11px] text-[#94A3B8]">·</span>
+                        <span className="text-[11.5px] text-[#64748B]">
+                          {formatDate(c.created_at)}
+                        </span>
                       </div>
-                      <h4 className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 leading-snug">
-                        {c.subject}
-                      </h4>
+                      <h3 className="text-[14.5px] font-bold text-[#0F172A] mt-0.5">{c.subject}</h3>
                     </div>
-                    <Badge
-                      variant={
-                        c.status === 'RESOLVED'
-                          ? 'success'
-                          : c.status === 'INVESTIGATING' || c.status === 'IN_REVIEW'
-                          ? 'secondary'
-                          : 'outline'
-                      }
-                      className="text-[10px]"
-                    >
-                      {formatHumanLabel(c.status)}
-                    </Badge>
+                    <StatusBadge status={c.status} label={formatHumanLabel(c.status)} />
                   </div>
-                  <p className="text-[11.5px] text-[#475569]">{c.description}</p>
+
+                  <p className="text-[12.5px] text-[#475569] leading-relaxed">{c.description}</p>
+
                   {c.response && (
-                    <div className="rounded-lg border border-[#147A6E]/20 bg-[#E6F4F2]/60 px-3 py-2 text-[11.5px] text-[#0F172A]">
+                    <div className="rounded-lg border border-[#147A6E]/25 bg-[#E6F4F2]/60 px-3.5 py-2.5 text-[12px] text-[#0F172A]">
                       <span className="font-semibold text-[#0F766E] block text-[10.5px] uppercase tracking-[0.4px] mb-0.5">
                         Management Reply{c.responded_at ? ` · ${formatDate(c.responded_at)}` : ''}
                       </span>
-                      <p>{c.response}</p>
+                      <p className="leading-relaxed">{c.response}</p>
                     </div>
                   )}
-                </div>
-              ))
-            )}
-          </div>
+                </article>
+              ))}
+            </div>
+          )}
         </TabsContent>
       </Tabs>
 
       {/* NEW MAINTENANCE REQUEST DIALOG */}
       <Dialog open={maintDialogOpen} onOpenChange={setMaintDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md rounded-2xl border-[#EEF2F6]">
           <form onSubmit={handleCreateMaintenance}>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <Wrench className="h-5 w-5 text-primary" /> New Maintenance Request
+              <DialogTitle className="flex items-center gap-2 text-[#0F172A]">
+                <Wrench className="h-5 w-5 text-[#147A6E]" /> New Maintenance Request
               </DialogTitle>
-              <DialogDescription>
-                Describe the repair or maintenance required in your apartment unit.
+              <DialogDescription className="text-[12px]">
+                Describe the repair required in your apartment unit and optionally attach a photo.
               </DialogDescription>
             </DialogHeader>
 
@@ -512,12 +568,70 @@ export default function TenantServiceDeskPage() {
                 <Label htmlFor="maint_desc">Detailed Description</Label>
                 <textarea
                   id="maint_desc"
-                  rows={4}
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-xs shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
-                  placeholder="Provide any details that will help our technician diagnose and fix the issue..."
+                  rows={3}
+                  className="w-full rounded-md border border-[#D4DCDF] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#147A6E]"
+                  placeholder="Help our technician diagnose and fix the issue..."
                   value={maintDesc}
                   onChange={(e) => setMaintDesc(e.target.value)}
                 />
+              </div>
+
+              {/* Optional Issue Photo Upload */}
+              <div className="space-y-1.5">
+                <Label className="flex items-center gap-1.5">
+                  <Camera className="h-3.5 w-3.5 text-[#147A6E]" />
+                  Issue Photo <span className="text-[#94A3B8] font-normal">(optional, max 2MB)</span>
+                </Label>
+                <input
+                  ref={maintPhotoInputRef}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  className="hidden"
+                  onChange={handleMaintPhotoUpload}
+                />
+                {maintPhotoUrl ? (
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#147A6E]/30 bg-[#E6F4F2]/40 p-2.5">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <img
+                        src={getDocumentUrl(maintPhotoUrl)}
+                        alt="Issue preview"
+                        className="h-12 w-12 rounded-lg object-cover border border-[#E5EAEB]"
+                      />
+                      <span className="text-[11.5px] font-medium text-[#0F172A] truncate">
+                        {maintPhotoName || 'Photo attached'}
+                      </span>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => {
+                        setMaintPhotoUrl('');
+                        setMaintPhotoName('');
+                      }}
+                      className="h-8 px-2 text-[#DC2626] hover:bg-[#FEF2F2]"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={uploadingPhoto}
+                    onClick={() => maintPhotoInputRef.current?.click()}
+                    className="w-full rounded-xl border border-dashed border-[#CBD5E1] hover:border-[#147A6E] hover:bg-[#F7F9FA] px-3 py-3 text-center flex items-center justify-center gap-2 text-[12px] text-[#475569] transition-colors disabled:opacity-60"
+                  >
+                    {uploadingPhoto ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin text-[#147A6E]" /> Uploading photo...
+                      </>
+                    ) : (
+                      <>
+                        <Camera className="h-4 w-4 text-[#147A6E]" /> Attach JPG, PNG, or WEBP photo
+                      </>
+                    )}
+                  </button>
+                )}
               </div>
             </div>
 
@@ -525,7 +639,12 @@ export default function TenantServiceDeskPage() {
               <Button type="button" variant="outline" onClick={() => setMaintDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={submittingMaint} className="gap-1.5">
+              <Button
+                type="submit"
+                disabled={submittingMaint || uploadingPhoto}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+              >
+                {submittingMaint && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {submittingMaint ? 'Submitting...' : 'Submit Request'}
               </Button>
             </DialogFooter>
@@ -535,13 +654,13 @@ export default function TenantServiceDeskPage() {
 
       {/* NEW COMPLAINT DIALOG */}
       <Dialog open={complaintDialogOpen} onOpenChange={setComplaintDialogOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="max-w-md rounded-2xl border-[#EEF2F6]">
           <form onSubmit={handleCreateComplaint}>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2">
-                <MessageSquareWarning className="h-5 w-5 text-destructive" /> Lodge Resident Complaint
+              <DialogTitle className="flex items-center gap-2 text-[#0F172A]">
+                <MessageSquareWarning className="h-5 w-5 text-[#147A6E]" /> Lodge Resident Complaint
               </DialogTitle>
-              <DialogDescription>
+              <DialogDescription className="text-[12px]">
                 Submit an issue or feedback directly to property management for private resolution.
               </DialogDescription>
             </DialogHeader>
@@ -551,7 +670,7 @@ export default function TenantServiceDeskPage() {
                 <Label htmlFor="complaint_subject">Subject *</Label>
                 <Input
                   id="complaint_subject"
-                  placeholder="e.g. Unreasonable noise during late night hours"
+                  placeholder="e.g. Loud noise during late night hours"
                   value={complaintSubject}
                   onChange={(e) => setComplaintSubject(e.target.value)}
                   required
@@ -563,7 +682,7 @@ export default function TenantServiceDeskPage() {
                 <textarea
                   id="complaint_desc"
                   rows={4}
-                  className="w-full rounded-md border border-input bg-transparent px-3 py-2 text-xs shadow-sm placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+                  className="w-full rounded-md border border-[#D4DCDF] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#147A6E]"
                   placeholder="Describe the complaint in detail..."
                   value={complaintDesc}
                   onChange={(e) => setComplaintDesc(e.target.value)}
@@ -576,11 +695,39 @@ export default function TenantServiceDeskPage() {
               <Button type="button" variant="outline" onClick={() => setComplaintDialogOpen(false)}>
                 Cancel
               </Button>
-              <Button type="submit" disabled={submittingComplaint} variant="destructive" className="gap-1.5">
+              <Button
+                type="submit"
+                disabled={submittingComplaint}
+                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+              >
+                {submittingComplaint && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {submittingComplaint ? 'Submitting...' : 'Lodge Complaint'}
               </Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      {/* Photo Preview Dialog */}
+      <Dialog
+        open={Boolean(previewPhotoUrl)}
+        onOpenChange={(open) => !open && setPreviewPhotoUrl(null)}
+      >
+        <DialogContent className="max-w-xl p-3 rounded-2xl border-[#EEF2F6]">
+          <DialogHeader className="px-2 pt-1 pb-2">
+            <DialogTitle className="text-[14px] font-bold text-[#0F172A]">
+              Attached Maintenance Photo
+            </DialogTitle>
+          </DialogHeader>
+          {previewPhotoUrl && (
+            <div className="rounded-xl overflow-hidden bg-[#F4F7FA] flex items-center justify-center max-h-[70vh]">
+              <img
+                src={previewPhotoUrl}
+                alt="Maintenance issue attachment"
+                className="max-h-[70vh] w-auto object-contain"
+              />
+            </div>
+          )}
         </DialogContent>
       </Dialog>
     </div>

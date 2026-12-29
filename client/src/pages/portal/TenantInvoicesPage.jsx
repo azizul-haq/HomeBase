@@ -1,10 +1,10 @@
-import React, { useState, useEffect, useMemo } from 'react';
-import { QRCodeSVG } from 'qrcode.react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import api from '@/api/axios';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Skeleton } from '@/components/ui/skeleton';
 import {
   Dialog,
   DialogContent,
@@ -13,7 +13,13 @@ import {
   DialogHeader,
   DialogTitle,
 } from '@/components/ui/dialog';
-import { formatDate, formatMoney, formatPaymentMethod, formatHumanLabel } from '@/lib/utils';
+import {
+  formatDate,
+  formatBillingMonth,
+  formatMoney,
+  formatPaymentMethod,
+  formatHumanLabel,
+} from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { toast } from 'sonner';
 import {
@@ -26,45 +32,70 @@ import {
   Smartphone,
   Wallet,
   Eye,
-  QrCode,
   TrendingUp,
   Clock,
+  Landmark,
+  ShieldCheck,
+  Loader2,
+  RefreshCw,
+  XCircle,
 } from 'lucide-react';
 
-function getMonthShort(val) {
-  if (!val) return '—';
-  const d = new Date(val);
-  if (isNaN(d.getTime())) return String(val).slice(0, 7);
-  return d.toLocaleDateString('en-US', { month: 'short' });
+const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
+
+const GATEWAYS = [
+  { id: 'BKASH', label: 'bKash', fullLabel: 'bKash Wallet', icon: Smartphone },
+  { id: 'NAGAD', label: 'Nagad', fullLabel: 'Nagad Wallet', icon: Smartphone },
+  { id: 'CARD', label: 'Card', fullLabel: 'Debit / Credit Card', icon: CreditCard },
+  { id: 'BANK', label: 'Bank', fullLabel: 'Bank Transfer', icon: Landmark },
+];
+
+function getReceiptMethodLabel(payment) {
+  if (!payment) return '—';
+  const note = String(payment.note || '').toLowerCase();
+  if (note.includes('debit / credit card') || String(payment.reference_no || '').startsWith('CARD-')) {
+    return 'Debit / Credit Card';
+  }
+  return formatPaymentMethod(payment.method);
 }
 
-const SUPPORTED_METHODS = [
-  { id: 'BKASH', label: 'bKash Wallet' },
-  { id: 'NAGAD', label: 'Nagad Wallet' },
-  { id: 'BANK', label: 'Bank Transfer' },
-  { id: 'BANK', label: 'Debit / Credit Card' },
-];
+function getGatewayLabel(gatewayId) {
+  return GATEWAYS.find((g) => g.id === gatewayId)?.fullLabel || formatPaymentMethod(gatewayId);
+}
 
 export default function TenantInvoicesPage() {
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
+  const [downloadingReceiptId, setDownloadingReceiptId] = useState(null);
 
-  // Mock Payment Gateway Modal State
+  // Payment Sandbox Modal State
   const [payModalOpen, setPayModalOpen] = useState(false);
   const [selectedInvoice, setSelectedInvoice] = useState(null);
   const [gateway, setGateway] = useState('BKASH');
+  const [amountMode, setAmountMode] = useState('FULL');
   const [payAmount, setPayAmount] = useState('');
-  const [simStep, setSimStep] = useState(1);
-  const [mobileNumber, setMobileNumber] = useState('');
-  const [pinCode, setPinCode] = useState('');
+  const [simStep, setSimStep] = useState(1); // 1: Method & Amount, 2: Credentials/OTP, 3: Success, 4: Failed
+  const [walletNumber, setWalletNumber] = useState('');
+  const [cardNumber, setCardNumber] = useState('');
+  const [cardExpiry, setCardExpiry] = useState('');
+  const [cardCvc, setCardCvc] = useState('');
+  const [bankRef, setBankRef] = useState('');
+  const [otpCode, setOtpCode] = useState('');
+  const [simulateFailure, setSimulateFailure] = useState(false);
+  const [stepError, setStepError] = useState('');
   const [processing, setProcessing] = useState(false);
   const [paymentReceipt, setPaymentReceipt] = useState(null);
   const [breakdownInvoice, setBreakdownInvoice] = useState(null);
 
+  const submittingRef = useRef(false);
+
   const fetchData = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const [invRes, payRes] = await Promise.all([
         api.get('/portal/invoices'),
         api.get('/portal/payments'),
@@ -72,9 +103,10 @@ export default function TenantInvoicesPage() {
       const invList = invRes.data?.data || invRes.data || [];
       const payList = payRes.data?.data || payRes.data || [];
       setInvoices(Array.isArray(invList) ? invList : []);
-      setPayments(Array.isArray(payList) ? payList : []);
+      setPayments(Array.isArray(payList) ? payList.filter((p) => !p.is_void) : []);
     } catch (err) {
       console.error('Failed to load invoices:', err);
+      setLoadError(err.message || 'Failed to load billing history');
       toast.error('Failed to load billing history');
     } finally {
       setLoading(false);
@@ -100,6 +132,7 @@ export default function TenantInvoicesPage() {
       pendingDue,
       settledPct,
       nextUnpaid: unpaid[0] || null,
+      unpaidCount: unpaid.length,
       invoiceCount: activeInvs.length,
     };
   }, [invoices]);
@@ -114,13 +147,16 @@ export default function TenantInvoicesPage() {
         const tot = Number(inv.total) || 0;
         const pd = Number(inv.paid_amount) || 0;
         const paidPct = tot > 0 ? Math.min(100, Math.round((pd / tot) * 100)) : 0;
+        const fullMonth = formatBillingMonth(inv.billing_month);
         return {
           id: inv.id,
-          month: getMonthShort(inv.billing_month),
+          month: fullMonth.split(' ')[0] || fullMonth,
+          fullMonth,
           paidPct,
           pendingPct: 100 - paidPct,
           total: tot,
           paid: pd,
+          due: Math.max(0, tot - pd),
         };
       });
   }, [invoices]);
@@ -128,7 +164,7 @@ export default function TenantInvoicesPage() {
   const handleDownloadPdf = async (id, invoiceNo) => {
     let url = null;
     try {
-      toast.info('Generating PDF statement...');
+      setDownloadingInvoiceId(id);
       const res = await api.get(`/invoices/${id}/pdf`, { responseType: 'blob' });
       url = window.URL.createObjectURL(new Blob([res], { type: 'application/pdf' }));
       const link = document.createElement('a');
@@ -140,16 +176,18 @@ export default function TenantInvoicesPage() {
       toast.success('Invoice downloaded');
     } catch (err) {
       console.error('Failed to download invoice PDF:', err);
-      toast.error('Could not download PDF invoice');
+      toast.error(err.message || 'Could not download PDF invoice');
     } finally {
+      setDownloadingInvoiceId(null);
       if (url) setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     }
   };
 
   const handleDownloadReceiptPdf = async (paymentId, receiptNo) => {
+    if (!paymentId) return;
     let url = null;
     try {
-      toast.info('Generating receipt PDF...');
+      setDownloadingReceiptId(paymentId);
       const res = await api.get(`/payments/${paymentId}/receipt/pdf`, { responseType: 'blob' });
       url = window.URL.createObjectURL(new Blob([res], { type: 'application/pdf' }));
       const link = document.createElement('a');
@@ -161,100 +199,248 @@ export default function TenantInvoicesPage() {
       toast.success('Receipt PDF downloaded');
     } catch (err) {
       console.error('Failed to download receipt PDF:', err);
-      toast.error('Could not download receipt PDF');
+      toast.error(err.message || 'Could not download receipt PDF');
     } finally {
+      setDownloadingReceiptId(null);
       if (url) setTimeout(() => window.URL.revokeObjectURL(url), 1000);
     }
   };
 
+  const selectedDue = selectedInvoice
+    ? Math.max(0, Number(selectedInvoice.total || 0) - Number(selectedInvoice.paid_amount || 0))
+    : 0;
+
   const handleOpenPayModal = (inv, preferredGateway = 'BKASH') => {
     if (!inv) return;
+    const due = Math.max(0, Number(inv.total || 0) - Number(inv.paid_amount || 0));
     setSelectedInvoice(inv);
-    setPayAmount(String(Number(inv.total) - Number(inv.paid_amount)));
+    setAmountMode('FULL');
+    setPayAmount(String(due));
     setGateway(preferredGateway);
     setSimStep(1);
-    setMobileNumber('');
-    setPinCode('');
+    setWalletNumber('');
+    setCardNumber('');
+    setCardExpiry('');
+    setCardCvc('');
+    setBankRef('');
+    setOtpCode('');
+    setSimulateFailure(false);
+    setStepError('');
+    setPaymentReceipt(null);
     setPayModalOpen(true);
   };
 
+  const handleSelectAmountPreset = (mode) => {
+    setAmountMode(mode);
+    setStepError('');
+    if (mode === 'FULL') {
+      setPayAmount(String(selectedDue));
+    } else if (mode === 'HALF') {
+      setPayAmount(String(Math.round(selectedDue * 0.5)));
+    }
+  };
+
+  const handleContinueToCredentials = () => {
+    const amt = Number(payAmount);
+    if (!Number.isFinite(amt) || amt <= 0) {
+      setStepError('Please enter a payment amount greater than ৳0.');
+      return;
+    }
+    if (amt > selectedDue + 0.001) {
+      setStepError(`Amount cannot exceed the remaining balance of ${formatMoney(selectedDue)}.`);
+      return;
+    }
+    setStepError('');
+    setSimStep(2);
+  };
+
+  const handleFillTestDetails = () => {
+    setStepError('');
+    if (gateway === 'BKASH' || gateway === 'NAGAD') {
+      setWalletNumber('01711234501');
+    } else if (gateway === 'CARD') {
+      setCardNumber('4242 4242 4242 4242');
+      setCardExpiry('12/28');
+      setCardCvc('424');
+    } else {
+      setBankRef('EFTN-SANDBOX-9012');
+    }
+    setOtpCode('123456');
+  };
+
   const handleProcessPayment = async () => {
-    try {
+    if (submittingRef.current || processing) return;
+
+    // Validate gateway-specific credentials
+    if (gateway === 'BKASH' || gateway === 'NAGAD') {
+      if (!BD_PHONE_REGEX.test(walletNumber.trim())) {
+        setStepError(`Enter a valid 11-digit ${gateway === 'BKASH' ? 'bKash' : 'Nagad'} number (e.g. 01711234501).`);
+        return;
+      }
+    } else if (gateway === 'CARD') {
+      const digits = cardNumber.replace(/\D/g, '');
+      if (digits.length < 13 || digits.length > 19) {
+        setStepError('Enter a valid card number (or click "Fill test card").');
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(cardExpiry.trim())) {
+        setStepError('Enter card expiry as MM/YY (e.g. 12/28).');
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cardCvc.trim())) {
+        setStepError('Enter a valid 3 or 4 digit CVC.');
+        return;
+      }
+    } else if (gateway === 'BANK') {
+      if (bankRef.trim().length < 4) {
+        setStepError('Enter a valid bank account or transfer reference number.');
+        return;
+      }
+    }
+
+    if (otpCode.trim() !== '123456') {
+      setStepError('Enter sandbox OTP 123456 to confirm this test payment.');
+      return;
+    }
+
+    setStepError('');
+
+    // QA simulation toggle for declined payment
+    if (simulateFailure) {
       setProcessing(true);
+      setTimeout(() => {
+        setProcessing(false);
+        setSimStep(4);
+      }, 450);
+      return;
+    }
+
+    try {
+      submittingRef.current = true;
+      setProcessing(true);
+      const refSuffix = Date.now().toString().slice(-6);
+      const referenceNo =
+        gateway === 'BANK'
+          ? `BANK-${bankRef.trim().toUpperCase().slice(0, 24)}`
+          : `${gateway}-SIM-${refSuffix}`;
       const payload = {
-        invoice_id: selectedInvoice.id,
+        invoice_id: Number(selectedInvoice.id),
         amount: Number(payAmount),
         gateway,
-        reference_no: `${gateway}-SIM-${Date.now().toString().slice(-6)}`,
+        reference_no: referenceNo,
+        wallet_or_account:
+          gateway === 'CARD'
+            ? `****${cardNumber.replace(/\D/g, '').slice(-4)}`
+            : gateway === 'BANK'
+              ? bankRef.trim()
+              : walletNumber.trim(),
       };
       const res = await api.post('/portal/pay-mock', payload);
       setPaymentReceipt(res.data?.data || res.data);
       setSimStep(3);
-      toast.success('Payment completed successfully!');
+      toast.success('Sandbox payment recorded successfully');
       fetchData();
     } catch (err) {
       console.error('Payment failed:', err);
-      toast.error(err.response?.data?.message || 'Payment processing failed');
+      setStepError(err.message || 'Payment processing failed. Please try again.');
+      toast.error(err.message || 'Payment processing failed');
     } finally {
       setProcessing(false);
+      submittingRef.current = false;
     }
   };
 
-  const qrValue =
-    typeof window !== 'undefined' ? `${window.location.origin}/portal/invoices` : '/portal/invoices';
+  const remainingAfterPay = Math.max(0, selectedDue - (Number(payAmount) || 0));
 
   return (
     <div className="space-y-5">
-      <div>
-        <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">
-          Bills &amp; Finance
-        </h1>
-        <p className="text-[13px] text-[#64748B] mt-0.5">
-          Review monthly rental invoices, pay dues online, and download official PDF receipts.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
+        <div>
+          <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">
+            Bills &amp; Finance
+          </h1>
+          <p className="text-[13px] text-[#64748B] mt-0.5">
+            Review monthly rental invoices, pay dues via the online sandbox, and download official PDF receipts.
+          </p>
+        </div>
+        <span className="inline-flex items-center gap-1.5 w-fit rounded-full bg-[#E6F4F2] border border-[#147A6E]/25 px-3 py-1 text-[11px] font-semibold text-[#0F766E]">
+          <ShieldCheck className="h-3.5 w-3.5" /> Payment Sandbox Enabled
+        </span>
       </div>
+
+      {loadError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span className="truncate">{loadError}</span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={fetchData}
+            className="h-8 border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] gap-1.5"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Retry
+          </Button>
+        </div>
+      )}
 
       {/* 1. Top 3 Metric Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[12.5px] font-medium text-[#64748B]">Total Billed</span>
-            <Wallet className="h-4.5 w-4.5 text-[#147A6E]" />
-          </div>
-          <div className="mt-2.5 text-[28px] font-bold text-[#0F172A] tabular-nums leading-tight">
-            {formatMoney(summary.totalBilled)}
-          </div>
-          <p className="mt-1 text-[12px] text-[#64748B]">
-            {summary.invoiceCount} invoice(s) recorded
-          </p>
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-28 rounded-2xl" />
+          <Skeleton className="h-28 rounded-2xl" />
         </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-[12.5px] font-medium text-[#64748B]">Total Billed</span>
+              <Wallet className="h-4.5 w-4.5 text-[#147A6E]" />
+            </div>
+            <div className="mt-2.5 text-[28px] font-bold text-[#0F172A] tabular-nums leading-tight">
+              {formatMoney(summary.totalBilled)}
+            </div>
+            <p className="mt-1 text-[12px] text-[#64748B]">
+              {summary.invoiceCount} invoice(s) recorded
+            </p>
+          </div>
 
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[12.5px] font-medium text-[#64748B]">Amount Paid</span>
-            <CheckCircle2 className="h-4.5 w-4.5 text-[#10B981]" />
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-[12.5px] font-medium text-[#64748B]">Amount Paid</span>
+              <CheckCircle2 className="h-4.5 w-4.5 text-[#10B981]" />
+            </div>
+            <div className="mt-2.5 text-[28px] font-bold text-[#10B981] tabular-nums leading-tight">
+              {formatMoney(summary.totalPaid)}
+            </div>
+            <p className="mt-1 text-[12px] text-[#64748B]">{summary.settledPct}% settled</p>
           </div>
-          <div className="mt-2.5 text-[28px] font-bold text-[#10B981] tabular-nums leading-tight">
-            {formatMoney(summary.totalPaid)}
-          </div>
-          <p className="mt-1 text-[12px] text-[#64748B]">{summary.settledPct}% settled</p>
-        </div>
 
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
-          <div className="flex items-center justify-between">
-            <span className="text-[12.5px] font-medium text-[#64748B]">Pending Due</span>
-            <AlertCircle className="h-4.5 w-4.5 text-[#F59E0B]" />
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
+            <div className="flex items-center justify-between">
+              <span className="text-[12.5px] font-medium text-[#64748B]">Pending Due</span>
+              <AlertCircle
+                className={`h-4.5 w-4.5 ${summary.pendingDue > 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'}`}
+              />
+            </div>
+            <div
+              className={`mt-2.5 text-[28px] font-bold tabular-nums leading-tight ${
+                summary.pendingDue > 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'
+              }`}
+            >
+              {formatMoney(summary.pendingDue)}
+            </div>
+            <p className="mt-1 text-[12px] text-[#64748B]">
+              {summary.nextUnpaid
+                ? `Next due ${formatDate(summary.nextUnpaid.due_date)}`
+                : 'All dues cleared'}
+            </p>
           </div>
-          <div className="mt-2.5 text-[28px] font-bold text-[#F59E0B] tabular-nums leading-tight">
-            {formatMoney(summary.pendingDue)}
-          </div>
-          <p className="mt-1 text-[12px] text-[#64748B]">
-            {summary.nextUnpaid
-              ? `Next due ${formatDate(summary.nextUnpaid.due_date)}`
-              : 'All dues cleared'}
-          </p>
         </div>
-      </div>
+      )}
 
       {/* 2. Asymmetric 8/4 Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
@@ -282,7 +468,7 @@ export default function TenantInvoicesPage() {
               <thead>
                 <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
                   <th className="px-5 py-3">Invoice</th>
-                  <th className="px-4 py-3">Period</th>
+                  <th className="px-4 py-3">Billing Month</th>
                   <th className="px-4 py-3 text-right">Amount</th>
                   <th className="px-4 py-3 text-center">Status</th>
                   <th className="px-5 py-3 text-right">Action</th>
@@ -290,11 +476,13 @@ export default function TenantInvoicesPage() {
               </thead>
               <tbody className="divide-y divide-[#EEF2F6]">
                 {loading ? (
-                  <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-[#64748B]">
-                      Loading invoices...
-                    </td>
-                  </tr>
+                  [...Array(4)].map((_, i) => (
+                    <tr key={i}>
+                      <td colSpan={5} className="px-5 py-3.5">
+                        <Skeleton className="h-7 w-full rounded-lg" />
+                      </td>
+                    </tr>
+                  ))
                 ) : invoices.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-5 py-10 text-center text-[#64748B]">
@@ -303,7 +491,7 @@ export default function TenantInvoicesPage() {
                   </tr>
                 ) : (
                   invoices.map((inv) => {
-                    const due = Number(inv.total) - Number(inv.paid_amount);
+                    const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
                     return (
                       <tr key={inv.id} className="hover:bg-[#F4F7FA]/60 transition-colors">
                         <td className="px-5 py-3.5 whitespace-nowrap">
@@ -314,8 +502,8 @@ export default function TenantInvoicesPage() {
                             Due {formatDate(inv.due_date)}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-[#334155] whitespace-nowrap">
-                          {formatDate(inv.billing_month)}
+                        <td className="px-4 py-3.5 text-[#334155] font-medium whitespace-nowrap">
+                          {formatBillingMonth(inv.billing_month)}
                         </td>
                         <td className="px-4 py-3.5 text-right whitespace-nowrap">
                           <div className="font-bold text-[#0F172A] tabular-nums">
@@ -343,10 +531,15 @@ export default function TenantInvoicesPage() {
                             <button
                               type="button"
                               onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
+                              disabled={downloadingInvoiceId === inv.id}
                               title="Download Invoice PDF"
-                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] inline-flex items-center justify-center text-[#0F766E]"
+                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] inline-flex items-center justify-center text-[#0F766E] disabled:opacity-50"
                             >
-                              <Download className="h-3.5 w-3.5" />
+                              {downloadingInvoiceId === inv.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Download className="h-3.5 w-3.5" />
+                              )}
                             </button>
                             {due > 0 && inv.status !== 'CANCELLED' && (
                               <button
@@ -370,14 +563,14 @@ export default function TenantInvoicesPage() {
           {/* Mobile Stacked Cards */}
           <div className="md:hidden p-4 space-y-3">
             {loading ? (
-              <div className="py-6 text-center text-xs text-[#64748B]">Loading invoices...</div>
+              [...Array(3)].map((_, i) => <Skeleton key={i} className="h-36 w-full rounded-xl" />)
             ) : invoices.length === 0 ? (
               <div className="py-6 text-center text-xs text-[#64748B]">
                 No invoices generated for your account yet.
               </div>
             ) : (
               invoices.map((inv) => {
-                const due = Number(inv.total) - Number(inv.paid_amount);
+                const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
                 return (
                   <div
                     key={inv.id}
@@ -389,7 +582,7 @@ export default function TenantInvoicesPage() {
                           {inv.invoice_no}
                         </div>
                         <div className="text-[11px] text-[#64748B]">
-                          {formatDate(inv.billing_month)} · Due {formatDate(inv.due_date)}
+                          {formatBillingMonth(inv.billing_month)} · Due {formatDate(inv.due_date)}
                         </div>
                       </div>
                       <StatusBadge status={inv.status} />
@@ -421,14 +614,14 @@ export default function TenantInvoicesPage() {
                           className="w-full h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs font-semibold gap-1.5"
                           onClick={() => handleOpenPayModal(inv)}
                         >
-                          <CreditCard className="h-3.5 w-3.5" /> Pay Now (bKash / Nagad)
+                          <CreditCard className="h-3.5 w-3.5" /> Pay Now (Sandbox)
                         </Button>
                       )}
                       <div className="grid grid-cols-2 gap-2">
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0]"
+                          className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] bg-white"
                           onClick={() => setBreakdownInvoice(inv)}
                         >
                           <Eye className="h-3.5 w-3.5" /> Details
@@ -436,10 +629,16 @@ export default function TenantInvoicesPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] text-[#0F766E]"
+                          disabled={downloadingInvoiceId === inv.id}
+                          className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] bg-white text-[#0F766E]"
                           onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
                         >
-                          <Download className="h-3.5 w-3.5" /> PDF
+                          {downloadingInvoiceId === inv.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                          ) : (
+                            <Download className="h-3.5 w-3.5" />
+                          )}
+                          PDF
                         </Button>
                       </div>
                     </div>
@@ -468,39 +667,76 @@ export default function TenantInvoicesPage() {
           </div>
         </div>
 
-        {/* Right: Quick Pay Guide/QR + Supported Payment Methods */}
+        {/* Right: Payment Sandbox Summary + Supported Methods */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 text-center space-y-3">
-            <h3 className="text-[14.5px] font-bold text-[#0F172A] flex items-center justify-center gap-2">
-              <QrCode className="h-4 w-4 text-[#147A6E]" />
-              Quick Pay Guide
-            </h3>
-            <div className="inline-flex rounded-2xl border border-[#EEF2F6] bg-[#F4F7FA] p-4">
-              <QRCodeSVG
-                value={qrValue}
-                size={112}
-                fgColor="#122D2D"
-                bgColor="#F4F7FA"
-                level="M"
-              />
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-[14.5px] font-bold text-[#0F172A] flex items-center gap-2">
+                <ShieldCheck className="h-4 w-4 text-[#147A6E]" />
+                Quick Pay Sandbox
+              </h3>
+              <Badge className="bg-[#E6F4F2] text-[#0F766E] border border-[#147A6E]/25 hover:bg-[#E6F4F2] text-[10px]">
+                TEST MODE
+              </Badge>
             </div>
-            <p className="text-[12px] text-[#64748B]">
-              Scan to open your Resident Billing Portal or pay your earliest due invoice directly.
+
+            {summary.nextUnpaid ? (
+              <div className="rounded-xl bg-[#F4F7FA] border border-[#EEF2F6] p-4 space-y-2.5">
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="text-[#64748B]">Earliest Unpaid</span>
+                  <span className="font-mono font-bold text-[#0F766E]">
+                    {summary.nextUnpaid.invoice_no}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[12px]">
+                  <span className="text-[#64748B]">Billing Month</span>
+                  <span className="font-medium text-[#0F172A]">
+                    {formatBillingMonth(summary.nextUnpaid.billing_month)}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-[13px] pt-2 border-t border-[#E5EAEB]">
+                  <span className="font-medium text-[#334155]">Amount Due</span>
+                  <span className="font-bold text-[#E11D48] tabular-nums">
+                    {formatMoney(
+                      Number(summary.nextUnpaid.total) - Number(summary.nextUnpaid.paid_amount)
+                    )}
+                  </span>
+                </div>
+                <Button
+                  className="w-full h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5 mt-1"
+                  onClick={() => handleOpenPayModal(summary.nextUnpaid)}
+                >
+                  <CreditCard className="h-3.5 w-3.5" /> Pay Now (Sandbox)
+                </Button>
+              </div>
+            ) : (
+              <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-4 text-center space-y-1">
+                <CheckCircle2 className="h-6 w-6 text-[#059669] mx-auto" />
+                <p className="text-[13px] font-bold text-[#065F46]">All caught up!</p>
+                <p className="text-[11.5px] text-[#047857]">
+                  You have no unpaid invoices due right now.
+                </p>
+              </div>
+            )}
+
+            <p className="text-[11.5px] text-[#64748B] leading-relaxed">
+              Test full or partial rent payments with simulated bKash, Nagad, Card, or Bank checkout. Sandbox OTP:{' '}
+              <span className="font-mono font-bold text-[#0F172A]">123456</span>. No real money is charged.
             </p>
           </div>
 
           <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
             <h3 className="text-[14.5px] font-bold text-[#0F172A]">Supported Payment Methods</h3>
             <div className="space-y-2">
-              {SUPPORTED_METHODS.map((m) => (
+              {GATEWAYS.map((m) => (
                 <button
-                  key={m.label}
+                  key={m.id}
                   type="button"
                   disabled={!summary.nextUnpaid}
                   onClick={() => summary.nextUnpaid && handleOpenPayModal(summary.nextUnpaid, m.id)}
                   className="w-full rounded-xl bg-[#F4F7FA] hover:bg-[#E6F4F2]/70 px-3.5 py-2.5 flex items-center justify-between text-[13px] font-medium text-[#0F172A] transition-colors disabled:opacity-70 disabled:hover:bg-[#F4F7FA]"
                 >
-                  <span>{m.label}</span>
+                  <span>{m.fullLabel}</span>
                   <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
                 </button>
               ))}
@@ -518,7 +754,9 @@ export default function TenantInvoicesPage() {
             Payment Analytics
           </h3>
 
-          {analyticsBars.length === 0 ? (
+          {loading ? (
+            <Skeleton className="h-40 w-full rounded-xl" />
+          ) : analyticsBars.length === 0 ? (
             <div className="rounded-xl bg-[#F4F7FA] py-12 text-center text-[12.5px] text-[#64748B]">
               Analytics appear once monthly invoices are generated.
             </div>
@@ -526,15 +764,21 @@ export default function TenantInvoicesPage() {
             <>
               <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 pt-2">
                 {analyticsBars.map((bar) => (
-                  <div key={bar.id} className="flex flex-col items-center gap-2">
+                  <div
+                    key={bar.id}
+                    className="flex flex-col items-center gap-2"
+                    title={`${bar.fullMonth}: Paid ${formatMoney(bar.paid)} / Total ${formatMoney(bar.total)}${
+                      bar.due > 0 ? ` · Due ${formatMoney(bar.due)}` : ''
+                    }`}
+                  >
                     <div className="w-full h-32 rounded-xl bg-[#EAECEF] overflow-hidden flex flex-col justify-end">
                       {bar.pendingPct > 0 && bar.paidPct === 0 ? (
-                        <div className="w-full h-full bg-[#E8D8BC]" />
+                        <div className="w-full h-full bg-[#F5C58C]/75" />
                       ) : (
                         <>
                           {bar.pendingPct > 0 && (
                             <div
-                              className="w-full bg-[#E8D8BC]/60"
+                              className="w-full bg-[#F5C58C]/75"
                               style={{ height: `${bar.pendingPct}%` }}
                             />
                           )}
@@ -547,7 +791,14 @@ export default function TenantInvoicesPage() {
                         </>
                       )}
                     </div>
-                    <span className="text-[11.5px] font-medium text-[#64748B]">{bar.month}</span>
+                    <div className="text-center leading-tight">
+                      <span className="text-[11.5px] font-medium text-[#64748B] block">
+                        {bar.month}
+                      </span>
+                      <span className="text-[10px] font-semibold text-[#0F766E] tabular-nums">
+                        {bar.paidPct}%
+                      </span>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -556,7 +807,7 @@ export default function TenantInvoicesPage() {
                   <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" /> Paid
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#E8D8BC]" /> Pending
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#F5C58C]" /> Pending
                 </span>
               </div>
             </>
@@ -576,7 +827,11 @@ export default function TenantInvoicesPage() {
           </div>
 
           {loading ? (
-            <p className="text-[12.5px] text-[#64748B] text-center py-8">Loading receipts...</p>
+            <div className="space-y-2.5">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-16 w-full rounded-xl" />
+              ))}
+            </div>
           ) : payments.length === 0 ? (
             <p className="text-[12.5px] text-[#64748B] text-center py-8">
               No completed payment receipts yet.
@@ -597,7 +852,7 @@ export default function TenantInvoicesPage() {
                         {p.receipt_no}
                       </div>
                       <div className="text-[11px] text-[#64748B] truncate">
-                        {formatDate(p.paid_on)} · {formatPaymentMethod(p.method)}
+                        {formatDate(p.paid_on)} · {getReceiptMethodLabel(p)}
                       </div>
                     </div>
                   </div>
@@ -608,11 +863,16 @@ export default function TenantInvoicesPage() {
                     </span>
                     <button
                       type="button"
+                      disabled={downloadingReceiptId === p.id}
                       onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
                       title="Download Receipt PDF"
-                      className="h-8 w-8 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#147A6E]/40 inline-flex items-center justify-center text-[#0F766E]"
+                      className="h-8 w-8 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#147A6E]/40 inline-flex items-center justify-center text-[#0F766E] disabled:opacity-50"
                     >
-                      <Download className="h-3.5 w-3.5" />
+                      {downloadingReceiptId === p.id ? (
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                      ) : (
+                        <Download className="h-3.5 w-3.5" />
+                      )}
                     </button>
                   </div>
                 </div>
@@ -622,89 +882,134 @@ export default function TenantInvoicesPage() {
         </div>
       </div>
 
-      {/* Online Payment Gateway Modal */}
-      <Dialog open={payModalOpen} onOpenChange={setPayModalOpen}>
+      {/* Realistic Payment Sandbox Modal */}
+      <Dialog
+        open={payModalOpen}
+        onOpenChange={(open) => {
+          if (!processing) setPayModalOpen(open);
+        }}
+      >
         <DialogContent className="max-w-md rounded-2xl border-[#EEF2F6]">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Wallet className="h-5 w-5 text-[#147A6E]" /> Online Payment Gateway
-            </DialogTitle>
-            <DialogDescription>
-              Pay invoice #{selectedInvoice?.invoice_no} securely via mobile banking or card.
+            <div className="flex items-center gap-2 flex-wrap pr-6">
+              <DialogTitle className="flex items-center gap-2 text-[17px]">
+                <Wallet className="h-5 w-5 text-[#147A6E]" /> Online Payment Sandbox
+              </DialogTitle>
+              <Badge className="bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] hover:bg-[#FFFBEB] text-[9.5px] font-bold tracking-wide">
+                SANDBOX TEST MODE
+              </Badge>
+            </div>
+            <DialogDescription className="text-[12px]">
+              Invoice <span className="font-mono font-semibold text-[#0F172A]">{selectedInvoice?.invoice_no}</span> ·{' '}
+              {formatBillingMonth(selectedInvoice?.billing_month)}
             </DialogDescription>
           </DialogHeader>
 
+          {stepError && (simStep === 1 || simStep === 2) && (
+            <div className="flex items-start gap-2 rounded-lg border border-[#FECACA] bg-[#FEF2F2] px-3 py-2 text-[12px] text-[#B91C1C]">
+              <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+              <span>{stepError}</span>
+            </div>
+          )}
+
           {simStep === 1 && (
             <div className="space-y-4 text-xs">
-              <div className="p-3.5 bg-[#F4F7FA] rounded-xl space-y-1">
+              <div className="p-3.5 bg-[#F4F7FA] rounded-xl space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Invoice Total:</span>
-                  <span className="font-mono font-semibold">{formatMoney(selectedInvoice?.total)}</span>
+                  <span className="text-[#64748B]">Invoice Total</span>
+                  <span className="font-mono font-semibold text-[#0F172A]">
+                    {formatMoney(selectedInvoice?.total)}
+                  </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Current Due Balance:</span>
-                  <span className="font-mono font-bold text-[#F43F5E]">
-                    {formatMoney(Number(selectedInvoice?.total) - Number(selectedInvoice?.paid_amount))}
+                  <span className="text-[#64748B]">Current Due Balance</span>
+                  <span className="font-mono font-bold text-[#E11D48]">
+                    {formatMoney(selectedDue)}
                   </span>
                 </div>
               </div>
 
               <div className="space-y-2">
-                <Label className="text-xs font-semibold">Select Payment Method</Label>
-                <div className="grid grid-cols-3 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setGateway('BKASH')}
-                    className={`p-3 rounded-xl border text-center transition-all ${
-                      gateway === 'BKASH'
-                        ? 'border-pink-500 bg-pink-50 text-pink-700 font-bold ring-2 ring-pink-500/20'
-                        : 'border-[#EEF2F6] hover:bg-[#F4F7FA]'
-                    }`}
-                  >
-                    <Smartphone className="h-5 w-5 mx-auto mb-1 text-pink-600" />
-                    bKash
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setGateway('NAGAD')}
-                    className={`p-3 rounded-xl border text-center transition-all ${
-                      gateway === 'NAGAD'
-                        ? 'border-orange-500 bg-orange-50 text-orange-700 font-bold ring-2 ring-orange-500/20'
-                        : 'border-[#EEF2F6] hover:bg-[#F4F7FA]'
-                    }`}
-                  >
-                    <Smartphone className="h-5 w-5 mx-auto mb-1 text-orange-600" />
-                    Nagad
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setGateway('BANK')}
-                    className={`p-3 rounded-xl border text-center transition-all ${
-                      gateway === 'BANK'
-                        ? 'border-[#147A6E] bg-[#E6F4F2] text-[#0F766E] font-bold ring-2 ring-[#147A6E]/20'
-                        : 'border-[#EEF2F6] hover:bg-[#F4F7FA]'
-                    }`}
-                  >
-                    <CreditCard className="h-5 w-5 mx-auto mb-1 text-[#147A6E]" />
-                    Bank / Card
-                  </button>
+                <Label className="text-xs font-semibold text-[#0F172A]">Select Payment Method</Label>
+                <div className="grid grid-cols-4 gap-2">
+                  {GATEWAYS.map((g) => {
+                    const Icon = g.icon;
+                    const active = gateway === g.id;
+                    const activeStyles =
+                      g.id === 'BKASH'
+                        ? 'border-pink-500 bg-pink-50 text-pink-700 ring-1 ring-pink-500/30'
+                        : g.id === 'NAGAD'
+                          ? 'border-orange-500 bg-orange-50 text-orange-700 ring-1 ring-orange-500/30'
+                          : 'border-[#147A6E] bg-[#E6F4F2] text-[#0F766E] ring-1 ring-[#147A6E]/30';
+                    return (
+                      <button
+                        key={g.id}
+                        type="button"
+                        onClick={() => {
+                          setGateway(g.id);
+                          setStepError('');
+                        }}
+                        className={`p-2.5 rounded-xl border text-center transition-all text-[11.5px] font-semibold ${
+                          active ? activeStyles : 'border-[#E5EAEB] bg-white text-[#475569] hover:bg-[#F4F7FA]'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4 mx-auto mb-1" />
+                        {g.label}
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              <div className="space-y-1.5">
-                <Label htmlFor="pay_amount">Payment Amount (৳)</Label>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="pay_amount" className="text-xs font-semibold text-[#0F172A]">
+                    Payment Amount (৳)
+                  </Label>
+                  <div className="inline-flex items-center gap-1">
+                    {[
+                      { id: 'FULL', label: 'Pay Full' },
+                      { id: 'HALF', label: '50%' },
+                      { id: 'CUSTOM', label: 'Custom' },
+                    ].map((preset) => (
+                      <button
+                        key={preset.id}
+                        type="button"
+                        onClick={() => handleSelectAmountPreset(preset.id)}
+                        className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold border transition-colors ${
+                          amountMode === preset.id
+                            ? 'bg-[#147A6E] text-white border-[#147A6E]'
+                            : 'bg-white text-[#475569] border-[#D4DCDF] hover:border-[#147A6E]/50'
+                        }`}
+                      >
+                        {preset.label}
+                      </button>
+                    ))}
+                  </div>
+                </div>
                 <Input
                   id="pay_amount"
                   type="number"
                   min="1"
+                  max={selectedDue}
                   step="0.01"
                   value={payAmount}
-                  onChange={(e) => setPayAmount(e.target.value)}
-                  className="font-mono text-sm font-bold"
+                  onChange={(e) => {
+                    setAmountMode('CUSTOM');
+                    setPayAmount(e.target.value);
+                    setStepError('');
+                  }}
+                  className="font-mono text-sm font-bold h-10"
                 />
-                <p className="text-[11px] text-[#64748B]">
-                  You can pay the full amount or make a partial payment.
-                </p>
+                <div className="flex justify-between text-[11px] text-[#64748B]">
+                  <span>Supports full or partial payments</span>
+                  <span>
+                    Remaining after pay:{' '}
+                    <strong className="text-[#0F172A] tabular-nums">
+                      {formatMoney(remainingAfterPay)}
+                    </strong>
+                  </span>
+                </div>
               </div>
 
               <DialogFooter>
@@ -713,8 +1018,7 @@ export default function TenantInvoicesPage() {
                 </Button>
                 <Button
                   type="button"
-                  onClick={() => setSimStep(2)}
-                  disabled={!payAmount || Number(payAmount) <= 0}
+                  onClick={handleContinueToCredentials}
                   className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
                 >
                   Continue <ArrowRight className="h-4 w-4" />
@@ -725,47 +1029,134 @@ export default function TenantInvoicesPage() {
 
           {simStep === 2 && (
             <div className="space-y-4 text-xs">
-              <div className="p-4 bg-[#F4F7FA] rounded-xl text-center space-y-1">
-                <Badge variant="outline" className="text-[10px] uppercase font-bold">
-                  {gateway} Mock Gateway
-                </Badge>
-                <p className="text-2xl font-bold font-mono text-[#0F172A] mt-1">
-                  {formatMoney(payAmount)}
-                </p>
-                <p className="text-[11px] text-[#64748B]">
-                  Simulated sandbox transaction. No real money will be debited.
-                </p>
+              <div className="p-3.5 bg-[#F4F7FA] rounded-xl flex items-center justify-between gap-2">
+                <div>
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64748B] block">
+                    {getGatewayLabel(gateway)}
+                  </span>
+                  <span className="text-[20px] font-bold font-mono text-[#0F172A]">
+                    {formatMoney(payAmount)}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleFillTestDetails}
+                  className="px-2.5 py-1.5 rounded-lg border border-[#147A6E]/30 bg-white text-[#0F766E] font-semibold text-[11px] hover:bg-[#E6F4F2]"
+                >
+                  {gateway === 'CARD' ? 'Fill test card' : 'Auto-fill demo'}
+                </button>
               </div>
 
-              <div className="space-y-2.5">
-                <div className="space-y-1">
-                  <Label>
-                    {gateway === 'BANK'
-                      ? 'Account / Card Number'
-                      : `${formatPaymentMethod(gateway)} Wallet Number`}
-                  </Label>
+              {(gateway === 'BKASH' || gateway === 'NAGAD') && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="sb_wallet">{gateway === 'BKASH' ? 'bKash' : 'Nagad'} Account Number *</Label>
                   <Input
-                    value={mobileNumber}
-                    onChange={(e) => setMobileNumber(e.target.value)}
-                    placeholder={gateway === 'BANK' ? 'Enter account or card number' : '017XXXXXXXX'}
-                    className="font-mono text-xs"
+                    id="sb_wallet"
+                    value={walletNumber}
+                    onChange={(e) => setWalletNumber(e.target.value.replace(/\D/g, '').slice(0, 11))}
+                    placeholder="01711234501"
+                    className="font-mono text-xs h-10"
                   />
                 </div>
-                <div className="space-y-1">
-                  <Label>Simulated PIN / OTP</Label>
+              )}
+
+              {gateway === 'CARD' && (
+                <div className="space-y-2.5">
+                  <div className="space-y-1">
+                    <Label htmlFor="sb_card">Card Number *</Label>
+                    <Input
+                      id="sb_card"
+                      value={cardNumber}
+                      onChange={(e) => setCardNumber(e.target.value)}
+                      placeholder="4242 4242 4242 4242"
+                      className="font-mono text-xs h-10"
+                    />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div className="space-y-1">
+                      <Label htmlFor="sb_exp">Expiry (MM/YY) *</Label>
+                      <Input
+                        id="sb_exp"
+                        value={cardExpiry}
+                        onChange={(e) => setCardExpiry(e.target.value)}
+                        placeholder="12/28"
+                        maxLength={5}
+                        className="font-mono text-xs h-10"
+                      />
+                    </div>
+                    <div className="space-y-1">
+                      <Label htmlFor="sb_cvc">CVC *</Label>
+                      <Input
+                        id="sb_cvc"
+                        value={cardCvc}
+                        onChange={(e) => setCardCvc(e.target.value.replace(/\D/g, '').slice(0, 4))}
+                        placeholder="424"
+                        maxLength={4}
+                        className="font-mono text-xs h-10"
+                      />
+                    </div>
+                  </div>
+                </div>
+              )}
+
+              {gateway === 'BANK' && (
+                <div className="space-y-1.5">
+                  <Label htmlFor="sb_bank">Account / EFTN Transfer Reference *</Label>
                   <Input
-                    type="password"
-                    maxLength={6}
-                    value={pinCode}
-                    onChange={(e) => setPinCode(e.target.value)}
-                    placeholder="Enter 4-digit PIN"
-                    className="font-mono text-xs tracking-widest"
+                    id="sb_bank"
+                    value={bankRef}
+                    onChange={(e) => setBankRef(e.target.value)}
+                    placeholder="e.g. EFTN-901245"
+                    className="font-mono text-xs h-10"
                   />
                 </div>
+              )}
+
+              <div className="space-y-1.5">
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="sb_otp">Verification OTP *</Label>
+                  <span className="text-[11px] text-[#64748B]">
+                    Sandbox OTP:{' '}
+                    <button
+                      type="button"
+                      onClick={() => setOtpCode('123456')}
+                      className="font-mono font-bold text-[#147A6E] hover:underline"
+                    >
+                      123456
+                    </button>
+                  </span>
+                </div>
+                <Input
+                  id="sb_otp"
+                  type="text"
+                  maxLength={6}
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  placeholder="Enter 6-digit OTP"
+                  className="font-mono text-sm tracking-[0.25em] h-10"
+                />
               </div>
+
+              <label className="flex items-center gap-2 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] px-3 py-2 cursor-pointer text-[11.5px] text-[#475569]">
+                <input
+                  type="checkbox"
+                  checked={simulateFailure}
+                  onChange={(e) => setSimulateFailure(e.target.checked)}
+                  className="rounded border-[#CBD5E1] text-[#147A6E] focus:ring-[#147A6E]"
+                />
+                <span>Simulate declined / failed transaction (QA test)</span>
+              </label>
 
               <DialogFooter className="flex items-center justify-between sm:justify-between">
-                <Button type="button" variant="ghost" onClick={() => setSimStep(1)} disabled={processing}>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  onClick={() => {
+                    setStepError('');
+                    setSimStep(1);
+                  }}
+                  disabled={processing}
+                >
                   Back
                 </Button>
                 <Button
@@ -774,43 +1165,102 @@ export default function TenantInvoicesPage() {
                   disabled={processing}
                   className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
                 >
-                  {processing ? 'Processing...' : 'Confirm & Pay'}
+                  {processing ? (
+                    <>
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" /> Processing...
+                    </>
+                  ) : (
+                    `Confirm & Pay ${formatMoney(payAmount)}`
+                  )}
                 </Button>
               </DialogFooter>
             </div>
           )}
 
           {simStep === 3 && (
-            <div className="space-y-4 text-xs text-center py-4">
+            <div className="space-y-4 text-xs text-center py-2">
               <div className="h-12 w-12 rounded-full bg-[#ECFDF5] text-[#10B981] flex items-center justify-center mx-auto">
                 <CheckCircle2 className="h-7 w-7" />
               </div>
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-[#0F172A]">Payment Successful!</h3>
                 <p className="text-xs text-[#64748B]">
-                  Receipt #{paymentReceipt?.receipt_no} has been recorded in your ledger.
+                  Receipt <span className="font-mono font-semibold">{paymentReceipt?.receipt_no}</span> has been recorded in your ledger.
                 </p>
               </div>
-              <div className="p-3.5 bg-[#F4F7FA] rounded-xl text-left space-y-1 font-mono text-xs">
+              <div className="p-3.5 bg-[#F4F7FA] rounded-xl text-left space-y-1.5 font-mono text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Amount Paid:</span>
+                  <span className="text-[#64748B]">Amount Paid</span>
                   <span className="font-bold text-[#10B981]">{formatMoney(payAmount)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Payment Method:</span>
-                  <span>Online Payment ({formatPaymentMethod(gateway)})</span>
+                  <span className="text-[#64748B]">Payment Method</span>
+                  <span className="text-[#0F172A]">{getGatewayLabel(gateway)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Remaining Due:</span>
-                  <span>{formatMoney(paymentReceipt?.remaining_due)}</span>
+                  <span className="text-[#64748B]">Remaining Due</span>
+                  <span className="text-[#0F172A]">{formatMoney(paymentReceipt?.remaining_due)}</span>
                 </div>
               </div>
-              <DialogFooter>
+              <DialogFooter className="grid grid-cols-1 sm:grid-cols-2 gap-2 sm:space-x-0">
                 <Button
+                  type="button"
+                  variant="outline"
+                  disabled={
+                    !paymentReceipt?.payment?.id ||
+                    downloadingReceiptId === paymentReceipt?.payment?.id
+                  }
+                  onClick={() =>
+                    handleDownloadReceiptPdf(
+                      paymentReceipt?.payment?.id,
+                      paymentReceipt?.receipt_no
+                    )
+                  }
+                  className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] rounded-xl"
+                >
+                  {downloadingReceiptId === paymentReceipt?.payment?.id ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  ) : (
+                    <Download className="h-3.5 w-3.5" />
+                  )}
+                  Download Receipt PDF
+                </Button>
+                <Button
+                  type="button"
                   onClick={() => setPayModalOpen(false)}
-                  className="w-full bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl"
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl"
                 >
                   Done
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
+
+          {simStep === 4 && (
+            <div className="space-y-4 text-xs text-center py-2">
+              <div className="h-12 w-12 rounded-full bg-[#FEF2F2] text-[#DC2626] flex items-center justify-center mx-auto">
+                <XCircle className="h-7 w-7" />
+              </div>
+              <div className="space-y-1">
+                <h3 className="text-lg font-bold text-[#0F172A]">Payment Declined (Simulated)</h3>
+                <p className="text-xs text-[#64748B]">
+                  No funds were recorded and your invoice balance remains unchanged at{' '}
+                  <strong className="text-[#0F172A]">{formatMoney(selectedDue)}</strong>.
+                </p>
+              </div>
+              <DialogFooter className="grid grid-cols-2 gap-2 sm:space-x-0">
+                <Button type="button" variant="outline" onClick={() => setPayModalOpen(false)}>
+                  Close
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setSimulateFailure(false);
+                    setSimStep(2);
+                  }}
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl"
+                >
+                  Try Again
                 </Button>
               </DialogFooter>
             </div>
@@ -832,8 +1282,8 @@ export default function TenantInvoicesPage() {
               {breakdownInvoice && <StatusBadge status={breakdownInvoice.status} />}
             </div>
             <DialogDescription className="text-[12px] text-[#64748B]">
-              {breakdownInvoice?.building_name} · Unit {breakdownInvoice?.unit_no} · Month{' '}
-              {String(breakdownInvoice?.billing_month || '').slice(0, 7)}
+              {breakdownInvoice?.building_name} · Unit {breakdownInvoice?.unit_no} ·{' '}
+              {formatBillingMonth(breakdownInvoice?.billing_month)}
             </DialogDescription>
           </DialogHeader>
 
@@ -920,13 +1370,19 @@ export default function TenantInvoicesPage() {
             <Button
               type="button"
               variant="outline"
+              disabled={downloadingInvoiceId === breakdownInvoice?.id}
               className="border-[#E2E8F0] rounded-xl"
               onClick={() =>
                 breakdownInvoice &&
                 handleDownloadPdf(breakdownInvoice.id, breakdownInvoice.invoice_no)
               }
             >
-              <Download className="h-3.5 w-3.5 mr-1.5" /> PDF
+              {downloadingInvoiceId === breakdownInvoice?.id ? (
+                <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5 mr-1.5" />
+              )}
+              PDF
             </Button>
             {breakdownInvoice &&
               Number(breakdownInvoice.total) - Number(breakdownInvoice.paid_amount) > 0 &&

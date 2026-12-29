@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -18,6 +18,8 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const [searchParams] = useSearchParams();
+  const sessionExpired = searchParams.get('expired') === '1';
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -73,6 +75,12 @@ export default function LoginPage() {
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4">
+        {sessionExpired && !error && (
+          <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#D97706]" />
+            <span>Your session has expired. Please sign in again.</span>
+          </div>
+        )}
         {error && (
           <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />

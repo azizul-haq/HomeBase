@@ -118,18 +118,34 @@ async function getOnboardingStatus(userId) {
 }
 
 async function uploadDocument(userId, file, docType = 'nid') {
-  const folder = docType === 'photo' ? 'tenant-photos' : 'tenant-nid';
-  const uploadResult = await uploadFile(file, folder);
-
-  const updates = {};
-  if (docType === 'photo') {
-    updates.photo_url = uploadResult.url;
-  } else {
-    updates.nid_image_url = uploadResult.url;
+  if (docType === 'nid') {
+    const existing = await portalRepo.getTenantOnboardingStatus(userId);
+    if (existing && (existing.status === 'ACTIVE' || existing.nid_verified === true)) {
+      throw new AppError(
+        'Your identity document is already verified and locked.',
+        400
+      );
+    }
   }
 
-  // Update tenant record if one already exists
-  await portalRepo.updateTenantDocument(userId, updates);
+  const folderMap = {
+    photo: 'tenant-photos',
+    maintenance: 'maintenance-photos',
+    nid: 'tenant-nid',
+  };
+  const folder = folderMap[docType] || 'tenant-nid';
+  const uploadResult = await uploadFile(file, folder);
+
+  if (docType === 'photo' || docType === 'nid') {
+    const updates = {};
+    if (docType === 'photo') {
+      updates.photo_url = uploadResult.url;
+    } else {
+      updates.nid_image_url = uploadResult.url;
+    }
+    // Update tenant record if one already exists
+    await portalRepo.updateTenantDocument(userId, updates);
+  }
 
   return {
     url: uploadResult.url,

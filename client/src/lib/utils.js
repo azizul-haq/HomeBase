@@ -34,6 +34,45 @@ export function formatMoney(amount) {
   })}`;
 }
 
+export function formatBillingMonth(val) {
+  if (!val) return '—';
+  const raw = String(val).trim();
+  const plainMatch = raw.match(/^(\d{4})-(\d{2})(?:-\d{2})?$/);
+  if (plainMatch) {
+    const year = Number(plainMatch[1]);
+    const month = Number(plainMatch[2]);
+    if (month >= 1 && month <= 12) {
+      return new Intl.DateTimeFormat('en-US', {
+        month: 'short',
+        year: 'numeric',
+        timeZone: 'UTC',
+      }).format(new Date(Date.UTC(year, month - 1, 15)));
+    }
+  }
+  const d = new Date(raw);
+  if (isNaN(d.getTime())) return raw.slice(0, 7) || '—';
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'Asia/Dhaka',
+  }).format(d);
+}
+
+export function getDocumentUrl(url) {
+  if (!url) return '';
+  const raw = String(url).trim();
+  if (!raw) return '';
+  if (raw.startsWith('http://') || raw.startsWith('https://') || raw.startsWith('blob:')) {
+    return raw;
+  }
+  const apiBase = import.meta.env.VITE_API_URL || '';
+  if (apiBase) {
+    const origin = apiBase.replace(/\/api\/v1\/?$/, '');
+    return `${origin}${raw}`;
+  }
+  return raw;
+}
+
 const ENTITY_PREFIX_MAP = {
   building: { prefix: 'BLD', pad: 3 },
   floor: { prefix: 'FLR', pad: 3 },

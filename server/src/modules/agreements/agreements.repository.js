@@ -1113,7 +1113,7 @@ async function executeRenewalTransaction({
       [
         owner_id,
         `Lease Renewed: Unit ${oldAg.unit_no}`,
-        `Agreement for ${oldAg.tenant_name} (Unit ${oldAg.unit_no}) has been renewed at $${finalRent}/mo until ${endDate}.`,
+        `Agreement for ${oldAg.tenant_name} (Unit ${oldAg.unit_no}) has been renewed at ৳${finalRent}/mo until ${endDate}.`,
         `/agreements/${newAg.id}`,
       ]
     );
@@ -1125,7 +1125,7 @@ async function executeRenewalTransaction({
         [
           oldAg.tenant_user_id,
           `Lease Renewed: Unit ${oldAg.unit_no}`,
-          `Your lease for Unit ${oldAg.unit_no} has been renewed at $${finalRent}/mo until ${endDate}.`,
+          `Your lease for Unit ${oldAg.unit_no} has been renewed at ৳${finalRent}/mo until ${endDate}.`,
           `/portal/dashboard`,
         ]
       );
