@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/axios';
+import { useAuth } from '@/context/AuthContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -15,79 +16,102 @@ import {
 import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
+  AlertCircle,
   Bell,
-  Wallet,
-  ShieldCheck,
-  FileText,
+  ChevronRight,
   CreditCard,
-  Wrench,
   Download,
-  Calendar,
+  FileText,
+  Home,
+  Loader2,
   Pin,
-  Receipt,
-  TrendingUp,
+  RefreshCw,
+  ShieldCheck,
+  UserCog,
+  Wrench,
 } from 'lucide-react';
 
-function getMonthShort(val) {
+function formatMonthYear(val) {
   if (!val) return '—';
   const d = new Date(val);
   if (isNaN(d.getTime())) return String(val).slice(0, 7);
-  return d.toLocaleDateString('en-US', { month: 'short' });
+  return d.toLocaleDateString('en-US', { month: 'short', year: 'numeric' });
 }
 
-function getDateBadge(val) {
-  if (!val) return { month: 'NEW', day: '•' };
-  const d = new Date(val);
-  if (isNaN(d.getTime())) return { month: 'REQ', day: '•' };
-  return {
-    month: d.toLocaleDateString('en-US', { month: 'short' }),
-    day: String(d.getDate()),
-  };
+function formatOrdinal(n) {
+  const num = Number(n);
+  if (!Number.isFinite(num) || num <= 0) return '5th';
+  const mod100 = num % 100;
+  if (mod100 >= 11 && mod100 <= 13) return `${num}th`;
+  switch (num % 10) {
+    case 1:
+      return `${num}st`;
+    case 2:
+      return `${num}nd`;
+    case 3:
+      return `${num}rd`;
+    default:
+      return `${num}th`;
+  }
+}
+
+function getInitials(name) {
+  if (!name) return 'R';
+  const parts = String(name).trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return 'R';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
 export default function TenantDashboardPage() {
+  const { user } = useAuth();
+
   const [data, setData] = useState(null);
   const [invoices, setInvoices] = useState([]);
-  const [maintenance, setMaintenance] = useState([]);
-  const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [selectedNotice, setSelectedNotice] = useState(null);
   const [downloadingAgreement, setDownloadingAgreement] = useState(false);
+  const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
+
+  const loadDashboard = useCallback(async () => {
+    try {
+      setLoading(true);
+      setLoadError('');
+      const [dashRes, invRes] = await Promise.allSettled([
+        api.get('/portal/dashboard'),
+        api.get('/portal/invoices'),
+      ]);
+
+      if (dashRes.status === 'fulfilled') {
+        const payload = dashRes.value?.data || null;
+        setData(payload);
+      } else {
+        setLoadError(
+          dashRes.reason?.message || 'Could not load your resident summary right now.'
+        );
+      }
+
+      if (invRes.status === 'fulfilled') {
+        const raw = invRes.value?.data;
+        const list = Array.isArray(raw) ? raw : Array.isArray(raw?.data) ? raw.data : [];
+        setInvoices(list);
+      }
+    } catch (err) {
+      setLoadError(err.message || 'Could not load your resident dashboard.');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    async function load() {
-      try {
-        setLoading(true);
-        const [dashRes, invRes, mntRes, cmpRes] = await Promise.allSettled([
-          api.get('/portal/dashboard'),
-          api.get('/portal/invoices'),
-          api.get('/portal/maintenance'),
-          api.get('/portal/complaints'),
-        ]);
-        if (dashRes.status === 'fulfilled') setData(dashRes.value.data || null);
-        if (invRes.status === 'fulfilled') {
-          const list = invRes.value.data?.data || invRes.value.data || [];
-          setInvoices(Array.isArray(list) ? list : []);
-        }
-        if (mntRes.status === 'fulfilled') {
-          setMaintenance(Array.isArray(mntRes.value.data) ? mntRes.value.data : []);
-        }
-        if (cmpRes.status === 'fulfilled') {
-          setComplaints(Array.isArray(cmpRes.value.data) ? cmpRes.value.data : []);
-        }
-      } catch (err) {
-        console.error('Failed to load resident dashboard:', err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    load();
-  }, []);
+    loadDashboard();
+  }, [loadDashboard]);
 
   const handleDownloadAgreement = async () => {
     const leaseId = data?.lease?.id;
     if (!leaseId) {
-      toast.info('No active lease agreement available yet.');
+      toast.info('No active lease agreement is linked to your account yet.');
       return;
     }
     let url = null;
@@ -111,72 +135,55 @@ export default function TenantDashboardPage() {
     }
   };
 
-  const overviewInvoices = useMemo(() => {
+  const handleDownloadInvoicePdf = async (inv) => {
+    let url = null;
+    try {
+      setDownloadingInvoiceId(inv.id);
+      const blob = await api.get(`/invoices/${inv.id}/pdf`, { responseType: 'blob' });
+      url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', `${inv.invoice_no || `INV-${inv.id}`}.pdf`);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      toast.success('Invoice PDF downloaded');
+    } catch (err) {
+      toast.error(err.message || 'Could not download Invoice PDF');
+    } finally {
+      setDownloadingInvoiceId(null);
+      if (url) setTimeout(() => window.URL.revokeObjectURL(url), 1000);
+    }
+  };
+
+  const recentInvoices = useMemo(() => {
     return [...invoices]
       .sort((a, b) => new Date(b.billing_month) - new Date(a.billing_month))
-      .slice(0, 5);
+      .slice(0, 6);
   }, [invoices]);
 
-  const chartBars = useMemo(() => {
-    return [...overviewInvoices].reverse().map((inv) => {
-      const total = Number(inv.total) || 0;
-      const paid = Number(inv.paid_amount) || 0;
-      const pct = total > 0 ? Math.min(100, Math.round((paid / total) * 100)) : 0;
-      return {
-        id: inv.id,
-        label: getMonthShort(inv.billing_month),
-        pct,
-        total,
-        paid,
-      };
-    });
-  }, [overviewInvoices]);
-
-  const totals = useMemo(() => {
-    const billed = invoices.reduce((s, i) => s + (Number(i.total) || 0), 0);
-    const paid = invoices.reduce((s, i) => s + (Number(i.paid_amount) || 0), 0);
-    const due = Math.max(0, billed - paid);
-    const pct = billed > 0 ? Math.min(100, Math.round((paid / billed) * 100)) : 100;
-    return { billed, paid, due, pct };
+  const computedDue = useMemo(() => {
+    return invoices
+      .filter((i) => i.status !== 'CANCELLED')
+      .reduce((sum, i) => sum + Math.max(0, (Number(i.total) || 0) - (Number(i.paid_amount) || 0)), 0);
   }, [invoices]);
-
-  const openRequests = useMemo(() => {
-    const m = maintenance
-      .filter((r) => !['RESOLVED', 'CLOSED', 'CANCELLED'].includes(String(r.status || '').toUpperCase()))
-      .map((r) => ({
-        key: `mnt-${r.id}`,
-        code: formatEntityId('maintenance', r.id),
-        title: r.title,
-        status: r.status,
-        date: r.created_at,
-      }));
-    const c = complaints
-      .filter((r) => !['RESOLVED', 'REJECTED'].includes(String(r.status || '').toUpperCase()))
-      .map((r) => ({
-        key: `cmp-${r.id}`,
-        code: formatEntityId('complaint', r.id),
-        title: r.subject,
-        status: r.status,
-        date: r.created_at,
-      }));
-    return [...m, ...c].sort((a, b) => new Date(b.date) - new Date(a.date)).slice(0, 3);
-  }, [maintenance, complaints]);
 
   if (loading) {
     return (
       <div className="space-y-5">
-        <Skeleton className="h-20 w-full rounded-2xl" />
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          <Skeleton className="lg:col-span-8 h-80 rounded-2xl" />
-          <div className="lg:col-span-4 space-y-5">
-            <Skeleton className="h-44 rounded-2xl" />
-            <Skeleton className="h-32 rounded-2xl" />
-          </div>
+        <Skeleton className="h-[104px] w-full rounded-2xl" />
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <Skeleton className="h-24 rounded-xl" />
+          <Skeleton className="h-24 rounded-xl" />
+          <Skeleton className="h-24 rounded-xl" />
+          <Skeleton className="h-24 rounded-xl" />
         </div>
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-          <Skeleton className="h-52 rounded-2xl" />
-          <Skeleton className="h-52 rounded-2xl" />
-          <Skeleton className="h-52 rounded-2xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <Skeleton className="lg:col-span-8 h-80 rounded-xl" />
+          <div className="lg:col-span-4 space-y-5">
+            <Skeleton className="h-44 rounded-xl" />
+            <Skeleton className="h-48 rounded-xl" />
+          </div>
         </div>
       </div>
     );
@@ -186,156 +193,235 @@ export default function TenantDashboardPage() {
   const lease = data?.lease || null;
   const financials = data?.financials || {};
   const notices = Array.isArray(data?.notices) ? data.notices : [];
+
+  const displayName = tenant.full_name || user?.name || 'Resident';
+  const tenantId = tenant.id ? formatEntityId('tenant', tenant.id) : null;
+  const agreementId = lease?.id ? formatEntityId('agreement', lease.id) : null;
+  const unitId = lease?.unit_id ? formatEntityId('unit', lease.unit_id) : null;
+
   const securityBalance = Number(financials.security_balance || 0);
   const advanceBalance = Number(financials.advance_balance || 0);
-  const totalDue = Number(financials.total_outstanding_dues ?? totals.due);
+  const totalDeposits = securityBalance + advanceBalance;
+  const totalDue = Number(financials.total_outstanding_dues ?? computedDue);
   const nextDueDate = financials.next_due_date || null;
+  const openRequestsCount =
+    Number(data?.open_maintenance_count || 0) + Number(data?.open_complaints_count || 0);
+
   const daysToDue = nextDueDate
-    ? Math.ceil((new Date(nextDueDate) - new Date(new Date().toISOString().slice(0, 10))) / 86400000)
+    ? Math.ceil(
+        (new Date(nextDueDate) - new Date(new Date().toISOString().slice(0, 10))) / 86400000
+      )
     : null;
   const isOverdue = totalDue > 0 && daysToDue !== null && daysToDue < 0;
-  const initials = String(tenant.full_name || 'R')
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join('')
-    .toUpperCase();
-
-  const noticeDotColors = ['bg-[#F59E0B]', 'bg-[#10B981]', 'bg-[#147A6E]', 'bg-[#F43F5E]'];
 
   return (
     <div className="space-y-5">
-      {/* 1. Friendly Welcome Row */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="h-12 w-12 rounded-full bg-[#E6F4F2] border border-[#147A6E]/20 text-[#0F766E] font-bold text-base flex items-center justify-center shrink-0">
-            {initials}
+      {loadError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span className="truncate">{loadError}</span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={loadDashboard}
+            className="h-8 border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] gap-1.5"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Retry
+          </Button>
+        </div>
+      )}
+
+      {/* Compact Dark-Teal Resident Banner */}
+      <section className="rounded-2xl bg-[#122D2D] py-5 px-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <div className="h-11 w-11 rounded-full bg-[#147A6E] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
+            {getInitials(displayName)}
           </div>
           <div className="min-w-0">
-            <h1 className="text-[22px] sm:text-[24px] font-bold text-[#0F172A] tracking-tight truncate">
-              Welcome, {tenant.full_name || 'Resident'}
-            </h1>
-            <p className="text-[12.5px] text-[#64748B] truncate">
-              {tenant.id ? `${formatEntityId('tenant', tenant.id)} · ` : ''}
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-[20px] sm:text-[22px] font-bold tracking-tight text-white truncate">
+                Welcome back, {displayName}
+              </h1>
+              {lease && (
+                <span className="inline-flex items-center rounded-full bg-[#17CF97]/15 text-[#17CF97] border border-[#17CF97]/30 px-2.5 py-0.5 text-[11px] font-semibold">
+                  Active Lease
+                </span>
+              )}
+            </div>
+            <p className="text-[12.5px] text-[#C2D8D8] mt-0.5 truncate">
               {lease
-                ? `Flat ${lease.unit_no} · ${lease.building_name} · ${formatEntityId('agreement', lease.id)}`
-                : 'No active lease linked yet'}
+                ? `Flat ${lease.unit_no} · ${lease.building_name}${agreementId ? ` · ${agreementId}` : ''}${tenantId ? ` · ${tenantId}` : ''}`
+                : `${tenantId ? `${tenantId} · ` : ''}No active lease assigned yet`}
             </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => notices[0] && setSelectedNotice(notices[0])}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/30 transition-colors"
-          >
-            <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
-            {notices.length} {notices.length === 1 ? 'Notice' : 'Notices'}
-          </button>
+        <div className="flex flex-wrap items-center gap-2.5 shrink-0">
           <Link
-            to="/portal/profile"
-            className="inline-flex items-center h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold transition-colors shadow-sm"
+            to="/portal/invoices"
+            className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13px] font-semibold transition-colors"
           >
-            View Profile
+            <CreditCard className="h-4 w-4" />
+            {totalDue > 0 ? 'Pay Rent' : 'View Bills'}
+          </Link>
+          <Link
+            to="/portal/service-desk"
+            className="inline-flex items-center gap-2 h-9 px-4 rounded-lg bg-[#183939] border border-[#2A5858] hover:bg-[#1E4747] text-white text-[13px] font-semibold transition-colors"
+          >
+            <Wrench className="h-4 w-4" />
+            Request Repair
+          </Link>
+        </div>
+      </section>
+
+      {/* Row 1 — 4 Compact KPI Cards */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="rounded-xl border border-[#E5EAEB] bg-white p-4">
+          <p className="text-[11.5px] font-medium text-[#64748B]">Current Due</p>
+          <p
+            className={`text-[22px] font-bold tabular-nums leading-tight mt-1 ${
+              totalDue > 0 ? 'text-[#E11D48]' : 'text-[#059669]'
+            }`}
+          >
+            {formatMoney(totalDue)}
+          </p>
+          <p
+            className={`text-[11.5px] mt-1 ${
+              isOverdue ? 'text-[#E11D48] font-medium' : 'text-[#64748B]'
+            }`}
+          >
+            {totalDue === 0
+              ? 'All caught up'
+              : nextDueDate
+                ? `${isOverdue ? 'Overdue · Due' : 'Due'} ${formatDate(nextDueDate)}`
+                : 'Balance pending'}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#E5EAEB] bg-white p-4">
+          <p className="text-[11.5px] font-medium text-[#64748B]">Monthly Rent</p>
+          <p className="text-[22px] font-bold text-[#0F172A] tabular-nums leading-tight mt-1">
+            {formatMoney(lease?.monthly_rent || 0)}
+          </p>
+          <p className="text-[11.5px] text-[#64748B] mt-1">
+            {lease
+              ? `Due ${formatOrdinal(lease.due_day || 5)} of every month`
+              : 'No active lease'}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#E5EAEB] bg-white p-4">
+          <p className="text-[11.5px] font-medium text-[#64748B]">Deposits Held</p>
+          <p className="text-[22px] font-bold text-[#0F172A] tabular-nums leading-tight mt-1">
+            {formatMoney(totalDeposits)}
+          </p>
+          <p className="text-[11.5px] text-[#64748B] mt-1 truncate">
+            Security {formatMoney(securityBalance)} · Advance {formatMoney(advanceBalance)}
+          </p>
+        </div>
+
+        <div className="rounded-xl border border-[#E5EAEB] bg-white p-4">
+          <p className="text-[11.5px] font-medium text-[#64748B]">Open Requests</p>
+          <p className="text-[22px] font-bold text-[#0F172A] tabular-nums leading-tight mt-1">
+            {openRequestsCount}
+          </p>
+          <Link
+            to="/portal/service-desk"
+            className="inline-flex items-center gap-0.5 text-[11.5px] font-semibold text-[#147A6E] hover:underline mt-1"
+          >
+            Service Desk <ChevronRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       </div>
 
-      {/* 2. Asymmetric 8/4 Main Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
-        {/* Left: Rent & Utility Overview */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 sm:p-6 flex flex-col justify-between gap-5">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-[#147A6E]" />
-              Rent &amp; Utility Overview
-            </h2>
-            <span className="text-[12px] text-[#64748B]">Recent Billing Periods</span>
+      {/* Row 2 — Practical 8/4 Split */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        {/* Left: Recent Monthly Bills Table */}
+        <section className="lg:col-span-8 rounded-xl border border-[#E5EAEB] bg-white overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E5EAEB] flex items-center justify-between gap-3">
+            <div>
+              <h2 className="text-[15px] font-bold text-[#0F172A]">Recent Monthly Bills</h2>
+              <p className="text-[12px] text-[#64748B] mt-0.5">
+                Latest rent and metered utility invoices
+              </p>
+            </div>
+            <Link
+              to="/portal/invoices"
+              className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#147A6E] hover:underline shrink-0"
+            >
+              View all bills <ChevronRight className="h-4 w-4" />
+            </Link>
           </div>
 
-          {/* Rounded Teal-to-Mint Vertical Summary Bars */}
-          {chartBars.length > 0 ? (
-            <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 pt-1">
-              {chartBars.map((bar) => (
-                <div key={bar.id} className="flex flex-col items-center gap-2">
-                  <div className="w-full h-24 rounded-xl bg-[#F4F7FA] p-1 flex items-end overflow-hidden">
-                    <div
-                      className="w-full rounded-lg bg-gradient-to-t from-[#147A6E] to-[#17CF97] transition-all"
-                      style={{ height: `${Math.max(bar.pct, 8)}%` }}
-                      title={`${bar.label}: ${bar.pct}% paid`}
-                    />
-                  </div>
-                  <div className="text-center leading-tight">
-                    <div className="text-[11.5px] font-medium text-[#64748B]">{bar.label}</div>
-                    <div className="text-[12px] font-bold text-[#147A6E] tabular-nums">
-                      {bar.pct}%
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          ) : (
-            <div className="rounded-xl bg-[#F4F7FA] py-8 text-center text-[12.5px] text-[#64748B]">
-              Billing chart will appear once your first monthly invoice is generated.
-            </div>
-          )}
-
-          {/* Clean Itemized Billing Status Rows */}
-          <div className="overflow-x-auto -mx-1 px-1">
-            <table className="w-full text-left border-collapse text-[12.5px]">
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="border-b border-[#EEF2F6] text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
-                  <th className="py-2 pr-3">Invoice</th>
-                  <th className="py-2 px-2">Billed</th>
-                  <th className="py-2 px-2">Paid</th>
-                  <th className="py-2 px-2">Progress</th>
-                  <th className="py-2 pl-2 text-right">Status</th>
+                <tr className="bg-[#F7F9FA] border-b border-[#E5EAEB] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#64748B]">
+                  <th className="py-2.5 px-5">Invoice</th>
+                  <th className="py-2.5 px-3">Month</th>
+                  <th className="py-2.5 px-3 text-right">Total</th>
+                  <th className="py-2.5 px-3 text-right">Paid</th>
+                  <th className="py-2.5 px-3">Status</th>
+                  <th className="py-2.5 px-5 text-right">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-[#EEF2F6]">
-                {overviewInvoices.length === 0 ? (
+                {recentInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-6 text-center text-[#64748B]">
-                      No monthly invoices recorded yet.
+                    <td colSpan={6} className="py-10 px-5 text-center text-[13px] text-[#64748B]">
+                      No monthly invoices generated yet.
                     </td>
                   </tr>
                 ) : (
-                  overviewInvoices.map((inv) => {
+                  recentInvoices.map((inv) => {
                     const tot = Number(inv.total) || 0;
                     const pd = Number(inv.paid_amount) || 0;
-                    const pct = tot > 0 ? Math.min(100, Math.round((pd / tot) * 100)) : 0;
+                    const due = Math.max(0, tot - pd);
+                    const isUnpaid = due > 0 && inv.status !== 'CANCELLED';
                     return (
-                      <tr key={inv.id}>
-                        <td className="py-3 pr-3 whitespace-nowrap">
-                          <div className="font-mono text-[11.5px] font-bold text-[#0F172A]">
-                            {inv.invoice_no}
-                          </div>
-                          <div className="text-[11px] text-[#64748B]">
-                            {formatDate(inv.billing_month)}
-                          </div>
+                      <tr key={inv.id} className="hover:bg-[#F8FAFB] transition-colors">
+                        <td className="py-3 px-5 font-mono text-[12px] font-semibold text-[#0F172A] whitespace-nowrap">
+                          {inv.invoice_no || formatEntityId('invoice', inv.id)}
                         </td>
-                        <td className="py-3 px-2 tabular-nums text-[#334155] whitespace-nowrap">
+                        <td className="py-3 px-3 text-[#334155] whitespace-nowrap">
+                          {formatMonthYear(inv.billing_month)}
+                        </td>
+                        <td className="py-3 px-3 text-right font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
                           {formatMoney(tot)}
                         </td>
-                        <td className="py-3 px-2 tabular-nums font-medium text-[#059669] whitespace-nowrap">
+                        <td className="py-3 px-3 text-right font-medium text-[#059669] tabular-nums whitespace-nowrap">
                           {formatMoney(pd)}
                         </td>
-                        <td className="py-3 px-2 whitespace-nowrap">
-                          <div className="flex items-center gap-2 min-w-[96px]">
-                            <div className="h-2 flex-1 rounded-full bg-[#EEF2F6] overflow-hidden">
-                              <div
-                                className="h-full rounded-full bg-[#10B981]"
-                                style={{ width: `${pct}%` }}
-                              />
-                            </div>
-                            <span className="text-[11px] font-semibold text-[#334155] tabular-nums w-8 text-right">
-                              {pct}%
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-3 pl-2 text-right whitespace-nowrap">
+                        <td className="py-3 px-3 whitespace-nowrap">
                           <StatusBadge status={inv.status} />
+                        </td>
+                        <td className="py-3 px-5 text-right whitespace-nowrap">
+                          <div className="inline-flex items-center justify-end gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleDownloadInvoicePdf(inv)}
+                              disabled={downloadingInvoiceId === inv.id}
+                              title="Download Invoice PDF"
+                              className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F4F7FA] inline-flex items-center justify-center text-[#475569] disabled:opacity-50 transition-colors"
+                            >
+                              {downloadingInvoiceId === inv.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#147A6E]" />
+                              ) : (
+                                <Download className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                            {isUnpaid && (
+                              <Link
+                                to="/portal/invoices"
+                                className="h-7 px-2.5 rounded-md bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[11.5px] font-semibold inline-flex items-center transition-colors"
+                              >
+                                Pay
+                              </Link>
+                            )}
+                          </div>
                         </td>
                       </tr>
                     );
@@ -344,269 +430,142 @@ export default function TenantDashboardPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </section>
 
-        {/* Right: Stacked Rent Summary + Active Lease & Deposits */}
-        <div className="lg:col-span-4 flex flex-col gap-5">
-          {/* Card 1: Rent Summary */}
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 rounded-xl bg-[#E6F4F2] text-[#147A6E] flex items-center justify-center shrink-0">
-                <Wallet className="h-5 w-5" />
+        {/* Right: Building Notices + My Flat & Quick Links */}
+        <div className="lg:col-span-4 space-y-5">
+          {/* Building Notices */}
+          <section className="rounded-xl border border-[#E5EAEB] bg-white overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between">
+              <h2 className="text-[14.5px] font-bold text-[#0F172A] flex items-center gap-2">
+                <Bell className="h-4 w-4 text-[#147A6E]" />
+                Building Notices
+              </h2>
+              <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-[#E6F4F2] text-[#0F766E] text-[11px] font-bold tabular-nums">
+                {notices.length}
+              </span>
+            </div>
+
+            {notices.length === 0 ? (
+              <p className="px-5 py-7 text-center text-[12.5px] text-[#64748B]">
+                No building announcements right now.
+              </p>
+            ) : (
+              <div className="divide-y divide-[#EEF2F6]">
+                {notices.slice(0, 4).map((n) => (
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => setSelectedNotice(n)}
+                    className="w-full text-left px-5 py-3.5 hover:bg-[#F8FAFB] transition-colors flex items-start justify-between gap-3"
+                  >
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
+                        <span className="font-mono font-semibold text-[#0F766E]">
+                          {formatEntityId('notice', n.id)}
+                        </span>
+                        <span>·</span>
+                        <span>{formatDate(n.publish_on)}</span>
+                        {n.is_pinned && (
+                          <Pin className="h-3 w-3 text-[#147A6E] shrink-0" title="Pinned" />
+                        )}
+                      </div>
+                      <p className="text-[13px] font-semibold text-[#0F172A] mt-0.5 line-clamp-2">
+                        {n.title}
+                      </p>
+                    </div>
+                    <ChevronRight className="h-4 w-4 text-[#94A3B8] shrink-0 mt-1" />
+                  </button>
+                ))}
               </div>
-              <div>
-                <h2 className="text-[15px] font-bold text-[#0F172A] leading-tight">Rent Summary</h2>
-                <p className="text-[11.5px] text-[#64748B]">
-                  {lease ? `Monthly ${formatMoney(lease.monthly_rent)}` : 'Account balance'}
+            )}
+          </section>
+
+          {/* My Flat & Quick Links */}
+          <section className="rounded-xl border border-[#E5EAEB] bg-white overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+              <h2 className="text-[14.5px] font-bold text-[#0F172A] flex items-center gap-2">
+                <Home className="h-4 w-4 text-[#147A6E]" />
+                My Flat &amp; Quick Links
+              </h2>
+            </div>
+
+            <div className="px-5 py-3.5 border-b border-[#EEF2F6] bg-[#F7F9FA] text-[12.5px] space-y-1.5">
+              {lease ? (
+                <>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#64748B]">Unit</span>
+                    <span className="font-semibold text-[#0F172A] tabular-nums">
+                      Flat {lease.unit_no}
+                      {unitId ? ` · ${unitId}` : ''}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#64748B]">Building</span>
+                    <span className="font-semibold text-[#0F172A] truncate">
+                      {lease.building_name}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#64748B]">Lease Term</span>
+                    <span className="font-medium text-[#334155] tabular-nums">
+                      {formatDate(lease.start_date)} – {formatDate(lease.end_date)}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[#64748B]">Verification</span>
+                    <span className="inline-flex items-center gap-1 font-medium text-[#059669]">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      {tenant.nid_verified ? 'NID Verified' : 'Pending'}
+                    </span>
+                  </div>
+                </>
+              ) : (
+                <p className="text-[#64748B] py-1">
+                  Your lease terms will appear here once assigned by your landlord.
                 </p>
-              </div>
-            </div>
-
-            <div className="space-y-2 text-[13px]">
-              <div className="flex justify-between">
-                <span className="text-[#64748B]">Total Billed</span>
-                <span className="font-bold text-[#0F172A] tabular-nums">
-                  {formatMoney(totals.billed)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#64748B]">Paid</span>
-                <span className="font-bold text-[#10B981] tabular-nums">
-                  {formatMoney(totals.paid)}
-                </span>
-              </div>
-              <div className="flex justify-between">
-                <span className="text-[#64748B]">Pending Due</span>
-                <span className="font-bold text-[#F43F5E] tabular-nums">
-                  {formatMoney(totalDue)}
-                </span>
-              </div>
-            </div>
-
-            <div className="h-2 rounded-full bg-[#EEF2F6] overflow-hidden">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-[#147A6E] to-[#17CF97] transition-all"
-                style={{ width: `${totals.pct}%` }}
-              />
-            </div>
-
-            <Link
-              to="/portal/invoices"
-              className="w-full h-10 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13px] font-semibold flex items-center justify-center gap-2 transition-colors"
-            >
-              <CreditCard className="h-4 w-4" />
-              {totalDue > 0 ? 'Pay Now' : 'View Bills & Receipts'}
-            </Link>
-          </div>
-
-          {/* Card 2: Active Lease & Deposits */}
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3.5 flex-1">
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-3">
-                <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
-                  <ShieldCheck className="h-5 w-5" />
-                </div>
-                <div>
-                  <h2 className="text-[15px] font-bold text-[#0F172A] leading-tight">
-                    Lease &amp; Deposits
-                  </h2>
-                  <p className="text-[11.5px] text-[#64748B]">
-                    {lease ? formatEntityId('agreement', lease.id) : 'Not assigned'}
-                  </p>
-                </div>
-              </div>
-              {lease && (
-                <Link
-                  to="/portal/lease"
-                  className="text-[12px] font-semibold text-[#147A6E] hover:underline"
-                >
-                  Details
-                </Link>
               )}
             </div>
 
-            <div className="space-y-2.5">
-              <div className="rounded-xl bg-[#F4F7FA] p-3 flex items-center justify-between text-[12.5px]">
-                <div>
-                  <div className="font-semibold text-[#0F172A]">Security Deposit</div>
-                  <div className="text-[11px] text-[#64748B]">Refundable at move-out</div>
-                </div>
-                <span className="font-bold text-[#0F172A] tabular-nums">
-                  {formatMoney(securityBalance)}
-                </span>
-              </div>
-
-              <div
-                className={`rounded-xl p-3 flex items-center justify-between text-[12.5px] ${
-                  isOverdue ? 'bg-[#FFF1F2] border border-[#FECDD3]' : 'bg-[#F4F7FA]'
-                }`}
-              >
-                <div>
-                  <div className="font-semibold text-[#0F172A]">Advance Balance</div>
-                  <div className={`text-[11px] ${isOverdue ? 'text-[#E11D48] font-medium' : 'text-[#64748B]'}`}>
-                    {nextDueDate && totalDue > 0
-                      ? isOverdue
-                        ? `Overdue · Due ${formatDate(nextDueDate)}`
-                        : `Next due ${formatDate(nextDueDate)}`
-                      : 'All invoices current'}
-                  </div>
-                </div>
-                <span className="font-bold text-[#0F172A] tabular-nums">
-                  {formatMoney(advanceBalance)}
-                </span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Bottom 3-Column Row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        {/* Building Notices */}
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
-          <h3 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-            <Bell className="h-4 w-4 text-[#147A6E]" />
-            Building Notices
-          </h3>
-          {notices.length === 0 ? (
-            <p className="text-[12.5px] text-[#64748B] py-6 text-center">
-              No announcements at this time.
-            </p>
-          ) : (
-            <div className="space-y-2.5">
-              {notices.slice(0, 4).map((n, idx) => (
-                <button
-                  key={n.id}
-                  type="button"
-                  onClick={() => setSelectedNotice(n)}
-                  className="w-full text-left rounded-xl bg-[#F4F7FA] hover:bg-[#E6F4F2]/60 p-3 flex items-start gap-2.5 transition-colors"
-                >
-                  <span
-                    className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${
-                      noticeDotColors[idx % noticeDotColors.length]
-                    }`}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <div className="text-[12.5px] font-semibold text-[#0F172A] truncate flex items-center gap-1.5">
-                      {n.is_pinned && <Pin className="h-3 w-3 text-[#147A6E] shrink-0" />}
-                      <span className="truncate">{n.title}</span>
-                    </div>
-                    <div className="text-[11px] text-[#64748B] mt-0.5">
-                      <span className="font-mono text-[#0F766E]">
-                        {formatEntityId('notice', n.id)}
-                      </span>{' '}
-                      · {formatDate(n.publish_on)}
-                    </div>
-                  </div>
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-
-        {/* Open Service Requests */}
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
-          <div className="flex items-center justify-between">
-            <h3 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-[#147A6E]" />
-              Open Service Requests
-            </h3>
-            <Link
-              to="/portal/service-desk"
-              className="text-[11.5px] font-semibold text-[#147A6E] hover:underline"
-            >
-              View All
-            </Link>
-          </div>
-
-          {openRequests.length === 0 ? (
-            <div className="rounded-xl bg-[#F4F7FA] py-8 px-4 text-center space-y-2">
-              <p className="text-[12.5px] text-[#64748B]">No open repair tickets or complaints.</p>
+            <div className="divide-y divide-[#EEF2F6]">
               <Link
-                to="/portal/service-desk"
-                className="inline-flex h-8 px-3 items-center rounded-lg bg-white border border-[#E2E8F0] text-[12px] font-semibold text-[#147A6E]"
+                to="/portal/lease"
+                className="flex items-center justify-between px-5 py-3 text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFB] transition-colors"
               >
-                New Request
+                <span className="flex items-center gap-2.5">
+                  <FileText className="h-4 w-4 text-[#147A6E]" />
+                  View Lease &amp; Meter History
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#94A3B8]" />
+              </Link>
+              <button
+                type="button"
+                onClick={handleDownloadAgreement}
+                disabled={downloadingAgreement || !lease}
+                className="w-full flex items-center justify-between px-5 py-3 text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFB] transition-colors disabled:opacity-50"
+              >
+                <span className="flex items-center gap-2.5">
+                  {downloadingAgreement ? (
+                    <Loader2 className="h-4 w-4 text-[#147A6E] animate-spin" />
+                  ) : (
+                    <Download className="h-4 w-4 text-[#147A6E]" />
+                  )}
+                  Download Agreement PDF
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#94A3B8]" />
+              </button>
+              <Link
+                to="/portal/profile"
+                className="flex items-center justify-between px-5 py-3 text-[13px] font-medium text-[#0F172A] hover:bg-[#F8FAFB] transition-colors"
+              >
+                <span className="flex items-center gap-2.5">
+                  <UserCog className="h-4 w-4 text-[#147A6E]" />
+                  Update Emergency Contact
+                </span>
+                <ChevronRight className="h-4 w-4 text-[#94A3B8]" />
               </Link>
             </div>
-          ) : (
-            <div className="space-y-2.5">
-              {openRequests.map((req) => {
-                const db = getDateBadge(req.date);
-                return (
-                  <div
-                    key={req.key}
-                    className="rounded-xl bg-[#F4F7FA] p-3 flex items-center justify-between gap-3"
-                  >
-                    <div className="flex items-center gap-3 min-w-0">
-                      <div className="h-11 w-11 rounded-xl bg-white border border-[#E2E8F0] flex flex-col items-center justify-center shrink-0 leading-none">
-                        <span className="text-[9.5px] font-bold uppercase text-[#147A6E]">
-                          {db.month}
-                        </span>
-                        <span className="text-[14px] font-bold text-[#0F172A] mt-0.5">
-                          {db.day}
-                        </span>
-                      </div>
-                      <div className="min-w-0">
-                        <div className="text-[12.5px] font-semibold text-[#0F172A] truncate">
-                          {req.title}
-                        </div>
-                        <div className="text-[11px] text-[#64748B] font-mono">{req.code}</div>
-                      </div>
-                    </div>
-                    <Link
-                      to="/portal/service-desk"
-                      className="h-8 px-3 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#147A6E]/40 text-[11.5px] font-semibold text-[#334155] inline-flex items-center shrink-0"
-                    >
-                      View
-                    </Link>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-        </div>
-
-        {/* Quick Actions 2x2 */}
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
-          <h3 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-            <Receipt className="h-4 w-4 text-[#147A6E]" />
-            Quick Actions
-          </h3>
-          <div className="grid grid-cols-2 gap-3 pt-1">
-            <Link
-              to="/portal/lease"
-              className="rounded-xl border border-[#D4DCDF] hover:border-[#147A6E] hover:bg-[#E6F4F2]/40 p-4 flex flex-col items-center justify-center gap-2 text-center transition-colors"
-            >
-              <FileText className="h-5 w-5 text-[#147A6E]" />
-              <span className="text-[12.5px] font-semibold text-[#0F766E]">My Lease</span>
-            </Link>
-            <Link
-              to="/portal/invoices"
-              className="rounded-xl border border-[#D4DCDF] hover:border-[#147A6E] hover:bg-[#E6F4F2]/40 p-4 flex flex-col items-center justify-center gap-2 text-center transition-colors"
-            >
-              <CreditCard className="h-5 w-5 text-[#147A6E]" />
-              <span className="text-[12.5px] font-semibold text-[#0F766E]">Pay Rent</span>
-            </Link>
-            <Link
-              to="/portal/service-desk"
-              className="rounded-xl border border-[#D4DCDF] hover:border-[#147A6E] hover:bg-[#E6F4F2]/40 p-4 flex flex-col items-center justify-center gap-2 text-center transition-colors"
-            >
-              <Wrench className="h-5 w-5 text-[#147A6E]" />
-              <span className="text-[12.5px] font-semibold text-[#0F766E]">Request Repair</span>
-            </Link>
-            <button
-              type="button"
-              onClick={handleDownloadAgreement}
-              disabled={downloadingAgreement}
-              className="rounded-xl border border-[#D4DCDF] hover:border-[#147A6E] hover:bg-[#E6F4F2]/40 p-4 flex flex-col items-center justify-center gap-2 text-center transition-colors disabled:opacity-50"
-            >
-              <Download className="h-5 w-5 text-[#147A6E]" />
-              <span className="text-[12.5px] font-semibold text-[#0F766E]">
-                {downloadingAgreement ? 'Downloading...' : 'Download Agreement'}
-              </span>
-            </button>
-          </div>
+          </section>
         </div>
       </div>
 
@@ -645,7 +604,7 @@ export default function TenantDashboardPage() {
             <Button
               type="button"
               onClick={() => setSelectedNotice(null)}
-              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl"
+              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg"
             >
               Close
             </Button>

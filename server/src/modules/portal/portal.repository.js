@@ -22,6 +22,7 @@ async function getTenantDashboard(userId) {
   const agRes = await query(
     `SELECT 
        a.*,
+       u.building_id,
        u.unit_no,
        u.area_sqft,
        b.name as building_name,

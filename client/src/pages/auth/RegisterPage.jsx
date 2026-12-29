@@ -2,23 +2,10 @@ import React, { useState, useEffect } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import {
-  UserPlus,
-  Loader2,
-  AlertCircle,
-  Building2,
-  Home,
-  CheckCircle2,
-  Eye,
-  EyeOff,
-  ShieldCheck,
-  ArrowRight,
-} from 'lucide-react';
+import { Loader2, AlertCircle, Eye, EyeOff } from 'lucide-react';
 
 export default function RegisterPage() {
   const { register, registerTenant } = useAuth();
@@ -35,21 +22,8 @@ export default function RegisterPage() {
     }
   })();
 
-  const [joinCode] = useState(initialJoinCode);
-  // Role toggle: 'OWNER' | 'TENANT'
+  const [joinCode, setJoinCode] = useState(initialJoinCode);
   const [role, setRole] = useState('TENANT');
-
-  useEffect(() => {
-    const fromUrl = (searchParams.get('join') || '').trim().toUpperCase();
-    if (fromUrl) {
-      try {
-        sessionStorage.setItem('homebase_join_code', fromUrl);
-      } catch (_) {
-        // ignore storage errors
-      }
-      setRole('TENANT');
-    }
-  }, [searchParams]);
   const [allowOwnerSignup, setAllowOwnerSignup] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -61,6 +35,19 @@ export default function RegisterPage() {
   const [error, setError] = useState('');
 
   useEffect(() => {
+    const fromUrl = (searchParams.get('join') || '').trim().toUpperCase();
+    if (fromUrl) {
+      setJoinCode(fromUrl);
+      try {
+        sessionStorage.setItem('homebase_join_code', fromUrl);
+      } catch (_) {
+        // ignore storage errors
+      }
+      setRole('TENANT');
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
     let cancelled = false;
     async function loadSignupConfig() {
       try {
@@ -69,7 +56,7 @@ export default function RegisterPage() {
           setAllowOwnerSignup(false);
         }
       } catch (_) {
-        // Keep default; server-side 403 handling still protects registration
+        // Server-side 403 still protects owner registration
       }
     }
     loadSignupConfig();
@@ -83,7 +70,9 @@ export default function RegisterPage() {
     setError('');
 
     if (role === 'OWNER' && !allowOwnerSignup) {
-      setError('Public owner registration is currently disabled. Please contact the platform administrator to provision your workspace.');
+      setError(
+        'Public owner registration is currently disabled. Please contact the platform administrator to provision your workspace.'
+      );
       return;
     }
 
@@ -99,27 +88,27 @@ export default function RegisterPage() {
       setError('Passwords do not match');
       return;
     }
-
     if (phone && !/^01[3-9]\d{8}$/.test(phone)) {
       setError('Phone must be a valid 11-digit BD number (e.g. 01712345678)');
       return;
     }
 
+    const cleanJoin = joinCode.trim().toUpperCase();
+
     setLoading(true);
     try {
       if (role === 'TENANT') {
-        if (joinCode) {
+        if (cleanJoin) {
           try {
-            sessionStorage.setItem('homebase_join_code', joinCode);
+            sessionStorage.setItem('homebase_join_code', cleanJoin);
           } catch (_) {
             // ignore storage errors
           }
         }
         await registerTenant({ name, email, password, phone: phone || undefined });
-        // Tenants proceed immediately to the self-onboarding verification page
         navigate(
-          joinCode
-            ? `/portal/onboarding?join=${encodeURIComponent(joinCode)}`
+          cleanJoin
+            ? `/portal/onboarding?join=${encodeURIComponent(cleanJoin)}`
             : '/portal/onboarding',
           { replace: true }
         );
@@ -130,7 +119,9 @@ export default function RegisterPage() {
     } catch (err) {
       if (role === 'OWNER' && err?.status === 403) {
         setAllowOwnerSignup(false);
-        setError('Public owner registration is currently disabled. Property Owner workspaces are provisioned by the platform administrator.');
+        setError(
+          'Public owner registration is currently disabled. Property Owner workspaces are provisioned by the platform administrator.'
+        );
       } else {
         setError(err.message || 'Registration failed. Please try again.');
       }
@@ -140,175 +131,143 @@ export default function RegisterPage() {
   };
 
   return (
-    <Card className="shadow-xl border-[#E5EAEB] bg-white rounded-[14px] w-full max-w-lg mx-auto">
-      <CardHeader className="space-y-1 text-center pb-4">
-        <CardTitle className="text-2xl font-bold tracking-tight text-[#0F172A]">Create Your HomeBase Account</CardTitle>
-        <CardDescription className="text-[#64748B]">
-          Choose your account type below to get started with property management or resident services.
-        </CardDescription>
-      </CardHeader>
+    <div className="w-full max-w-[420px] mx-auto">
+      <div className="space-y-1.5 mb-6">
+        <h2 className="text-[24px] font-bold tracking-[-0.02em] text-[#0F172A]">
+          Create your account
+        </h2>
+        <p className="text-[13.5px] text-[#64748B]">
+          Join your building as a resident or set up an owner workspace.
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-5">
-          {error && (
-            <div className="flex items-center gap-2 p-3 text-sm rounded-md bg-[#FEF2F2] text-[#D63333] border border-[#FECACA]">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{error}</span>
+      {/* Segmented Role Toggle */}
+      <div className="grid grid-cols-2 p-1 rounded-lg bg-[#F4F7FA] border border-[#E5EAEB] mb-5">
+        <button
+          type="button"
+          onClick={() => {
+            setRole('TENANT');
+            setError('');
+          }}
+          className={`h-9 rounded-md text-[13px] font-semibold transition-colors ${
+            role === 'TENANT'
+              ? 'bg-white text-[#0F172A] shadow-sm'
+              : 'text-[#64748B] hover:text-[#0F172A]'
+          }`}
+        >
+          Tenant / Resident
+        </button>
+        <button
+          type="button"
+          onClick={() => {
+            setRole('OWNER');
+            setError('');
+          }}
+          className={`h-9 rounded-md text-[13px] font-semibold transition-colors ${
+            role === 'OWNER'
+              ? 'bg-white text-[#0F172A] shadow-sm'
+              : 'text-[#64748B] hover:text-[#0F172A]'
+          }`}
+        >
+          Property Owner
+        </button>
+      </div>
+
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {error && (
+          <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{error}</span>
+          </div>
+        )}
+
+        {role === 'OWNER' && !allowOwnerSignup && (
+          <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[12.5px] text-[#92400E] space-y-1.5">
+            <p className="font-semibold">Public owner registration is disabled</p>
+            <p className="text-[12px] text-[#A16207]">
+              Owner workspaces are provisioned directly by the platform administrator. Switch to Tenant / Resident to join a building.
+            </p>
+            <div className="flex items-center gap-3 pt-0.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setRole('TENANT');
+                  setError('');
+                }}
+                className="font-semibold text-[#0F766E] hover:underline"
+              >
+                Switch to Tenant
+              </button>
+              <Link to="/login" className="font-semibold text-[#92400E] hover:underline">
+                Sign in instead
+              </Link>
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Role Selection Tabs */}
-          <div className="space-y-2">
-            <Label className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">
-              Select Account Type
+        {role === 'TENANT' && (
+          <div className="space-y-1.5">
+            <Label htmlFor="join_code" className="text-[13px] font-medium text-[#334155]">
+              Workspace Join Code{' '}
+              <span className="text-[#94A3B8] font-normal">(optional now)</span>
             </Label>
-            <div className="grid grid-cols-2 gap-3">
-              {/* Tenant / Resident Option */}
-              <button
-                type="button"
-                onClick={() => setRole('TENANT')}
-                className={`flex flex-col items-start p-3.5 rounded-xl border text-left transition-all ${
-                  role === 'TENANT'
-                    ? 'border-emerald-500 bg-emerald-500/10 ring-2 ring-emerald-500/30'
-                    : 'border-border/70 bg-card hover:bg-accent/40'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full mb-1">
-                  <div className={`p-1.5 rounded-lg ${role === 'TENANT' ? 'bg-emerald-500 text-white' : 'bg-muted text-muted-foreground'}`}>
-                    <Home className="h-4 w-4" />
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={`text-[10px] ${
-                      role === 'TENANT' ? 'border-emerald-500/40 text-emerald-600 bg-emerald-500/10' : 'text-muted-foreground'
-                    }`}
-                  >
-                    Resident
-                  </Badge>
-                </div>
-                <span className="font-semibold text-sm text-foreground">Tenant / Resident</span>
-                <span className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
-                  Apply for tenancy & submit verification
-                </span>
-              </button>
-
-              {/* Property Owner Option */}
-              <button
-                type="button"
-                onClick={() => setRole('OWNER')}
-                className={`flex flex-col items-start p-3.5 rounded-xl border text-left transition-all ${
-                  role === 'OWNER'
-                    ? 'border-primary bg-primary/10 ring-2 ring-primary/30'
-                    : 'border-border/70 bg-card hover:bg-accent/40'
-                }`}
-              >
-                <div className="flex items-center justify-between w-full mb-1">
-                  <div className={`p-1.5 rounded-lg ${role === 'OWNER' ? 'bg-primary text-primary-foreground' : 'bg-muted text-muted-foreground'}`}>
-                    <Building2 className="h-4 w-4" />
-                  </div>
-                  <Badge
-                    variant="outline"
-                    className={`text-[10px] ${
-                      !allowOwnerSignup
-                        ? 'border-amber-500/40 text-amber-700 bg-amber-500/10'
-                        : role === 'OWNER'
-                        ? 'border-primary/40 text-primary bg-primary/10'
-                        : 'text-muted-foreground'
-                    }`}
-                  >
-                    {allowOwnerSignup ? 'Admin' : 'Invite Only'}
-                  </Badge>
-                </div>
-                <span className="font-semibold text-sm text-foreground">Property Owner</span>
-                <span className="text-[11px] text-muted-foreground mt-0.5 line-clamp-2">
-                  Manage buildings, leases & automated rent
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Dynamic Role Explanatory Banner */}
-          {role === 'TENANT' ? (
-            <div className="rounded-lg border border-emerald-500/30 bg-emerald-500/10 p-3 text-xs text-foreground flex items-start gap-2.5">
-              <ShieldCheck className="h-4 w-4 text-emerald-600 shrink-0 mt-0.5" />
-              <div className="space-y-1">
-                <p className="font-semibold text-emerald-700 dark:text-emerald-400">Resident Self-Onboarding</p>
-                <p className="text-[11px] text-muted-foreground">
-                  After signing up, you will immediately fill out your verification application (NID, personal details, and property selection) for property manager approval.
-                </p>
-                {joinCode && (
-                  <p className="inline-flex items-center gap-1.5 rounded-md bg-white border border-emerald-500/30 px-2 py-0.5 text-[11px] font-medium text-[#0F766E]">
-                    Joining workspace via Join Code:{' '}
-                    <span className="font-mono font-bold tracking-wider">{joinCode}</span>
-                  </p>
-                )}
-              </div>
-            </div>
-          ) : !allowOwnerSignup ? (
-            <div className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-foreground flex items-start gap-2.5">
-              <AlertCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-              <div className="space-y-1.5">
-                <p className="font-semibold text-amber-800 dark:text-amber-300">Public Owner Registration Disabled</p>
-                <p className="text-[11px] text-muted-foreground">
-                  Property Owner workspaces are provisioned directly by the platform administrator. If you already have an owner account, please sign in — or switch to Tenant / Resident registration.
-                </p>
-                <div className="flex flex-wrap items-center gap-3 pt-0.5">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRole('TENANT');
-                      setError('');
-                    }}
-                    className="text-[11px] font-semibold text-emerald-700 hover:underline"
-                  >
-                    Switch to Tenant / Resident
-                  </button>
-                  <Link to="/login" className="text-[11px] font-semibold text-primary hover:underline">
-                    Sign in instead
-                  </Link>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <div className="rounded-lg border border-primary/30 bg-primary/10 p-3 text-xs text-foreground flex items-start gap-2.5">
-              <Building2 className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-              <div>
-                <p className="font-semibold text-primary">Full Property Workspace</p>
-                <p className="text-[11px] text-muted-foreground mt-0.5">
-                  Register your property portfolio to manage buildings, units, tenant verifications, and financial accounts.
-                </p>
-              </div>
-            </div>
-          )}
-
-          {/* Form Fields */}
-          <div className="space-y-1.5">
-            <Label htmlFor="name">Full Name</Label>
             <Input
-              id="name"
+              id="join_code"
               type="text"
-              placeholder={role === 'TENANT' ? 'e.g. Tanvir Ahmed' : 'e.g. Md. Azizul Haque'}
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
+              placeholder="e.g. HB-AZIZUL"
+              value={joinCode}
+              onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+              className="h-11 rounded-lg border-[#D4DCDF] font-mono uppercase tracking-wider text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
             />
+            <p className="text-[11.5px] text-[#64748B]">
+              Get this code from your landlord. Demo code:{' '}
+              <button
+                type="button"
+                onClick={() => setJoinCode('HB-AZIZUL')}
+                className="font-mono font-semibold text-[#147A6E] hover:underline"
+              >
+                HB-AZIZUL
+              </button>
+            </p>
           </div>
+        )}
 
+        <div className="space-y-1.5">
+          <Label htmlFor="name" className="text-[13px] font-medium text-[#334155]">
+            Full name
+          </Label>
+          <Input
+            id="name"
+            type="text"
+            placeholder={role === 'TENANT' ? 'e.g. Tanvir Ahmed' : 'e.g. Md. Azizul Haque'}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="email">Email Address</Label>
+            <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
+              Email address
+            </Label>
             <Input
               id="email"
               type="email"
-              placeholder={role === 'TENANT' ? 'resident@example.com' : 'owner@example.com'}
+              placeholder="name@example.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
               autoComplete="email"
+              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="phone">Phone Number (01XXXXXXXXX)</Label>
+            <Label htmlFor="phone" className="text-[13px] font-medium text-[#334155]">
+              Phone number
+            </Label>
             <Input
               id="phone"
               type="tel"
@@ -316,75 +275,79 @@ export default function RegisterPage() {
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
               required={role === 'TENANT'}
+              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
             />
           </div>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="password">Password</Label>
-              <div className="relative">
-                <Input
-                  id="password"
-                  type={showPassword ? 'text' : 'password'}
-                  placeholder="Min 8 characters"
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  required
-                  autoComplete="new-password"
-                  className="pr-9"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="confirm_password">Confirm Password</Label>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
+              Password
+            </Label>
+            <div className="relative">
               <Input
-                id="confirm_password"
+                id="password"
                 type={showPassword ? 'text' : 'password'}
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Min 8 characters"
+                value={password}
+                onChange={(e) => setPassword(e.target.value)}
                 required
                 autoComplete="new-password"
+                className="h-11 rounded-lg pr-10 border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
               />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+              </button>
             </div>
           </div>
-        </CardContent>
 
-        <CardFooter className="flex flex-col space-y-4 pt-2">
-          <Button
-            type="submit"
-            className="w-full gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
-            disabled={loading || (role === 'OWNER' && !allowOwnerSignup)}
-          >
-            {loading ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : role === 'TENANT' ? (
-              <>
-                <UserPlus className="h-4 w-4" /> Proceed to Tenant Onboarding <ArrowRight className="h-4 w-4" />
-              </>
-            ) : (
-              <>
-                <Building2 className="h-4 w-4" /> Register Property Workspace
-              </>
-            )}
-          </Button>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm_password" className="text-[13px] font-medium text-[#334155]">
+              Confirm password
+            </Label>
+            <Input
+              id="confirm_password"
+              type={showPassword ? 'text' : 'password'}
+              placeholder="Repeat password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+            />
+          </div>
+        </div>
 
-          <p className="text-xs text-center text-[#64748B]">
-            Already have an account?{' '}
-            <Link to="/login" className="text-[#147A6E] font-semibold hover:underline">
-              Sign in
-            </Link>
-          </p>
-        </CardFooter>
+        <Button
+          type="submit"
+          className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px]"
+          disabled={loading || (role === 'OWNER' && !allowOwnerSignup)}
+        >
+          {loading ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              Creating account...
+            </>
+          ) : role === 'TENANT' ? (
+            'Continue to Resident Onboarding'
+          ) : (
+            'Create Property Workspace'
+          )}
+        </Button>
       </form>
-    </Card>
+
+      <p className="text-[13px] text-[#64748B] mt-5">
+        Already have an account?{' '}
+        <Link to="/login" className="text-[#147A6E] font-semibold hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </div>
   );
 }

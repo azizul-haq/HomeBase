@@ -53,6 +53,7 @@ import {
   DoorOpen,
   UserPlus,
   Wallet,
+  AlertCircle,
 } from 'lucide-react';
 
 const PORTFOLIO_BANNER_IMAGE =
@@ -65,6 +66,7 @@ export default function BuildingsPage() {
 
   const [buildings, setBuildings] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState('');
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [viewMode, setViewMode] = useState('table');
@@ -90,12 +92,19 @@ export default function BuildingsPage() {
   const fetchBuildings = async () => {
     try {
       setLoading(true);
+      setLoadError('');
       const res = await api.get('/buildings', {
         params: { search: search || undefined },
       });
-      setBuildings(res.data || []);
+      const list = Array.isArray(res?.data)
+        ? res.data
+        : Array.isArray(res?.data?.data)
+          ? res.data.data
+          : [];
+      setBuildings(list);
     } catch (err) {
       console.error('Failed to load buildings:', err);
+      setLoadError(err.message || 'Failed to load buildings');
     } finally {
       setLoading(false);
     }
@@ -186,8 +195,8 @@ export default function BuildingsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Architectural Portfolio Hero Banner (Library Management.jpg style) */}
-      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0E2424] via-[#122D2D] to-[#17403C] text-white p-6 sm:p-7 shadow-[0_4px_20px_-2px_rgba(18,45,45,0.2)]">
+      {/* Architectural Portfolio Hero Banner (Compact) */}
+      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0E2424] via-[#122D2D] to-[#17403C] text-white py-5 px-6 shadow-[0_4px_20px_-2px_rgba(18,45,45,0.2)]">
         <img
           src={PORTFOLIO_BANNER_IMAGE}
           alt="Residential apartment portfolio"
@@ -195,42 +204,42 @@ export default function BuildingsPage() {
           onError={(e) => {
             e.currentTarget.style.display = 'none';
           }}
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-35"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-30"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0E2424]/92 via-[#122D2D]/82 to-[#122D2D]/50"
+          className="absolute inset-0 bg-gradient-to-r from-[#0E2424]/92 via-[#122D2D]/84 to-[#122D2D]/55"
         />
-        <div className="relative space-y-5 max-w-3xl">
+        <div className="relative space-y-3.5 max-w-3xl">
           <div>
-            <h1 className="text-[24px] sm:text-[28px] font-bold tracking-tight text-white">
+            <h1 className="text-[22px] sm:text-[24px] font-bold tracking-tight text-white">
               Buildings Portfolio
             </h1>
-            <p className="text-[13.5px] text-[#C2D8D8] mt-1">
+            <p className="text-[13px] text-[#C2D8D8] mt-0.5">
               Manage residential towers, floor inventories, flat occupancy, and scheduled monthly rent roll.
             </p>
           </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-5 pt-1">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-0.5">
             <div>
-              <div className="text-[22px] sm:text-[24px] font-bold text-[#17CF97] tabular-nums leading-tight">
+              <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {stats.totalBuildings}
               </div>
               <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Buildings</div>
             </div>
             <div>
-              <div className="text-[22px] sm:text-[24px] font-bold text-[#17CF97] tabular-nums leading-tight">
+              <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {stats.totalUnits}
               </div>
               <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Total Units</div>
             </div>
             <div>
-              <div className="text-[22px] sm:text-[24px] font-bold text-[#17CF97] tabular-nums leading-tight">
+              <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {stats.occupiedUnits}
               </div>
               <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Occupied Flats</div>
             </div>
             <div>
-              <div className="text-[22px] sm:text-[24px] font-bold text-[#17CF97] tabular-nums leading-tight">
+              <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {formatMoney(stats.rentRoll)}
               </div>
               <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Monthly Rent Roll</div>
@@ -238,6 +247,24 @@ export default function BuildingsPage() {
           </div>
         </div>
       </section>
+
+      {loadError && (
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertCircle className="h-4 w-4 shrink-0" />
+            <span className="truncate">{loadError}</span>
+          </div>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            onClick={fetchBuildings}
+            className="h-8 border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] gap-1.5"
+          >
+            <RefreshCw className="h-3.5 w-3.5" /> Retry
+          </Button>
+        </div>
+      )}
 
       {/* Buildings Data View: Table / Cards Toggle */}
       {viewMode === 'table' ? (

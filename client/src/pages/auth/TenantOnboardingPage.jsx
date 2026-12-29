@@ -2,21 +2,16 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/api/axios';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
 import { formatMoney } from '@/lib/utils';
 import {
   CheckCircle2,
   AlertCircle,
   Loader2,
   Building2,
-  Home,
   ShieldCheck,
-  UserCheck,
-  ArrowRight,
 } from 'lucide-react';
 
 export default function TenantOnboardingPage() {
@@ -29,7 +24,6 @@ export default function TenantOnboardingPage() {
   const [inviteError, setInviteError] = useState('');
   const [inviteData, setInviteData] = useState(null);
 
-  // Form states
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [permanentAddress, setPermanentAddress] = useState('');
@@ -84,7 +78,6 @@ export default function TenantOnboardingPage() {
       setSubmitError('Passwords do not match');
       return;
     }
-
     if (phone && !/^01[3-9]\d{8}$/.test(phone)) {
       setSubmitError('Phone must be a valid 11-digit BD number (e.g. 01712345678)');
       return;
@@ -112,219 +105,226 @@ export default function TenantOnboardingPage() {
 
   if (loadingInvite) {
     return (
-      <Card className="shadow-lg border-muted text-center py-12">
-        <CardContent className="space-y-4">
-          <Loader2 className="h-10 w-10 animate-spin mx-auto text-primary" />
-          <div className="space-y-1">
-            <h3 className="text-lg font-semibold">Validating Invitation</h3>
-            <p className="text-sm text-muted-foreground">
-              Please wait while we verify your resident onboarding link...
-            </p>
-          </div>
-        </CardContent>
-      </Card>
+      <div className="w-full max-w-[400px] mx-auto py-12 text-center space-y-4">
+        <Loader2 className="h-9 w-9 animate-spin mx-auto text-[#147A6E]" />
+        <div className="space-y-1">
+          <h2 className="text-[19px] font-bold text-[#0F172A]">Validating invitation</h2>
+          <p className="text-[13.5px] text-[#64748B]">
+            Checking your resident onboarding link...
+          </p>
+        </div>
+      </div>
     );
   }
 
   if (inviteError) {
     return (
-      <Card className="shadow-lg border-destructive/30">
-        <CardHeader className="text-center space-y-2">
-          <div className="mx-auto h-12 w-12 rounded-full bg-destructive/10 flex items-center justify-center text-destructive">
-            <AlertCircle className="h-6 w-6" />
-          </div>
-          <CardTitle className="text-xl font-bold">Invitation Unavailable</CardTitle>
-          <CardDescription className="text-destructive font-medium">
-            {inviteError}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="text-center text-sm text-muted-foreground">
-          <p>
-            This invitation link may have expired or already been accepted. Please contact your property manager or landlord to send a fresh invitation.
+      <div className="w-full max-w-[400px] mx-auto space-y-5">
+        <div className="h-11 w-11 rounded-full bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#DC2626]">
+          <AlertCircle className="h-5 w-5" />
+        </div>
+        <div className="space-y-1.5">
+          <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[#0F172A]">
+            Invitation unavailable
+          </h2>
+          <p className="text-[13.5px] text-[#B91C1C] font-medium">{inviteError}</p>
+          <p className="text-[13px] text-[#64748B] pt-1">
+            This link may have expired or already been used. Ask your landlord or property manager to send a fresh invitation.
           </p>
-        </CardContent>
-        <CardFooter className="flex justify-center gap-3">
-          <Button variant="outline" asChild>
-            <Link to="/login">Go to Login</Link>
-          </Button>
-        </CardFooter>
-      </Card>
+        </div>
+        <Button asChild className="h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white px-6">
+          <Link to="/login">Go to sign in</Link>
+        </Button>
+      </div>
     );
   }
 
   if (success) {
     return (
-      <Card className="shadow-lg border-emerald-500/30 text-center py-10">
-        <CardContent className="space-y-4">
-          <div className="mx-auto h-14 w-14 rounded-full bg-emerald-500/10 flex items-center justify-center text-emerald-600">
-            <CheckCircle2 className="h-8 w-8" />
-          </div>
-          <div className="space-y-1">
-            <h2 className="text-2xl font-bold text-emerald-700 dark:text-emerald-400">
-              Welcome Aboard!
-            </h2>
-            <p className="text-sm text-muted-foreground">
-              Your resident account is now active. Directing you to your Resident Portal...
-            </p>
-          </div>
-          <Loader2 className="h-5 w-5 animate-spin mx-auto text-muted-foreground" />
-        </CardContent>
-      </Card>
+      <div className="w-full max-w-[400px] mx-auto py-10 space-y-4 text-center">
+        <div className="mx-auto h-12 w-12 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669]">
+          <CheckCircle2 className="h-6 w-6" />
+        </div>
+        <div className="space-y-1">
+          <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[#0F172A]">
+            Account activated
+          </h2>
+          <p className="text-[13.5px] text-[#64748B]">
+            Redirecting you to your resident portal...
+          </p>
+        </div>
+        <Loader2 className="h-5 w-5 animate-spin mx-auto text-[#147A6E]" />
+      </div>
     );
   }
 
   return (
-    <Card className="shadow-lg border-muted">
-      <CardHeader className="space-y-1 text-center pb-4">
-        <CardTitle className="text-2xl font-bold tracking-tight">Resident Portal Onboarding</CardTitle>
-        <CardDescription>
-          Complete your profile and set a secure password to access your resident portal.
-        </CardDescription>
-      </CardHeader>
+    <div className="w-full max-w-[420px] mx-auto">
+      <div className="space-y-1.5 mb-5">
+        <h2 className="text-[24px] font-bold tracking-[-0.02em] text-[#0F172A]">
+          Complete your resident account
+        </h2>
+        <p className="text-[13.5px] text-[#64748B]">
+          Confirm your contact details and set a password to access your portal.
+        </p>
+      </div>
 
-      <form onSubmit={handleSubmit}>
-        <CardContent className="space-y-4">
-          {submitError && (
-            <div className="flex items-center gap-2 p-3 text-sm rounded-md bg-destructive/15 text-destructive border border-destructive/20">
-              <AlertCircle className="h-4 w-4 shrink-0" />
-              <span>{submitError}</span>
-            </div>
+      {/* Residence Summary */}
+      <div className="rounded-xl border border-[#E5EAEB] bg-[#F7F9FA] p-3.5 text-[12.5px] space-y-2 mb-5">
+        <div className="flex items-center justify-between gap-2">
+          <span className="flex items-center gap-2 font-semibold text-[#0F172A]">
+            <Building2 className="h-4 w-4 text-[#147A6E] shrink-0" />
+            {inviteData?.building_name || 'Property'}
+          </span>
+          <span className="inline-flex items-center rounded-md bg-[#E6F4F2] border border-[#147A6E]/20 px-2 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+            Unit {inviteData?.unit_no || 'Assigned'}
+          </span>
+        </div>
+        {inviteData?.building_address && (
+          <p className="text-[12px] text-[#64748B] leading-snug">{inviteData.building_address}</p>
+        )}
+        <div className="flex items-center justify-between pt-2 border-t border-[#E5EAEB] text-[12px]">
+          <span className="text-[#64748B]">
+            Manager:{' '}
+            <span className="font-medium text-[#0F172A]">
+              {inviteData?.owner_name || 'Property Admin'}
+            </span>
+          </span>
+          {inviteData?.monthly_rent && (
+            <span className="font-semibold text-[#0F172A] tabular-nums">
+              {formatMoney(inviteData.monthly_rent)}/mo
+            </span>
           )}
+        </div>
+      </div>
 
-          {/* Assigned Residence Preview */}
-          <div className="rounded-lg border bg-muted/40 p-3 text-xs space-y-2">
-            <div className="flex items-center justify-between text-muted-foreground font-medium">
-              <span className="flex items-center gap-1.5 text-foreground font-semibold">
-                <Building2 className="h-3.5 w-3.5 text-primary" />
-                {inviteData?.building_name || 'Property'}
-              </span>
-              <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20 text-[10px] font-medium">
-                Unit {inviteData?.unit_no || 'Assigned'}
-              </Badge>
-            </div>
-
-            {inviteData?.building_address && (
-              <p className="text-muted-foreground text-[11px] leading-tight">
-                {inviteData.building_address}
-              </p>
-            )}
-
-            <div className="grid grid-cols-2 gap-2 pt-1 border-t border-border/50 text-[11px]">
-              <div>
-                <span className="text-muted-foreground">Manager / Owner: </span>
-                <span className="font-medium text-foreground">{inviteData?.owner_name || 'Property Admin'}</span>
-              </div>
-              {inviteData?.monthly_rent && (
-                <div className="text-right">
-                  <span className="text-muted-foreground">Rent: </span>
-                  <span className="font-semibold text-[#0F172A] tabular-nums">{formatMoney(inviteData.monthly_rent)}</span>
-                </div>
-              )}
-            </div>
+      <form onSubmit={handleSubmit} className="space-y-4">
+        {submitError && (
+          <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+            <span>{submitError}</span>
           </div>
+        )}
 
-          {/* Account Details */}
+        <div className="space-y-1.5">
+          <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
+            Account email (verified)
+          </Label>
+          <Input
+            id="email"
+            type="email"
+            value={inviteData?.email || ''}
+            disabled
+            className="h-11 rounded-lg bg-[#F4F7FA] border-[#E5EAEB] text-[#64748B] cursor-not-allowed"
+          />
+        </div>
+
+        <div className="space-y-1.5">
+          <Label htmlFor="name" className="text-[13px] font-medium text-[#334155]">
+            Full name
+          </Label>
+          <Input
+            id="name"
+            type="text"
+            placeholder="e.g. Tanvir Ahmed"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            required
+            className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+          />
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="email" className="text-xs">Account Email (Verified)</Label>
+            <Label htmlFor="phone" className="text-[13px] font-medium text-[#334155]">
+              Phone number
+            </Label>
             <Input
-              id="email"
-              type="email"
-              value={inviteData?.email || ''}
-              disabled
-              className="bg-muted text-muted-foreground cursor-not-allowed"
+              id="phone"
+              type="tel"
+              placeholder="01712345678"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="name" className="text-xs">Full Name</Label>
+            <Label htmlFor="address" className="text-[13px] font-medium text-[#334155]">
+              Permanent address
+            </Label>
             <Input
-              id="name"
+              id="address"
               type="text"
-              placeholder="e.g. Tanvir Ahmed"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              placeholder="District, City"
+              value={permanentAddress}
+              onChange={(e) => setPermanentAddress(e.target.value)}
+              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+            />
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div className="space-y-1.5">
+            <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
+              Set password
+            </Label>
+            <Input
+              id="password"
+              type="password"
+              placeholder="Min 8 chars"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               required
+              autoComplete="new-password"
+              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="phone" className="text-xs">Phone Number</Label>
-              <Input
-                id="phone"
-                type="tel"
-                placeholder="01712345678"
-                value={phone}
-                onChange={(e) => setPhone(e.target.value)}
-              />
-            </div>
-
-            <div className="space-y-1.5">
-              <Label htmlFor="address" className="text-xs">Permanent Address</Label>
-              <Input
-                id="address"
-                type="text"
-                placeholder="District, Village/City"
-                value={permanentAddress}
-                onChange={(e) => setPermanentAddress(e.target.value)}
-              />
-            </div>
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm_password" className="text-[13px] font-medium text-[#334155]">
+              Confirm password
+            </Label>
+            <Input
+              id="confirm_password"
+              type="password"
+              placeholder="Repeat password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              required
+              autoComplete="new-password"
+              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+            />
           </div>
+        </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="password" className="text-xs">Set Password</Label>
-              <Input
-                id="password"
-                type="password"
-                placeholder="Min 8 chars (letters+numbers)"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-              />
-            </div>
+        <div className="flex items-start gap-2 text-[12px] text-[#64748B]">
+          <ShieldCheck className="h-4 w-4 text-[#147A6E] shrink-0 mt-0.5" />
+          <span>Your account links directly to your assigned lease, bills, and maintenance portal.</span>
+        </div>
 
-            <div className="space-y-1.5">
-              <Label htmlFor="confirm_password" className="text-xs">Confirm Password</Label>
-              <Input
-                id="confirm_password"
-                type="password"
-                placeholder="Confirm password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-                autoComplete="new-password"
-              />
-            </div>
-          </div>
-
-          <div className="text-[11px] text-muted-foreground flex items-center gap-1.5 pt-1">
-            <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
-            <span>By completing registration, you agree to access your unit billing and maintenance portal.</span>
-          </div>
-        </CardContent>
-
-        <CardFooter className="flex flex-col space-y-3 pt-2">
-          <Button type="submit" className="w-full gap-2" disabled={submitting}>
-            {submitting ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <>
-                <UserCheck className="h-4 w-4" />
-                Complete Onboarding & Enter Portal
-              </>
-            )}
-          </Button>
-
-          <p className="text-xs text-center text-muted-foreground">
-            Already have an active login?{' '}
-            <Link to="/login" className="text-primary font-semibold hover:underline">
-              Sign In
-            </Link>
-          </p>
-        </CardFooter>
+        <Button
+          type="submit"
+          className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px]"
+          disabled={submitting}
+        >
+          {submitting ? (
+            <>
+              <Loader2 className="h-4 w-4 animate-spin mr-2" />
+              Activating account...
+            </>
+          ) : (
+            'Activate Account & Open Portal'
+          )}
+        </Button>
       </form>
-    </Card>
+
+      <p className="text-[13px] text-[#64748B] mt-5">
+        Already have an active login?{' '}
+        <Link to="/login" className="text-[#147A6E] font-semibold hover:underline">
+          Sign in
+        </Link>
+      </p>
+    </div>
   );
 }
