@@ -8,14 +8,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
   Building2,
-  Check,
   CheckCircle2,
   Eye,
   EyeOff,
-  KeyRound,
   Loader2,
 } from 'lucide-react';
 
@@ -23,7 +20,6 @@ const LANG_STORAGE_KEY = 'homebase-public-lang';
 
 const REGISTER_COPY = {
   en: {
-    backHome: 'Back to Home',
     caption: 'Move in smoothly — check your rent, meter readings, and receipts online.',
     copyright: '© 2026 HomeBase · Dhaka, Bangladesh',
     joiningPrefix: 'Joining',
@@ -66,7 +62,6 @@ const REGISTER_COPY = {
     alreadyHave: 'Already have an account?',
   },
   bn: {
-    backHome: 'হোমে ফিরে যান',
     caption: 'সহজেই যুক্ত হোন—অনলাইনে ভাড়া, মিটার রিডিং ও অফিশিয়াল রিসিপ্ট দেখুন।',
     copyright: '© ২০২৬ HomeBase · ঢাকা, বাংলাদেশ',
     joiningPrefix: 'যুক্ত হচ্ছেন:',
@@ -295,10 +290,10 @@ export default function RegisterPage() {
         />
 
         <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
+          <div className="inline-flex items-center gap-2.5 w-fit">
             <HomeBaseIcon size={34} />
             <span className="text-[19px] font-bold tracking-tight text-white">HomeBase</span>
-          </Link>
+          </div>
         </div>
 
         <div className="relative z-10 max-w-md space-y-4">
@@ -319,14 +314,7 @@ export default function RegisterPage() {
 
       {/* Right Panel */}
       <div className="w-full lg:w-1/2 flex flex-col min-h-screen bg-white">
-        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#334155] hover:text-[#147A6E] transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>{t.backHome}</span>
-          </Link>
+        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-end">
 
           <div
             className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
@@ -377,18 +365,12 @@ export default function RegisterPage() {
                   <h1 className="text-[22px] font-bold text-[#0F172A]">{t.notFoundTitle}</h1>
                   <p className="text-[14px] text-[#475569] leading-relaxed">{t.notFoundDesc}</p>
                 </div>
-                <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
+                <div className="pt-1">
                   <Link
                     to="/login"
-                    className="flex-1 inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
+                    className="w-full inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
                   >
                     {t.signIn}
-                  </Link>
-                  <Link
-                    to="/"
-                    className="flex-1 inline-flex items-center justify-center h-10 px-4 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[13.5px] font-semibold transition-colors"
-                  >
-                    {t.backHome}
                   </Link>
                 </div>
               </div>

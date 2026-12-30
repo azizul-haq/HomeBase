@@ -8,7 +8,6 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   AlertCircle,
-  ArrowLeft,
   ArrowRight,
   Building2,
   ChevronDown,
@@ -31,7 +30,6 @@ const DEMO_ACCOUNTS = [
 
 const LOGIN_COPY = {
   en: {
-    backHome: 'Back to Home',
     caption: 'One calm workspace for your buildings, rent bills, and residents.',
     workspaceLeftSub: 'Authorized building portal for owners, staff, and residents.',
     copyright: '© 2026 HomeBase · Dhaka',
@@ -61,7 +59,6 @@ const LOGIN_COPY = {
     demoToggle: 'Reviewer / Live Demo Accounts',
   },
   bn: {
-    backHome: 'হোমে ফিরে যান',
     caption: 'ভবন, মাসিক ভাড়া ও ভাড়াটিয়াদের হিসাব—সব এক শান্ত প্ল্যাটফর্মে।',
     workspaceLeftSub: 'ভবন মালিক, স্টাফ ও ভাড়াটিয়াদের জন্য অনুমোদিত পোর্টাল।',
     copyright: '© ২০২৬ HomeBase · ঢাকা',
@@ -278,10 +275,17 @@ export default function LoginPage() {
         />
 
         <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
-            <HomeBaseIcon size={34} />
-            <span className="text-[19px] font-bold tracking-tight text-white">HomeBase</span>
-          </Link>
+          {routeSlug ? (
+            <div className="inline-flex items-center gap-2.5 w-fit">
+              <HomeBaseIcon size={34} />
+              <span className="text-[19px] font-bold tracking-tight text-white">HomeBase</span>
+            </div>
+          ) : (
+            <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
+              <HomeBaseIcon size={34} />
+              <span className="text-[19px] font-bold tracking-tight text-white">HomeBase</span>
+            </Link>
+          )}
         </div>
 
         <div className="relative z-10 max-w-md space-y-4">
@@ -309,14 +313,7 @@ export default function LoginPage() {
       {/* Right Auth Form Panel */}
       <div className="w-full lg:w-1/2 flex flex-col min-h-screen bg-white">
         {/* Top Utility Row */}
-        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#334155] hover:text-[#147A6E] transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span>{t.backHome}</span>
-          </Link>
+        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-end">
 
           <div
             className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
