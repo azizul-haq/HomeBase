@@ -11,7 +11,10 @@ import {
   ArrowLeft,
   ArrowRight,
   Building2,
+  Check,
   CheckCircle2,
+  ChevronDown,
+  ChevronUp,
   Eye,
   EyeOff,
   Loader2,
@@ -25,18 +28,14 @@ const REGISTER_COPY = {
     caption: 'Move in smoothly — check your rent, meter readings, and receipts online.',
     copyright: '© 2026 HomeBase · Dhaka, Bangladesh',
     title: 'Create your account',
-    subtitle: 'Join your building as a resident or set up an owner workspace.',
+    subtitle: 'Join your building as a resident or request a new building workspace.',
     roleTenant: 'Tenant / Resident',
     roleOwner: 'Property Owner',
-    ownerDisabledTitle: 'Public owner registration is disabled',
-    ownerDisabledDesc:
-      'Owner workspaces are provisioned directly by the platform administrator. Switch to Tenant / Resident to join a building.',
-    switchToTenant: 'Switch to Tenant',
-    signInInstead: 'Sign in instead',
-    joinCodeLabel: 'Workspace Join Code',
-    joinCodeOpt: '(optional now)',
-    joinCodeHelper: 'Get this code from your landlord. Demo code:',
-    applyingTo: 'Joining building:',
+    joinCodeLabel: 'Building Join Code *',
+    joinCodeRequiredErr: 'Please enter the Building Join Code provided by your landlord.',
+    needDemoToggle: 'Need a demo code?',
+    needDemoText: 'For reviewer testing, use',
+    applyingTo: 'Joining',
     nameLabel: 'Full name',
     emailLabel: 'Email address',
     phoneLabel: 'Phone number',
@@ -46,26 +45,35 @@ const REGISTER_COPY = {
     confirmPlaceholder: 'Repeat password',
     creating: 'Creating account...',
     submitTenant: 'Continue to Resident Onboarding',
-    submitOwner: 'Create Property Workspace',
     alreadyHave: 'Already have an account?',
     signIn: 'Sign in',
+    ownerCard: {
+      badge: 'Managed Onboarding',
+      title: 'Setting up HomeBase for your buildings?',
+      desc: 'Every Property Owner workspace is provisioned by our onboarding team with your building setup, Join QR code, and chosen Half-Yearly or Yearly plan.',
+      bullets: [
+        'One-time setup & guided onboarding',
+        'Isolated workspace with custom Join Code & QR',
+        'Half-Yearly & Yearly maintenance plans',
+      ],
+      primaryBtn: 'Request Building Setup',
+      secondaryBtn: 'View Plans & Pricing',
+      alreadyProvisioned: 'Already provisioned?',
+      signInLink: 'Sign in',
+    },
   },
   bn: {
     backHome: 'হোমে ফিরে যান',
     caption: 'সহজেই যুক্ত হোন—অনলাইনে ভাড়া, মিটার রিডিং ও অফিশিয়াল রিসিপ্ট দেখুন।',
     copyright: '© ২০২৬ HomeBase · ঢাকা, বাংলাদেশ',
     title: 'আপনার অ্যাকাউন্ট তৈরি করুন',
-    subtitle: 'ভবনের ভাড়াটিয়া হিসেবে যুক্ত হন অথবা মালিকের ওয়ার্কস্পেস সেটআপ করুন।',
+    subtitle: 'ভবনের ভাড়াটিয়া হিসেবে যুক্ত হন অথবা নতুন ভবন সেটআপের অনুরোধ করুন।',
     roleTenant: 'ভাড়াটিয়া (Resident)',
     roleOwner: 'ভবন মালিক (Owner)',
-    ownerDisabledTitle: 'পাবলিক ওনার রেজিস্ট্রেশন বন্ধ আছে',
-    ownerDisabledDesc:
-      'ভবন মালিকের ওয়ার্কস্পেস প্ল্যাটফর্ম অ্যাডমিনের মাধ্যমে তৈরি করা হয়। ভবনে যুক্ত হতে ভাড়াটিয়া অপশন বেছে নিন।',
-    switchToTenant: 'ভাড়াটিয়া হিসেবে যুক্ত হন',
-    signInInstead: 'সাইন ইন করুন',
-    joinCodeLabel: 'ওয়ার্কস্পেস জয়েন কোড',
-    joinCodeOpt: '(ঐচ্ছিক)',
-    joinCodeHelper: 'বাড়িওয়ালার কাছ থেকে কোডটি নিন। ডেমো কোড:',
+    joinCodeLabel: 'ভবন জয়েন কোড *',
+    joinCodeRequiredErr: 'অনুগ্রহ করে আপনার বাড়িওয়ালার দেওয়া ভবন জয়েন কোডটি লিখুন।',
+    needDemoToggle: 'ডেমো কোড প্রয়োজন?',
+    needDemoText: 'রিভিউ পরীক্ষার জন্য ব্যবহার করুন',
     applyingTo: 'যুক্ত হচ্ছেন:',
     nameLabel: 'পূর্ণ নাম',
     emailLabel: 'ইমেইল ঠিকানা',
@@ -76,16 +84,30 @@ const REGISTER_COPY = {
     confirmPlaceholder: 'আবার পাসওয়ার্ড লিখুন',
     creating: 'অ্যাকাউন্ট তৈরি হচ্ছে...',
     submitTenant: 'ভাড়াটিয়া অনবোর্ডিং শুরু করুন',
-    submitOwner: 'প্রপার্টি ওয়ার্কস্পেস তৈরি করুন',
     alreadyHave: 'আগে থেকেই অ্যাকাউন্ট আছে?',
     signIn: 'সাইন ইন',
+    ownerCard: {
+      badge: 'ম্যানেজড অনবোর্ডিং',
+      title: 'আপনার ভবনের জন্য HomeBase সেটআপ করতে চান?',
+      desc: 'প্রতিটি বাড়িওয়ালার ওয়ার্কস্পেস আমাদের অনবোর্ডিং টিম আপনার ভবনের ফ্ল্যাট সংখ্যা ও প্ল্যান অনুযায়ী সেটআপ করে দেয়।',
+      bullets: [
+        'এককালীন সেটআপ ও গাইডেড অনবোর্ডিং',
+        'কাস্টম জয়েন কোড ও QR সহ আলাদা ওয়ার্কস্পেস',
+        'ষাণ্মাসিক ও বাৎসরিক রক্ষণাবেক্ষণ প্যাকেজ',
+      ],
+      primaryBtn: 'ভবন সেটআপের অনুরোধ',
+      secondaryBtn: 'প্যাকেজ ও মূল্য দেখুন',
+      alreadyProvisioned: 'আগে থেকেই ওয়ার্কস্পেস আছে?',
+      signInLink: 'সাইন ইন করুন',
+    },
   },
 };
 
 export default function RegisterPage() {
-  const { register, registerTenant } = useAuth();
+  const { registerTenant } = useAuth();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const inviteToken = (searchParams.get('token') || '').trim();
 
   const initialJoinCode = (() => {
     const fromUrl = (searchParams.get('join') || searchParams.get('code') || '')
@@ -109,9 +131,9 @@ export default function RegisterPage() {
   });
   const [joinCode, setJoinCode] = useState(initialJoinCode);
   const [workspace, setWorkspace] = useState(null);
+  const [showDemoHint, setShowDemoHint] = useState(false);
   const [bgFailed, setBgFailed] = useState(false);
   const [role, setRole] = useState('TENANT');
-  const [allowOwnerSignup, setAllowOwnerSignup] = useState(true);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
@@ -172,34 +194,15 @@ export default function RegisterPage() {
     };
   }, [joinCode]);
 
-  useEffect(() => {
-    let cancelled = false;
-    async function loadSignupConfig() {
-      try {
-        const res = await api.get('/auth/config');
-        if (!cancelled && res?.data?.allow_public_owner_signup === false) {
-          setAllowOwnerSignup(false);
-        }
-      } catch (_) {
-        // Server-side 403 still protects owner registration
-      }
-    }
-    loadSignupConfig();
-    return () => {
-      cancelled = true;
-    };
-  }, []);
-
   const t = REGISTER_COPY[lang];
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
 
-    if (role === 'OWNER' && !allowOwnerSignup) {
-      setError(
-        'Public owner registration is currently disabled. Please contact the platform administrator to provision your workspace.'
-      );
+    const cleanJoin = joinCode.trim().toUpperCase();
+    if (!cleanJoin && !inviteToken) {
+      setError(t.joinCodeRequiredErr);
       return;
     }
 
@@ -220,38 +223,24 @@ export default function RegisterPage() {
       return;
     }
 
-    const cleanJoin = joinCode.trim().toUpperCase();
-
     setLoading(true);
     try {
-      if (role === 'TENANT') {
-        if (cleanJoin) {
-          try {
-            sessionStorage.setItem('homebase_join_code', cleanJoin);
-          } catch (_) {
-            // ignore storage errors
-          }
+      if (cleanJoin) {
+        try {
+          sessionStorage.setItem('homebase_join_code', cleanJoin);
+        } catch (_) {
+          // ignore storage errors
         }
-        await registerTenant({ name, email, password, phone: phone || undefined });
-        navigate(
-          cleanJoin
-            ? `/portal/onboarding?join=${encodeURIComponent(cleanJoin)}`
-            : '/portal/onboarding',
-          { replace: true }
-        );
-      } else {
-        await register({ name, email, password, phone: phone || undefined });
-        navigate('/dashboard', { replace: true });
       }
+      await registerTenant({ name, email, password, phone: phone || undefined });
+      navigate(
+        cleanJoin
+          ? `/portal/onboarding?join=${encodeURIComponent(cleanJoin)}`
+          : '/portal/onboarding',
+        { replace: true }
+      );
     } catch (err) {
-      if (role === 'OWNER' && err?.status === 403) {
-        setAllowOwnerSignup(false);
-        setError(
-          'Public owner registration is currently disabled. Property Owner workspaces are provisioned by the platform administrator.'
-        );
-      } else {
-        setError(err.message || 'Registration failed. Please try again.');
-      }
+      setError(err.message || 'Registration failed. Please try again.');
     } finally {
       setLoading(false);
     }
@@ -343,7 +332,7 @@ export default function RegisterPage() {
           </div>
         </header>
 
-        {/* Centered Form */}
+        {/* Centered Form / Managed Owner Onboarding Card */}
         <main className="flex-1 flex items-center justify-center px-6 py-8 sm:px-10">
           <div className="w-full max-w-[420px]">
             <div className="space-y-1.5 mb-6">
@@ -385,205 +374,251 @@ export default function RegisterPage() {
               </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-4">
-              {error && (
-                <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                  <span>{error}</span>
-                </div>
-              )}
-
-              {role === 'OWNER' && !allowOwnerSignup && (
-                <div className="rounded-lg border border-[#FDE68A] bg-[#FFFBEB] p-3 text-[12.5px] text-[#92400E] space-y-1.5">
-                  <p className="font-semibold">{t.ownerDisabledTitle}</p>
-                  <p className="text-[12px] text-[#A16207]">{t.ownerDisabledDesc}</p>
-                  <div className="flex items-center gap-3 pt-0.5">
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setRole('TENANT');
-                        setError('');
-                      }}
-                      className="font-semibold text-[#0F766E] hover:underline"
-                    >
-                      {t.switchToTenant}
-                    </button>
-                    <Link to="/login" className="font-semibold text-[#92400E] hover:underline">
-                      {t.signInInstead}
-                    </Link>
-                  </div>
-                </div>
-              )}
-
-              {role === 'TENANT' && (
-                <div className="space-y-1.5">
-                  <Label htmlFor="join_code" className="text-[13px] font-medium text-[#334155]">
-                    {t.joinCodeLabel}{' '}
-                    <span className="text-[#475569] font-normal">{t.joinCodeOpt}</span>
-                  </Label>
-                  <Input
-                    id="join_code"
-                    type="text"
-                    placeholder="e.g. HB-AZIZUL"
-                    value={joinCode}
-                    onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
-                    className="h-11 rounded-lg border-[#D4DCDF] font-mono uppercase tracking-wider text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-                  />
-                  {workspace?.workspace_name ? (
-                    <div className="rounded-lg border border-[#147A6E]/25 bg-[#E6F4F1] px-3 py-2 flex items-center gap-2 text-[12.5px] text-[#0F766E] font-medium">
-                      <CheckCircle2 className="h-4 w-4 text-[#147A6E] shrink-0" />
-                      <span>
-                        {t.applyingTo}{' '}
-                        <strong className="font-semibold">{workspace.workspace_name}</strong>
-                      </span>
-                    </div>
-                  ) : (
-                    <p className="text-[11.5px] text-[#475569]">
-                      {t.joinCodeHelper}{' '}
-                      <button
-                        type="button"
-                        onClick={() => setJoinCode('HB-AZIZUL')}
-                        className="font-mono font-semibold text-[#147A6E] hover:underline"
-                      >
-                        HB-AZIZUL
-                      </button>
-                    </p>
-                  )}
-                </div>
-              )}
-
-              <div className="space-y-1.5">
-                <Label htmlFor="name" className="text-[13px] font-medium text-[#334155]">
-                  {t.nameLabel}
-                </Label>
-                <Input
-                  id="name"
-                  type="text"
-                  placeholder={role === 'TENANT' ? 'e.g. Tanvir Ahmed' : 'e.g. Md. Azizul Haque'}
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  required
-                  className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-                />
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
-                    {t.emailLabel}
-                  </Label>
-                  <Input
-                    id="email"
-                    type="email"
-                    placeholder="name@example.com"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    required
-                    autoComplete="email"
-                    className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-                  />
+            {role === 'OWNER' ? (
+              <div className="rounded-2xl border border-[#147A6E]/25 bg-[#F8FAFC] p-6 space-y-5">
+                <div className="space-y-2">
+                  <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#147A6E]">
+                    {t.ownerCard.badge}
+                  </span>
+                  <h2 className="text-[20px] font-bold text-[#0F172A] leading-snug">
+                    {t.ownerCard.title}
+                  </h2>
+                  <p className="text-[13.5px] text-[#475569] leading-relaxed">
+                    {t.ownerCard.desc}
+                  </p>
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="phone" className="text-[13px] font-medium text-[#334155]">
-                    {t.phoneLabel}
-                  </Label>
-                  <Input
-                    id="phone"
-                    type="tel"
-                    placeholder="01712345678"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    required={role === 'TENANT'}
-                    className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-                  />
-                </div>
-              </div>
+                <ul className="space-y-2.5 text-[13.5px] text-[#334155]">
+                  {t.ownerCard.bullets.map((b) => (
+                    <li key={b} className="flex items-start gap-2.5">
+                      <Check className="h-4 w-4 text-[#147A6E] shrink-0 mt-0.5" />
+                      <span>{b}</span>
+                    </li>
+                  ))}
+                </ul>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div className="space-y-1.5">
-                  <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
-                    {t.passwordLabel}
-                  </Label>
-                  <div className="relative">
-                    <Input
-                      id="password"
-                      type={showPassword ? 'text' : 'password'}
-                      placeholder={t.passwordPlaceholder}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      required
-                      autoComplete="new-password"
-                      className="h-11 pr-9 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-                    />
-                    <button
-                      type="button"
-                      onClick={() => setShowPassword((v) => !v)}
-                      aria-label={showPassword ? 'Hide password' : 'Show password'}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
-                    >
-                      {showPassword ? (
-                        <EyeOff className="h-4 w-4" />
-                      ) : (
-                        <Eye className="h-4 w-4" />
-                      )}
-                    </button>
-                  </div>
-                </div>
-
-                <div className="space-y-1.5">
-                  <Label
-                    htmlFor="confirm_password"
-                    className="text-[13px] font-medium text-[#334155]"
+                <div className="space-y-2.5 pt-1">
+                  <Link
+                    to="/contact"
+                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[14px] font-semibold transition-colors"
                   >
-                    {t.confirmLabel}
-                  </Label>
-                  <Input
-                    id="confirm_password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder={t.confirmPlaceholder}
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    required
-                    autoComplete="new-password"
-                    className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-                  />
+                    {t.ownerCard.primaryBtn}
+                    <ArrowRight className="h-4 w-4" />
+                  </Link>
+                  <Link
+                    to="/pricing"
+                    className="w-full inline-flex items-center justify-center h-10 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[13.5px] font-semibold transition-colors"
+                  >
+                    {t.ownerCard.secondaryBtn}
+                  </Link>
+                </div>
+
+                <div className="pt-3 border-t border-[#E2E8F0] flex items-center justify-between text-[13px]">
+                  <span className="text-[#475569]">{t.ownerCard.alreadyProvisioned}</span>
+                  <Link
+                    to="/login"
+                    className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:underline"
+                  >
+                    {t.ownerCard.signInLink}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
                 </div>
               </div>
+            ) : (
+              <>
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  {error && (
+                    <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                      <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                      <span>{error}</span>
+                    </div>
+                  )}
 
-              <Button
-                type="submit"
-                className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px]"
-                disabled={loading || (role === 'OWNER' && !allowOwnerSignup)}
-              >
-                {loading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
-                    {t.creating}
-                  </>
-                ) : role === 'TENANT' ? (
-                  t.submitTenant
-                ) : (
-                  t.submitOwner
-                )}
-              </Button>
-            </form>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="join_code" className="text-[13px] font-medium text-[#334155]">
+                      {t.joinCodeLabel}
+                    </Label>
+                    <Input
+                      id="join_code"
+                      type="text"
+                      required={!inviteToken}
+                      placeholder="e.g. HB-AZIZUL"
+                      value={joinCode}
+                      onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                      className="h-11 rounded-lg border-[#D4DCDF] font-mono uppercase tracking-wider text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                    />
 
-            {/* Bottom Switch Box (Parity with LoginPage) */}
-            <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
-              <span className="text-[#475569]">{t.alreadyHave}</span>
-              <Link
-                to={
-                  workspace?.join_code
-                    ? `/login?code=${encodeURIComponent(workspace.join_code)}`
-                    : '/login'
-                }
-                className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
-              >
-                {t.signIn}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+                    {workspace?.workspace_name ? (
+                      <div className="rounded-lg border border-[#147A6E]/25 bg-[#E6F4F1] px-3 py-2 flex items-center gap-2 text-[12.5px] text-[#0F766E] font-medium">
+                        <CheckCircle2 className="h-4 w-4 text-[#147A6E] shrink-0" />
+                        <span>
+                          {t.applyingTo}{' '}
+                          <strong className="font-semibold">{workspace.workspace_name}</strong> ·{' '}
+                          <span className="font-mono">{workspace.join_code}</span>
+                        </span>
+                      </div>
+                    ) : (
+                      <div>
+                        <button
+                          type="button"
+                          onClick={() => setShowDemoHint((v) => !v)}
+                          className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#475569] hover:text-[#147A6E] transition-colors"
+                        >
+                          <span>{t.needDemoToggle}</span>
+                          {showDemoHint ? (
+                            <ChevronUp className="h-3 w-3" />
+                          ) : (
+                            <ChevronDown className="h-3 w-3" />
+                          )}
+                        </button>
+                        {showDemoHint && (
+                          <p className="text-[11.5px] text-[#475569] mt-1">
+                            {t.needDemoText}{' '}
+                            <button
+                              type="button"
+                              onClick={() => setJoinCode('HB-AZIZUL')}
+                              className="font-mono font-semibold text-[#147A6E] hover:underline"
+                            >
+                              HB-AZIZUL
+                            </button>
+                          </p>
+                        )}
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <Label htmlFor="name" className="text-[13px] font-medium text-[#334155]">
+                      {t.nameLabel}
+                    </Label>
+                    <Input
+                      id="name"
+                      type="text"
+                      placeholder="e.g. Tanvir Ahmed"
+                      value={name}
+                      onChange={(e) => setName(e.target.value)}
+                      required
+                      className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
+                        {t.emailLabel}
+                      </Label>
+                      <Input
+                        id="email"
+                        type="email"
+                        placeholder="name@example.com"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        required
+                        autoComplete="email"
+                        className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                      />
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label htmlFor="phone" className="text-[13px] font-medium text-[#334155]">
+                        {t.phoneLabel}
+                      </Label>
+                      <Input
+                        id="phone"
+                        type="tel"
+                        placeholder="01712345678"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
+                        required
+                        className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                      />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="space-y-1.5">
+                      <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
+                        {t.passwordLabel}
+                      </Label>
+                      <div className="relative">
+                        <Input
+                          id="password"
+                          type={showPassword ? 'text' : 'password'}
+                          placeholder={t.passwordPlaceholder}
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          required
+                          autoComplete="new-password"
+                          className="h-11 pr-9 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setShowPassword((v) => !v)}
+                          aria-label={showPassword ? 'Hide password' : 'Show password'}
+                          className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
+                        >
+                          {showPassword ? (
+                            <EyeOff className="h-4 w-4" />
+                          ) : (
+                            <Eye className="h-4 w-4" />
+                          )}
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="space-y-1.5">
+                      <Label
+                        htmlFor="confirm_password"
+                        className="text-[13px] font-medium text-[#334155]"
+                      >
+                        {t.confirmLabel}
+                      </Label>
+                      <Input
+                        id="confirm_password"
+                        type={showPassword ? 'text' : 'password'}
+                        placeholder={t.confirmPlaceholder}
+                        value={confirmPassword}
+                        onChange={(e) => setConfirmPassword(e.target.value)}
+                        required
+                        autoComplete="new-password"
+                        className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                      />
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px]"
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <>
+                        <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                        {t.creating}
+                      </>
+                    ) : (
+                      t.submitTenant
+                    )}
+                  </Button>
+                </form>
+
+                {/* Bottom Switch Box (Parity with LoginPage) */}
+                <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
+                  <span className="text-[#475569]">{t.alreadyHave}</span>
+                  <Link
+                    to={
+                      workspace?.join_code
+                        ? `/login?code=${encodeURIComponent(workspace.join_code)}`
+                        : '/login'
+                    }
+                    className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
+                  >
+                    {t.signIn}
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Link>
+                </div>
+              </>
+            )}
           </div>
         </main>
       </div>
