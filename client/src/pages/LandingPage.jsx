@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import React, { useState, useEffect, useRef } from 'react';
+import { Link, useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
-import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { formatMoney, getDefaultRouteForUser } from '@/lib/utils';
 import {
   Dialog,
@@ -16,17 +15,51 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
   ArrowRight,
+  Building2,
   Check,
+  ChevronLeft,
+  ChevronRight,
   KeyRound,
-  Menu,
   Receipt,
   ShieldCheck,
   Smartphone,
-  X,
 } from 'lucide-react';
 
-const HERO_IMAGE =
-  'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80';
+const HERO_SLIDES = [
+  {
+    id: 'bd-apartment',
+    image:
+      'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Modern residential apartment building exterior',
+    captionEn: 'Built for Bangladesh residential apartments',
+    captionBn: 'বাংলাদেশের আধুনিক আবাসিক ভবনের জন্য তৈরি',
+  },
+  {
+    id: 'excel-automation',
+    image:
+      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Digital billing workspace replacing spreadsheets',
+    captionEn: 'Replace manual Excel sheets with 1-click billing',
+    captionBn: 'ম্যানুয়াল এক্সেল বাদ দিয়ে ১-ক্লিকে মাসিক বিল',
+  },
+  {
+    id: 'resident-living',
+    image:
+      'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Bright modern apartment living room',
+    captionEn: 'Clear rent, utility & receipt portal for every flat',
+    captionBn: 'প্রতিটি ফ্ল্যাটের ভাড়াটিয়ার জন্য পরিষ্কার পোর্টাল',
+  },
+  {
+    id: 'organized-ops',
+    image:
+      'https://images.unsplash.com/photo-1497366216548-37526070297c?auto=format&fit=crop&w=1200&q=80',
+    alt: 'Organized property and finance operations desk',
+    captionEn: 'Track dues, repairs, expenses & staff in one place',
+    captionBn: 'বকেয়া, মেরামত, খরচ ও স্টাফ—সব এক জায়গায়',
+  },
+];
+
 const OWNER_IMAGE =
   'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=1200&q=80';
 const RESIDENT_IMAGE =
@@ -34,24 +67,16 @@ const RESIDENT_IMAGE =
 
 const COPY = {
   en: {
-    nav: [
-      { id: 'features', label: 'Features' },
-      { id: 'pricing', label: 'Pricing' },
-      { id: 'live-demo', label: 'Live Demo' },
-    ],
-    signIn: 'Sign In',
-    residentJoin: 'Resident Join',
-    openWorkspace: 'Open Workspace',
     heroTitle: 'Manage your buildings and rent without paper.',
     heroSub:
       'Keep flat rent, gas and electricity bills, tenant records, and repair requests organized in one calm place.',
     heroPrimary: 'Request Setup',
-    heroSecondary: 'Sign In',
-    heroTrust: 'Built for Dhaka & Bangladesh apartment owners',
-    heroCaption: 'Subash Villa · 18/20 Flats Occupied',
+    heroSecondary: 'Explore Features',
+    openWorkspace: 'Open Workspace',
+    heroTrust: 'Built for residential building owners across Bangladesh',
     values: [
       {
-        title: 'Rent & Utility Bills',
+        title: 'Monthly Rent & Meter Bills',
         desc: 'Auto-calculate flat rent, gas, water, and electricity meters every month.',
       },
       {
@@ -59,8 +84,28 @@ const COPY = {
         desc: 'Tenants check dues, view meter units, report repairs, and download PDF receipts.',
       },
       {
-        title: 'Staff Accountability',
+        title: 'Clear Staff Accountability',
         desc: 'Delegate daily tasks to managers and technicians while keeping full control.',
+      },
+    ],
+    seeAllFeatures: 'See all features',
+    howItWorksTitle: 'How it works',
+    howItWorksSub: 'Get your building up and running in three simple steps.',
+    steps: [
+      {
+        num: '01',
+        title: 'Add Buildings & Flats',
+        desc: 'Set up your floors, flat numbers, monthly rent, and tenant details once.',
+      },
+      {
+        num: '02',
+        title: 'Enter Meters & Generate Bills',
+        desc: 'Record electricity or gas readings and create clear monthly invoices together.',
+      },
+      {
+        num: '03',
+        title: 'Collect Rent & Share PDF Receipts',
+        desc: 'Record cash, bKash, Nagad, or bank payments and share official PDF receipts.',
       },
     ],
     ownerRow: {
@@ -156,20 +201,6 @@ const COPY = {
         { role: 'Tenant', email: 'tenant@homebase.local' },
       ],
     },
-    footer: {
-      tagline: 'Calm residential building management for apartment owners in Bangladesh.',
-      productHeading: 'Product',
-      accessHeading: 'Access',
-      links: [
-        { label: 'Features', id: 'features' },
-        { label: 'Pricing', id: 'pricing' },
-        { label: 'Live Demo', id: 'live-demo' },
-      ],
-      signIn: 'Sign In',
-      residentJoin: 'Resident Join',
-      superAdmin: 'Platform Admin',
-      copyright: '© 2026 HomeBase · Dhaka, Bangladesh',
-    },
     modal: {
       titlePrefix: 'Request Setup',
       desc: 'Share your name and phone number. We will contact you to set up your building.',
@@ -177,7 +208,7 @@ const COPY = {
       recordedPrefix: 'Thank you,',
       recordedMid: '. Your inquiry for',
       recordedSuffix: 'has been saved.',
-      contactLine: 'onboarding@homebase.com.bd · +880 1700-000000',
+      contactLine: 'onboarding@homebase.com.bd',
       openDemo: 'Open Demo',
       close: 'Close',
       nameLabel: 'Your Name',
@@ -193,24 +224,16 @@ const COPY = {
     },
   },
   bn: {
-    nav: [
-      { id: 'features', label: 'সুবিধাসমূহ' },
-      { id: 'pricing', label: 'প্যাকেজ' },
-      { id: 'live-demo', label: 'লাইভ ডেমো' },
-    ],
-    signIn: 'লগইন',
-    residentJoin: 'ভাড়াটিয়া যোগ',
-    openWorkspace: 'ড্যাশবোর্ডে যান',
     heroTitle: 'কাগজের খাতা ছাড়াই বাড়িভাড়া ও হিসাব সামলান।',
     heroSub:
       'ফ্ল্যাট ভাড়া, গ্যাস-পানি-বিদ্যুৎ বিল, ভাড়াটিয়ার তথ্য এবং মেরামতের কাজ এক জায়গায় গুছিয়ে রাখুন।',
     heroPrimary: 'সেটআপ অনুরোধ',
-    heroSecondary: 'লগইন',
-    heroTrust: 'ঢাকা ও বাংলাদেশের আবাসিক ভবন মালিকদের জন্য তৈরি',
-    heroCaption: 'সুবাস ভিলা · ১৮/২০টি ফ্ল্যাট ভাড়া',
+    heroSecondary: 'সুবিধাসমূহ দেখুন',
+    openWorkspace: 'ড্যাশবোর্ডে যান',
+    heroTrust: 'বাংলাদেশের আবাসিক ভবন মালিকদের জন্য তৈরি',
     values: [
       {
-        title: 'ভাড়া ও ইউটিলিটি বিল',
+        title: 'মাসিক ভাড়া ও মিটার বিল',
         desc: 'প্রতি মাসে ফ্ল্যাট ভাড়া, গ্যাস, পানি ও বিদ্যুৎ মিটারের বিল সহজেই তৈরি করুন।',
       },
       {
@@ -220,6 +243,26 @@ const COPY = {
       {
         title: 'স্টাফ পরিচালনা',
         desc: 'ম্যানেজার ও মিস্ত্রিকে কাজের দায়িত্ব দিন এবং সব হিসাবের ওপর পূর্ণ নিয়ন্ত্রণ রাখুন।',
+      },
+    ],
+    seeAllFeatures: 'সব সুবিধাসমূহ দেখুন',
+    howItWorksTitle: 'কীভাবে কাজ করে',
+    howItWorksSub: 'মাত্র তিনটি সহজ ধাপে আপনার ভবন পরিচালনা শুরু করুন।',
+    steps: [
+      {
+        num: '০১',
+        title: 'ভবন ও ফ্ল্যাট যোগ করুন',
+        desc: 'একবার ফ্লোর, ফ্ল্যাট নম্বর, মাসিক ভাড়া ও ভাড়াটিয়ার তথ্য যুক্ত করুন।',
+      },
+      {
+        num: '০২',
+        title: 'মিটার রিডিং ও বিল তৈরি',
+        desc: 'বিদ্যুৎ বা গ্যাসের রিডিং দিয়ে একসাথে সবার মাসিক বিল তৈরি করুন।',
+      },
+      {
+        num: '০৩',
+        title: 'ভাড়া আদায় ও PDF রসিদ',
+        desc: 'নগদ, বিকাশ, নগদ বা ব্যাংক পেমেন্ট লিখে রাখুন এবং অফিসিয়াল PDF রসিদ দিন।',
       },
     ],
     ownerRow: {
@@ -315,20 +358,6 @@ const COPY = {
         { role: 'ভাড়াটিয়া (Tenant)', email: 'tenant@homebase.local' },
       ],
     },
-    footer: {
-      tagline: 'বাংলাদেশের আবাসিক ভবন মালিকদের জন্য সহজ ও নির্ভরযোগ্য পরিচালনা ব্যবস্থা।',
-      productHeading: 'প্ল্যাটফর্ম',
-      accessHeading: 'অ্যাক্সেস',
-      links: [
-        { label: 'সুবিধাসমূহ', id: 'features' },
-        { label: 'প্যাকেজ', id: 'pricing' },
-        { label: 'লাইভ ডেমো', id: 'live-demo' },
-      ],
-      signIn: 'লগইন',
-      residentJoin: 'ভাড়াটিয়া যোগ',
-      superAdmin: 'সুপার অ্যাডমিন',
-      copyright: '© ২০২৬ HomeBase · ঢাকা, বাংলাদেশ',
-    },
     modal: {
       titlePrefix: 'সেটআপ অনুরোধ',
       desc: 'আপনার নাম ও ফোন নম্বর দিন। আমাদের টিম আপনার ভবনের সেটআপের জন্য যোগাযোগ করবে।',
@@ -336,7 +365,7 @@ const COPY = {
       recordedPrefix: 'ধন্যবাদ,',
       recordedMid: '। আপনার',
       recordedSuffix: 'প্যাকেজের অনুরোধ সংরক্ষিত হয়েছে।',
-      contactLine: 'onboarding@homebase.com.bd · +880 1700-000000',
+      contactLine: 'onboarding@homebase.com.bd',
       openDemo: 'ডেমো দেখুন',
       close: 'বন্ধ করুন',
       nameLabel: 'আপনার নাম',
@@ -356,9 +385,15 @@ const COPY = {
 const VALUE_ICONS = [Receipt, Smartphone, ShieldCheck];
 
 export default function LandingPage() {
+  const outletCtx = useOutletContext();
+  const lang = outletCtx?.lang === 'bn' ? 'bn' : 'en';
   const { user, isAuthenticated } = useAuth();
-  const [lang, setLang] = useState('en');
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [sliderPaused, setSliderPaused] = useState(false);
+  const [failedImages, setFailedImages] = useState({});
+  const touchStartX = useRef(null);
+
   const [billingCycle, setBillingCycle] = useState('yearly');
   const [setupModalOpen, setSetupModalOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState('Growth');
@@ -380,12 +415,20 @@ export default function LandingPage() {
         }
       })
       .catch(() => {
-        // Keep clean static fallback if API is unreachable
+        // Keep static fallback if API is unreachable
       });
     return () => {
       active = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (sliderPaused) return undefined;
+    const timer = setInterval(() => {
+      setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [sliderPaused]);
 
   const t = COPY[lang];
   const workspaceRoute = getDefaultRouteForUser(user);
@@ -420,10 +463,32 @@ export default function LandingPage() {
         })
       : t.tiers;
 
-  const scrollTo = (id) => {
-    setMobileMenuOpen(false);
-    const el = document.getElementById(id);
-    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const markImageFailed = (key) => {
+    setFailedImages((prev) => ({ ...prev, [key]: true }));
+  };
+
+  const goPrevSlide = () => {
+    setActiveSlide((prev) => (prev - 1 + HERO_SLIDES.length) % HERO_SLIDES.length);
+  };
+
+  const goNextSlide = () => {
+    setActiveSlide((prev) => (prev + 1) % HERO_SLIDES.length);
+  };
+
+  const handleTouchStart = (e) => {
+    touchStartX.current = e.touches?.[0]?.clientX ?? null;
+  };
+
+  const handleTouchEnd = (e) => {
+    if (touchStartX.current === null) return;
+    const endX = e.changedTouches?.[0]?.clientX ?? null;
+    if (endX === null) return;
+    const diff = touchStartX.current - endX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) goNextSlide();
+      else goPrevSlide();
+    }
+    touchStartX.current = null;
   };
 
   const openSetupModal = (tierName, tierSlug = 'growth') => {
@@ -457,140 +522,9 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-white text-[#0F172A] overflow-x-clip">
-      {/* 1. Clean Sticky Header */}
-      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2E8F0]">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          <Link to="/" className="flex items-center gap-2.5 shrink-0">
-            <HomeBaseIcon size={30} />
-            <span className="text-[17px] font-bold tracking-tight text-[#0F172A]">HomeBase</span>
-          </Link>
-
-          <nav className="hidden md:flex items-center gap-8 text-[14px] font-medium text-[#334155]">
-            {t.nav.map((item) => (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => scrollTo(item.id)}
-                className="hover:text-[#147A6E] transition-colors"
-              >
-                {item.label}
-              </button>
-            ))}
-          </nav>
-
-          <div className="flex items-center gap-2.5 shrink-0">
-            <div
-              className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
-              role="group"
-              aria-label="Language switcher"
-            >
-              <button
-                type="button"
-                onClick={() => setLang('en')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
-                  lang === 'en'
-                    ? 'bg-[#122D2D] text-white'
-                    : 'text-[#334155] hover:text-[#0F172A]'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
-                onClick={() => setLang('bn')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
-                  lang === 'bn'
-                    ? 'bg-[#122D2D] text-white'
-                    : 'text-[#334155] hover:text-[#0F172A]'
-                }`}
-              >
-                বাং
-              </button>
-            </div>
-
-            {isAuthenticated ? (
-              <Link
-                to={workspaceRoute}
-                className="hidden sm:inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
-              >
-                {t.openWorkspace}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            ) : (
-              <>
-                <Link
-                  to="/register"
-                  className="hidden sm:inline-flex items-center h-9 px-3.5 rounded-xl border border-[#CBD5E1] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
-                >
-                  {t.residentJoin}
-                </Link>
-                <Link
-                  to="/login"
-                  className="hidden sm:inline-flex items-center h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
-                >
-                  {t.signIn}
-                </Link>
-              </>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle menu"
-              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-lg border border-[#E2E8F0] text-[#0F172A]"
-            >
-              {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
-            </button>
-          </div>
-        </div>
-
-        {mobileMenuOpen && (
-          <div className="md:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3">
-            <div className="flex flex-col gap-1">
-              {t.nav.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => scrollTo(item.id)}
-                  className="text-left px-2 py-2 rounded-lg text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
-            <div className="pt-2 border-t border-[#E2E8F0] flex gap-2">
-              {isAuthenticated ? (
-                <Link
-                  to={workspaceRoute}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#147A6E] text-white text-[13.5px] font-semibold"
-                >
-                  {t.openWorkspace}
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              ) : (
-                <>
-                  <Link
-                    to="/register"
-                    className="flex-1 inline-flex items-center justify-center h-10 rounded-xl border border-[#CBD5E1] text-[13.5px] font-semibold text-[#0F172A]"
-                  >
-                    {t.residentJoin}
-                  </Link>
-                  <Link
-                    to="/login"
-                    className="flex-1 inline-flex items-center justify-center h-10 rounded-xl bg-[#147A6E] text-white text-[13.5px] font-semibold"
-                  >
-                    {t.signIn}
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        )}
-      </header>
-
-      {/* 2. Spacious Split Hero */}
-      <section className="bg-white py-16 lg:py-24">
+    <>
+      {/* Section 1: Split Hero with Smooth 4-Slide Image Slider */}
+      <section className="bg-white py-14 lg:py-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <h1 className="text-[34px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight text-[#0F172A] leading-[1.15]">
@@ -609,7 +543,7 @@ export default function LandingPage() {
                 <ArrowRight className="h-4 w-4" />
               </button>
               <Link
-                to={isAuthenticated ? workspaceRoute : '/login'}
+                to={isAuthenticated ? workspaceRoute : '/features'}
                 className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14.5px] font-semibold transition-colors"
               >
                 {isAuthenticated ? t.openWorkspace : t.heroSecondary}
@@ -619,53 +553,163 @@ export default function LandingPage() {
           </div>
 
           <div className="lg:col-span-6">
-            <div className="relative rounded-2xl overflow-hidden bg-[#E2E8F0] border border-[#E2E8F0] aspect-[4/3]">
-              <img
-                src={HERO_IMAGE}
-                alt="Modern residential apartment building"
-                className="w-full h-full object-cover"
-              />
-              <div className="absolute bottom-4 left-4 rounded-xl bg-white/95 backdrop-blur px-3.5 py-2 border border-[#E2E8F0] shadow-sm">
-                <span className="text-[12.5px] font-semibold text-[#0F172A]">
-                  {t.heroCaption}
-                </span>
+            <div
+              className="group relative rounded-2xl overflow-hidden bg-[#122D2D] border border-[#E2E8F0] aspect-[4/3] sm:aspect-[16/11] select-none"
+              onMouseEnter={() => setSliderPaused(true)}
+              onMouseLeave={() => setSliderPaused(false)}
+              onTouchStart={handleTouchStart}
+              onTouchEnd={handleTouchEnd}
+            >
+              {HERO_SLIDES.map((slide, idx) => {
+                const isActive = idx === activeSlide;
+                const isFailed = failedImages[slide.id];
+                return (
+                  <div
+                    key={slide.id}
+                    aria-hidden={!isActive}
+                    className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                      isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
+                    }`}
+                  >
+                    {isFailed ? (
+                      <div className="w-full h-full flex flex-col items-center justify-center bg-[#122D2D] text-[#D1E5E4] p-6 text-center gap-2">
+                        <Building2 className="h-10 w-10 text-[#17CF97]" />
+                        <span className="text-[14px] font-medium">
+                          {lang === 'bn' ? slide.captionBn : slide.captionEn}
+                        </span>
+                      </div>
+                    ) : (
+                      <img
+                        src={slide.image}
+                        alt={slide.alt}
+                        loading={idx === 0 ? 'eager' : 'lazy'}
+                        onError={() => markImageFailed(slide.id)}
+                        className="w-full h-full object-cover"
+                      />
+                    )}
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/45 to-transparent pt-14 pb-10 px-5">
+                      <p className="text-[14px] sm:text-[15px] font-medium text-white">
+                        {lang === 'bn' ? slide.captionBn : slide.captionEn}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+
+              {/* Prev / Next Chevrons on Hover */}
+              <button
+                type="button"
+                onClick={goPrevSlide}
+                aria-label="Previous slide"
+                className="hidden sm:inline-flex opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity absolute left-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full bg-white/90 hover:bg-white text-[#0F172A] shadow-sm"
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </button>
+              <button
+                type="button"
+                onClick={goNextSlide}
+                aria-label="Next slide"
+                className="hidden sm:inline-flex opacity-0 group-hover:opacity-100 focus:opacity-100 transition-opacity absolute right-3 top-1/2 -translate-y-1/2 z-20 h-9 w-9 items-center justify-center rounded-full bg-white/90 hover:bg-white text-[#0F172A] shadow-sm"
+              >
+                <ChevronRight className="h-4 w-4" />
+              </button>
+
+              {/* Slim Bottom Progress Dots */}
+              <div className="absolute bottom-3.5 left-5 right-5 z-20 flex items-center gap-2">
+                {HERO_SLIDES.map((slide, idx) => (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    onClick={() => setActiveSlide(idx)}
+                    aria-label={`Slide ${idx + 1}`}
+                    className={`h-1.5 rounded-full transition-all ${
+                      idx === activeSlide
+                        ? 'w-7 bg-[#17CF97]'
+                        : 'w-2.5 bg-white/55 hover:bg-white/80'
+                    }`}
+                  />
+                ))}
               </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* 3. Simple 3-Column Everyday Value Strip */}
-      <section className="bg-[#F8FAFC] border-y border-[#E2E8F0] py-14 lg:py-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
-          {t.values.map((val, idx) => {
-            const Icon = VALUE_ICONS[idx] || Receipt;
-            return (
-              <div key={val.title} className="space-y-2.5">
-                <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-white border border-[#E2E8F0] text-[#147A6E]">
-                  <Icon className="h-5 w-5" />
+      {/* Section 2: Simple 3-Column Everyday Value Strip */}
+      <section className="bg-white border-t border-[#E2E8F0] py-14 lg:py-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-8">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 lg:gap-12">
+            {t.values.map((val, idx) => {
+              const Icon = VALUE_ICONS[idx] || Receipt;
+              return (
+                <div key={val.title} className="space-y-2.5">
+                  <div className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#147A6E]">
+                    <Icon className="h-5 w-5" />
+                  </div>
+                  <h2 className="text-[17px] font-semibold text-[#0F172A]">{val.title}</h2>
+                  <p className="text-[14.5px] text-[#475569] leading-relaxed">{val.desc}</p>
                 </div>
-                <h2 className="text-[17px] font-semibold text-[#0F172A]">{val.title}</h2>
-                <p className="text-[14.5px] text-[#475569] leading-relaxed">{val.desc}</p>
-              </div>
-            );
-          })}
+              );
+            })}
+          </div>
+          <div>
+            <Link
+              to="/features"
+              className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#147A6E] hover:text-[#0F5E55] transition-colors"
+            >
+              {t.seeAllFeatures}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
         </div>
       </section>
 
-      {/* 4. 2 Alternating Real-Photo Feature Rows */}
-      <section id="features" className="bg-white py-16 lg:py-24 scroll-mt-16">
+      {/* Section 3: Simple 3-Step "How It Works" Strip */}
+      <section className="bg-[#F8FAFC] border-y border-[#E2E8F0] py-14 lg:py-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="max-w-xl space-y-2">
+            <h2 className="text-[24px] sm:text-[28px] font-bold text-[#0F172A] tracking-tight">
+              {t.howItWorksTitle}
+            </h2>
+            <p className="text-[15px] text-[#475569]">{t.howItWorksSub}</p>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+            {t.steps.map((step) => (
+              <div
+                key={step.num}
+                className="rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-2.5"
+              >
+                <span className="inline-block text-[12px] font-bold tracking-wider text-[#147A6E]">
+                  {step.num}
+                </span>
+                <h3 className="text-[17px] font-semibold text-[#0F172A]">{step.title}</h3>
+                <p className="text-[14px] text-[#475569] leading-relaxed">{step.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4: 2 Clean Alternating Photo Rows */}
+      <section className="bg-white py-16 lg:py-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-20 lg:space-y-24">
           {/* Row 1: For Building Owners */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden bg-[#E2E8F0] border border-[#E2E8F0] aspect-[4/3]">
-                <img
-                  src={OWNER_IMAGE}
-                  alt="Residential apartment exterior"
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
+              <div className="rounded-2xl overflow-hidden bg-[#122D2D] border border-[#E2E8F0] aspect-[4/3]">
+                {failedImages.ownerRow ? (
+                  <div className="w-full h-full flex items-center justify-center text-[#D1E5E4]">
+                    <Building2 className="h-10 w-10 text-[#17CF97]" />
+                  </div>
+                ) : (
+                  <img
+                    src={OWNER_IMAGE}
+                    alt="Residential apartment exterior"
+                    loading="lazy"
+                    onError={() => markImageFailed('ownerRow')}
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </div>
             </div>
             <div className="lg:col-span-6 space-y-5">
@@ -687,13 +731,20 @@ export default function LandingPage() {
           {/* Row 2: For Residents */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6 lg:order-2">
-              <div className="rounded-2xl overflow-hidden bg-[#E2E8F0] border border-[#E2E8F0] aspect-[4/3]">
-                <img
-                  src={RESIDENT_IMAGE}
-                  alt="Bright modern apartment living room"
-                  loading="lazy"
-                  className="w-full h-full object-cover"
-                />
+              <div className="rounded-2xl overflow-hidden bg-[#122D2D] border border-[#E2E8F0] aspect-[4/3]">
+                {failedImages.residentRow ? (
+                  <div className="w-full h-full flex items-center justify-center text-[#D1E5E4]">
+                    <Smartphone className="h-10 w-10 text-[#17CF97]" />
+                  </div>
+                ) : (
+                  <img
+                    src={RESIDENT_IMAGE}
+                    alt="Bright modern apartment living room"
+                    loading="lazy"
+                    onError={() => markImageFailed('residentRow')}
+                    className="w-full h-full object-cover"
+                  />
+                )}
               </div>
             </div>
             <div className="lg:col-span-6 lg:order-1 space-y-5">
@@ -723,8 +774,11 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 5. Clean Live Pricing Section */}
-      <section id="pricing" className="bg-[#F8FAFC] border-t border-[#E2E8F0] py-16 lg:py-24 scroll-mt-16">
+      {/* Section 5: Clean Live Pricing */}
+      <section
+        id="pricing"
+        className="bg-[#F8FAFC] border-t border-[#E2E8F0] py-16 lg:py-24 scroll-mt-16"
+      >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] tracking-tight">
@@ -842,7 +896,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 6. Quiet Live Demo Strip */}
+      {/* Section 6: Compact Live Demo Strip */}
       <section id="live-demo" className="bg-white border-t border-[#E2E8F0] py-16 scroll-mt-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
           <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
@@ -877,62 +931,6 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-
-      {/* Minimal 3-Column Footer */}
-      <footer className="bg-[#122D2D] text-white py-12 mt-auto">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
-          <div className="space-y-3">
-            <div className="flex items-center gap-2.5">
-              <HomeBaseIcon size={28} />
-              <span className="text-[16px] font-bold">HomeBase</span>
-            </div>
-            <p className="text-[13.5px] text-[#D1E5E4] leading-relaxed max-w-xs">
-              {t.footer.tagline}
-            </p>
-          </div>
-
-          <div className="space-y-2.5">
-            <div className="text-[13px] font-semibold text-white">{t.footer.productHeading}</div>
-            <ul className="space-y-2 text-[13.5px] text-[#D1E5E4]">
-              {t.footer.links.map((lnk) => (
-                <li key={lnk.id}>
-                  <button
-                    type="button"
-                    onClick={() => scrollTo(lnk.id)}
-                    className="hover:text-white transition-colors"
-                  >
-                    {lnk.label}
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="space-y-2.5">
-            <div className="text-[13px] font-semibold text-white">{t.footer.accessHeading}</div>
-            <ul className="space-y-2 text-[13.5px] text-[#D1E5E4]">
-              <li>
-                <Link to="/login" className="hover:text-white transition-colors">
-                  {t.footer.signIn}
-                </Link>
-              </li>
-              <li>
-                <Link to="/register" className="hover:text-white transition-colors">
-                  {t.footer.residentJoin}
-                </Link>
-              </li>
-              <li>
-                <Link to="/super-admin/login" className="hover:text-white transition-colors">
-                  {t.footer.superAdmin}
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-10 pt-6 border-t border-white/15 text-[12.5px] text-[#D1E5E4]">
-          {t.footer.copyright}
-        </div>
-      </footer>
 
       {/* Request Setup Modal (Wired to POST /api/v1/public/setup-inquiries) */}
       <Dialog open={setupModalOpen} onOpenChange={setSetupModalOpen}>
@@ -1079,6 +1077,6 @@ export default function LandingPage() {
           )}
         </DialogContent>
       </Dialog>
-    </div>
+    </>
   );
 }

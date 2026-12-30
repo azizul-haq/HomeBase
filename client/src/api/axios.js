@@ -26,6 +26,9 @@ api.interceptors.response.use(
       const path = window.location.pathname || '/';
       const isPublicRoute =
         path === '/' ||
+        path.startsWith('/features') ||
+        path.startsWith('/about') ||
+        path.startsWith('/contact') ||
         path.startsWith('/login') ||
         path.startsWith('/register') ||
         path.startsWith('/super-admin/login') ||

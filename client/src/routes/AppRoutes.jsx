@@ -3,12 +3,16 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import TenantLayout from '@/layouts/TenantLayout';
+import PublicLayout from '@/layouts/PublicLayout';
 import { ProtectedRoute } from '@/components/common/ProtectedRoute';
 import { useAuth } from '@/context/AuthContext';
 import { getDefaultRouteForUser } from '@/lib/utils';
 
 // Route-level code-splitting for fast initial Landing / Login load
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
+const FeaturesPage = lazy(() => import('@/pages/public/FeaturesPage'));
+const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
+const ContactPage = lazy(() => import('@/pages/public/ContactPage'));
 const LoginPage = lazy(() => import('@/pages/auth/LoginPage'));
 const RegisterPage = lazy(() => import('@/pages/auth/RegisterPage'));
 const TenantOnboardingPage = lazy(() => import('@/pages/auth/TenantOnboardingPage'));
@@ -73,8 +77,13 @@ export default function AppRoutes() {
   return (
     <Suspense fallback={<PageLoader />}>
       <Routes>
-        {/* Public Commercial Landing Page */}
-        <Route path="/" element={<LandingPage />} />
+        {/* Public Commercial Website */}
+        <Route element={<PublicLayout />}>
+          <Route path="/" element={<LandingPage />} />
+          <Route path="/features" element={<FeaturesPage />} />
+          <Route path="/about" element={<AboutPage />} />
+          <Route path="/contact" element={<ContactPage />} />
+        </Route>
 
         {/* Public Auth Routes */}
         <Route element={<AuthLayout />}>
