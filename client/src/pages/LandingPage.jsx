@@ -12,8 +12,7 @@ import {
   Smartphone,
 } from 'lucide-react';
 
-const HERO_BG_IMAGE =
-  'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1920&q=90';
+const HERO_BG_IMAGE = '/images/hero-apartment-bg.jpg';
 
 const HERO_SLIDES = [
   {
@@ -241,7 +240,7 @@ export default function LandingPage() {
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0B1F1F]/88 via-[#0E2222]/60 to-[#0E2222]/25"
+          className="absolute inset-0 bg-gradient-to-r from-[#0B1F1F]/88 via-[#0E2222]/55 to-[#0E2222]/20"
         />
         <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
@@ -261,7 +260,7 @@ export default function LandingPage() {
               </Link>
               <Link
                 to={isAuthenticated ? workspaceRoute : '/features'}
-                className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-white/35 bg-white/15 hover:bg-white/25 text-white text-[14.5px] font-semibold transition-colors"
+                className="inline-flex items-center justify-center h-11 px-6 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14.5px] font-semibold transition-colors"
               >
                 {isAuthenticated ? t.openWorkspace : t.heroSecondary}
               </Link>
