@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { getDefaultRouteForUser } from '@/lib/utils';
@@ -14,7 +14,6 @@ const LAYOUT_COPY = {
     about: 'About',
     contact: 'Contact',
     signIn: 'Sign In',
-    getStarted: 'Get Started',
     openWorkspace: 'Open Workspace',
     footerTagline: 'Calm residential building management for apartment owners in Bangladesh.',
     productHeading: 'Product',
@@ -30,7 +29,6 @@ const LAYOUT_COPY = {
     about: 'আমাদের সম্পর্কে',
     contact: 'যোগাযোগ',
     signIn: 'লগইন',
-    getStarted: 'শুরু করুন',
     openWorkspace: 'ড্যাশবোর্ডে যান',
     footerTagline: 'বাংলাদেশের আবাসিক ভবন মালিকদের জন্য সহজ ও নির্ভরযোগ্য পরিচালনা ব্যবস্থা।',
     productHeading: 'প্ল্যাটফর্ম',
@@ -45,7 +43,6 @@ const LAYOUT_COPY = {
 export default function PublicLayout() {
   const { user, isAuthenticated } = useAuth();
   const location = useLocation();
-  const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [lang, setLangState] = useState(() => {
     try {
@@ -68,41 +65,25 @@ export default function PublicLayout() {
 
   useEffect(() => {
     setMobileMenuOpen(false);
-    if (location.hash) {
-      const targetId = location.hash.replace('#', '');
-      const timer = setTimeout(() => {
-        const el = document.getElementById(targetId);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-      }, 80);
-      return () => clearTimeout(timer);
-    }
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [location.pathname, location.hash]);
+  }, [location.pathname]);
 
   const t = LAYOUT_COPY[lang];
   const workspaceRoute = getDefaultRouteForUser(user);
 
-  const handlePricingClick = (e) => {
-    e.preventDefault();
-    setMobileMenuOpen(false);
-    if (location.pathname === '/') {
-      const el = document.getElementById('pricing');
-      if (el) {
-        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        return;
-      }
-    }
-    navigate('/#pricing');
-  };
-
   const navLinkClass = ({ isActive }) =>
-    `text-[14px] font-medium transition-colors ${
-      isActive ? 'text-[#147A6E] font-semibold' : 'text-[#334155] hover:text-[#147A6E]'
+    `text-[14px] px-3.5 py-2 rounded-lg transition-colors ${
+      isActive
+        ? 'bg-[#E6F4F1] text-[#147A6E] font-semibold'
+        : 'text-[#334155] font-medium hover:text-[#147A6E] hover:bg-[#F8FAFC]'
     }`;
 
-  const isPricingActive = location.pathname === '/' && location.hash === '#pricing';
+  const mobileLinkClass = ({ isActive }) =>
+    `px-3 py-2.5 rounded-lg text-[14px] transition-colors ${
+      isActive
+        ? 'bg-[#E6F4F1] text-[#147A6E] font-semibold'
+        : 'text-[#0F172A] font-medium hover:bg-[#F8FAFC]'
+    }`;
 
   return (
     <div
@@ -110,7 +91,7 @@ export default function PublicLayout() {
         lang === 'bn' ? "font-['Hind_Siliguri',sans-serif]" : ''
       }`}
     >
-      {/* Clean Sticky Header */}
+      {/* Bariseba-Clean Sticky Topbar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
@@ -118,21 +99,13 @@ export default function PublicLayout() {
             <span className="text-[17px] font-bold tracking-tight text-[#0F172A]">HomeBase</span>
           </Link>
 
-          <nav className="hidden md:flex items-center gap-8">
+          <nav className="hidden md:flex items-center gap-2">
             <NavLink to="/features" className={navLinkClass}>
               {t.features}
             </NavLink>
-            <a
-              href="/#pricing"
-              onClick={handlePricingClick}
-              className={`text-[14px] font-medium transition-colors ${
-                isPricingActive
-                  ? 'text-[#147A6E] font-semibold'
-                  : 'text-[#334155] hover:text-[#147A6E]'
-              }`}
-            >
+            <NavLink to="/pricing" className={navLinkClass}>
               {t.pricing}
-            </a>
+            </NavLink>
             <NavLink to="/about" className={navLinkClass}>
               {t.about}
             </NavLink>
@@ -143,31 +116,31 @@ export default function PublicLayout() {
 
           <div className="flex items-center gap-2.5 shrink-0">
             <div
-              className="inline-flex items-center rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
+              className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
               role="group"
               aria-label="Language switcher"
             >
               <button
                 type="button"
-                onClick={() => setLang('en')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
-                  lang === 'en'
-                    ? 'bg-[#122D2D] text-white'
-                    : 'text-[#334155] hover:text-[#0F172A]'
-                }`}
-              >
-                EN
-              </button>
-              <button
-                type="button"
                 onClick={() => setLang('bn')}
-                className={`px-2.5 py-1 rounded-md transition-colors ${
+                className={`px-2.5 py-1 rounded-full transition-colors ${
                   lang === 'bn'
-                    ? 'bg-[#122D2D] text-white'
+                    ? 'bg-[#147A6E] text-white'
                     : 'text-[#334155] hover:text-[#0F172A]'
                 }`}
               >
                 বাং
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={`px-2.5 py-1 rounded-full transition-colors ${
+                  lang === 'en'
+                    ? 'bg-[#147A6E] text-white'
+                    : 'text-[#334155] hover:text-[#0F172A]'
+                }`}
+              >
+                EN
               </button>
             </div>
 
@@ -180,20 +153,12 @@ export default function PublicLayout() {
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             ) : (
-              <>
-                <Link
-                  to="/login"
-                  className="hidden sm:inline-flex items-center h-9 px-3.5 rounded-xl border border-[#CBD5E1] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC] transition-colors"
-                >
-                  {t.signIn}
-                </Link>
-                <Link
-                  to="/contact"
-                  className="hidden sm:inline-flex items-center h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
-                >
-                  {t.getStarted}
-                </Link>
-              </>
+              <Link
+                to="/login"
+                className="hidden sm:inline-flex items-center h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
+              >
+                {t.signIn}
+              </Link>
             )}
 
             <button
@@ -210,74 +175,35 @@ export default function PublicLayout() {
         {mobileMenuOpen && (
           <div className="md:hidden border-t border-[#E2E8F0] bg-white px-4 py-4 space-y-3">
             <div className="flex flex-col gap-1">
-              <NavLink
-                to="/features"
-                className={({ isActive }) =>
-                  `px-2 py-2 rounded-lg text-[14px] font-medium ${
-                    isActive
-                      ? 'bg-[#F8FAFC] text-[#147A6E] font-semibold'
-                      : 'text-[#0F172A] hover:bg-[#F8FAFC]'
-                  }`
-                }
-              >
+              <NavLink to="/features" className={mobileLinkClass}>
                 {t.features}
               </NavLink>
-              <a
-                href="/#pricing"
-                onClick={handlePricingClick}
-                className="px-2 py-2 rounded-lg text-[14px] font-medium text-[#0F172A] hover:bg-[#F8FAFC]"
-              >
+              <NavLink to="/pricing" className={mobileLinkClass}>
                 {t.pricing}
-              </a>
-              <NavLink
-                to="/about"
-                className={({ isActive }) =>
-                  `px-2 py-2 rounded-lg text-[14px] font-medium ${
-                    isActive
-                      ? 'bg-[#F8FAFC] text-[#147A6E] font-semibold'
-                      : 'text-[#0F172A] hover:bg-[#F8FAFC]'
-                  }`
-                }
-              >
+              </NavLink>
+              <NavLink to="/about" className={mobileLinkClass}>
                 {t.about}
               </NavLink>
-              <NavLink
-                to="/contact"
-                className={({ isActive }) =>
-                  `px-2 py-2 rounded-lg text-[14px] font-medium ${
-                    isActive
-                      ? 'bg-[#F8FAFC] text-[#147A6E] font-semibold'
-                      : 'text-[#0F172A] hover:bg-[#F8FAFC]'
-                  }`
-                }
-              >
+              <NavLink to="/contact" className={mobileLinkClass}>
                 {t.contact}
               </NavLink>
             </div>
-            <div className="pt-2 border-t border-[#E2E8F0] flex gap-2">
+            <div className="pt-2 border-t border-[#E2E8F0]">
               {isAuthenticated ? (
                 <Link
                   to={workspaceRoute}
-                  className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#147A6E] text-white text-[13.5px] font-semibold"
+                  className="w-full inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#147A6E] text-white text-[13.5px] font-semibold"
                 >
                   {t.openWorkspace}
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               ) : (
-                <>
-                  <Link
-                    to="/login"
-                    className="flex-1 inline-flex items-center justify-center h-10 rounded-xl border border-[#CBD5E1] text-[13.5px] font-semibold text-[#0F172A]"
-                  >
-                    {t.signIn}
-                  </Link>
-                  <Link
-                    to="/contact"
-                    className="flex-1 inline-flex items-center justify-center h-10 rounded-xl bg-[#147A6E] text-white text-[13.5px] font-semibold"
-                  >
-                    {t.getStarted}
-                  </Link>
-                </>
+                <Link
+                  to="/login"
+                  className="w-full inline-flex items-center justify-center h-10 rounded-xl bg-[#147A6E] text-white text-[13.5px] font-semibold"
+                >
+                  {t.signIn}
+                </Link>
               )}
             </div>
           </div>
@@ -316,13 +242,9 @@ export default function PublicLayout() {
                 </Link>
               </li>
               <li>
-                <a
-                  href="/#pricing"
-                  onClick={handlePricingClick}
-                  className="hover:text-white transition-colors"
-                >
+                <Link to="/pricing" className="hover:text-white transition-colors">
                   {t.pricing}
-                </a>
+                </Link>
               </li>
               <li>
                 <Link to="/about" className="hover:text-white transition-colors">
@@ -341,7 +263,7 @@ export default function PublicLayout() {
                 </Link>
               </li>
               <li>
-                <Link to="/register" className="hover:text-white transition-colors">
+                <Link to="/register?join=HB-AZIZUL" className="hover:text-white transition-colors">
                   {t.residentJoin}
                 </Link>
               </li>
