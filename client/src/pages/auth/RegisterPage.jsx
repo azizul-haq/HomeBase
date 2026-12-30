@@ -136,7 +136,7 @@ export default function RegisterPage() {
         <h2 className="text-[24px] font-bold tracking-[-0.02em] text-[#0F172A]">
           Create your account
         </h2>
-        <p className="text-[13.5px] text-[#64748B]">
+        <p className="text-[13.5px] text-[#475569]">
           Join your building as a resident or set up an owner workspace.
         </p>
       </div>
@@ -152,7 +152,7 @@ export default function RegisterPage() {
           className={`h-9 rounded-md text-[13px] font-semibold transition-colors ${
             role === 'TENANT'
               ? 'bg-white text-[#0F172A] shadow-sm'
-              : 'text-[#64748B] hover:text-[#0F172A]'
+              : 'text-[#475569] hover:text-[#0F172A]'
           }`}
         >
           Tenant / Resident
@@ -166,7 +166,7 @@ export default function RegisterPage() {
           className={`h-9 rounded-md text-[13px] font-semibold transition-colors ${
             role === 'OWNER'
               ? 'bg-white text-[#0F172A] shadow-sm'
-              : 'text-[#64748B] hover:text-[#0F172A]'
+              : 'text-[#475569] hover:text-[#0F172A]'
           }`}
         >
           Property Owner
@@ -209,7 +209,7 @@ export default function RegisterPage() {
           <div className="space-y-1.5">
             <Label htmlFor="join_code" className="text-[13px] font-medium text-[#334155]">
               Workspace Join Code{' '}
-              <span className="text-[#94A3B8] font-normal">(optional now)</span>
+              <span className="text-[#475569] font-normal">(optional now)</span>
             </Label>
             <Input
               id="join_code"
@@ -219,7 +219,7 @@ export default function RegisterPage() {
               onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
               className="h-11 rounded-lg border-[#D4DCDF] font-mono uppercase tracking-wider text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
             />
-            <p className="text-[11.5px] text-[#64748B]">
+            <p className="text-[11.5px] text-[#475569]">
               Get this code from your landlord. Demo code:{' '}
               <button
                 type="button"
@@ -299,7 +299,7 @@ export default function RegisterPage() {
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
                 aria-label={showPassword ? 'Hide password' : 'Show password'}
               >
                 {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -342,7 +342,7 @@ export default function RegisterPage() {
         </Button>
       </form>
 
-      <p className="text-[13px] text-[#64748B] mt-5">
+      <p className="text-[13px] text-[#475569] mt-5">
         Already have an account?{' '}
         <Link to="/login" className="text-[#147A6E] font-semibold hover:underline">
           Sign in

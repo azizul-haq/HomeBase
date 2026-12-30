@@ -253,7 +253,7 @@ export default function BuildingDetailPage() {
                 label={building.is_active ? 'Active' : 'Inactive'}
               />
             </div>
-            <p className="text-[11px] text-[#64748B] flex items-center gap-1 mt-0.5">
+            <p className="text-[11px] text-[#475569] flex items-center gap-1 mt-0.5">
               <MapPin className="h-3 w-3" /> {building.address || 'Address'}, {building.district}
             </p>
           </div>
@@ -320,7 +320,7 @@ export default function BuildingDetailPage() {
         <div className="px-5 py-4 border-b border-[#E5EAEB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 className="text-[14px] font-bold text-[#0F172A]">Vertical Floor Structure</h3>
-            <p className="text-[11px] text-[#64748B] mt-0.5">
+            <p className="text-[11px] text-[#475569] mt-0.5">
               Expand each floor to inspect unit occupancy, floor labels, and base rent rates.
             </p>
           </div>
@@ -338,7 +338,7 @@ export default function BuildingDetailPage() {
             <div className="text-center py-10 border border-dashed border-[#D4DCDF] rounded-[10px]">
               <Layers className="h-8 w-8 text-[#94A3B8] mx-auto mb-2" />
               <p className="text-[13px] font-semibold text-[#0F172A]">No floors added yet</p>
-              <p className="text-[11px] text-[#64748B] mb-3">
+              <p className="text-[11px] text-[#475569] mb-3">
                 Add individual floors or use the bulk unit generator to auto-create them.
               </p>
               <Button onClick={() => setFloorModalOpen(true)} variant="outline" size="sm">
@@ -364,7 +364,7 @@ export default function BuildingDetailPage() {
                             </span>
                             {floor.label || `Floor ${floor.floor_no}`}
                           </p>
-                          <p className="text-[11px] text-[#64748B] tabular-nums">
+                          <p className="text-[11px] text-[#475569] tabular-nums">
                             {floorUnits.length} Units ·{' '}
                             {floorUnits.filter((u) => u.status === 'OCCUPIED').length} Occupied
                           </p>
@@ -374,7 +374,7 @@ export default function BuildingDetailPage() {
 
                     <AccordionContent>
                       {floorUnits.length === 0 ? (
-                        <div className="p-4 text-[12px] text-[#64748B] bg-[#F8FAFB] rounded-lg border border-[#E5EAEB] flex justify-between items-center">
+                        <div className="p-4 text-[12px] text-[#475569] bg-[#F8FAFB] rounded-lg border border-[#E5EAEB] flex justify-between items-center">
                           <span>No units configured on this floor yet.</span>
                           <div className="flex items-center gap-2">
                             <Button asChild size="sm" variant="outline" className="h-7 text-xs">
@@ -403,7 +403,7 @@ export default function BuildingDetailPage() {
                             >
                               <div className="flex justify-between items-start gap-2">
                                 <div>
-                                  <span className="block font-mono text-[10px] font-medium text-[#64748B]">
+                                  <span className="block font-mono text-[10px] font-medium text-[#475569]">
                                     {formatEntityId('unit', unit.id)}
                                   </span>
                                   <span className="font-bold text-[13px] text-[#0F172A]">
@@ -413,7 +413,7 @@ export default function BuildingDetailPage() {
                                 <StatusBadge status={unit.status} />
                               </div>
 
-                              <div className="text-[11px] text-[#64748B] space-y-0.5">
+                              <div className="text-[11px] text-[#475569] space-y-0.5">
                                 <p>
                                   {unit.bedrooms || 2} Bed · {unit.bathrooms || 2} Bath ·{' '}
                                   {unit.area_sqft || '—'} sqft
@@ -448,13 +448,13 @@ export default function BuildingDetailPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add floor to {building.name}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Specify the vertical level and an optional display label.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateFloor} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               FLOOR DETAILS
             </div>
 
@@ -524,7 +524,7 @@ export default function BuildingDetailPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit building details
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Update property name, address, floor count, or active status.
             </DialogDescription>
           </DialogHeader>
@@ -620,7 +620,7 @@ export default function BuildingDetailPage() {
             <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg">
               <div>
                 <p className="text-[12px] font-semibold text-[#0F172A]">Active Property</p>
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[11px] text-[#475569]">
                   Show this building in active operations and billing selectors
                 </p>
               </div>

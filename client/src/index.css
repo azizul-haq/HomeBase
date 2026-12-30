@@ -7,25 +7,25 @@
   .dark {
     /* Shadcn HSL tokens aligned to Executive Teal light canvas */
     --background: 210 33% 97%; /* #F4F7FA */
-    --foreground: 221 39% 11%; /* #111827 */
+    --foreground: 222 47% 11%; /* #0F172A */
 
     --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 221 39% 11%; /* #111827 */
+    --card-foreground: 222 47% 11%; /* #0F172A */
 
     --popover: 0 0% 100%;
-    --popover-foreground: 221 39% 11%;
+    --popover-foreground: 222 47% 11%;
 
     --primary: 173 72% 28%; /* #147A6E */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 204 20% 96%;
-    --secondary-foreground: 221 39% 11%;
+    --secondary-foreground: 222 47% 11%;
 
     --muted: 210 20% 96.5%; /* #F4F6F8 */
-    --muted-foreground: 197 9% 41%; /* #5F6C72 */
+    --muted-foreground: 215 19% 35%; /* #475569 */
 
     --accent: 200 20% 95%;
-    --accent-foreground: 221 39% 11%;
+    --accent-foreground: 222 47% 11%;
 
     --destructive: 0 67% 52%; /* #D63333 */
     --destructive-foreground: 0 0% 100%;
@@ -46,8 +46,8 @@
     --hb-sidebar-bg: #122D2D;
     --hb-sidebar-hover: #1A3E3E;
     --hb-sidebar-active: #147A6E;
-    --hb-sidebar-section: #698E8E;
-    --hb-sidebar-text: #C2D8D8;
+    --hb-sidebar-section: #A9C9C7;
+    --hb-sidebar-text: #E2F1F0;
     --hb-sidebar-user-bg: #183939;
     --hb-sidebar-user-border: #244D4D;
 
@@ -117,5 +117,20 @@
 @media print {
   .hb-no-print {
     display: none !important;
+  }
+
+  body {
+    color: #0F172A !important;
+    background: #FFFFFF !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  table th {
+    color: #334155 !important;
+  }
+
+  table td {
+    color: #0F172A !important;
   }
 }

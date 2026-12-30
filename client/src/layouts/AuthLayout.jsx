@@ -20,7 +20,7 @@ export default function AuthLayout() {
             <div className="text-[18px] font-bold tracking-tight text-white leading-tight">
               HomeBase
             </div>
-            <div className="text-[11px] text-[#84A7A7] leading-tight">
+            <div className="text-[11.5px] text-[#A9C9C7] leading-tight">
               Apartment Management System
             </div>
           </div>
@@ -31,7 +31,7 @@ export default function AuthLayout() {
             <h1 className="text-[32px] xl:text-[36px] font-semibold leading-[1.14] tracking-[-0.025em] text-white">
               Property operations, simplified for Bangladesh.
             </h1>
-            <p className="text-[14.5px] leading-relaxed text-[#B8D0D0]">
+            <p className="text-[14.5px] leading-relaxed text-[#D1E5E4]">
               Manage residential buildings, metered utility billing, verified resident records, and printable PDF receipts from one structured workspace.
             </p>
           </div>
@@ -40,7 +40,7 @@ export default function AuthLayout() {
             {HIGHLIGHTS.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-2.5 text-[13.5px] text-[#D7E7E7]"
+                className="flex items-start gap-2.5 text-[13.5px] text-[#E2F1F0]"
               >
                 <Check className="h-4 w-4 text-[#17CF97] shrink-0 mt-0.5" />
                 <span>{item}</span>
@@ -49,11 +49,11 @@ export default function AuthLayout() {
           </ul>
         </div>
 
-        <div className="pt-6 border-t border-[#1F4444] flex items-center justify-between gap-4 text-[12px] text-[#84A7A7]">
+        <div className="pt-6 border-t border-[#1F4444] flex items-center justify-between gap-4 text-[12px] text-[#A9C9C7]">
           <span>© 2026 HomeBase · Dhaka</span>
           <Link
             to="/super-admin/login"
-            className="text-[#C2D8D8] hover:text-white inline-flex items-center gap-1 transition-colors"
+            className="text-[#D1E5E4] hover:text-white inline-flex items-center gap-1 transition-colors"
           >
             Platform Super Admin
             <ArrowRight className="h-3.5 w-3.5" />
@@ -69,7 +69,7 @@ export default function AuthLayout() {
             <HomeBaseIcon className="h-7 w-7 shrink-0" />
             <span className="text-[15px] font-bold tracking-tight text-white">HomeBase</span>
           </Link>
-          <Link to="/" className="text-[12px] font-medium text-[#C2D8D8] hover:text-white">
+          <Link to="/" className="text-[12px] font-medium text-[#D1E5E4] hover:text-white">
             Home
           </Link>
         </header>
@@ -81,7 +81,7 @@ export default function AuthLayout() {
         </main>
 
         {/* Mobile Footer */}
-        <footer className="lg:hidden px-6 py-4 border-t border-[#EEF2F6] flex items-center justify-between text-[11.5px] text-[#64748B]">
+        <footer className="lg:hidden px-6 py-4 border-t border-[#EEF2F6] flex items-center justify-between text-[11.5px] text-[#475569]">
           <span>© 2026 HomeBase</span>
           <Link
             to="/super-admin/login"

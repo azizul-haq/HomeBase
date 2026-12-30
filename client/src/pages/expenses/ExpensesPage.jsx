@@ -390,7 +390,7 @@ export default function ExpensesPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No expense records found</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               Click &quot;Record expense&quot; to log an operating or repair expenditure.
             </p>
           </div>
@@ -406,7 +406,7 @@ export default function ExpensesPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
               Loading expenses...
             </td>
           </tr>
@@ -436,7 +436,7 @@ export default function ExpensesPage() {
                   )}
                 </div>
                 {exp.paid_to && (
-                  <div className="text-[11px] text-[#64748B] mt-0.5">
+                  <div className="text-[11px] text-[#475569] mt-0.5">
                     Paid to: {exp.paid_to}
                   </div>
                 )}
@@ -476,13 +476,13 @@ export default function ExpensesPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               {editingExpenseId ? 'Edit operational expense' : 'Record operational expense'}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Enter financial details and recipient for this expenditure.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleSaveExpense} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               EXPENSE DETAILS
             </div>
 
@@ -620,7 +620,7 @@ export default function ExpensesPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Manage expense categories
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Create or manage custom categories for tracking property expenditures.
             </DialogDescription>
           </DialogHeader>
@@ -649,7 +649,7 @@ export default function ExpensesPage() {
                   <span className="font-medium text-[#0F172A]">{c.name}</span>
                   <button
                     type="button"
-                    className="h-6 w-6 rounded hover:bg-[#FEF2F2] flex items-center justify-center text-[#94A3B8] hover:text-[#D63333]"
+                    className="h-6 w-6 rounded hover:bg-[#FFF1F2] flex items-center justify-center text-[#E11D48]"
                     onClick={() => handleDeleteCategory(c.id)}
                     title="Delete category"
                   >

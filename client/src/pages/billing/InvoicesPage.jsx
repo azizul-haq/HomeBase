@@ -198,7 +198,7 @@ export default function InvoicesPage() {
           <h2 className="text-[14px] font-bold text-[#0F172A]">
             Monthly rent & utility invoice run
           </h2>
-          <p className="text-[12px] text-[#64748B]">
+          <p className="text-[12px] text-[#475569]">
             Generates pro-rata rent, metered utilities & service charge, and auto-adjusts advance credit.
           </p>
           {overdueCount > 0 && (
@@ -300,7 +300,7 @@ export default function InvoicesPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No invoices found</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               Click &quot;Post monthly rent run&quot; or &quot;Generate bill&quot; to generate monthly bills.
             </p>
           </div>
@@ -316,7 +316,7 @@ export default function InvoicesPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
               Loading invoices...
             </td>
           </tr>
@@ -344,7 +344,7 @@ export default function InvoicesPage() {
                   <div className="font-semibold text-[#0F172A]">
                     {inv.building_name} #{inv.unit_no} · {inv.tenant_name}
                   </div>
-                  <div className="text-[11px] text-[#64748B] mt-0.5">
+                  <div className="text-[11px] text-[#475569] mt-0.5">
                     {inv.is_overdue ? (
                       <span className="text-[#D63333] font-medium">
                         {inv.overdue_days} days overdue
@@ -367,7 +367,7 @@ export default function InvoicesPage() {
                   {dueAmount > 0 ? (
                     <span className="text-[#D63333]">{formatMoney(dueAmount)}</span>
                   ) : (
-                    <span className="text-[#64748B]">৳0</span>
+                    <span className="text-[#475569]">৳0</span>
                   )}
                 </td>
                 <td className="px-5 py-3.5">
@@ -399,13 +399,13 @@ export default function InvoicesPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Generate monthly invoices
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Compute itemized rent, utilities, meter readings, and auto-adjust advance balances.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleGenerateSubmit} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               BILLING RUN PARAMETERS
             </div>
 
@@ -447,7 +447,7 @@ export default function InvoicesPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">
                   Auto-Adjust Advance Rent
                 </Label>
-                <p className="text-[11px] text-[#64748B]">
+                <p className="text-[11px] text-[#475569]">
                   Automatically apply available tenant advance rent balance to cover this invoice.
                 </p>
               </div>

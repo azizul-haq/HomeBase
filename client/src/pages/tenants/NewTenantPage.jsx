@@ -118,7 +118,7 @@ export default function NewTenantPage() {
         </Button>
         <div>
           <h2 className="text-[18px] font-bold text-[#0F172A]">Register New Tenant</h2>
-          <p className="text-[12px] text-[#64748B]">
+          <p className="text-[12px] text-[#475569]">
             Record identity details, emergency contact, and household members.
           </p>
         </div>
@@ -138,7 +138,7 @@ export default function NewTenantPage() {
             <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
               <Users className="h-4 w-4 text-[#147A6E]" /> Personal Information
             </h3>
-            <p className="text-[11px] text-[#64748B] mt-0.5">
+            <p className="text-[11px] text-[#475569] mt-0.5">
               Primary profile and permanent contact details.
             </p>
           </div>
@@ -247,7 +247,7 @@ export default function NewTenantPage() {
             <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
               <Phone className="h-4 w-4 text-[#147A6E]" /> Emergency Contact
             </h3>
-            <p className="text-[11px] text-[#64748B] mt-0.5">
+            <p className="text-[11px] text-[#475569] mt-0.5">
               Primary contact person to reach in case of urgent situations.
             </p>
           </div>
@@ -303,7 +303,7 @@ export default function NewTenantPage() {
             <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
               <ShieldCheck className="h-4 w-4 text-[#147A6E]" /> National ID (NID) &amp; Documents
             </h3>
-            <p className="text-[11px] text-[#64748B] mt-0.5">
+            <p className="text-[11px] text-[#475569] mt-0.5">
               Government-issued NID number (10, 13, or 17 digits) and document scan.
             </p>
           </div>
@@ -319,7 +319,7 @@ export default function NewTenantPage() {
                 value={formData.nid_number}
                 onChange={(e) => setFormData({ ...formData, nid_number: e.target.value })}
               />
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#475569]">
                 Smart NID: 10 digits · Old NID: 13 or 17 digits
               </p>
             </div>
@@ -335,7 +335,7 @@ export default function NewTenantPage() {
                 accept="image/jpeg,image/png,image/webp,application/pdf"
                 onChange={(e) => setNidFile(e.target.files[0] || null)}
               />
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#475569]">
                 Stored securely on file for verification review
               </p>
             </div>
@@ -347,7 +347,7 @@ export default function NewTenantPage() {
           <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between gap-2">
             <div>
               <h3 className="text-[14px] font-bold text-[#0F172A]">Family Members &amp; Dependents</h3>
-              <p className="text-[11px] text-[#64748B] mt-0.5">
+              <p className="text-[11px] text-[#475569] mt-0.5">
                 Other household members residing in the apartment.
               </p>
             </div>
@@ -363,7 +363,7 @@ export default function NewTenantPage() {
           </div>
           <div className="p-5 space-y-3">
             {familyMembers.length === 0 ? (
-              <p className="text-xs text-[#64748B] italic py-2 text-center">
+              <p className="text-xs text-[#475569] italic py-2 text-center">
                 No family members added yet. Click &quot;Add Member&quot; if dependents will live in the unit.
               </p>
             ) : (

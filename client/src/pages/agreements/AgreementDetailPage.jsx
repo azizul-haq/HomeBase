@@ -1303,7 +1303,7 @@ export default function AgreementDetailPage() {
                 <span className="font-semibold text-[#0F172A] block">
                   Create make-ready maintenance task &amp; set unit to Maintenance
                 </span>
-                <span className="text-[11px] text-[#64748B] block">
+                <span className="text-[11px] text-[#475569] block">
                   Notifies maintenance staff with a turnaround job instead of marking the unit vacant immediately.
                 </span>
               </div>

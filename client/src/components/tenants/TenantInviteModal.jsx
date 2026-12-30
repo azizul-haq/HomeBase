@@ -103,7 +103,7 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
           <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
             Resident portal invitation
           </DialogTitle>
-          <DialogDescription className="text-[12px] text-[#64748B]">
+          <DialogDescription className="text-[12px] text-[#475569]">
             Invite <strong>{tenant.full_name}</strong> to self-onboard for billing, receipts, and service requests.
           </DialogDescription>
         </DialogHeader>
@@ -122,13 +122,13 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
                 <ShieldCheck className="h-5 w-5" />
               </div>
               <h4 className="text-[13px] font-bold text-[#0F172A]">Tenant Account Active</h4>
-              <p className="text-[11px] text-[#64748B]">
+              <p className="text-[11px] text-[#475569]">
                 {tenant.full_name} is already onboarded on the Resident Portal ({tenant.email || 'Email Linked'}).
               </p>
             </div>
           ) : (
             <>
-              <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
                 INVITATION EMAIL
               </div>
 

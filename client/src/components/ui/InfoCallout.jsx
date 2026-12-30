@@ -29,12 +29,12 @@ export function InfoCallout({
           </p>
         )}
         {description && (
-          <p className="text-[11px] text-[#2563EB] mt-0.5 leading-relaxed">
+          <p className="text-[11.5px] text-[#1E3A8A] mt-0.5 leading-relaxed">
             {description}
           </p>
         )}
         {children && (
-          <div className="text-[11px] text-[#2563EB] mt-0.5 leading-relaxed">
+          <div className="text-[11.5px] text-[#1E3A8A] mt-0.5 leading-relaxed">
             {children}
           </div>
         )}

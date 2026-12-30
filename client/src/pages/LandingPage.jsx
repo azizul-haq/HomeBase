@@ -204,7 +204,7 @@ export default function LandingPage() {
               <div className="text-[16px] font-bold text-[#0F172A] leading-tight tracking-tight">
                 HomeBase
               </div>
-              <div className="text-[10px] font-medium text-[#64748B] leading-tight hidden sm:block">
+              <div className="text-[10px] font-medium text-[#475569] leading-tight hidden sm:block">
                 Apartment Management System
               </div>
             </div>
@@ -381,7 +381,7 @@ export default function LandingPage() {
                   <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] leading-tight tabular-nums">
                     {stat.val}
                   </div>
-                  <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">{stat.label}</div>
+                  <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -410,7 +410,7 @@ export default function LandingPage() {
                     <Icon className="h-6 w-6" />
                   </div>
                   <h2 className="mt-4 text-[17px] font-bold text-[#0F172A]">{card.title}</h2>
-                  <p className="mt-1.5 text-[13.5px] text-[#64748B] leading-relaxed">
+                  <p className="mt-1.5 text-[13.5px] text-[#475569] leading-relaxed">
                     {card.description}
                   </p>
                 </div>
@@ -464,7 +464,7 @@ export default function LandingPage() {
                         >
                           {item.tag}
                         </span>
-                        <span className="text-[11.5px] text-[#64748B]">{item.meta}</span>
+                        <span className="text-[11.5px] text-[#475569]">{item.meta}</span>
                       </div>
                       <h3 className="mt-1 text-[14.5px] font-bold text-[#0F172A] leading-snug">
                         {item.title}
@@ -529,7 +529,7 @@ export default function LandingPage() {
             <h2 className="text-[28px] sm:text-[32px] font-bold text-[#0F172A] tracking-tight">
               Simple Setup + Maintenance Pricing
             </h2>
-            <p className="text-[14.5px] text-[#64748B]">
+            <p className="text-[14.5px] text-[#475569]">
               Transparent Bangladesh licensing with zero hidden per-tenant fees. Renew anytime via bKash, Nagad, or bank transfer.
             </p>
             <div className="pt-2 inline-flex rounded-xl border border-[#EEF2F6] bg-[#F4F7FA] p-1">
@@ -539,7 +539,7 @@ export default function LandingPage() {
                 className={`px-4 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors ${
                   billingCycle === 'monthly'
                     ? 'bg-white text-[#0F172A] shadow-sm'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 Monthly
@@ -550,7 +550,7 @@ export default function LandingPage() {
                 className={`px-4 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors ${
                   billingCycle === 'yearly'
                     ? 'bg-[#147A6E] text-white shadow-sm'
-                    : 'text-[#64748B] hover:text-[#0F172A]'
+                    : 'text-[#475569] hover:text-[#0F172A]'
                 }`}
               >
                 Yearly · Save 2 Months
@@ -590,21 +590,21 @@ export default function LandingPage() {
                         {tier.units}
                       </span>
                     </div>
-                    <p className="mt-2 text-[13px] text-[#64748B]">{tier.description}</p>
+                    <p className="mt-2 text-[13px] text-[#475569]">{tier.description}</p>
 
                     <div className="my-5 p-4 rounded-xl bg-[#F4F7FA] space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[12px] text-[#64748B]">One-time setup</span>
+                        <span className="text-[12px] text-[#475569]">One-time setup</span>
                         <span className="text-[20px] font-bold text-[#0F172A] tabular-nums">
                           {tier.setup}
                         </span>
                       </div>
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[12px] text-[#64748B]">Maintenance</span>
+                        <span className="text-[12px] text-[#475569]">Maintenance</span>
                         <span className="text-[16px] font-bold text-[#147A6E] tabular-nums">
                           {rate}
                           {suffix && (
-                            <span className="text-[12px] font-normal text-[#64748B]">{suffix}</span>
+                            <span className="text-[12px] font-normal text-[#475569]">{suffix}</span>
                           )}
                         </span>
                       </div>
@@ -646,7 +646,7 @@ export default function LandingPage() {
                 <h3 className="text-[19px] font-bold text-[#0F172A]">
                   Try All 5 Roles in the Live Demo
                 </h3>
-                <p className="text-[13px] text-[#64748B] mt-0.5">
+                <p className="text-[13px] text-[#475569] mt-0.5">
                   Pre-seeded workspace ready to inspect. Use Join Code{' '}
                   <code className="font-mono font-bold text-[#0F766E] bg-white px-2 py-0.5 rounded border border-[#E2E8F0]">
                     HB-AZIZUL
@@ -677,7 +677,7 @@ export default function LandingPage() {
                   className="bg-white rounded-xl border border-[#EEF2F6] p-3.5 shadow-sm"
                 >
                   <div className="text-[13px] font-bold text-[#0F172A]">{item.role}</div>
-                  <div className="text-[11.5px] text-[#64748B] mt-0.5 leading-snug">
+                  <div className="text-[11.5px] text-[#475569] mt-0.5 leading-snug">
                     {item.scope}
                   </div>
                 </div>
@@ -688,21 +688,21 @@ export default function LandingPage() {
       </section>
 
       {/* 6. Clean #122D2D Multi-Column Footer */}
-      <footer className="mt-auto bg-[#122D2D] text-[#C2D8D8]">
+      <footer className="mt-auto bg-[#122D2D] text-[#D1E5E4]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 py-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <HomeBaseIcon className="h-7 w-7 shrink-0" />
               <span className="text-[16px] font-bold text-white">HomeBase</span>
             </div>
-            <p className="text-[12.5px] text-[#84A7A7] leading-relaxed max-w-xs">
+            <p className="text-[12.5px] text-[#A9C9C7] leading-relaxed max-w-xs">
               Structured rent collection, metered utility billing, and NID-verified resident portals built for Bangladesh residential buildings.
             </p>
           </div>
 
           <div className="space-y-2.5 text-[13px]">
             <h4 className="font-semibold text-white">Quick Links</h4>
-            <ul className="space-y-1.5 text-[#A5C2C2]">
+            <ul className="space-y-1.5 text-[#D1E5E4]">
               <li>
                 <button type="button" onClick={() => scrollTo('home')} className="hover:text-white">
                   Home
@@ -728,7 +728,7 @@ export default function LandingPage() {
 
           <div className="space-y-2.5 text-[13px]">
             <h4 className="font-semibold text-white">Portals</h4>
-            <ul className="space-y-1.5 text-[#A5C2C2]">
+            <ul className="space-y-1.5 text-[#D1E5E4]">
               <li>
                 <Link to="/login" className="hover:text-white">
                   Owner &amp; Manager Login
@@ -749,7 +749,7 @@ export default function LandingPage() {
 
           <div className="space-y-2.5 text-[13px]">
             <h4 className="font-semibold text-white">Contact</h4>
-            <ul className="space-y-2 text-[#A5C2C2]">
+            <ul className="space-y-2 text-[#D1E5E4]">
               <li className="flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5 text-[#17CF97] shrink-0" />
                 <span>Dhaka, Bangladesh</span>
@@ -767,7 +767,7 @@ export default function LandingPage() {
         </div>
 
         <div className="border-t border-[#1D4040]">
-          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 text-center text-[12px] text-[#84A7A7]">
+          <div className="max-w-6xl mx-auto px-4 sm:px-6 py-4 text-center text-[12px] text-[#A9C9C7]">
             © 2026 HomeBase · Residential Property Management, Dhaka. All rights reserved.
           </div>
         </div>
@@ -780,7 +780,7 @@ export default function LandingPage() {
             <DialogTitle className="text-[17px] font-bold text-[#0F172A]">
               Request {selectedTier} Setup
             </DialogTitle>
-            <DialogDescription className="text-[13px] text-[#64748B]">
+            <DialogDescription className="text-[13px] text-[#475569]">
               Leave your details for a Dhaka onboarding walkthrough or explore the live demo immediately.
             </DialogDescription>
           </DialogHeader>
@@ -846,7 +846,7 @@ export default function LandingPage() {
                   placeholder="2 buildings, 24 flats in Uttara"
                 />
               </div>
-              <p className="text-[11.5px] text-[#64748B]">
+              <p className="text-[11.5px] text-[#475569]">
                 Dhaka onboarding desk (placeholder): +880 1XXX-XXXXXX · onboarding@homebase.com.bd
               </p>
               <DialogFooter className="gap-2 pt-1">

@@ -247,7 +247,7 @@ export default function DuesPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No outstanding dues</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               All active leases are current with zero overdue balances.
             </p>
           </div>
@@ -287,7 +287,7 @@ export default function DuesPage() {
                 <div className="font-semibold text-[#0F172A]">
                   {inv.building_name} #{inv.unit_no} · {inv.tenant_name}
                 </div>
-                <div className="text-[11px] text-[#64748B] tabular-nums mt-0.5">
+                <div className="text-[11px] text-[#475569] tabular-nums mt-0.5">
                   {inv.tenant_phone}
                 </div>
               </td>
@@ -310,7 +310,7 @@ export default function DuesPage() {
                     +{formatMoney(inv.late_fee)}
                   </span>
                 ) : (
-                  <span className="text-[#64748B]">৳0</span>
+                  <span className="text-[#475569]">৳0</span>
                 )}
               </td>
               <td className="px-5 py-3.5 text-right font-bold text-[#D63333] tabular-nums whitespace-nowrap">
@@ -356,14 +356,14 @@ export default function DuesPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Waive late payment fee
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Waiving late fee of {formatMoney(waivingInvoice?.late_fee || 0)} on{' '}
               <strong>{waivingInvoice?.invoice_no}</strong>.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleWaiveSubmit} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               WAIVER DETAILS
             </div>
 

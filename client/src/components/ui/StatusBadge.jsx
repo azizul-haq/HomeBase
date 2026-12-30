@@ -2,12 +2,16 @@ import React from 'react';
 import { cn } from '@/lib/utils';
 
 const STATUS_VARIANTS = {
-  emerald: 'bg-[#ECFDF5] text-[#059669]',
-  blue: 'bg-[#EFF6FF] text-[#2563EB]',
-  amber: 'bg-[#FFFBEB] text-[#D97706]',
-  red: 'bg-[#FEF2F2] text-[#D63333]',
-  purple: 'bg-[#F5F3FF] text-[#7C3AED]',
-  slate: 'bg-[#F1F5F9] text-[#475569]',
+  emerald: 'bg-[#ECFDF5] text-[#065F46]',
+  blue: 'bg-[#F0F9FF] text-[#075985]',
+  sky: 'bg-[#F0F9FF] text-[#075985]',
+  amber: 'bg-[#FFFBEB] text-[#92400E]',
+  red: 'bg-[#FFF1F2] text-[#9F1239]',
+  rose: 'bg-[#FFF1F2] text-[#9F1239]',
+  purple: 'bg-[#F5F3FF] text-[#5B21B6]',
+  violet: 'bg-[#F5F3FF] text-[#5B21B6]',
+  teal: 'bg-[#F0FDFA] text-[#115E59]',
+  slate: 'bg-[#F1F5F9] text-[#1E293B]',
 };
 
 const STATUS_MAP = {

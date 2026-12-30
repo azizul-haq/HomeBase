@@ -365,7 +365,7 @@ export default function TenantDetailPage() {
               <h2 className="text-[18px] font-bold text-[#0F172A] truncate">{tenant.full_name}</h2>
               <StatusBadge status={tenant.status} />
             </div>
-            <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11.5px] text-[#64748B] mt-0.5">
+            <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11.5px] text-[#475569] mt-0.5">
               <span>Registered {formatDate(tenant.created_at)}</span>
               {tenant.unit_no && (
                 <>
@@ -506,7 +506,7 @@ export default function TenantDetailPage() {
                 ? 'National Identity (NID) Verified'
                 : 'NID Document Pending Verification'}
             </h4>
-            <p className="text-[11.5px] text-[#64748B] mt-0.5">
+            <p className="text-[11.5px] text-[#475569] mt-0.5">
               {tenant.nid_verified ? (
                 <>
                   Approved by <strong className="text-[#0F172A]">{tenant.verified_by_name || 'Administrator'}</strong> on{' '}
@@ -594,7 +594,7 @@ export default function TenantDetailPage() {
                 </div>
                 <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-[12.5px]">
                   <div>
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                       Phone Number
                     </span>
                     <a
@@ -605,16 +605,16 @@ export default function TenantDetailPage() {
                     </a>
                   </div>
                   <div>
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                       Email Address
                     </span>
                     <span className="inline-flex items-center gap-1.5 mt-0.5 text-[#0F172A]">
-                      <Mail className="h-3.5 w-3.5 text-[#64748B]" />
+                      <Mail className="h-3.5 w-3.5 text-[#475569]" />
                       {tenant.email || 'None provided'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                       National ID (NID)
                     </span>
                     <span className="font-mono font-medium text-[#0F172A] mt-0.5 block">
@@ -622,31 +622,31 @@ export default function TenantDetailPage() {
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                       Occupation
                     </span>
                     <span className="inline-flex items-center gap-1.5 mt-0.5 text-[#0F172A]">
-                      <Briefcase className="h-3.5 w-3.5 text-[#64748B]" />
+                      <Briefcase className="h-3.5 w-3.5 text-[#475569]" />
                       {tenant.occupation || '—'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                       Father&apos;s Name
                     </span>
                     <span className="mt-0.5 block text-[#0F172A]">{tenant.father_name || '—'}</span>
                   </div>
                   <div>
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                       Permanent Address
                     </span>
                     <span className="inline-flex items-center gap-1.5 mt-0.5 text-[#0F172A]">
-                      <MapPin className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
+                      <MapPin className="h-3.5 w-3.5 text-[#475569] shrink-0" />
                       {tenant.permanent_address || '—'}
                     </span>
                   </div>
                   <div>
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                       Emergency Contact
                     </span>
                     {tenant.emergency_contact_name ? (
@@ -659,11 +659,11 @@ export default function TenantDetailPage() {
                         ) : '—'}
                       </span>
                     ) : (
-                      <span className="text-[#94A3B8] mt-0.5 block">Not recorded</span>
+                      <span className="text-[#475569] mt-0.5 block">Not recorded</span>
                     )}
                   </div>
                   <div>
-                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                    <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                       Resident Portal Status
                     </span>
                     <div className="flex items-center gap-2 mt-1">
@@ -693,7 +693,7 @@ export default function TenantDetailPage() {
                   </div>
                   {tenant.building_name && !tenant.active_agreement_id && (
                     <div className="sm:col-span-2">
-                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#64748B] block">
+                      <span className="text-[10.5px] font-semibold uppercase tracking-[0.5px] text-[#334155] block">
                         Applied Property &amp; Unit
                       </span>
                       <span className="inline-flex items-center gap-1.5 mt-0.5 font-medium text-amber-700">
@@ -710,7 +710,7 @@ export default function TenantDetailPage() {
                 <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between gap-2">
                   <div>
                     <h3 className="text-[14px] font-bold text-[#0F172A]">Family Members &amp; Dependents</h3>
-                    <p className="text-[11px] text-[#64748B]">Residents living alongside the primary tenant.</p>
+                    <p className="text-[11px] text-[#475569]">Residents living alongside the primary tenant.</p>
                   </div>
                   <Button
                     onClick={() => setFamilyModalOpen(true)}
@@ -723,7 +723,7 @@ export default function TenantDetailPage() {
                 </div>
                 <div className="p-5">
                   {!tenant.family_members?.length ? (
-                    <p className="text-xs text-[#64748B] italic py-3 text-center">
+                    <p className="text-xs text-[#475569] italic py-3 text-center">
                       No family members recorded for this tenant.
                     </p>
                   ) : (
@@ -732,7 +732,7 @@ export default function TenantDetailPage() {
                         <div key={m.id} className="p-3 flex items-center justify-between gap-2 text-xs">
                           <div>
                             <p className="font-semibold text-[#0F172A] text-[13px]">{m.name}</p>
-                            <p className="text-[#64748B]">
+                            <p className="text-[#475569]">
                               {m.relation} · {m.age ? `${m.age} yrs` : 'Age not set'}
                               {m.phone ? ` · ${m.phone}` : ''}
                             </p>
@@ -765,7 +765,7 @@ export default function TenantDetailPage() {
                   {tenant.unit_no && tenant.active_agreement_id ? (
                     <div className="space-y-3">
                       <div className="p-3.5 bg-[#E6F4F2]/60 border border-[#147A6E]/20 rounded-lg">
-                        <span className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#0F766E] block">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F766E] block">
                           {formatEntityId('agreement', tenant.active_agreement_id)}
                         </span>
                         <p className="font-bold text-[16px] text-[#0F172A] mt-0.5">
@@ -776,17 +776,17 @@ export default function TenantDetailPage() {
 
                       <div className="space-y-2 text-[12px]">
                         <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                          <span className="text-[#64748B]">Monthly Rent</span>
+                          <span className="text-[#475569]">Monthly Rent</span>
                           <span className="font-bold text-[#0F172A] tabular-nums">
                             {formatMoney(tenant.monthly_rent)}
                           </span>
                         </div>
                         <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                          <span className="text-[#64748B]">Lease Start</span>
+                          <span className="text-[#475569]">Lease Start</span>
                           <span className="text-[#0F172A]">{formatDate(tenant.lease_start)}</span>
                         </div>
                         <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                          <span className="text-[#64748B]">Lease End</span>
+                          <span className="text-[#475569]">Lease End</span>
                           <span className="text-[#0F172A]">{formatDate(tenant.lease_end)}</span>
                         </div>
                       </div>
@@ -806,7 +806,7 @@ export default function TenantDetailPage() {
                     <div className="text-center py-6 space-y-2">
                       <Home className="h-7 w-7 text-[#94A3B8] mx-auto" />
                       <p className="font-semibold text-[13px] text-[#0F172A]">No Active Lease</p>
-                      <p className="text-[11px] text-[#64748B]">
+                      <p className="text-[11px] text-[#475569]">
                         This tenant is not currently assigned to an occupied unit.
                       </p>
                       <Button
@@ -826,7 +826,7 @@ export default function TenantDetailPage() {
                 <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
                     <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-                      <History className="h-4 w-4 text-[#64748B]" /> Past Leases ({pastAgreements.length})
+                      <History className="h-4 w-4 text-[#475569]" /> Past Leases ({pastAgreements.length})
                     </h3>
                   </div>
                   <div className="divide-y divide-[#E5EAEB]">
@@ -845,7 +845,7 @@ export default function TenantDetailPage() {
                         <p className="text-[12.5px] font-semibold text-[#0F172A]">
                           {formatEntityId('unit', pa.unit_id)} · Unit {pa.unit_no} ({pa.building_name})
                         </p>
-                        <p className="text-[11px] text-[#64748B]">
+                        <p className="text-[11px] text-[#475569]">
                           {formatDate(pa.start_date)} → {formatDate(pa.end_date)} · {formatMoney(pa.monthly_rent)}/mo
                         </p>
                       </Link>
@@ -900,7 +900,7 @@ export default function TenantDetailPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B]">
+                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     <th className="px-5 py-2.5">Invoice No</th>
                     <th className="px-5 py-2.5">Month</th>
                     <th className="px-5 py-2.5 text-right">Total</th>
@@ -913,13 +913,13 @@ export default function TenantDetailPage() {
                 <tbody className="divide-y divide-[#E5EAEB]">
                   {loadingLedger ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+                      <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
                         Loading invoices...
                       </td>
                     </tr>
                   ) : invoices.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+                      <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
                         No invoices generated for this tenant yet.
                       </td>
                     </tr>
@@ -973,7 +973,7 @@ export default function TenantDetailPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B]">
+                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     <th className="px-5 py-2.5">Receipt No</th>
                     <th className="px-5 py-2.5">Paid Date</th>
                     <th className="px-5 py-2.5">Method</th>
@@ -986,13 +986,13 @@ export default function TenantDetailPage() {
                 <tbody className="divide-y divide-[#E5EAEB]">
                   {loadingLedger ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+                      <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
                         Loading payments...
                       </td>
                     </tr>
                   ) : payments.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+                      <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
                         No payment receipts recorded for this tenant yet.
                       </td>
                     </tr>
@@ -1043,7 +1043,7 @@ export default function TenantDetailPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit Tenant Profile
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {formatEntityId('tenant', tenant.id)} · Update contact, identity, and emergency details.
             </DialogDescription>
           </DialogHeader>
@@ -1114,7 +1114,7 @@ export default function TenantDetailPage() {
             </div>
 
             <div className="pt-2 border-t border-[#E5EAEB] space-y-3">
-              <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
                 EMERGENCY CONTACT
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -1203,7 +1203,7 @@ export default function TenantDetailPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add Family Member
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Add a relative or dependent living with {tenant.full_name}.
             </DialogDescription>
           </DialogHeader>
@@ -1276,7 +1276,7 @@ export default function TenantDetailPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Upload {uploadType === 'photo' ? 'Profile Photo' : 'NID Document'}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Select a JPG, PNG, or PDF file (max 2MB) to store securely on file.
             </DialogDescription>
           </DialogHeader>

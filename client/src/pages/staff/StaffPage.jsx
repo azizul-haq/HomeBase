@@ -392,7 +392,7 @@ export default function StaffPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No manager accounts yet</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               Click &quot;New manager&quot; to delegate maintenance, rent collection, or meter entries.
             </p>
           </div>
@@ -408,7 +408,7 @@ export default function StaffPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
               Loading staff accounts...
             </td>
           </tr>
@@ -423,7 +423,7 @@ export default function StaffPage() {
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-[#0F172A]">{staff.name}</div>
                   {staff.phone && (
-                    <div className="text-[11px] text-[#64748B] tabular-nums">{staff.phone}</div>
+                    <div className="text-[11px] text-[#475569] tabular-nums">{staff.phone}</div>
                   )}
                 </td>
                 <td className="px-5 py-3.5 text-[#334155]">{staff.email}</td>
@@ -513,13 +513,13 @@ export default function StaffPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add manager account
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Create credentials for property staff and choose their module permissions.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateStaff} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               MANAGER PROFILE
             </div>
 
@@ -590,7 +590,7 @@ export default function StaffPage() {
 
             <div className="space-y-2.5 pt-1">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+                <span className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
                   OPERATIONAL PERMISSIONS
                 </span>
                 <span className="text-[11px] font-semibold text-[#0F766E] tabular-nums">
@@ -627,7 +627,7 @@ export default function StaffPage() {
               <div className="space-y-3 border border-[#E5EAEB] rounded-[10px] p-3.5 bg-[#F8FAFB] max-h-60 overflow-y-auto">
                 {PERMISSION_GROUPS.map((group) => (
                   <div key={group.category} className="space-y-1.5">
-                    <h4 className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B]">
+                    <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                       {group.category}
                     </h4>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -649,7 +649,7 @@ export default function StaffPage() {
                             />
                             <div className="space-y-0.5">
                               <p className="font-semibold text-[#0F172A] text-[11.5px]">{p.label}</p>
-                              <p className="text-[10.5px] text-[#64748B] leading-tight">
+                              <p className="text-[10.5px] text-[#475569] leading-tight">
                                 {p.desc}
                               </p>
                             </div>
@@ -692,7 +692,7 @@ export default function StaffPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Manage permissions: {selectedStaff?.name}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Update operational privileges for this manager account.
             </DialogDescription>
           </DialogHeader>
@@ -752,7 +752,7 @@ export default function StaffPage() {
             <div className="space-y-3 border border-[#E5EAEB] rounded-[10px] p-3.5 bg-[#F8FAFB] max-h-80 overflow-y-auto">
               {PERMISSION_GROUPS.map((group) => (
                 <div key={group.category} className="space-y-1.5">
-                  <h4 className="text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B]">
+                  <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     {group.category}
                   </h4>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -774,7 +774,7 @@ export default function StaffPage() {
                           />
                           <div className="space-y-0.5">
                             <p className="font-semibold text-[#0F172A] text-[11.5px]">{p.label}</p>
-                            <p className="text-[10.5px] text-[#64748B] leading-tight">
+                            <p className="text-[10.5px] text-[#475569] leading-tight">
                               {p.desc}
                             </p>
                           </div>

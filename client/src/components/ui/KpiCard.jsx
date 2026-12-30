@@ -78,7 +78,7 @@ export function KpiCard({
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[10.5px] font-bold uppercase tracking-[0.6px] text-[#64748B] leading-tight pt-0.5">
+        <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#334155] leading-tight pt-0.5">
           {label}
         </span>
         {Icon && (
@@ -98,7 +98,7 @@ export function KpiCard({
       </div>
 
       {subtitle && (
-        <p className="mt-1 text-[11px] text-[#64748B] leading-snug truncate">
+        <p className="mt-1 text-[12px] font-medium text-[#475569] leading-snug truncate">
           {subtitle}
         </p>
       )}

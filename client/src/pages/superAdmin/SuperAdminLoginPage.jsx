@@ -82,7 +82,7 @@ export default function SuperAdminLoginPage() {
                 Administrator Email
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Mail className="absolute left-3 top-2.5 h-4 w-4 text-[#475569]" />
                 <Input
                   id="sa-email"
                   type="email"
@@ -91,7 +91,7 @@ export default function SuperAdminLoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="pl-9 bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
+                  className="pl-9 bg-white border-slate-300 text-slate-900 placeholder:text-[#64748B]"
                 />
               </div>
             </div>
@@ -101,7 +101,7 @@ export default function SuperAdminLoginPage() {
                 Password
               </Label>
               <div className="relative">
-                <Lock className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                <Lock className="absolute left-3 top-2.5 h-4 w-4 text-[#475569]" />
                 <Input
                   id="sa-password"
                   type={showPassword ? 'text' : 'password'}
@@ -110,12 +110,12 @@ export default function SuperAdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="pl-9 pr-10 bg-white border-slate-300 text-slate-900 placeholder:text-slate-400"
+                  className="pl-9 pr-10 bg-white border-slate-300 text-slate-900 placeholder:text-[#64748B]"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
-                  className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-600"
+                  className="absolute right-3 top-2.5 text-[#475569] hover:text-[#0F172A]"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

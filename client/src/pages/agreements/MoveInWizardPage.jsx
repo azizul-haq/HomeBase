@@ -248,7 +248,7 @@ export default function MoveInWizardPage() {
         </Button>
         <div>
           <h2 className="text-[18px] font-bold text-[#0F172A]">Move-In Wizard</h2>
-          <p className="text-[#64748B] text-[12px]">
+          <p className="text-[#475569] text-[12px]">
             Assign a vacant unit, set rent and deposit terms, and activate the tenancy.
           </p>
         </div>
@@ -280,7 +280,7 @@ export default function MoveInWizardPage() {
                 ? 'bg-[#147A6E] text-white border-[#147A6E] shadow-sm'
                 : step > s.num
                 ? 'bg-[#E6F4F2]/60 text-[#0F766E] border-[#147A6E]/25 cursor-pointer hover:bg-[#E6F4F2]'
-                : 'bg-white text-[#64748B] border-[#E5EAEB]'
+                : 'bg-white text-[#475569] border-[#E5EAEB]'
             }`}
           >
             <div className="text-[10px] uppercase font-mono">Step {s.num}</div>
@@ -413,7 +413,7 @@ export default function MoveInWizardPage() {
                 <SelectContent>
                   {availableTenants.length > 0 && (
                     <>
-                      <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider">
+                      <div className="px-2 py-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wider">
                         Available (No Active Unit)
                       </div>
                       {availableTenants.map((t) => (
@@ -426,7 +426,7 @@ export default function MoveInWizardPage() {
 
                   {assignedTenants.length > 0 && (
                     <>
-                      <div className="px-2 py-1 text-[10px] font-bold text-muted-foreground uppercase tracking-wider mt-1 border-t">
+                      <div className="px-2 py-1 text-[11px] font-bold text-muted-foreground uppercase tracking-wider mt-1 border-t">
                         Currently Assigned
                       </div>
                       {assignedTenants.map((t) => (

@@ -359,7 +359,7 @@ export default function TenantInvoicesPage() {
           <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">
             Bills &amp; Finance
           </h1>
-          <p className="text-[13px] text-[#64748B] mt-0.5">
+          <p className="text-[13px] text-[#475569] mt-0.5">
             Review monthly rental invoices, pay dues via the online sandbox, and download official PDF receipts.
           </p>
         </div>
@@ -397,31 +397,31 @@ export default function TenantInvoicesPage() {
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#64748B]">Total Billed</span>
+              <span className="text-[12.5px] font-medium text-[#475569]">Total Billed</span>
               <Wallet className="h-4.5 w-4.5 text-[#147A6E]" />
             </div>
             <div className="mt-2.5 text-[28px] font-bold text-[#0F172A] tabular-nums leading-tight">
               {formatMoney(summary.totalBilled)}
             </div>
-            <p className="mt-1 text-[12px] text-[#64748B]">
+            <p className="mt-1 text-[12px] text-[#475569]">
               {summary.invoiceCount} invoice(s) recorded
             </p>
           </div>
 
           <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#64748B]">Amount Paid</span>
+              <span className="text-[12.5px] font-medium text-[#475569]">Amount Paid</span>
               <CheckCircle2 className="h-4.5 w-4.5 text-[#10B981]" />
             </div>
             <div className="mt-2.5 text-[28px] font-bold text-[#10B981] tabular-nums leading-tight">
               {formatMoney(summary.totalPaid)}
             </div>
-            <p className="mt-1 text-[12px] text-[#64748B]">{summary.settledPct}% settled</p>
+            <p className="mt-1 text-[12px] text-[#475569]">{summary.settledPct}% settled</p>
           </div>
 
           <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
             <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#64748B]">Pending Due</span>
+              <span className="text-[12.5px] font-medium text-[#475569]">Pending Due</span>
               <AlertCircle
                 className={`h-4.5 w-4.5 ${summary.pendingDue > 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'}`}
               />
@@ -433,7 +433,7 @@ export default function TenantInvoicesPage() {
             >
               {formatMoney(summary.pendingDue)}
             </div>
-            <p className="mt-1 text-[12px] text-[#64748B]">
+            <p className="mt-1 text-[12px] text-[#475569]">
               {summary.nextUnpaid
                 ? `Next due ${formatDate(summary.nextUnpaid.due_date)}`
                 : 'All dues cleared'}
@@ -466,7 +466,7 @@ export default function TenantInvoicesPage() {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[12.5px]">
               <thead>
-                <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
+                <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[11px] font-bold uppercase tracking-[0.06em] text-[#334155]">
                   <th className="px-5 py-3">Invoice</th>
                   <th className="px-4 py-3">Billing Month</th>
                   <th className="px-4 py-3 text-right">Amount</th>
@@ -485,7 +485,7 @@ export default function TenantInvoicesPage() {
                   ))
                 ) : invoices.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-[#64748B]">
+                    <td colSpan={5} className="px-5 py-10 text-center text-[#475569]">
                       No invoices generated for your account yet.
                     </td>
                   </tr>
@@ -498,7 +498,7 @@ export default function TenantInvoicesPage() {
                           <div className="font-mono text-[12px] font-bold text-[#0F766E]">
                             {inv.invoice_no}
                           </div>
-                          <div className="text-[11px] text-[#64748B]">
+                          <div className="text-[11px] text-[#475569]">
                             Due {formatDate(inv.due_date)}
                           </div>
                         </td>
@@ -565,7 +565,7 @@ export default function TenantInvoicesPage() {
             {loading ? (
               [...Array(3)].map((_, i) => <Skeleton key={i} className="h-36 w-full rounded-xl" />)
             ) : invoices.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#64748B]">
+              <div className="py-6 text-center text-xs text-[#475569]">
                 No invoices generated for your account yet.
               </div>
             ) : (
@@ -581,7 +581,7 @@ export default function TenantInvoicesPage() {
                         <div className="font-mono text-[13px] font-bold text-[#0F766E]">
                           {inv.invoice_no}
                         </div>
-                        <div className="text-[11px] text-[#64748B]">
+                        <div className="text-[11px] text-[#475569]">
                           {formatBillingMonth(inv.billing_month)} · Due {formatDate(inv.due_date)}
                         </div>
                       </div>
@@ -589,19 +589,19 @@ export default function TenantInvoicesPage() {
                     </div>
                     <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EEF2F6] text-center text-[11.5px]">
                       <div>
-                        <div className="text-[10px] uppercase text-[#64748B]">Total</div>
+                        <div className="text-[10px] uppercase text-[#334155]">Total</div>
                         <div className="font-semibold text-[#0F172A] tabular-nums">
                           {formatMoney(inv.total)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] uppercase text-[#64748B]">Paid</div>
+                        <div className="text-[10px] uppercase text-[#334155]">Paid</div>
                         <div className="font-semibold text-[#10B981] tabular-nums">
                           {formatMoney(inv.paid_amount)}
                         </div>
                       </div>
                       <div>
-                        <div className="text-[10px] uppercase text-[#64748B]">Balance</div>
+                        <div className="text-[10px] uppercase text-[#334155]">Balance</div>
                         <div className="font-bold text-[#0F172A] tabular-nums">
                           {formatMoney(due)}
                         </div>
@@ -649,7 +649,7 @@ export default function TenantInvoicesPage() {
           </div>
 
           <div className="px-5 py-3.5 bg-[#F4F7FA] border-t border-[#EEF2F6] flex flex-wrap items-center justify-between gap-2 text-[13px]">
-            <span className="text-[#64748B]">
+            <span className="text-[#475569]">
               Pending Balance:{' '}
               <strong className="text-[#0F172A] tabular-nums">
                 {formatMoney(summary.pendingDue)}
@@ -683,13 +683,13 @@ export default function TenantInvoicesPage() {
             {summary.nextUnpaid ? (
               <div className="rounded-xl bg-[#F4F7FA] border border-[#EEF2F6] p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-[12px]">
-                  <span className="text-[#64748B]">Earliest Unpaid</span>
+                  <span className="text-[#475569]">Earliest Unpaid</span>
                   <span className="font-mono font-bold text-[#0F766E]">
                     {summary.nextUnpaid.invoice_no}
                   </span>
                 </div>
                 <div className="flex items-center justify-between text-[12px]">
-                  <span className="text-[#64748B]">Billing Month</span>
+                  <span className="text-[#475569]">Billing Month</span>
                   <span className="font-medium text-[#0F172A]">
                     {formatBillingMonth(summary.nextUnpaid.billing_month)}
                   </span>
@@ -719,7 +719,7 @@ export default function TenantInvoicesPage() {
               </div>
             )}
 
-            <p className="text-[11.5px] text-[#64748B] leading-relaxed">
+            <p className="text-[11.5px] text-[#475569] leading-relaxed">
               Test full or partial rent payments with simulated bKash, Nagad, Card, or Bank checkout. Sandbox OTP:{' '}
               <span className="font-mono font-bold text-[#0F172A]">123456</span>. No real money is charged.
             </p>
@@ -757,7 +757,7 @@ export default function TenantInvoicesPage() {
           {loading ? (
             <Skeleton className="h-40 w-full rounded-xl" />
           ) : analyticsBars.length === 0 ? (
-            <div className="rounded-xl bg-[#F4F7FA] py-12 text-center text-[12.5px] text-[#64748B]">
+            <div className="rounded-xl bg-[#F4F7FA] py-12 text-center text-[12.5px] text-[#475569]">
               Analytics appear once monthly invoices are generated.
             </div>
           ) : (
@@ -792,7 +792,7 @@ export default function TenantInvoicesPage() {
                       )}
                     </div>
                     <div className="text-center leading-tight">
-                      <span className="text-[11.5px] font-medium text-[#64748B] block">
+                      <span className="text-[11.5px] font-medium text-[#475569] block">
                         {bar.month}
                       </span>
                       <span className="text-[10px] font-semibold text-[#0F766E] tabular-nums">
@@ -821,7 +821,7 @@ export default function TenantInvoicesPage() {
               <Clock className="h-4 w-4 text-[#147A6E]" />
               Payment Receipts History
             </h3>
-            <span className="text-[11.5px] font-medium text-[#64748B]">
+            <span className="text-[11.5px] font-medium text-[#475569]">
               {payments.length} receipt(s)
             </span>
           </div>
@@ -833,7 +833,7 @@ export default function TenantInvoicesPage() {
               ))}
             </div>
           ) : payments.length === 0 ? (
-            <p className="text-[12.5px] text-[#64748B] text-center py-8">
+            <p className="text-[12.5px] text-[#475569] text-center py-8">
               No completed payment receipts yet.
             </p>
           ) : (
@@ -851,7 +851,7 @@ export default function TenantInvoicesPage() {
                       <div className="text-[12.5px] font-bold text-[#0F172A] font-mono truncate">
                         {p.receipt_no}
                       </div>
-                      <div className="text-[11px] text-[#64748B] truncate">
+                      <div className="text-[11px] text-[#475569] truncate">
                         {formatDate(p.paid_on)} · {getReceiptMethodLabel(p)}
                       </div>
                     </div>
@@ -916,13 +916,13 @@ export default function TenantInvoicesPage() {
             <div className="space-y-4 text-xs">
               <div className="p-3.5 bg-[#F4F7FA] rounded-xl space-y-1.5">
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Invoice Total</span>
+                  <span className="text-[#475569]">Invoice Total</span>
                   <span className="font-mono font-semibold text-[#0F172A]">
                     {formatMoney(selectedInvoice?.total)}
                   </span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Current Due Balance</span>
+                  <span className="text-[#475569]">Current Due Balance</span>
                   <span className="font-mono font-bold text-[#E11D48]">
                     {formatMoney(selectedDue)}
                   </span>
@@ -1001,7 +1001,7 @@ export default function TenantInvoicesPage() {
                   }}
                   className="font-mono text-sm font-bold h-10"
                 />
-                <div className="flex justify-between text-[11px] text-[#64748B]">
+                <div className="flex justify-between text-[11px] text-[#475569]">
                   <span>Supports full or partial payments</span>
                   <span>
                     Remaining after pay:{' '}
@@ -1031,7 +1031,7 @@ export default function TenantInvoicesPage() {
             <div className="space-y-4 text-xs">
               <div className="p-3.5 bg-[#F4F7FA] rounded-xl flex items-center justify-between gap-2">
                 <div>
-                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64748B] block">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#334155] block">
                     {getGatewayLabel(gateway)}
                   </span>
                   <span className="text-[20px] font-bold font-mono text-[#0F172A]">
@@ -1115,7 +1115,7 @@ export default function TenantInvoicesPage() {
               <div className="space-y-1.5">
                 <div className="flex items-center justify-between">
                   <Label htmlFor="sb_otp">Verification OTP *</Label>
-                  <span className="text-[11px] text-[#64748B]">
+                  <span className="text-[11px] text-[#475569]">
                     Sandbox OTP:{' '}
                     <button
                       type="button"
@@ -1184,21 +1184,21 @@ export default function TenantInvoicesPage() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-[#0F172A]">Payment Successful!</h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#475569]">
                   Receipt <span className="font-mono font-semibold">{paymentReceipt?.receipt_no}</span> has been recorded in your ledger.
                 </p>
               </div>
               <div className="p-3.5 bg-[#F4F7FA] rounded-xl text-left space-y-1.5 font-mono text-xs">
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Amount Paid</span>
+                  <span className="text-[#475569]">Amount Paid</span>
                   <span className="font-bold text-[#10B981]">{formatMoney(payAmount)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Payment Method</span>
+                  <span className="text-[#475569]">Payment Method</span>
                   <span className="text-[#0F172A]">{getGatewayLabel(gateway)}</span>
                 </div>
                 <div className="flex justify-between">
-                  <span className="text-[#64748B]">Remaining Due</span>
+                  <span className="text-[#475569]">Remaining Due</span>
                   <span className="text-[#0F172A]">{formatMoney(paymentReceipt?.remaining_due)}</span>
                 </div>
               </div>
@@ -1243,7 +1243,7 @@ export default function TenantInvoicesPage() {
               </div>
               <div className="space-y-1">
                 <h3 className="text-lg font-bold text-[#0F172A]">Payment Declined (Simulated)</h3>
-                <p className="text-xs text-[#64748B]">
+                <p className="text-xs text-[#475569]">
                   No funds were recorded and your invoice balance remains unchanged at{' '}
                   <strong className="text-[#0F172A]">{formatMoney(selectedDue)}</strong>.
                 </p>
@@ -1281,7 +1281,7 @@ export default function TenantInvoicesPage() {
               </DialogTitle>
               {breakdownInvoice && <StatusBadge status={breakdownInvoice.status} />}
             </div>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {breakdownInvoice?.building_name} · Unit {breakdownInvoice?.unit_no} ·{' '}
               {formatBillingMonth(breakdownInvoice?.billing_month)}
             </DialogDescription>
@@ -1292,7 +1292,7 @@ export default function TenantInvoicesPage() {
               <div className="border border-[#EEF2F6] rounded-xl overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase text-[#64748B]">
+                    <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase text-[#334155]">
                       <th className="px-3 py-2">Charge</th>
                       <th className="px-3 py-2 text-right">Qty</th>
                       <th className="px-3 py-2 text-right">Rate</th>
@@ -1304,7 +1304,7 @@ export default function TenantInvoicesPage() {
                       <tr key={item.id}>
                         <td className="px-3 py-2">
                           <span className="font-medium text-[#0F172A] block">{item.description}</span>
-                          <span className="text-[10px] text-[#64748B]">
+                          <span className="text-[10px] text-[#475569]">
                             {formatHumanLabel(item.item_type)}
                           </span>
                         </td>
@@ -1323,14 +1323,14 @@ export default function TenantInvoicesPage() {
                 </table>
               </div>
             ) : (
-              <p className="text-[#64748B] text-center py-4">
+              <p className="text-[#475569] text-center py-4">
                 No itemized lines attached. Download the PDF statement for details.
               </p>
             )}
 
             <div className="rounded-xl bg-[#F4F7FA] border border-[#EEF2F6] p-3.5 space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-[#64748B]">Total Invoiced</span>
+                <span className="text-[#475569]">Total Invoiced</span>
                 <span className="font-semibold text-[#0F172A] tabular-nums">
                   {formatMoney(breakdownInvoice?.total)}
                 </span>

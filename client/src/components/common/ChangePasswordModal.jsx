@@ -66,7 +66,7 @@ export function ChangePasswordModal({ open, onOpenChange }) {
             <KeyRound className="h-5 w-5" />
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">Change Password</DialogTitle>
           </div>
-          <DialogDescription className="text-[12px] text-[#64748B]">
+          <DialogDescription className="text-[12px] text-[#475569]">
             Update your account password. You will use this new password for subsequent logins.
           </DialogDescription>
         </DialogHeader>
@@ -98,7 +98,7 @@ export function ChangePasswordModal({ open, onOpenChange }) {
               <button
                 type="button"
                 onClick={() => setShowNewPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
                 aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
               >
                 {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -121,7 +121,7 @@ export function ChangePasswordModal({ open, onOpenChange }) {
               <button
                 type="button"
                 onClick={() => setShowConfirmPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
                 aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
               >
                 {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

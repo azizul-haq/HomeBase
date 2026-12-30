@@ -109,7 +109,7 @@ export default function TenantOnboardingPage() {
         <Loader2 className="h-9 w-9 animate-spin mx-auto text-[#147A6E]" />
         <div className="space-y-1">
           <h2 className="text-[19px] font-bold text-[#0F172A]">Validating invitation</h2>
-          <p className="text-[13.5px] text-[#64748B]">
+          <p className="text-[13.5px] text-[#475569]">
             Checking your resident onboarding link...
           </p>
         </div>
@@ -128,7 +128,7 @@ export default function TenantOnboardingPage() {
             Invitation unavailable
           </h2>
           <p className="text-[13.5px] text-[#B91C1C] font-medium">{inviteError}</p>
-          <p className="text-[13px] text-[#64748B] pt-1">
+          <p className="text-[13px] text-[#475569] pt-1">
             This link may have expired or already been used. Ask your landlord or property manager to send a fresh invitation.
           </p>
         </div>
@@ -149,7 +149,7 @@ export default function TenantOnboardingPage() {
           <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[#0F172A]">
             Account activated
           </h2>
-          <p className="text-[13.5px] text-[#64748B]">
+          <p className="text-[13.5px] text-[#475569]">
             Redirecting you to your resident portal...
           </p>
         </div>
@@ -164,7 +164,7 @@ export default function TenantOnboardingPage() {
         <h2 className="text-[24px] font-bold tracking-[-0.02em] text-[#0F172A]">
           Complete your resident account
         </h2>
-        <p className="text-[13.5px] text-[#64748B]">
+        <p className="text-[13.5px] text-[#475569]">
           Confirm your contact details and set a password to access your portal.
         </p>
       </div>
@@ -181,10 +181,10 @@ export default function TenantOnboardingPage() {
           </span>
         </div>
         {inviteData?.building_address && (
-          <p className="text-[12px] text-[#64748B] leading-snug">{inviteData.building_address}</p>
+          <p className="text-[12px] text-[#475569] leading-snug">{inviteData.building_address}</p>
         )}
         <div className="flex items-center justify-between pt-2 border-t border-[#E5EAEB] text-[12px]">
-          <span className="text-[#64748B]">
+          <span className="text-[#475569]">
             Manager:{' '}
             <span className="font-medium text-[#0F172A]">
               {inviteData?.owner_name || 'Property Admin'}
@@ -215,7 +215,7 @@ export default function TenantOnboardingPage() {
             type="email"
             value={inviteData?.email || ''}
             disabled
-            className="h-11 rounded-lg bg-[#F4F7FA] border-[#E5EAEB] text-[#64748B] cursor-not-allowed"
+            className="h-11 rounded-lg bg-[#F4F7FA] border-[#E5EAEB] text-[#475569] cursor-not-allowed"
           />
         </div>
 
@@ -298,7 +298,7 @@ export default function TenantOnboardingPage() {
           </div>
         </div>
 
-        <div className="flex items-start gap-2 text-[12px] text-[#64748B]">
+        <div className="flex items-start gap-2 text-[12px] text-[#475569]">
           <ShieldCheck className="h-4 w-4 text-[#147A6E] shrink-0 mt-0.5" />
           <span>Your account links directly to your assigned lease, bills, and maintenance portal.</span>
         </div>
@@ -319,7 +319,7 @@ export default function TenantOnboardingPage() {
         </Button>
       </form>
 
-      <p className="text-[13px] text-[#64748B] mt-5">
+      <p className="text-[13px] text-[#475569] mt-5">
         Already have an active login?{' '}
         <Link to="/login" className="text-[#147A6E] font-semibold hover:underline">
           Sign in

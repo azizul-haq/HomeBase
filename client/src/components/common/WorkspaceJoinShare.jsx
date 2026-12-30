@@ -11,7 +11,7 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
 
   if (!joinCode) {
     return (
-      <div className="rounded-lg border border-dashed border-[#D4DCDF] bg-[#F8FAFB] p-6 text-center text-xs text-[#64748B]">
+      <div className="rounded-lg border border-dashed border-[#D4DCDF] bg-[#F8FAFB] p-6 text-center text-xs text-[#475569]">
         No Workspace Join Code assigned yet. Please regenerate or contact support.
       </div>
     );
@@ -93,7 +93,7 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
       <div className={`space-y-3 flex-1 min-w-0 ${compact ? 'w-full' : ''}`}>
         <div className={compact ? 'space-y-1' : 'space-y-1'}>
           <div
-            className={`text-[10px] font-bold uppercase tracking-wider text-[#64748B] flex items-center gap-1.5 ${
+            className={`text-[11px] font-bold uppercase tracking-wider text-[#334155] flex items-center gap-1.5 ${
               compact ? 'justify-center' : ''
             }`}
           >
@@ -152,7 +152,7 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
               {copiedLink ? 'Link Copied' : 'Copy Resident Signup Link'}
             </Button>
           </div>
-          <p className="text-[11px] text-[#64748B]">
+          <p className="text-[11px] text-[#475569]">
             Print this QR for your building lobby or share the signup link via WhatsApp so only your prospective tenants see your buildings.
           </p>
         </div>

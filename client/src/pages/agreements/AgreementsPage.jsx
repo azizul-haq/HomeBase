@@ -201,7 +201,7 @@ export default function AgreementsPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No lease agreements found</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               No active or historical contracts match your filter criteria.
             </p>
           </div>
@@ -217,7 +217,7 @@ export default function AgreementsPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
               Loading agreements...
             </td>
           </tr>
@@ -237,7 +237,7 @@ export default function AgreementsPage() {
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-[#0F172A]">{a.tenant_name}</div>
-                  <div className="text-[11px] text-[#64748B] tabular-nums mt-0.5">
+                  <div className="text-[11px] text-[#475569] tabular-nums mt-0.5">
                     {a.tenant_phone}
                   </div>
                 </td>
@@ -245,14 +245,14 @@ export default function AgreementsPage() {
                   <div className="font-medium text-[#0F172A]">
                     Unit {a.unit_no} · Floor {a.floor_no}
                   </div>
-                  <div className="text-[11px] text-[#64748B]">{a.building_name}</div>
+                  <div className="text-[11px] text-[#475569]">{a.building_name}</div>
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="font-bold text-[#0F172A] tabular-nums">
                     {formatMoney(a.monthly_rent)}
                   </div>
                   {Number(a.service_charge) > 0 && (
-                    <div className="text-[11px] text-[#64748B] tabular-nums">
+                    <div className="text-[11px] text-[#475569] tabular-nums">
                       + {formatMoney(a.service_charge)} svc
                     </div>
                   )}

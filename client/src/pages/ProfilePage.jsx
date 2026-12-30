@@ -350,7 +350,7 @@ export default function ProfilePage() {
               >
                 {roleMeta.label}
               </span>
-              <span className="font-mono text-[11px] font-semibold text-[#64748B]">
+              <span className="font-mono text-[11px] font-semibold text-[#475569]">
                 {formattedId}
               </span>
             </div>
@@ -409,7 +409,7 @@ export default function ProfilePage() {
                 <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">
                   {displayName}
                 </h1>
-                <p className="text-[13px] text-[#64748B] mt-0.5">
+                <p className="text-[13px] text-[#475569] mt-0.5">
                   {profile?.workspace_name || 'HomeBase Workspace'}
                 </p>
               </div>
@@ -481,7 +481,7 @@ export default function ProfilePage() {
                       <div className="text-[20px] font-bold text-[#0F172A] tabular-nums leading-tight">
                         {tile.value}
                       </div>
-                      <div className="text-[11px] font-medium text-[#64748B] mt-0.5">
+                      <div className="text-[11px] font-medium text-[#475569] mt-0.5">
                         {tile.label}
                       </div>
                     </div>
@@ -498,7 +498,7 @@ export default function ProfilePage() {
               >
                 <div>
                   <h2 className="text-[15px] font-bold text-[#0F172A]">Edit Profile Details</h2>
-                  <p className="text-[11.5px] text-[#64748B]">
+                  <p className="text-[11.5px] text-[#475569]">
                     Your role, login email, and workspace assignment are managed by administrators.
                   </p>
                 </div>
@@ -573,7 +573,7 @@ export default function ProfilePage() {
               {roleVariant === 'OWNER' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
                   <div className="rounded-xl bg-white border border-[#E5EAEB] p-3.5">
-                    <span className="text-[11px] font-medium text-[#64748B] block">
+                    <span className="text-[11px] font-medium text-[#475569] block">
                       Workspace Name
                     </span>
                     <span className="font-bold text-[#0F172A] mt-0.5 block">
@@ -582,7 +582,7 @@ export default function ProfilePage() {
                   </div>
                   <div className="rounded-xl bg-white border border-[#E5EAEB] p-3.5 flex items-center justify-between gap-2">
                     <div>
-                      <span className="text-[11px] font-medium text-[#64748B] block">
+                      <span className="text-[11px] font-medium text-[#475569] block">
                         Workspace Join Code
                       </span>
                       <span className="font-mono font-bold text-[#147A6E] tracking-wider mt-0.5 block">
@@ -626,7 +626,7 @@ export default function ProfilePage() {
                   })}
                 </div>
               ) : (
-                <p className="text-[12.5px] text-[#64748B]">
+                <p className="text-[12.5px] text-[#475569]">
                   No specific module permissions assigned yet. Contact your workspace owner.
                 </p>
               )}
@@ -639,7 +639,7 @@ export default function ProfilePage() {
                 Recent Activity
               </h2>
               {recentActivity.length === 0 ? (
-                <div className="rounded-xl bg-[#F4F7FA] p-6 text-center text-[12.5px] text-[#64748B]">
+                <div className="rounded-xl bg-[#F4F7FA] p-6 text-center text-[12.5px] text-[#475569]">
                   No recent actions recorded yet.
                 </div>
               ) : (
@@ -662,12 +662,12 @@ export default function ProfilePage() {
                                 </span>
                               ) : null}
                             </p>
-                            <p className="text-[11px] text-[#64748B]">
+                            <p className="text-[11px] text-[#475569]">
                               {formatHumanLabel(log.entity || 'workspace')}
                             </p>
                           </div>
                         </div>
-                        <span className="text-[11px] text-[#64748B] whitespace-nowrap shrink-0">
+                        <span className="text-[11px] text-[#475569] whitespace-nowrap shrink-0">
                           {formatDate(log.created_at)}
                         </span>
                       </div>

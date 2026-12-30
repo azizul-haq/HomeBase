@@ -85,7 +85,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
           <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
             Review tenant verification
           </DialogTitle>
-          <DialogDescription className="text-[12px] text-[#64748B]">
+          <DialogDescription className="text-[12px] text-[#475569]">
             Inspect KYC details submitted by <strong>{tenant.full_name}</strong> and approve or reject.
           </DialogDescription>
         </DialogHeader>
@@ -100,7 +100,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
                 <h3 className="text-[16px] font-bold text-[#0F172A]">
                   Verification Approved!
                 </h3>
-                <p className="text-[12.5px] text-[#64748B] max-w-sm mx-auto">
+                <p className="text-[12.5px] text-[#475569] max-w-sm mx-auto">
                   <strong>{tenant.full_name}</strong> is now verified and active. You can start
                   their lease move-in right away
                   {tenant.unit_no ? ` for Unit ${tenant.unit_no}` : ''}.
@@ -139,11 +139,11 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
               {/* Status Strip */}
           <div className="flex items-center justify-between p-3 rounded-[10px] bg-[#F8FAFB] border border-[#E5EAEB]">
             <div className="flex items-center gap-2">
-              <span className="text-[11px] font-semibold text-[#64748B]">Status:</span>
+              <span className="text-[11px] font-semibold text-[#475569]">Status:</span>
               <StatusBadge status={tenant.status || 'PENDING'} />
             </div>
             {tenant.applied_at && (
-              <span className="text-[11px] text-[#64748B]">
+              <span className="text-[11px] text-[#475569]">
                 Submitted {formatDate(tenant.applied_at)}
               </span>
             )}
@@ -151,38 +151,38 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
 
           {/* Identity & Background */}
           <div className="space-y-2.5">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               IDENTITY & BACKGROUND
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] p-3.5 rounded-[10px] border border-[#E5EAEB] bg-white">
               <div>
-                <span className="text-[11px] text-[#64748B] block">Full Legal Name</span>
+                <span className="text-[11px] text-[#475569] block">Full Legal Name</span>
                 <span className="font-semibold text-[#0F172A]">{tenant.full_name}</span>
               </div>
               <div>
-                <span className="text-[11px] text-[#64748B] block">Contact Phone</span>
+                <span className="text-[11px] text-[#475569] block">Contact Phone</span>
                 <span className="font-medium text-[#0F172A] tabular-nums">{tenant.phone}</span>
               </div>
               <div>
-                <span className="text-[11px] text-[#64748B] block">Email Address</span>
+                <span className="text-[11px] text-[#475569] block">Email Address</span>
                 <span className="font-medium text-[#0F172A]">{tenant.email || 'None provided'}</span>
               </div>
               <div>
-                <span className="text-[11px] text-[#64748B] block">National ID (NID)</span>
+                <span className="text-[11px] text-[#475569] block">National ID (NID)</span>
                 <span className="font-bold text-[#0F172A] tabular-nums">
                   {tenant.nid_number || 'Not provided'}
                 </span>
               </div>
               <div>
-                <span className="text-[11px] text-[#64748B] block">Father&apos;s Name</span>
+                <span className="text-[11px] text-[#475569] block">Father&apos;s Name</span>
                 <span className="font-medium text-[#0F172A]">{tenant.father_name || '—'}</span>
               </div>
               <div>
-                <span className="text-[11px] text-[#64748B] block">Occupation</span>
+                <span className="text-[11px] text-[#475569] block">Occupation</span>
                 <span className="font-medium text-[#0F172A]">{tenant.occupation || '—'}</span>
               </div>
               <div className="sm:col-span-2">
-                <span className="text-[11px] text-[#64748B] block">Permanent Address</span>
+                <span className="text-[11px] text-[#475569] block">Permanent Address</span>
                 <span className="font-medium text-[#0F172A]">{tenant.permanent_address || '—'}</span>
               </div>
             </div>
@@ -190,31 +190,31 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
 
           {/* Property Application */}
           <div className="space-y-2.5">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               PROPERTY APPLICATION DETAILS
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] p-3.5 rounded-[10px] border border-[#E5EAEB] bg-white">
               <div>
-                <span className="text-[11px] text-[#64748B] block">Applied Building</span>
+                <span className="text-[11px] text-[#475569] block">Applied Building</span>
                 <span className="font-semibold text-[#0F172A]">
                   {tenant.building_name ||
                     (tenant.applied_building_id ? `Building #${tenant.applied_building_id}` : 'General Inquiry')}
                 </span>
               </div>
               <div>
-                <span className="text-[11px] text-[#64748B] block">Applied Unit</span>
+                <span className="text-[11px] text-[#475569] block">Applied Unit</span>
                 <span className="font-semibold text-[#0F172A]">
                   {tenant.unit_no ? `Unit ${tenant.unit_no}` : 'Landlord to Assign'}
                 </span>
               </div>
               <div>
-                <span className="text-[11px] text-[#64748B] block">Emergency Contact</span>
+                <span className="text-[11px] text-[#475569] block">Emergency Contact</span>
                 <span className="font-medium text-[#0F172A]">
                   {tenant.emergency_contact_name || 'None provided'}
                 </span>
               </div>
               <div>
-                <span className="text-[11px] text-[#64748B] block">Emergency Phone</span>
+                <span className="text-[11px] text-[#475569] block">Emergency Phone</span>
                 <span className="font-medium text-[#0F172A] tabular-nums">
                   {tenant.emergency_contact_phone
                     ? `${tenant.emergency_contact_phone} (${tenant.emergency_contact_relation || 'Family'})`

@@ -27,14 +27,14 @@ const COLORS = {
   primary: '#147A6E',
   primarySoft: '#E6F4F2',
   dark: '#0F172A',
-  secondary: '#475569',
-  muted: '#64748B',
+  secondary: '#334155',
+  muted: '#475569',
   border: '#E2E8F0',
   rowAlt: '#F8FAFC',
   emerald: '#059669',
   amber: '#D97706',
   crimson: '#DC2626',
-  slate: '#64748B',
+  slate: '#475569',
   white: '#FFFFFF',
 };
 
@@ -94,21 +94,21 @@ function drawExecutiveHeader(doc, { brandName, buildingLine, docLabel, docNo, st
 
   if (buildingLine) {
     doc
-      .fillColor('#C2D8D8')
+      .fillColor('#D1E5E4')
       .fontSize(9)
       .font('Helvetica')
       .text(buildingLine, 82, 56, { width: 275, ellipsis: true });
   }
 
   doc
-    .fillColor('#84A7A7')
+    .fillColor('#A9C9C7')
     .fontSize(8)
     .font('Helvetica')
     .text('Property Management & Billing Statement', 82, 72);
 
   // Right side: Document Type, No, Status
   doc
-    .fillColor('#C2D8D8')
+    .fillColor('#D1E5E4')
     .fontSize(11)
     .font('Helvetica-Bold')
     .text(docLabel, 360, 28, { width: 195, align: 'right' });

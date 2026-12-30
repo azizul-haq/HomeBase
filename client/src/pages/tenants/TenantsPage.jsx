@@ -275,7 +275,7 @@ export default function TenantsPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No tenants found</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               No tenant profiles matched your search or filters.
             </p>
           </div>
@@ -291,7 +291,7 @@ export default function TenantsPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
               Loading tenants...
             </td>
           </tr>
@@ -316,7 +316,7 @@ export default function TenantsPage() {
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-[#0F172A]">{t.full_name}</div>
-                  <div className="text-[11px] text-[#64748B] mt-0.5">
+                  <div className="text-[11px] text-[#475569] mt-0.5">
                     {t.unit_no
                       ? `${t.building_name || ''} #${t.unit_no}`
                       : t.building_name
@@ -441,12 +441,12 @@ export default function TenantsPage() {
               <QrCode className="h-4 w-4 text-[#147A6E]" />
               Share Resident Join Link / QR
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Prospective tenants scanning this code will only see buildings in your workspace.
             </DialogDescription>
           </DialogHeader>
           {loadingJoinInfo ? (
-            <div className="py-10 flex items-center justify-center text-xs text-[#64748B] gap-2">
+            <div className="py-10 flex items-center justify-center text-xs text-[#475569] gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-[#147A6E]" />
               Loading workspace join code...
             </div>

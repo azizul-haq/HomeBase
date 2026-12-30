@@ -120,7 +120,7 @@ export function NotificationsDropdown({ iconClassName = 'text-muted-foreground',
 
         <div className="max-h-80 overflow-y-auto divide-y divide-[#E5EAEB]">
           {notifications.length === 0 ? (
-            <div className="p-6 text-center text-xs text-[#64748B]">
+            <div className="p-6 text-center text-xs text-[#475569]">
               No notifications at this time
             </div>
           ) : (
@@ -145,7 +145,7 @@ export function NotificationsDropdown({ iconClassName = 'text-muted-foreground',
                   <p className="text-[11px] text-[#475569] mt-0.5 line-clamp-2">
                     {n.message}
                   </p>
-                  <div className="flex items-center justify-between mt-1.5 text-[10px] text-[#64748B]">
+                  <div className="flex items-center justify-between mt-1.5 text-[10px] text-[#475569]">
                     <span className="flex items-center gap-1">
                       <Clock className="h-3 w-3" />
                       {formatDate(n.created_at)}

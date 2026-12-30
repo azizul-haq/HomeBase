@@ -82,7 +82,7 @@ export default function TenantLayout() {
             <HomeBaseIcon className="h-8 w-8 shrink-0" />
             <div>
               <div className="text-[14px] font-bold text-white leading-tight">HomeBase</div>
-              <div className="text-[10px] text-[#84A7A7] leading-tight truncate max-w-[160px]">
+              <div className="text-[10.5px] text-[#C4DFDE] leading-tight truncate max-w-[160px]">
                 {user?.workspace_name || 'Resident Portal'}
               </div>
             </div>
@@ -99,7 +99,7 @@ export default function TenantLayout() {
                   className={`flex items-center gap-2 px-3 py-1.5 rounded-lg text-[12px] font-medium transition-colors ${
                     isActive
                       ? 'bg-[#147A6E] text-white'
-                      : 'text-[#C2D8D8] hover:bg-[#1A3E3E] hover:text-white'
+                      : 'text-[#E2F1F0] hover:bg-[#1A3E3E] hover:text-white'
                   }`}
                 >
                   <Icon className={`h-3.5 w-3.5 ${isActive ? 'text-white' : item.iconColor}`} />
@@ -116,7 +116,7 @@ export default function TenantLayout() {
               asChild
               variant="outline"
               size="sm"
-              className="hidden sm:flex items-center gap-1.5 text-xs bg-[#183939] border-[#244D4D] text-[#C2D8D8] hover:bg-[#1A3E3E] hover:text-white"
+              className="hidden sm:flex items-center gap-1.5 text-xs bg-[#183939] border-[#244D4D] text-[#D1E5E4] hover:bg-[#1A3E3E] hover:text-white"
             >
               <Link to="/dashboard">
                 <ArrowLeft className="h-3.5 w-3.5" />
@@ -154,7 +154,7 @@ export default function TenantLayout() {
                   <p className="text-[12px] font-semibold text-white leading-none">
                     {user?.name || 'Resident'}
                   </p>
-                  <span className="text-[10px] text-[#84A7A7]">
+                  <span className="text-[10.5px] text-[#C4DFDE]">
                     {user?.role === 'OWNER' ? 'Owner Preview' : 'Resident'}
                   </span>
                 </div>
@@ -163,7 +163,7 @@ export default function TenantLayout() {
             <DropdownMenuContent align="end" className="w-52">
               <DropdownMenuLabel>
                 <p className="text-xs font-semibold text-[#0F172A]">{user?.name}</p>
-                <p className="text-[11px] text-[#64748B] truncate">{user?.email}</p>
+                <p className="text-[11px] text-[#475569] truncate">{user?.email}</p>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               {isVerified && (

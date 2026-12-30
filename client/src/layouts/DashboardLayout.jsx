@@ -359,7 +359,7 @@ export default function DashboardLayout() {
       {/* Left Dark Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 bg-[#122D2D] text-[#C2D8D8] flex flex-col transition-all duration-200 md:static md:translate-x-0 h-full shrink-0 hb-no-print',
+          'fixed inset-y-0 left-0 z-50 bg-[#122D2D] text-[#E2F1F0] flex flex-col transition-all duration-200 md:static md:translate-x-0 h-full shrink-0 hb-no-print',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
           sidebarCollapsed ? 'md:w-[68px] w-[232px]' : 'w-[232px]'
         )}
@@ -382,7 +382,7 @@ export default function DashboardLayout() {
                 <div className="text-[14px] font-bold text-white leading-tight tracking-[-0.01em] truncate">
                   HomeBase
                 </div>
-                <div className="text-[10px] text-[#84A7A7] leading-tight truncate">
+                <div className="text-[10.5px] text-[#C4DFDE] leading-tight truncate">
                   {licenseInfo?.workspace_name || user?.workspace_name || 'Apartment Management System'}
                 </div>
               </div>
@@ -392,7 +392,7 @@ export default function DashboardLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden p-1.5 rounded-md text-[#C2D8D8] hover:bg-[#1A3E3E] hover:text-white"
+            className="md:hidden p-1.5 rounded-md text-[#D1E5E4] hover:bg-[#1A3E3E] hover:text-white"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
@@ -404,7 +404,7 @@ export default function DashboardLayout() {
           {visibleSections.map((section) => (
             <div key={section.title}>
               {!sidebarCollapsed && (
-                <div className="px-2.5 mb-1.5 text-[9.5px] font-bold uppercase tracking-[0.8px] text-[#698E8E]">
+                <div className="px-2.5 mb-1.5 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#A9C9C7]">
                   {section.title}
                 </div>
               )}
@@ -427,7 +427,7 @@ export default function DashboardLayout() {
                         sidebarCollapsed && 'md:justify-center md:px-0',
                         isActive
                           ? 'bg-[#147A6E] text-white shadow-sm'
-                          : 'text-[#C2D8D8] hover:bg-[#1A3E3E] hover:text-white'
+                          : 'text-[#E2F1F0] hover:bg-[#1A3E3E] hover:text-white'
                       )}
                     >
                       <Icon
@@ -478,7 +478,7 @@ export default function DashboardLayout() {
                   <div className="text-[12px] font-semibold text-white truncate leading-tight">
                     {user?.name || 'Workspace User'}
                   </div>
-                  <div className="text-[10px] text-[#84A7A7] truncate leading-tight mt-0.5">
+                  <div className="text-[10.5px] text-[#C4DFDE] truncate leading-tight mt-0.5">
                     {roleLabel}
                   </div>
                 </div>
@@ -516,14 +516,14 @@ export default function DashboardLayout() {
               <h1 className="text-[16px] font-bold text-[#0F172A] leading-tight truncate">
                 {pageMeta.title}
               </h1>
-              <p className="text-[11px] text-[#64748B] leading-tight truncate hidden sm:block mt-0.5">
+              <p className="text-[11.5px] text-[#475569] leading-tight truncate hidden sm:block mt-0.5">
                 {pageMeta.subtitle}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden lg:inline-block text-[12px] text-[#64748B] tabular-nums mr-1">
+            <span className="hidden lg:inline-block text-[12px] font-medium text-[#475569] tabular-nums mr-1">
               {formatTopbarDate(now)}
             </span>
 
@@ -565,7 +565,7 @@ export default function DashboardLayout() {
               <DropdownMenuContent align="end" className="w-56">
                 <DropdownMenuLabel>
                   <p className="text-sm font-semibold text-[#0F172A]">{user?.name}</p>
-                  <p className="text-xs text-[#64748B] truncate">{user?.email}</p>
+                  <p className="text-xs text-[#475569] truncate">{user?.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 <DropdownMenuItem asChild>

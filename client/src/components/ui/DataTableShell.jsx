@@ -40,7 +40,7 @@ export function DataTableShell({
               </h2>
             )}
             {subtitle && (
-              <p className="text-[11px] text-[#64748B] mt-0.5">{subtitle}</p>
+              <p className="text-[12px] text-[#475569] mt-0.5">{subtitle}</p>
             )}
           </div>
 
@@ -74,7 +74,7 @@ export function DataTableShell({
                   >
                     {action.icon && (
                       <action.icon
-                        className={cn('h-3.5 w-3.5', action.iconClassName || 'text-[#64748B]')}
+                        className={cn('h-3.5 w-3.5', action.iconClassName || 'text-[#475569]')}
                       />
                     )}
                     <span>{action.label}</span>
@@ -91,13 +91,13 @@ export function DataTableShell({
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             {onSearchChange && (
               <div className="relative w-full sm:w-64">
-                <Search className="h-3.5 w-3.5 text-[#94A3B8] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="h-3.5 w-3.5 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchValue ?? ''}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder={searchPlaceholder}
-                  className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D4DCDF] bg-white text-[12px] text-[#0F172A] placeholder:text-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E] transition-colors"
+                  className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#D4DCDF] bg-white text-[12px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E] transition-colors"
                 />
               </div>
             )}
@@ -119,7 +119,7 @@ export function DataTableShell({
                   <th
                     key={col.key || idx}
                     className={cn(
-                      'px-5 py-2.5 text-[10px] font-bold uppercase tracking-[0.5px] text-[#64748B] whitespace-nowrap',
+                      'px-5 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[#334155] whitespace-nowrap',
                       col.align === 'right' && 'text-right',
                       col.align === 'center' && 'text-center',
                       col.className
@@ -131,12 +131,12 @@ export function DataTableShell({
               </tr>
             </thead>
           )}
-          <tbody className="divide-y divide-[#E5EAEB] text-[12px] text-[#0F172A]">
+          <tbody className="divide-y divide-[#E5EAEB] text-[12.5px] text-[#1E293B]">
             {isEmpty ? (
               <tr>
                 <td
                   colSpan={Math.max(columns.length, 1)}
-                  className="px-5 py-10 text-center text-[12px] text-[#64748B]"
+                  className="px-5 py-10 text-center text-[12.5px] text-[#475569]"
                 >
                   {emptyState || 'No records found.'}
                 </td>
@@ -150,7 +150,7 @@ export function DataTableShell({
 
       {/* Pagination Footer */}
       {pagination && (
-        <div className="px-5 py-3.5 border-t border-[#E5EAEB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[11px] text-[#64748B]">
+        <div className="px-5 py-3.5 border-t border-[#E5EAEB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[12px] text-[#475569]">
           <div>
             Showing{' '}
             <span className="font-medium text-[#0F172A] tabular-nums">

@@ -418,7 +418,7 @@ export default function UnitsPage() {
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#475569] hover:text-[#0F172A]"
             >
               <LayoutGrid className="h-3.5 w-3.5" /> Cards
             </button>
@@ -429,7 +429,7 @@ export default function UnitsPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No units found</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               No apartment units match your current filter criteria.
             </p>
           </div>
@@ -445,7 +445,7 @@ export default function UnitsPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
               Loading units...
             </td>
           </tr>
@@ -461,7 +461,7 @@ export default function UnitsPage() {
                   <div className="font-semibold text-[#0F172A]">
                     {unit.building_name} #{unit.unit_no}
                   </div>
-                  <div className="text-[11px] text-[#64748B] mt-0.5 tabular-nums">
+                  <div className="text-[11px] text-[#475569] mt-0.5 tabular-nums">
                     {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
                     {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
                   </div>
@@ -473,8 +473,8 @@ export default function UnitsPage() {
                     </div>
                   ) : (
                     <div>
-                      <div className="text-[#64748B]">—</div>
-                      <div className="text-[11px] text-[#94A3B8]">
+                      <div className="text-[#475569]">—</div>
+                      <div className="text-[11.5px] text-[#475569]">
                         {unit.status === 'MAINTENANCE'
                           ? 'Under maintenance'
                           : `Vacant ${unit.vacant_days ?? 0} days`}
@@ -586,7 +586,7 @@ export default function UnitsPage() {
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#475569] hover:text-[#0F172A]"
                 >
                   <List className="h-3.5 w-3.5" /> Table
                 </button>
@@ -619,7 +619,7 @@ export default function UnitsPage() {
               ))}
             </div>
           ) : units.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#EEF2F6] p-10 text-center text-sm text-[#64748B]">
+            <div className="bg-white rounded-2xl border border-[#EEF2F6] p-10 text-center text-sm text-[#475569]">
               No units match your current filter criteria.
             </div>
           ) : (
@@ -653,7 +653,7 @@ export default function UnitsPage() {
                         <StatusBadge status={unit.status} />
                       </div>
 
-                      <div className="text-[12px] text-[#64748B]">
+                      <div className="text-[12px] text-[#475569]">
                         Floor {unit.floor_no} · {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
                         {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
                       </div>
@@ -677,7 +677,7 @@ export default function UnitsPage() {
 
                     <div className="pt-3 border-t border-[#EEF2F6] flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">
+                        <div className="text-[11px] font-semibold uppercase tracking-wide text-[#334155]">
                           Base Rent
                         </div>
                         <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
@@ -711,7 +711,7 @@ export default function UnitsPage() {
 
           {/* Pagination */}
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
+            <div className="flex items-center justify-between text-xs text-[#475569] px-1">
               <span>
                 Page {meta.page} of {meta.totalPages} ({meta.total} units)
               </span>
@@ -752,7 +752,7 @@ export default function UnitsPage() {
             </div>
             <div>
               <div className="text-[13.5px] font-bold text-[#0F172A]">Buildings Portfolio</div>
-              <div className="text-[11.5px] text-[#64748B]">View towers &amp; floor maps</div>
+              <div className="text-[11.5px] text-[#475569]">View towers &amp; floor maps</div>
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
@@ -767,7 +767,7 @@ export default function UnitsPage() {
             </div>
             <div>
               <div className="text-[13.5px] font-bold text-[#0F172A]">Meter Readings</div>
-              <div className="text-[11.5px] text-[#64748B]">Batch enter utility consumption</div>
+              <div className="text-[11.5px] text-[#475569]">Batch enter utility consumption</div>
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
@@ -782,7 +782,7 @@ export default function UnitsPage() {
             </div>
             <div>
               <div className="text-[13.5px] font-bold text-[#0F172A]">Lease Agreements</div>
-              <div className="text-[11.5px] text-[#64748B]">Renewals, PDFs &amp; settlements</div>
+              <div className="text-[11.5px] text-[#475569]">Renewals, PDFs &amp; settlements</div>
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
@@ -796,13 +796,13 @@ export default function UnitsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add single unit
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Assign a new unit to an existing building and floor level.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateSingle} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               UNIT LOCATION & SPECS
             </div>
 
@@ -964,13 +964,13 @@ export default function UnitsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Bulk unit generator
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Automatically create floors and generate apartment units in one transaction.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleBulkGenerate} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               GENERATION PARAMETERS
             </div>
 
@@ -1147,13 +1147,13 @@ export default function UnitsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit unit {selectedUnit?.unit_no}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Update unit dimensions, room specs, and base rent.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleUpdateUnit} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               UNIT SPECIFICATIONS
             </div>
 

@@ -353,20 +353,20 @@ export default function SuperAdminPage() {
             variant="outline"
             size="sm"
             onClick={fetchAll}
-            className="gap-1.5 bg-[#183939] border-[#244D4D] text-[#C2D8D8] hover:bg-[#1A3E3E] hover:text-white"
+            className="gap-1.5 bg-[#183939] border-[#244D4D] text-[#D1E5E4] hover:bg-[#1A3E3E] hover:text-white"
           >
             <RefreshCw className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">Refresh</span>
           </Button>
           <div className="hidden md:flex flex-col text-right text-xs">
             <span className="font-medium text-white">{user?.name || 'Super Admin'}</span>
-            <span className="text-[#84A7A7]">{user?.email}</span>
+            <span className="text-[#C4DFDE]">{user?.email}</span>
           </div>
           <Button
             variant="ghost"
             size="sm"
             onClick={handleLogout}
-            className="text-[#C2D8D8] hover:text-white hover:bg-[#1A3E3E] gap-1.5"
+            className="text-[#D1E5E4] hover:text-white hover:bg-[#1A3E3E] gap-1.5"
           >
             <LogOut className="h-4 w-4" />
             <span className="hidden sm:inline">Sign Out</span>
@@ -379,7 +379,7 @@ export default function SuperAdminPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
             <h1 className="text-[18px] font-bold text-[#0F172A]">SaaS Licensing &amp; Client Workspaces</h1>
-            <p className="text-[12px] text-[#64748B]">
+            <p className="text-[12px] text-[#475569]">
               Onboard property owners, manage maintenance licenses, and verify bKash/Nagad renewals.
             </p>
           </div>
@@ -499,7 +499,7 @@ export default function SuperAdminPage() {
               emptyState={
                 <div className="py-6">
                   <p className="font-semibold text-[#0F172A]">No client owners found</p>
-                  <p className="text-[11px] text-[#64748B] mt-1">
+                  <p className="text-[11px] text-[#475569] mt-1">
                     Click &quot;Onboard client&quot; to provision a new property owner workspace.
                   </p>
                 </div>
@@ -524,7 +524,7 @@ export default function SuperAdminPage() {
                       <div className="font-semibold text-[#0F172A]">
                         {owner.workspace_name || `${owner.name}'s Workspace`}
                       </div>
-                      <div className="text-[11px] text-[#64748B] mt-0.5">
+                      <div className="text-[11px] text-[#475569] mt-0.5">
                         {owner.name} · {owner.email}
                       </div>
                     </td>
@@ -532,7 +532,7 @@ export default function SuperAdminPage() {
                       <span className="font-semibold text-[#0F172A] tabular-nums">
                         {owner.unit_count} / {owner.max_units ?? '∞'}
                       </span>
-                      <div className="text-[11px] text-[#64748B]">
+                      <div className="text-[11px] text-[#475569]">
                         {owner.building_count} building(s)
                       </div>
                     </td>
@@ -540,7 +540,7 @@ export default function SuperAdminPage() {
                       <div className="font-semibold text-[#0F172A] tabular-nums">
                         {formatMoney(owner.maintenance_fee)} / {owner.billing_cycle === 'MONTHLY' ? 'mo' : 'yr'}
                       </div>
-                      <div className="text-[11px] text-[#64748B]">
+                      <div className="text-[11px] text-[#475569]">
                         Setup: {formatMoney(owner.setup_fee_paid)}
                       </div>
                     </td>
@@ -552,7 +552,7 @@ export default function SuperAdminPage() {
                         {owner.expires_at ? String(owner.expires_at).slice(0, 10) : '—'}
                       </div>
                       {owner.days_remaining !== null && (
-                        <div className="text-[11px] text-[#64748B]">
+                        <div className="text-[11px] text-[#475569]">
                           {owner.days_remaining >= 0
                             ? `${owner.days_remaining}d left`
                             : `${Math.abs(owner.days_remaining)}d overdue`}
@@ -654,7 +654,7 @@ export default function SuperAdminPage() {
               emptyState={
                 <div className="py-6">
                   <p className="font-semibold text-[#0F172A]">No renewal submissions found</p>
-                  <p className="text-[11px] text-[#64748B] mt-1">
+                  <p className="text-[11px] text-[#475569] mt-1">
                     Owner maintenance renewal payments will appear here for verification.
                   </p>
                 </div>
@@ -677,13 +677,13 @@ export default function SuperAdminPage() {
                     <div className="font-semibold text-[#0F172A]">
                       {p.workspace_name || p.owner_name}
                     </div>
-                    <div className="text-[11px] text-[#64748B]">{p.owner_email}</div>
+                    <div className="text-[11px] text-[#475569]">{p.owner_email}</div>
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="font-bold text-[#0F172A] tabular-nums">
                       {formatMoney(p.amount)}
                     </div>
-                    <div className="text-[11px] text-[#64748B]">{p.billing_cycle}</div>
+                    <div className="text-[11px] text-[#475569]">{p.billing_cycle}</div>
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-1.5">
@@ -695,7 +695,7 @@ export default function SuperAdminPage() {
                       </span>
                     </div>
                     {p.sender_phone && (
-                      <div className="text-[11px] text-[#64748B] mt-0.5 tabular-nums">
+                      <div className="text-[11px] text-[#475569] mt-0.5 tabular-nums">
                         From: {p.sender_phone}
                       </div>
                     )}
@@ -703,7 +703,7 @@ export default function SuperAdminPage() {
                   <td className="px-5 py-3.5">
                     <StatusBadge status={p.status} />
                     {p.admin_note && (
-                      <div className="text-[11px] text-[#64748B] mt-1 max-w-[200px] truncate">
+                      <div className="text-[11px] text-[#475569] mt-1 max-w-[200px] truncate">
                         {p.admin_note}
                       </div>
                     )}
@@ -733,7 +733,7 @@ export default function SuperAdminPage() {
                         </Button>
                       </div>
                     ) : (
-                      <span className="text-[11px] text-[#64748B]">
+                      <span className="text-[11px] text-[#475569]">
                         {p.approved_by_name ? `By ${p.approved_by_name}` : 'Reviewed'}
                       </span>
                     )}
@@ -781,7 +781,7 @@ export default function SuperAdminPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Onboard New Client Owner
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Provision a new property owner account, license, and default bill/expense categories.
             </DialogDescription>
           </DialogHeader>
@@ -965,7 +965,7 @@ export default function SuperAdminPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit Client License
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {editOwner?.workspace_name || editOwner?.name} ({editOwner?.email})
             </DialogDescription>
           </DialogHeader>
@@ -1092,7 +1092,7 @@ export default function SuperAdminPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               {reviewAction === 'APPROVE' ? 'Approve Renewal Payment' : 'Reject Renewal Payment'}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {reviewPayment?.workspace_name || reviewPayment?.owner_name} ·{' '}
               {formatMoney(reviewPayment?.amount)} ({reviewPayment?.billing_cycle}) · TrxID:{' '}
               <span className="font-mono font-semibold">{reviewPayment?.trx_id}</span>

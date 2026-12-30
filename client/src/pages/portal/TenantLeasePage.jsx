@@ -131,7 +131,7 @@ export default function TenantLeasePage() {
               </span>
             )}
           </div>
-          <p className="text-[12px] text-[#64748B] mt-0.5">
+          <p className="text-[12px] text-[#475569] mt-0.5">
             {lease
               ? `${formatEntityId('unit', lease.unit_id)} · Unit ${lease.unit_no}, ${lease.building_name}`
               : 'No active lease contract is currently linked to your account.'}
@@ -158,7 +158,7 @@ export default function TenantLeasePage() {
         <div className="bg-white rounded-xl border border-[#E5EAEB] p-10 text-center space-y-2">
           <Home className="h-8 w-8 text-[#94A3B8] mx-auto" />
           <h3 className="text-[14px] font-bold text-[#0F172A]">No Active Lease</h3>
-          <p className="text-[12px] text-[#64748B] max-w-md mx-auto">
+          <p className="text-[12px] text-[#475569] max-w-md mx-auto">
             Once property management completes your Move-In assignment, your agreement terms, deposit ledger, and utility readings will appear here.
           </p>
         </div>
@@ -206,46 +206,46 @@ export default function TenantLeasePage() {
               </div>
               <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-[12.5px]">
                 <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                  <span className="text-[#64748B]">Agreement ID</span>
+                  <span className="text-[#475569]">Agreement ID</span>
                   <span className="font-mono font-semibold text-[#0F766E]">
                     {formatEntityId('agreement', lease.id)}
                   </span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                  <span className="text-[#64748B]">Apartment Unit</span>
+                  <span className="text-[#475569]">Apartment Unit</span>
                   <span className="font-semibold text-[#0F172A]">
                     {formatEntityId('unit', lease.unit_id)} · Unit {lease.unit_no}
                   </span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                  <span className="text-[#64748B]">Building &amp; Floor</span>
+                  <span className="text-[#475569]">Building &amp; Floor</span>
                   <span className="text-[#0F172A] text-right">
                     {lease.building_name} · {lease.floor_label || `Floor ${lease.floor_no}`}
                   </span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                  <span className="text-[#64748B]">Unit Specs</span>
+                  <span className="text-[#475569]">Unit Specs</span>
                   <span className="text-[#0F172A]">
                     {lease.bedrooms || 2} bed · {lease.bathrooms || 2} bath
                     {lease.area_sqft ? ` · ${lease.area_sqft} sqft` : ''}
                   </span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                  <span className="text-[#64748B]">Lease Period</span>
+                  <span className="text-[#475569]">Lease Period</span>
                   <span className="text-[#0F172A]">
                     {formatDate(lease.start_date)} → {formatDate(lease.end_date)}
                   </span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                  <span className="text-[#64748B]">Grace Period</span>
+                  <span className="text-[#475569]">Grace Period</span>
                   <span className="text-[#0F172A]">{lease.grace_days || 0} days after due day</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                  <span className="text-[#64748B]">Annual Rent Increment</span>
+                  <span className="text-[#475569]">Annual Rent Increment</span>
                   <span className="text-[#0F172A]">{Number(lease.annual_increment_percent || 0)}%</span>
                 </div>
                 <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
-                  <span className="text-[#64748B]">Late Fee Policy</span>
+                  <span className="text-[#475569]">Late Fee Policy</span>
                   <span className="text-[#0F172A]">
                     {lease.late_fee_type === 'NONE'
                       ? 'No late fee'
@@ -255,7 +255,7 @@ export default function TenantLeasePage() {
                   </span>
                 </div>
                 {lease.building_address && (
-                  <div className="sm:col-span-2 pt-1 text-[11.5px] text-[#64748B]">
+                  <div className="sm:col-span-2 pt-1 text-[11.5px] text-[#475569]">
                     Address: <span className="text-[#0F172A]">{lease.building_address}</span>
                   </div>
                 )}
@@ -271,7 +271,7 @@ export default function TenantLeasePage() {
               </div>
               <div className="p-4 space-y-2.5">
                 {utilityBills.length === 0 ? (
-                  <p className="text-xs text-[#64748B] text-center py-6">
+                  <p className="text-xs text-[#475569] text-center py-6">
                     No separate utility charges assigned.
                   </p>
                 ) : (
@@ -282,7 +282,7 @@ export default function TenantLeasePage() {
                     >
                       <div>
                         <p className="text-[12.5px] font-semibold text-[#0F172A]">{u.name}</p>
-                        <p className="text-[10.5px] text-[#64748B]">
+                        <p className="text-[10.5px] text-[#475569]">
                           {formatHumanLabel(u.calc)}
                           {Number(u.fixed_service_charge) > 0
                             ? ` · +${formatMoney(u.fixed_service_charge)} fixed`
@@ -310,7 +310,7 @@ export default function TenantLeasePage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B]">
+                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     <th className="px-5 py-2.5">Date</th>
                     <th className="px-5 py-2.5">Type</th>
                     <th className="px-5 py-2.5">Transaction</th>
@@ -321,7 +321,7 @@ export default function TenantLeasePage() {
                 <tbody className="divide-y divide-[#E5EAEB]">
                   {deposits.transactions.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-8 text-center text-[#64748B]">
+                      <td colSpan={5} className="px-5 py-8 text-center text-[#475569]">
                         No deposit transactions recorded yet.
                       </td>
                     </tr>
@@ -340,7 +340,7 @@ export default function TenantLeasePage() {
                             label={formatHumanLabel(tx.txn)}
                           />
                         </td>
-                        <td className="px-5 py-3 text-[#64748B]">{tx.note || '—'}</td>
+                        <td className="px-5 py-3 text-[#475569]">{tx.note || '—'}</td>
                         <td className="px-5 py-3 text-right font-bold text-[#0F172A] tabular-nums">
                           {formatMoney(tx.amount)}
                         </td>
@@ -358,7 +358,7 @@ export default function TenantLeasePage() {
               <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                 <Gauge className="h-4 w-4 text-[#147A6E]" /> Monthly Meter Reading History
               </h3>
-              <p className="text-[11px] text-[#64748B] mt-0.5">
+              <p className="text-[11px] text-[#475569] mt-0.5">
                 Transparent breakdown of your unit&apos;s metered utility consumption and calculated charges.
               </p>
             </div>
@@ -367,7 +367,7 @@ export default function TenantLeasePage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[10px] font-bold uppercase tracking-[0.6px] text-[#64748B]">
+                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     <th className="px-5 py-2.5">Reading ID</th>
                     <th className="px-5 py-2.5">Billing Month</th>
                     <th className="px-5 py-2.5">Utility</th>
@@ -381,7 +381,7 @@ export default function TenantLeasePage() {
                 <tbody className="divide-y divide-[#E5EAEB]">
                   {meterReadings.length === 0 ? (
                     <tr>
-                      <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+                      <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
                         No meter readings recorded for your unit yet.
                       </td>
                     </tr>
@@ -395,7 +395,7 @@ export default function TenantLeasePage() {
                           {formatBillingMonth(mr.billing_month)}
                         </td>
                         <td className="px-5 py-3 text-[#334155]">{mr.utility_name}</td>
-                        <td className="px-5 py-3 text-right font-mono text-[#64748B] tabular-nums">
+                        <td className="px-5 py-3 text-right font-mono text-[#475569] tabular-nums">
                           {Number(mr.previous_reading || 0).toFixed(2)}
                         </td>
                         <td className="px-5 py-3 text-right font-mono text-[#0F172A] tabular-nums">
@@ -420,7 +420,7 @@ export default function TenantLeasePage() {
             {/* Mobile Stacked Cards */}
             <div className="md:hidden p-4 space-y-3">
               {meterReadings.length === 0 ? (
-                <p className="text-xs text-[#64748B] text-center py-6">
+                <p className="text-xs text-[#475569] text-center py-6">
                   No meter readings recorded for your unit yet.
                 </p>
               ) : (

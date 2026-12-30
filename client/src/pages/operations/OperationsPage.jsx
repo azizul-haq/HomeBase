@@ -439,7 +439,7 @@ export default function OperationsPage() {
             <h1 className="text-[20px] sm:text-[22px] font-bold text-[#0F172A] tracking-tight truncate">
               Welcome, {user?.name || 'Operations Team'}
             </h1>
-            <p className="text-[12.5px] text-[#64748B] truncate">
+            <p className="text-[12.5px] text-[#475569] truncate">
               Maintenance &amp; Operations · Manage work orders, complaints, notices &amp; mechanics
             </p>
           </div>
@@ -613,7 +613,7 @@ export default function OperationsPage() {
               emptyState={
                 <div className="py-6">
                   <p className="font-semibold text-[#0F172A]">No work orders found</p>
-                  <p className="text-[11px] text-[#64748B] mt-1">
+                  <p className="text-[11px] text-[#475569] mt-1">
                     Click &quot;New work order&quot; to log a maintenance request.
                   </p>
                 </div>
@@ -629,7 +629,7 @@ export default function OperationsPage() {
             >
               {loadingMaint ? (
                 <tr>
-                  <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+                  <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
                     Loading work orders...
                   </td>
                 </tr>
@@ -689,7 +689,7 @@ export default function OperationsPage() {
                           )}
                           <div className="min-w-0">
                             <div className="font-bold text-[#0F172A]">{ticket.title}</div>
-                            <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#64748B] mt-0.5">
+                            <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#475569] mt-0.5">
                               <span>
                                 {ticket.building_name}{' '}
                                 {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
@@ -714,7 +714,7 @@ export default function OperationsPage() {
                       </td>
                       <td className="px-5 py-3.5 text-[#0F172A]">
                         {ticket.mechanic_name || (
-                          <span className="text-[#94A3B8]">Unassigned</span>
+                          <span className="text-[#475569]">Unassigned</span>
                         )}
                       </td>
                       <td className="px-5 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
@@ -804,11 +804,11 @@ export default function OperationsPage() {
             </div>
 
             {loadingMaint ? (
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#475569]">
                 Loading work orders...
               </div>
             ) : filteredMaintenance.length === 0 ? (
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#64748B]">
+              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#475569]">
                 No work orders found.
               </div>
             ) : (
@@ -838,13 +838,13 @@ export default function OperationsPage() {
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
-                        <span className="text-[10.5px] font-mono font-semibold text-[#64748B]">
+                        <span className="text-[10.5px] font-mono font-semibold text-[#475569]">
                           {ticketCode} · {ticket.category}
                         </span>
                         <h4 className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 leading-snug">
                           {ticket.title}
                         </h4>
-                        <p className="text-[11.5px] text-[#64748B] mt-0.5">
+                        <p className="text-[11.5px] text-[#475569] mt-0.5">
                           {ticket.building_name}{' '}
                           {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
                         </p>
@@ -1009,7 +1009,7 @@ export default function OperationsPage() {
                 emptyState={
                   <div className="py-6">
                     <p className="font-semibold text-[#0F172A]">No complaints found</p>
-                    <p className="text-[11px] text-[#64748B] mt-1">
+                    <p className="text-[11px] text-[#475569] mt-1">
                       Resident complaints will appear here for review and response.
                     </p>
                   </div>
@@ -1025,7 +1025,7 @@ export default function OperationsPage() {
               >
                 {loadingComplaints ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-8 text-center text-[#64748B]">
+                    <td colSpan={6} className="px-5 py-8 text-center text-[#475569]">
                       Loading complaints...
                     </td>
                   </tr>
@@ -1037,11 +1037,11 @@ export default function OperationsPage() {
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="font-semibold text-[#0F172A]">{c.tenant_name}</div>
-                        <div className="text-[11px] text-[#64748B] tabular-nums">{c.tenant_phone}</div>
+                        <div className="text-[11px] text-[#475569] tabular-nums">{c.tenant_phone}</div>
                       </td>
                       <td className="px-5 py-3.5 max-w-sm">
                         <div className="font-semibold text-[#0F172A]">{c.subject}</div>
-                        <div className="text-[11px] text-[#64748B] line-clamp-1 mt-0.5">
+                        <div className="text-[11px] text-[#475569] line-clamp-1 mt-0.5">
                           {c.description}
                         </div>
                         {c.response && (
@@ -1071,7 +1071,7 @@ export default function OperationsPage() {
                             <Send className="h-3 w-3" /> Respond
                           </Button>
                         ) : (
-                          <span className="text-[11px] text-[#64748B]">Closed</span>
+                          <span className="text-[11px] text-[#475569]">Closed</span>
                         )}
                       </td>
                     </tr>
@@ -1087,7 +1087,7 @@ export default function OperationsPage() {
           <div className="bg-white rounded-[10px] border border-[#E5EAEB] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="text-[14px] font-bold text-[#0F172A]">Notice Board &amp; Announcements</h3>
-              <p className="text-[11px] text-[#64748B] mt-0.5">
+              <p className="text-[11px] text-[#475569] mt-0.5">
                 Publish building-wide advisories and pinned updates visible in the Resident Portal
               </p>
             </div>
@@ -1122,11 +1122,11 @@ export default function OperationsPage() {
 
           <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
             {loadingNotices ? (
-              <div className="col-span-full bg-white rounded-[10px] border border-[#E5EAEB] text-center py-10 text-xs text-[#64748B]">
+              <div className="col-span-full bg-white rounded-[10px] border border-[#E5EAEB] text-center py-10 text-xs text-[#475569]">
                 Loading notices...
               </div>
             ) : notices.length === 0 ? (
-              <div className="col-span-full bg-white rounded-[10px] border border-[#E5EAEB] text-center py-12 text-xs text-[#64748B]">
+              <div className="col-span-full bg-white rounded-[10px] border border-[#E5EAEB] text-center py-12 text-xs text-[#475569]">
                 No active announcements published.
               </div>
             ) : (
@@ -1151,21 +1151,21 @@ export default function OperationsPage() {
                       </div>
                     <button
                       type="button"
-                      className="h-7 w-7 rounded-md border border-[#E5EAEB] hover:bg-[#FEF2F2] hover:border-[#FECACA] flex items-center justify-center text-[#64748B] hover:text-[#D63333] shrink-0 transition-colors"
+                      className="h-7 w-7 rounded-md border border-[#E5EAEB] hover:bg-[#FEF2F2] hover:border-[#FECACA] flex items-center justify-center text-[#475569] hover:text-[#D63333] shrink-0 transition-colors"
                       onClick={() => handleDeleteNotice(n.id)}
                       title="Delete notice"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </button>
                   </div>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-[11px] text-[#475569]">
                     {n.building_name ? n.building_name : 'All Buildings'} · Published {formatDate(n.publish_on)}
                   </p>
                   <p className="whitespace-pre-line text-[12px] text-[#334155] leading-relaxed">
                     {n.body}
                   </p>
                   {n.expires_on && (
-                    <p className="text-[10.5px] text-[#64748B] flex items-center gap-1 pt-1 border-t border-[#E5EAEB]">
+                    <p className="text-[10.5px] text-[#475569] flex items-center gap-1 pt-1 border-t border-[#E5EAEB]">
                       <Clock className="h-3 w-3" /> Expires: {formatDate(n.expires_on)}
                     </p>
                   )}
@@ -1228,7 +1228,7 @@ export default function OperationsPage() {
                 emptyState={
                   <div className="py-6">
                     <p className="font-semibold text-[#0F172A]">No technicians found</p>
-                    <p className="text-[11px] text-[#64748B] mt-1">
+                    <p className="text-[11px] text-[#475569] mt-1">
                       Click &quot;Add mechanic&quot; to register a service technician.
                     </p>
                   </div>
@@ -1261,7 +1261,7 @@ export default function OperationsPage() {
                         <Phone className="h-3 w-3" /> {m.phone}
                       </a>
                     </td>
-                    <td className="px-5 py-3.5 text-[#64748B]">{m.address || '—'}</td>
+                    <td className="px-5 py-3.5 text-[#475569]">{m.address || '—'}</td>
                     <td className="px-5 py-3.5">
                       <StatusBadge
                         status={Number(m.active_tasks_count) > 0 ? 'PENDING' : 'ACTIVE'}
@@ -1293,7 +1293,7 @@ export default function OperationsPage() {
             <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
               <Wrench className="h-4 w-4 text-[#147A6E]" /> Open Maintenance Request
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Log a repair request for a building common area or apartment unit.
             </DialogDescription>
           </DialogHeader>
@@ -1398,7 +1398,7 @@ export default function OperationsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Assign Technician
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {selectedTicket ? formatEntityId('maintenance', selectedTicket.id) : '—'} · {selectedTicket?.title}
             </DialogDescription>
           </DialogHeader>
@@ -1444,7 +1444,7 @@ export default function OperationsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Update Repair Status
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {selectedTicket ? formatEntityId('maintenance', selectedTicket.id) : '—'} · {selectedTicket?.title}
             </DialogDescription>
           </DialogHeader>
@@ -1485,7 +1485,7 @@ export default function OperationsPage() {
                 <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg text-xs">
                   <div>
                     <p className="font-semibold text-[#0F172A]">Auto-Record Expense</p>
-                    <p className="text-[11px] text-[#64748B]">Add repair cost to property expenses</p>
+                    <p className="text-[11px] text-[#475569]">Add repair cost to property expenses</p>
                   </div>
                   <Switch
                     checked={statusForm.create_expense}
@@ -1519,7 +1519,7 @@ export default function OperationsPage() {
             <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
               <MessageSquareWarning className="h-4 w-4 text-[#D97706]" /> Log Resident Complaint
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Record a tenant complaint for tracking and resolution.
             </DialogDescription>
           </DialogHeader>
@@ -1599,7 +1599,7 @@ export default function OperationsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Respond to Complaint
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {selectedComplaint ? `${formatEntityId('complaint', selectedComplaint.id)} · ` : ''}{selectedComplaint?.subject}
             </DialogDescription>
           </DialogHeader>
@@ -1658,7 +1658,7 @@ export default function OperationsPage() {
             <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
               <Bell className="h-4 w-4 text-[#147A6E]" /> Broadcast Notice
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Publish an announcement to one or all buildings.
             </DialogDescription>
           </DialogHeader>
@@ -1730,7 +1730,7 @@ export default function OperationsPage() {
               <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg">
                 <div>
                   <p className="font-semibold text-[#0F172A]">Pin Notice</p>
-                  <p className="text-[11px] text-[#64748B]">Keep at the top of notice boards</p>
+                  <p className="text-[11px] text-[#475569]">Keep at the top of notice boards</p>
                 </div>
                 <Switch
                   checked={noticeForm.is_pinned}
@@ -1767,7 +1767,7 @@ export default function OperationsPage() {
             <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
               <Users className="h-4 w-4 text-[#147A6E]" /> Register Technician
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Add a mechanic or vendor for quick maintenance assignment.
             </DialogDescription>
           </DialogHeader>

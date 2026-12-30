@@ -251,7 +251,7 @@ export default function ReportsPage() {
       <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-5 space-y-4">
         <div className="flex flex-wrap items-baseline gap-2">
           <h2 className="text-[14px] font-bold text-[#0F172A]">Report library</h2>
-          <span className="text-[11px] text-[#64748B]">
+          <span className="text-[11px] text-[#475569]">
             Pick a report, set a date range or building filter, run preview or export CSV.
           </span>
         </div>
@@ -259,7 +259,7 @@ export default function ReportsPage() {
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 max-w-2xl">
             <div className="space-y-1">
-              <Label className="text-[11px] font-medium text-[#64748B]">From</Label>
+              <Label className="text-[11px] font-medium text-[#334155]">From</Label>
               <Input
                 type="date"
                 value={fromDate}
@@ -269,7 +269,7 @@ export default function ReportsPage() {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-[11px] font-medium text-[#64748B]">To</Label>
+              <Label className="text-[11px] font-medium text-[#334155]">To</Label>
               <Input
                 type="date"
                 value={toDate}
@@ -279,7 +279,7 @@ export default function ReportsPage() {
             </div>
 
             <div className="space-y-1">
-              <Label className="text-[11px] font-medium text-[#64748B]">Building</Label>
+              <Label className="text-[11px] font-medium text-[#334155]">Building</Label>
               <select
                 value={buildingId}
                 onChange={(e) => setBuildingId(e.target.value)}
@@ -319,13 +319,13 @@ export default function ReportsPage() {
             className="bg-white rounded-[10px] border border-[#E5EAEB] p-5 flex flex-col justify-between gap-4"
           >
             <div className="space-y-1.5">
-              <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#0F766E]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#0F766E]">
                 {report.category}
               </div>
               <h3 className="text-[14px] font-bold text-[#0F172A] leading-snug">
                 {report.title}
               </h3>
-              <p className="text-[12px] text-[#64748B] leading-relaxed">
+              <p className="text-[12px] text-[#475569] leading-relaxed">
                 {report.description}
               </p>
             </div>
@@ -359,7 +359,7 @@ export default function ReportsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               {previewReport?.title}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Live report output from HomeBase API
             </DialogDescription>
           </DialogHeader>
@@ -367,7 +367,7 @@ export default function ReportsPage() {
           <div className="px-6 py-4 max-h-[60vh] overflow-y-auto">
             {Array.isArray(previewData) ? (
               previewData.length === 0 ? (
-                <p className="text-xs text-[#64748B] py-6 text-center">
+                <p className="text-xs text-[#475569] py-6 text-center">
                   No records returned for the selected range.
                 </p>
               ) : (
@@ -380,7 +380,7 @@ export default function ReportsPage() {
                           .map((k) => (
                             <th
                               key={k}
-                              className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.5px] text-[#64748B]"
+                              className="px-3 py-2 text-[11px] font-bold uppercase tracking-[0.5px] text-[#334155]"
                             >
                               {k.replace(/_/g, ' ')}
                             </th>
@@ -452,7 +452,7 @@ export default function ReportsPage() {
                               key={k}
                               className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3"
                             >
-                              <div className="text-[10px] font-bold uppercase tracking-[0.5px] text-[#64748B]">
+                              <div className="text-[11px] font-bold uppercase tracking-[0.5px] text-[#334155]">
                                 {k.replace(/_/g, ' ')}
                               </div>
                               <div className="text-[14px] font-bold text-[#0F172A] tabular-nums mt-0.5">
@@ -474,7 +474,7 @@ export default function ReportsPage() {
                                 key={k}
                                 className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3"
                               >
-                                <div className="text-[10px] font-bold uppercase tracking-[0.5px] text-[#64748B]">
+                                <div className="text-[11px] font-bold uppercase tracking-[0.5px] text-[#334155]">
                                   {k.replace(/_/g, ' ')}
                                 </div>
                                 <div className="text-[14px] font-bold text-[#0F172A] tabular-nums mt-0.5">
@@ -492,7 +492,7 @@ export default function ReportsPage() {
                             {arrKey.replace(/_/g, ' ')} ({arr.length})
                           </h4>
                           {arr.length === 0 ? (
-                            <p className="text-xs text-[#64748B] italic">No records.</p>
+                            <p className="text-xs text-[#475569] italic">No records.</p>
                           ) : (
                             <div className="overflow-x-auto border border-[#E5EAEB] rounded-lg">
                               <table className="w-full text-left border-collapse text-[11.5px]">
@@ -503,7 +503,7 @@ export default function ReportsPage() {
                                       .map((k) => (
                                         <th
                                           key={k}
-                                          className="px-3 py-2 text-[10px] font-bold uppercase tracking-[0.5px] text-[#64748B]"
+                                          className="px-3 py-2 text-[11px] font-bold uppercase tracking-[0.5px] text-[#334155]"
                                         >
                                           {k.replace(/_/g, ' ')}
                                         </th>
@@ -533,7 +533,7 @@ export default function ReportsPage() {
                 })()}
               </div>
             ) : (
-              <p className="text-xs text-[#64748B] text-center py-6">No preview data available.</p>
+              <p className="text-xs text-[#475569] text-center py-6">No preview data available.</p>
             )}
           </div>
 

@@ -69,7 +69,7 @@ export default function LoginPage() {
         <h2 className="text-[24px] font-bold tracking-[-0.02em] text-[#0F172A]">
           Sign in to your workspace
         </h2>
-        <p className="text-[13.5px] text-[#64748B]">
+        <p className="text-[13.5px] text-[#475569]">
           Enter your email and password to open your dashboard or resident portal.
         </p>
       </div>
@@ -122,7 +122,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setShowPassword(!showPassword)}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#64748B] hover:text-[#0F172A]"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
               aria-label={showPassword ? 'Hide password' : 'Show password'}
             >
               {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
@@ -146,7 +146,7 @@ export default function LoginPage() {
         </Button>
       </form>
 
-      <p className="text-[13px] text-[#64748B] mt-5">
+      <p className="text-[13px] text-[#475569] mt-5">
         New resident?{' '}
         <Link to="/register" className="text-[#147A6E] font-semibold hover:underline">
           Join with a Workspace Code
@@ -155,7 +155,7 @@ export default function LoginPage() {
 
       {/* Subtle Demo Switcher */}
       <div className="mt-8 pt-6 border-t border-[#E5EAEB]">
-        <p className="text-[11.5px] font-medium text-[#64748B] mb-2.5">
+        <p className="text-[11.5px] font-medium text-[#475569] mb-2.5">
           Quick fill demo credentials
         </p>
         <div className="flex flex-wrap gap-2">

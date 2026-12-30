@@ -174,7 +174,7 @@ export default function ActivityLogsPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No activity records found</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               Workspace audit events will appear here as actions occur.
             </p>
           </div>
@@ -190,7 +190,7 @@ export default function ActivityLogsPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={6} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={6} className="px-5 py-8 text-center text-[#475569]">
               Loading audit trail...
             </td>
           </tr>
@@ -205,7 +205,7 @@ export default function ActivityLogsPage() {
               </td>
               <td className="px-5 py-3.5">
                 <div className="font-semibold text-[#0F172A]">{log.user_name || 'System'}</div>
-                <div className="text-[11px] text-[#64748B]">{log.user_role || 'ADMIN'}</div>
+                <div className="text-[11px] text-[#475569]">{log.user_role || 'ADMIN'}</div>
               </td>
               <td className="px-5 py-3.5">
                 <StatusBadge status={getActionStatus(log.action)} label={formatActionLabel(log.action)} />
@@ -230,7 +230,7 @@ export default function ActivityLogsPage() {
                   title="Inspect JSON payload"
                   className="h-7 px-2.5 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center gap-1.5 text-[11px] font-medium text-[#334155] transition-colors"
                 >
-                  <Eye className="h-3.5 w-3.5 text-[#64748B]" />
+                  <Eye className="h-3.5 w-3.5 text-[#475569]" />
                   <span>Details</span>
                 </button>
               </td>
@@ -245,7 +245,7 @@ export default function ActivityLogsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               {selectedLog ? formatEntityId('log', selectedLog.id) : 'Audit record'}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {formatActionLabel(selectedLog?.action)} on {selectedLog?.entity}{' '}
               {selectedLog?.entity_id
                 ? formatActivityEntityId(selectedLog.entity, selectedLog.entity_id)
@@ -261,7 +261,7 @@ export default function ActivityLogsPage() {
                     key={k}
                     className="px-4 py-2.5 flex items-start justify-between gap-4 text-[12px] bg-white even:bg-[#F8FAFB]"
                   >
-                    <span className="font-semibold text-[#64748B] capitalize">
+                    <span className="font-semibold text-[#475569] capitalize">
                       {k.replace(/_/g, ' ')}
                     </span>
                     <span className="text-[#0F172A] text-right font-medium break-all">
@@ -271,7 +271,7 @@ export default function ActivityLogsPage() {
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#64748B] text-center py-4">
+              <p className="text-xs text-[#475569] text-center py-4">
                 No additional details recorded for this event.
               </p>
             )}

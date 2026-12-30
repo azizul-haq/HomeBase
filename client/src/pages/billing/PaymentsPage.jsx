@@ -410,7 +410,7 @@ export default function PaymentsPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No payment transactions found</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               Click &quot;Record payment&quot; or &quot;FIFO Collect&quot; to log a resident payment.
             </p>
           </div>
@@ -426,7 +426,7 @@ export default function PaymentsPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={9} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={9} className="px-5 py-8 text-center text-[#475569]">
               Loading payment transactions...
             </td>
           </tr>
@@ -455,7 +455,7 @@ export default function PaymentsPage() {
               </td>
               <td className="px-5 py-3.5">
                 <div className="font-semibold text-[#0F172A]">{p.tenant_name}</div>
-                <div className="text-[11px] text-[#64748B] mt-0.5">
+                <div className="text-[11px] text-[#475569] mt-0.5">
                   {p.building_name} #{p.unit_no}
                 </div>
               </td>
@@ -470,12 +470,12 @@ export default function PaymentsPage() {
                   {formatPaymentMethod(p.method)}
                 </span>
               </td>
-              <td className="px-5 py-3.5 text-[11.5px] text-[#64748B] tabular-nums">
+              <td className="px-5 py-3.5 text-[11.5px] text-[#475569] tabular-nums">
                 {p.reference_no || '—'}
               </td>
               <td
                 className={`px-5 py-3.5 text-right font-bold tabular-nums whitespace-nowrap ${
-                  p.is_void ? 'text-[#64748B] line-through' : 'text-[#059669]'
+                  p.is_void ? 'text-[#475569] line-through' : 'text-[#059669]'
                 }`}
               >
                 {formatMoney(p.amount)}
@@ -532,13 +532,13 @@ export default function PaymentsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Record a payment
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Record a collection payment against a specific unpaid or partial invoice.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCollectSubmit} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               PAYMENT DETAILS
             </div>
 
@@ -681,13 +681,13 @@ export default function PaymentsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Collect tenant dues (FIFO)
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Enter a lump sum payment to settle a resident&apos;s oldest unpaid invoices automatically.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleFifoSubmit} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               PAYMENT DETAILS
             </div>
 
@@ -864,7 +864,7 @@ export default function PaymentsPage() {
                   </div>
                   <StatusBadge status={activeReceipt.is_void ? 'VOID' : 'PAID'} />
                 </div>
-                <DialogDescription className="text-[12px] text-[#64748B]">
+                <DialogDescription className="text-[12px] text-[#475569]">
                   Receipt #{activeReceipt.receipt_no} · Issued {formatDate(activeReceipt.paid_on)}
                 </DialogDescription>
               </DialogHeader>
@@ -872,26 +872,26 @@ export default function PaymentsPage() {
               <div className="px-6 py-4 space-y-4 text-xs">
                 <div className="p-4 border border-[#E5EAEB] rounded-[10px] bg-[#F8FAFB] flex justify-between items-center">
                   <div>
-                    <span className="text-[10px] uppercase font-bold tracking-[0.6px] text-[#64748B]">
+                    <span className="text-[11px] uppercase font-bold tracking-[0.6px] text-[#334155]">
                       RECEIVED FROM
                     </span>
                     <p className="font-bold text-[14px] text-[#0F172A] mt-0.5">
                       {activeReceipt.tenant_id ? `${formatEntityId('tenant', activeReceipt.tenant_id)} · ` : ''}
                       {activeReceipt.tenant_name}
                     </p>
-                    <p className="text-[#64748B]">
+                    <p className="text-[#475569]">
                       {activeReceipt.unit_id ? `${formatEntityId('unit', activeReceipt.unit_id)} · ` : ''}
                       Unit {activeReceipt.unit_no} · {activeReceipt.building_name}
                     </p>
                   </div>
                   <div className="text-right">
-                    <span className="text-[10px] uppercase font-bold tracking-[0.6px] text-[#64748B]">
+                    <span className="text-[11px] uppercase font-bold tracking-[0.6px] text-[#334155]">
                       AMOUNT PAID
                     </span>
                     <p className="text-[20px] font-bold text-[#0F766E] tabular-nums mt-0.5">
                       {formatMoney(activeReceipt.amount)}
                     </p>
-                    <p className="text-[#64748B] font-medium">
+                    <p className="text-[#475569] font-medium">
                       via {formatPaymentMethod(activeReceipt.method)}
                     </p>
                   </div>
@@ -899,26 +899,26 @@ export default function PaymentsPage() {
 
                 <div className="space-y-2 border-t border-b border-[#E5EAEB] py-3 text-xs">
                   <div className="flex justify-between py-0.5">
-                    <span className="text-[#64748B]">Linked Invoice</span>
+                    <span className="text-[#475569]">Linked Invoice</span>
                     <span className="font-semibold text-[#0F172A] tabular-nums">
                       {activeReceipt.invoice_no}
                     </span>
                   </div>
                   <div className="flex justify-between py-0.5">
-                    <span className="text-[#64748B]">Invoice Total</span>
+                    <span className="text-[#475569]">Invoice Total</span>
                     <span className="tabular-nums text-[#0F172A]">
                       {formatMoney(activeReceipt.invoice_total)}
                     </span>
                   </div>
                   <div className="flex justify-between py-0.5">
-                    <span className="text-[#64748B]">Remaining Invoice Due</span>
+                    <span className="text-[#475569]">Remaining Invoice Due</span>
                     <span className="font-bold text-[#0F172A] tabular-nums">
                       {formatMoney(activeReceipt.invoice_due_amount)}
                     </span>
                   </div>
                   {activeReceipt.reference_no && (
                     <div className="flex justify-between py-0.5">
-                      <span className="text-[#64748B]">Transaction Reference</span>
+                      <span className="text-[#475569]">Transaction Reference</span>
                       <span className="tabular-nums text-[#0F172A]">
                         {activeReceipt.reference_no}
                       </span>
@@ -926,7 +926,7 @@ export default function PaymentsPage() {
                   )}
                   {activeReceipt.note && (
                     <div className="flex justify-between py-0.5">
-                      <span className="text-[#64748B]">Note</span>
+                      <span className="text-[#475569]">Note</span>
                       <span className="text-[#0F172A]">{activeReceipt.note}</span>
                     </div>
                   )}
@@ -941,7 +941,7 @@ export default function PaymentsPage() {
               </div>
 
               <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] flex flex-wrap items-center justify-between gap-2 sm:justify-between">
-                <span className="text-[11px] text-[#64748B]">
+                <span className="text-[11px] text-[#475569]">
                   Received by: {activeReceipt.received_by_name || 'Online / Auto-Adjustment'}
                 </span>
                 <div className="flex items-center gap-2">

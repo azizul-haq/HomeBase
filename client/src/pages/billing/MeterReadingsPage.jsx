@@ -206,7 +206,7 @@ export default function MeterReadingsPage() {
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <h2 className="text-[16px] font-bold text-[#0F172A]">Meter Readings Entry Grid</h2>
-          <p className="text-[11px] text-[#64748B] mt-0.5">
+          <p className="text-[11px] text-[#475569] mt-0.5">
             Capture monthly utility readings with automatic previous-month continuity.
           </p>
         </div>

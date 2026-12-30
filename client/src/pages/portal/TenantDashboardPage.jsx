@@ -269,7 +269,7 @@ export default function TenantDashboardPage() {
                 </span>
               )}
             </div>
-            <p className="text-[12.5px] text-[#C2D8D8] mt-0.5 truncate">
+            <p className="text-[12.5px] text-[#D1E5E4] mt-0.5 truncate">
               {lease
                 ? `Flat ${lease.unit_no} · ${lease.building_name}${agreementId ? ` · ${agreementId}` : ''}${tenantId ? ` · ${tenantId}` : ''}`
                 : `${tenantId ? `${tenantId} · ` : ''}No active lease assigned yet`}
@@ -298,7 +298,7 @@ export default function TenantDashboardPage() {
       {/* Row 1 — 4 Compact KPI Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         <div className="rounded-xl border border-[#E5EAEB] bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#64748B]">Current Due</p>
+          <p className="text-[11.5px] font-medium text-[#475569]">Current Due</p>
           <p
             className={`text-[22px] font-bold tabular-nums leading-tight mt-1 ${
               totalDue > 0 ? 'text-[#E11D48]' : 'text-[#059669]'
@@ -308,7 +308,7 @@ export default function TenantDashboardPage() {
           </p>
           <p
             className={`text-[11.5px] mt-1 ${
-              isOverdue ? 'text-[#E11D48] font-medium' : 'text-[#64748B]'
+              isOverdue ? 'text-[#E11D48] font-medium' : 'text-[#475569]'
             }`}
           >
             {totalDue === 0
@@ -320,11 +320,11 @@ export default function TenantDashboardPage() {
         </div>
 
         <div className="rounded-xl border border-[#E5EAEB] bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#64748B]">Monthly Rent</p>
+          <p className="text-[11.5px] font-medium text-[#475569]">Monthly Rent</p>
           <p className="text-[22px] font-bold text-[#0F172A] tabular-nums leading-tight mt-1">
             {formatMoney(lease?.monthly_rent || 0)}
           </p>
-          <p className="text-[11.5px] text-[#64748B] mt-1">
+          <p className="text-[11.5px] text-[#475569] mt-1">
             {lease
               ? `Due ${formatOrdinal(lease.due_day || 5)} of every month`
               : 'No active lease'}
@@ -332,17 +332,17 @@ export default function TenantDashboardPage() {
         </div>
 
         <div className="rounded-xl border border-[#E5EAEB] bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#64748B]">Deposits Held</p>
+          <p className="text-[11.5px] font-medium text-[#475569]">Deposits Held</p>
           <p className="text-[22px] font-bold text-[#0F172A] tabular-nums leading-tight mt-1">
             {formatMoney(totalDeposits)}
           </p>
-          <p className="text-[11.5px] text-[#64748B] mt-1 truncate">
+          <p className="text-[11.5px] text-[#475569] mt-1 truncate">
             Security {formatMoney(securityBalance)} · Advance {formatMoney(advanceBalance)}
           </p>
         </div>
 
         <div className="rounded-xl border border-[#E5EAEB] bg-white p-4">
-          <p className="text-[11.5px] font-medium text-[#64748B]">Open Requests</p>
+          <p className="text-[11.5px] font-medium text-[#475569]">Open Requests</p>
           <p className="text-[22px] font-bold text-[#0F172A] tabular-nums leading-tight mt-1">
             {openRequestsCount}
           </p>
@@ -362,7 +362,7 @@ export default function TenantDashboardPage() {
           <div className="px-5 py-4 border-b border-[#E5EAEB] flex items-center justify-between gap-3">
             <div>
               <h2 className="text-[15px] font-bold text-[#0F172A]">Recent Monthly Bills</h2>
-              <p className="text-[12px] text-[#64748B] mt-0.5">
+              <p className="text-[12px] text-[#475569] mt-0.5">
                 Base rent, service charge &amp; metered utilities
               </p>
             </div>
@@ -377,7 +377,7 @@ export default function TenantDashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#F7F9FA] border-b border-[#E5EAEB] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#64748B]">
+                <tr className="bg-[#F7F9FA] border-b border-[#E5EAEB] text-[10.5px] font-semibold uppercase tracking-[0.05em] text-[#334155]">
                   <th className="py-2.5 px-5">Invoice</th>
                   <th className="py-2.5 px-3">Month</th>
                   <th className="py-2.5 px-3 text-right">Total</th>
@@ -389,7 +389,7 @@ export default function TenantDashboardPage() {
               <tbody className="divide-y divide-[#EEF2F6]">
                 {recentInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-5 text-center text-[13px] text-[#64748B]">
+                    <td colSpan={6} className="py-10 px-5 text-center text-[13px] text-[#475569]">
                       No monthly invoices generated yet.
                     </td>
                   </tr>
@@ -473,7 +473,7 @@ export default function TenantDashboardPage() {
             </div>
 
             {notices.length === 0 ? (
-              <p className="px-5 py-7 text-center text-[12.5px] text-[#64748B]">
+              <p className="px-5 py-7 text-center text-[12.5px] text-[#475569]">
                 No building announcements right now.
               </p>
             ) : (
@@ -486,7 +486,7 @@ export default function TenantDashboardPage() {
                     className="w-full text-left px-5 py-3.5 hover:bg-[#F8FAFB] transition-colors flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#64748B]">
+                      <div className="flex items-center gap-1.5 text-[11px] text-[#475569]">
                         <span className="font-mono font-semibold text-[#0F766E]">
                           {formatEntityId('notice', n.id)}
                         </span>
@@ -520,26 +520,26 @@ export default function TenantDashboardPage() {
               {lease ? (
                 <>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#64748B]">Unit</span>
+                    <span className="text-[#475569]">Unit</span>
                     <span className="font-semibold text-[#0F172A] tabular-nums">
                       Flat {lease.unit_no}
                       {unitId ? ` · ${unitId}` : ''}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#64748B]">Building</span>
+                    <span className="text-[#475569]">Building</span>
                     <span className="font-semibold text-[#0F172A] truncate">
                       {lease.building_name}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#64748B]">Lease Term</span>
+                    <span className="text-[#475569]">Lease Term</span>
                     <span className="font-medium text-[#334155] tabular-nums">
                       {formatDate(lease.start_date)} – {formatDate(lease.end_date)}
                     </span>
                   </div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[#64748B]">Verification</span>
+                    <span className="text-[#475569]">Verification</span>
                     <span className="inline-flex items-center gap-1 font-medium text-[#059669]">
                       <ShieldCheck className="h-3.5 w-3.5" />
                       {tenant.nid_verified ? 'NID Verified' : 'Pending'}
@@ -547,7 +547,7 @@ export default function TenantDashboardPage() {
                   </div>
                 </>
               ) : (
-                <p className="text-[#64748B] py-1">
+                <p className="text-[#475569] py-1">
                   Your lease terms will appear here once assigned by your landlord.
                 </p>
               )}
@@ -608,7 +608,7 @@ export default function TenantDashboardPage() {
               </DialogTitle>
               {breakdownInvoice && <StatusBadge status={breakdownInvoice.status} />}
             </div>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {breakdownInvoice?.building_name} · Unit {breakdownInvoice?.unit_no} ·{' '}
               {formatBillingMonth(breakdownInvoice?.billing_month)}
             </DialogDescription>
@@ -619,7 +619,7 @@ export default function TenantDashboardPage() {
               <div className="border border-[#EEF2F6] rounded-xl overflow-hidden">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase text-[#64748B]">
+                    <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase text-[#334155]">
                       <th className="px-3 py-2">Charge</th>
                       <th className="px-3 py-2 text-right">Qty</th>
                       <th className="px-3 py-2 text-right">Amount</th>
@@ -630,7 +630,7 @@ export default function TenantDashboardPage() {
                       <tr key={item.id}>
                         <td className="px-3 py-2">
                           <span className="font-medium text-[#0F172A] block">{item.description}</span>
-                          <span className="text-[10px] text-[#64748B]">
+                          <span className="text-[10px] text-[#475569]">
                             {formatHumanLabel(item.item_type)}
                           </span>
                         </td>
@@ -646,14 +646,14 @@ export default function TenantDashboardPage() {
                 </table>
               </div>
             ) : (
-              <p className="text-[#64748B] text-center py-4">
+              <p className="text-[#475569] text-center py-4">
                 No itemized lines available. Download the PDF statement for details.
               </p>
             )}
 
             <div className="rounded-xl bg-[#F4F7FA] border border-[#EEF2F6] p-3.5 space-y-1.5">
               <div className="flex justify-between">
-                <span className="text-[#64748B]">Total Billed</span>
+                <span className="text-[#475569]">Total Billed</span>
                 <span className="font-semibold text-[#0F172A] tabular-nums">
                   {formatMoney(breakdownInvoice?.total)}
                 </span>
@@ -720,7 +720,7 @@ export default function TenantDashboardPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A] mt-1">
               {selectedNotice?.title}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               {selectedNotice?.building_name || 'All Buildings'} · Published{' '}
               {formatDate(selectedNotice?.publish_on)}
               {selectedNotice?.expires_on ? ` · Expires ${formatDate(selectedNotice.expires_on)}` : ''}

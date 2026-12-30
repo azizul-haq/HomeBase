@@ -312,7 +312,7 @@ export default function TenantProfilePage() {
                 <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">
                   {displayName}
                 </h1>
-                <p className="text-[13px] text-[#64748B] mt-0.5">
+                <p className="text-[13px] text-[#475569] mt-0.5">
                   {lease
                     ? `Unit ${lease.unit_no} · ${lease.building_name}`
                     : record?.applied_building_name
@@ -390,25 +390,25 @@ export default function TenantProfilePage() {
                 <div className="text-[18px] font-bold text-[#147A6E] tabular-nums">
                   {formatMoney(lease?.monthly_rent || 0)}
                 </div>
-                <div className="text-[11px] font-medium text-[#64748B] mt-1">Monthly Rent</div>
+                <div className="text-[11px] font-medium text-[#475569] mt-1">Monthly Rent</div>
               </div>
               <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
                 <div className="text-[18px] font-bold text-[#10B981] tabular-nums">
                   {formatMoney(deposits.security_balance || 0)}
                 </div>
-                <div className="text-[11px] font-medium text-[#64748B] mt-1">Security Deposit</div>
+                <div className="text-[11px] font-medium text-[#475569] mt-1">Security Deposit</div>
               </div>
               <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
                 <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
                   {formatMoney(deposits.advance_balance || 0)}
                 </div>
-                <div className="text-[11px] font-medium text-[#64748B] mt-1">Advance Balance</div>
+                <div className="text-[11px] font-medium text-[#475569] mt-1">Advance Balance</div>
               </div>
               <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
                 <div className="text-[18px] font-bold text-[#147A6E] font-mono">
                   {lease ? formatEntityId('agreement', lease.id) : '—'}
                 </div>
-                <div className="text-[11px] font-medium text-[#64748B] mt-1">Active Lease</div>
+                <div className="text-[11px] font-medium text-[#475569] mt-1">Active Lease</div>
               </div>
             </div>
 
@@ -422,7 +422,7 @@ export default function TenantProfilePage() {
                   <h2 className="text-[15px] font-bold text-[#0F172A]">
                     Edit Contact &amp; Emergency Details
                   </h2>
-                  <p className="text-[11.5px] text-[#64748B]">
+                  <p className="text-[11.5px] text-[#475569]">
                     Your verified NID, legal name, and active lease stay locked and safe.
                   </p>
                 </div>
@@ -537,7 +537,7 @@ export default function TenantProfilePage() {
                   Recent Lease &amp; Billing Summary
                 </h2>
                 {summaryFeed.length === 0 ? (
-                  <div className="rounded-xl bg-[#F4F7FA] p-6 text-center text-[12.5px] text-[#64748B]">
+                  <div className="rounded-xl bg-[#F4F7FA] p-6 text-center text-[12.5px] text-[#475569]">
                     No lease or payment history recorded yet.
                   </div>
                 ) : (
@@ -552,7 +552,7 @@ export default function TenantProfilePage() {
                           <div className="text-[13px] font-semibold text-[#0F172A]">
                             {item.title}
                           </div>
-                          <div className="text-[11.5px] text-[#64748B] mt-0.5">{item.meta}</div>
+                          <div className="text-[11.5px] text-[#475569] mt-0.5">{item.meta}</div>
                         </div>
                       </div>
                     ))}

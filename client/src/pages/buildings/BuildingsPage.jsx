@@ -215,7 +215,7 @@ export default function BuildingsPage() {
             <h1 className="text-[22px] sm:text-[24px] font-bold tracking-tight text-white">
               Buildings Portfolio
             </h1>
-            <p className="text-[13px] text-[#C2D8D8] mt-0.5">
+            <p className="text-[13px] text-[#D1E5E4] mt-0.5">
               Manage residential towers, floor inventories, flat occupancy, and scheduled monthly rent roll.
             </p>
           </div>
@@ -224,25 +224,25 @@ export default function BuildingsPage() {
               <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {stats.totalBuildings}
               </div>
-              <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Buildings</div>
+              <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">Buildings</div>
             </div>
             <div>
               <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {stats.totalUnits}
               </div>
-              <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Total Units</div>
+              <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">Total Units</div>
             </div>
             <div>
               <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {stats.occupiedUnits}
               </div>
-              <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Occupied Flats</div>
+              <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">Occupied Flats</div>
             </div>
             <div>
               <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {formatMoney(stats.rentRoll)}
               </div>
-              <div className="text-[11.5px] text-[#C2D8D8] mt-0.5">Monthly Rent Roll</div>
+              <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">Monthly Rent Roll</div>
             </div>
           </div>
         </div>
@@ -315,7 +315,7 @@ export default function BuildingsPage() {
             <button
               type="button"
               onClick={() => setViewMode('cards')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#475569] hover:text-[#0F172A]"
             >
               <LayoutGrid className="h-3.5 w-3.5" /> Cards
             </button>
@@ -326,7 +326,7 @@ export default function BuildingsPage() {
         emptyState={
           <div className="py-6">
             <p className="font-semibold text-[#0F172A]">No buildings found</p>
-            <p className="text-[11px] text-[#64748B] mt-1">
+            <p className="text-[11px] text-[#475569] mt-1">
               Add your first residential or commercial building to map floors and units.
             </p>
           </div>
@@ -342,7 +342,7 @@ export default function BuildingsPage() {
       >
         {loading && buildings.length === 0 ? (
           <tr>
-            <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
+            <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
               Loading buildings...
             </td>
           </tr>
@@ -365,7 +365,7 @@ export default function BuildingsPage() {
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-[#0F172A]">{b.name}</div>
-                  <div className="text-[11px] text-[#64748B] mt-0.5">
+                  <div className="text-[11px] text-[#475569] mt-0.5">
                     {b.address || 'Address not specified'}
                   </div>
                 </td>
@@ -376,7 +376,7 @@ export default function BuildingsPage() {
                   <div className="font-medium text-[#0F172A] tabular-nums">
                     {b.total_floors} Floors
                   </div>
-                  <div className="text-[11px] text-[#64748B] tabular-nums">
+                  <div className="text-[11px] text-[#475569] tabular-nums">
                     {total} units
                   </div>
                 </td>
@@ -484,7 +484,7 @@ export default function BuildingsPage() {
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#475569] hover:text-[#0F172A]"
                 >
                   <List className="h-3.5 w-3.5" /> Table
                 </button>
@@ -508,7 +508,7 @@ export default function BuildingsPage() {
 
           {/* 3-Column Building Cards Grid */}
           {pagedBuildings.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#EEF2F6] p-10 text-center text-sm text-[#64748B]">
+            <div className="bg-white rounded-2xl border border-[#EEF2F6] p-10 text-center text-sm text-[#475569]">
               No buildings found.
             </div>
           ) : (
@@ -543,7 +543,7 @@ export default function BuildingsPage() {
                           className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
                             b.is_active
                               ? 'bg-[#ECFDF5] text-[#059669]'
-                              : 'bg-[#F1F5F9] text-[#64748B]'
+                              : 'bg-[#F1F5F9] text-[#475569]'
                           }`}
                         >
                           <span
@@ -555,13 +555,13 @@ export default function BuildingsPage() {
                         </span>
                       </div>
 
-                      <p className="text-[12px] text-[#64748B] truncate">
+                      <p className="text-[12px] text-[#475569] truncate">
                         {b.address || b.district || 'Dhaka'}
                       </p>
 
                       <div className="space-y-1.5">
                         <div className="flex items-center justify-between text-[12px]">
-                          <span className="text-[#64748B]">
+                          <span className="text-[#475569]">
                             {b.total_floors} Floors · {occupied}/{total} Occupied
                           </span>
                           <span className="font-bold text-[#0F766E] tabular-nums">
@@ -579,7 +579,7 @@ export default function BuildingsPage() {
 
                     <div className="pt-3 border-t border-[#EEF2F6] flex items-center justify-between gap-2">
                       <div>
-                        <div className="text-[10px] font-semibold uppercase tracking-wide text-[#64748B]">
+                        <div className="text-[11px] font-semibold uppercase tracking-wide text-[#334155]">
                           Rent Roll
                         </div>
                         <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
@@ -614,7 +614,7 @@ export default function BuildingsPage() {
             </div>
             <div>
               <div className="text-[13.5px] font-bold text-[#0F172A]">Units &amp; Occupancy</div>
-              <div className="text-[11.5px] text-[#64748B]">
+              <div className="text-[11.5px] text-[#475569]">
                 {stats.totalUnits} total · {stats.vacantUnits} vacant
               </div>
             </div>
@@ -631,7 +631,7 @@ export default function BuildingsPage() {
             </div>
             <div>
               <div className="text-[13.5px] font-bold text-[#0F172A]">Move-In Wizard</div>
-              <div className="text-[11.5px] text-[#64748B]">Assign vacant flats &amp; deposits</div>
+              <div className="text-[11.5px] text-[#475569]">Assign vacant flats &amp; deposits</div>
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
@@ -646,7 +646,7 @@ export default function BuildingsPage() {
             </div>
             <div>
               <div className="text-[13.5px] font-bold text-[#0F172A]">Property Expenses</div>
-              <div className="text-[11.5px] text-[#64748B]">Track repairs &amp; operating spend</div>
+              <div className="text-[11.5px] text-[#475569]">Track repairs &amp; operating spend</div>
             </div>
           </div>
           <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
@@ -660,13 +660,13 @@ export default function BuildingsPage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Register new building
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Enter property details to establish a new building record.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateBuilding} className="px-6 py-4 space-y-4">
-            <div className="text-[10px] font-bold uppercase tracking-[0.7px] text-[#64748B]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               BUILDING DETAILS
             </div>
 

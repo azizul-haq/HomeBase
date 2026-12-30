@@ -60,11 +60,11 @@ function formatLoadedTime(date) {
 function CollectionTooltip({ active, payload, label }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="bg-white border border-[#EEF2F6] rounded-xl shadow-lg px-3.5 py-2.5 text-[11.5px]">
+    <div className="bg-white border border-[#CBD5E1] rounded-xl shadow-lg px-3.5 py-2.5 text-[12px]">
       <div className="font-bold text-[#0F172A] mb-1.5">{label}</div>
       {payload.map((entry) => (
         <div key={entry.dataKey} className="flex items-center justify-between gap-4 py-0.5">
-          <span className="flex items-center gap-1.5 text-[#475569]">
+          <span className="flex items-center gap-1.5 text-[#1E293B]">
             <span
               className="h-2.5 w-2.5 rounded-full inline-block"
               style={{ backgroundColor: entry.color }}
@@ -248,28 +248,28 @@ export default function DashboardPage() {
       count: pendingKycCount,
       label: 'Pending KYC & NID reviews',
       to: '/tenants?nid_verified=false',
-      chip: 'bg-[#EFF6FF] text-[#2563EB]',
+      chip: 'bg-sky-50 text-sky-800',
     },
     canViewDues && {
       key: 'dues',
       count: Number(duesSummary?.total_invoices || 0),
       label: 'Unpaid / overdue invoices',
       to: '/billing/dues',
-      chip: 'bg-[#FFFBEB] text-[#D97706]',
+      chip: 'bg-amber-50 text-amber-800',
     },
     canViewMaintenance && {
       key: 'mnt',
       count: workOrderStats.open,
       label: 'Open maintenance work orders',
       to: '/operations/maintenance',
-      chip: 'bg-[#F0F9FF] text-[#0284C7]',
+      chip: 'bg-rose-50 text-rose-800',
     },
     canViewAgreements && {
       key: 'exp',
       count: expiringCount,
       label: 'Leases ending in 60 days',
       to: '/agreements',
-      chip: 'bg-[#F5F3FF] text-[#7C3AED]',
+      chip: 'bg-violet-50 text-violet-800',
     },
   ].filter(Boolean);
 
@@ -327,7 +327,7 @@ export default function DashboardPage() {
             <h2 className="text-[15.5px] font-bold text-[#0F172A]">
               Welcome to HomeBase — Getting Started
             </h2>
-            <p className="text-[12.5px] text-[#64748B] mt-0.5">
+            <p className="text-[12.5px] text-[#475569] mt-0.5">
               Set up your first property in four quick steps to start tracking leases, meters, and rent.
             </p>
           </div>
@@ -349,7 +349,7 @@ export default function DashboardPage() {
                   </span>
                   <div>
                     <div className="text-[12.5px] font-bold text-[#0F172A]">{item.title}</div>
-                    <div className="text-[11px] text-[#64748B] mt-0.5">{item.desc}</div>
+                    <div className="text-[11px] text-[#475569] mt-0.5">{item.desc}</div>
                   </div>
                 </div>
                 <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] self-end">
@@ -368,12 +368,12 @@ export default function DashboardPage() {
             <h1 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-white">
               Executive Portfolio Overview
             </h1>
-            <p className="text-[12px] text-[#9BBBBB]">
+            <p className="text-[12.5px] text-[#D1E5E4]">
               Live occupancy, monthly collections, overdue dues, and net operating income
             </p>
           </div>
           <div className="flex items-center gap-2.5">
-            <span className="text-[11px] text-[#84A7A7] tabular-nums hidden sm:inline">
+            <span className="text-[11.5px] text-[#A9C9C7] tabular-nums hidden sm:inline">
               Updated {formatLoadedTime(loadedAt)}
             </span>
             <button
@@ -393,16 +393,23 @@ export default function DashboardPage() {
             { label: 'OCCUPANCY TODAY', val: loading ? '—' : `${occupancyRate}%` },
             { label: 'BILLED THIS MONTH', val: loading ? '—' : formatMoney(monthBilled) },
             { label: 'COLLECTION RATE', val: loading ? '—' : `${collectionRate}%` },
-            { label: 'OUTSTANDING DUES', val: loading ? '—' : formatMoney(totalDues) },
+            {
+              label: 'TOTAL UNPAID (ALL MONTHS)',
+              val: loading ? '—' : formatMoney(totalDues),
+              note: 'Incl. upcoming bills',
+            },
             { label: 'NET OPERATING INCOME', val: loading ? '—' : formatMoney(noi), span: true },
           ].map((item) => (
             <div key={item.label} className={item.span ? 'col-span-2 lg:col-span-1' : ''}>
-              <div className="text-[9.5px] font-bold uppercase tracking-[0.7px] text-[#84A7A7]">
+              <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#A9C9C7]">
                 {item.label}
               </div>
               <div className="mt-1 text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {item.val}
               </div>
+              {item.note && (
+                <div className="text-[11px] text-[#D1E5E4] mt-0.5">{item.note}</div>
+              )}
             </div>
           ))}
         </div>
@@ -456,7 +463,7 @@ export default function DashboardPage() {
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
                 <h2 className="text-[16px] font-bold text-[#0F172A]">Rent Collection Analytics</h2>
-                <p className="text-[12px] text-[#64748B]">
+                <p className="text-[12px] text-[#475569]">
                   Monthly collected revenue vs remaining unpaid balance (BDT ৳)
                 </p>
               </div>
@@ -476,7 +483,7 @@ export default function DashboardPage() {
               ) : !hasChartData ? (
                 <div className="h-full flex flex-col items-center justify-center rounded-xl bg-[#F4F7FA] text-center px-4">
                   <p className="text-[13px] font-semibold text-[#475569]">No billing history yet</p>
-                  <p className="text-[11.5px] text-[#64748B] mt-0.5">
+                  <p className="text-[11.5px] text-[#475569] mt-0.5">
                     Generate monthly invoices to visualize rent collection analytics.
                   </p>
                 </div>
@@ -491,12 +498,12 @@ export default function DashboardPage() {
                       dataKey="label"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 11.5, fill: '#64748B' }}
+                      tick={{ fontSize: 12, fontWeight: 500, fill: '#334155' }}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 11, fill: '#64748B' }}
+                      tick={{ fontSize: 12, fontWeight: 500, fill: '#334155' }}
                       tickFormatter={formatCompactMoney}
                     />
                     <Tooltip content={<CollectionTooltip />} cursor={{ fill: '#F4F7FA' }} />
@@ -528,7 +535,7 @@ export default function DashboardPage() {
               <div className="text-[18px] sm:text-[22px] font-bold text-[#10B981] tabular-nums">
                 {formatMoney(chartTotalCollected || monthCollected)}
               </div>
-              <div className="text-[11.5px] font-medium text-[#64748B] mt-0.5">
+              <div className="text-[11.5px] font-medium text-[#475569] mt-0.5">
                 Total Collected
               </div>
             </div>
@@ -536,7 +543,7 @@ export default function DashboardPage() {
               <div className="text-[18px] sm:text-[22px] font-bold text-[#D97706] tabular-nums">
                 {formatMoney(totalDues)}
               </div>
-              <div className="text-[11.5px] font-medium text-[#64748B] mt-0.5">
+              <div className="text-[11.5px] font-medium text-[#475569] mt-0.5">
                 Outstanding Dues
               </div>
             </div>
@@ -544,7 +551,7 @@ export default function DashboardPage() {
               <div className="text-[18px] sm:text-[22px] font-bold text-[#147A6E] tabular-nums">
                 {collectionRate}%
               </div>
-              <div className="text-[11.5px] font-medium text-[#64748B] mt-0.5">
+              <div className="text-[11.5px] font-medium text-[#475569] mt-0.5">
                 Collection Rate
               </div>
             </div>
@@ -571,7 +578,7 @@ export default function DashboardPage() {
                   >
                     {a.count}
                   </span>
-                  <span className="text-[12.5px] font-medium text-[#0F172A] flex-1 truncate">
+                  <span className="text-[12.5px] font-medium text-[#1E293B] flex-1 truncate">
                     {a.label}
                   </span>
                   <ArrowRight className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
@@ -581,7 +588,7 @@ export default function DashboardPage() {
           </div>
 
           <div className="pt-4 border-t border-[#EEF2F6] space-y-2.5">
-            <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
+            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#334155]">
               Delinquency Aging
             </div>
             {agingBuckets.map((b) => {
@@ -589,9 +596,9 @@ export default function DashboardPage() {
               return (
                 <div
                   key={b.label}
-                  className="grid grid-cols-[72px_1fr_72px] items-center gap-2 text-[11.5px]"
+                  className="grid grid-cols-[76px_1fr_76px] items-center gap-2 text-[12px]"
                 >
-                  <span className="text-[#64748B]">{b.label}</span>
+                  <span className="font-medium text-[#334155]">{b.label}</span>
                   <div className="h-2 rounded-full bg-[#EEF2F6] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[#F43F5E]"
@@ -625,7 +632,7 @@ export default function DashboardPage() {
           </div>
 
           {recentTenants.length === 0 ? (
-            <p className="text-[12.5px] text-[#64748B] text-center py-8 my-auto">
+            <p className="text-[12.5px] text-[#475569] text-center py-8 my-auto">
               No residents registered yet.
             </p>
           ) : (
@@ -655,7 +662,7 @@ export default function DashboardPage() {
                         <div className="text-[12.5px] font-bold text-[#0F172A] truncate">
                           {t.full_name}
                         </div>
-                        <div className="text-[11px] text-[#64748B] truncate">
+                        <div className="text-[11px] text-[#475569] truncate">
                           <span className="font-mono text-[#0F766E]">
                             {formatEntityId('tenant', t.id)}
                           </span>
@@ -694,7 +701,7 @@ export default function DashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[12.5px]">
               <thead>
-                <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase tracking-[0.06em] text-[#64748B]">
+                <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[11px] font-bold uppercase tracking-[0.06em] text-[#334155]">
                   <th className="px-5 py-3">Building</th>
                   <th className="px-4 py-3 text-right">Units</th>
                   <th className="px-4 py-3 text-right">Occupied</th>
@@ -706,7 +713,7 @@ export default function DashboardPage() {
               <tbody className="divide-y divide-[#EEF2F6]">
                 {buildings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-10 text-center text-[#64748B]">
+                    <td colSpan={6} className="px-5 py-10 text-center text-[#475569]">
                       No buildings available for your role yet.
                     </td>
                   </tr>

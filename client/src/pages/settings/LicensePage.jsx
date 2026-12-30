@@ -217,7 +217,7 @@ export default function LicensePage() {
               </span>
             )}
           </h1>
-          <p className="text-[11px] text-[#64748B]">
+          <p className="text-[11px] text-[#475569]">
             View your maintenance subscription status, unit capacity, branding, and renewal history.
           </p>
         </div>
@@ -438,7 +438,7 @@ export default function LicensePage() {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Renew Maintenance License
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
+            <DialogDescription className="text-[12px] text-[#475569]">
               Select a renewal plan, send payment via bKash/Nagad/Bank, and submit your Transaction ID.
             </DialogDescription>
           </DialogHeader>

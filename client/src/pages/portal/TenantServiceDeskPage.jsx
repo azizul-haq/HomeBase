@@ -57,7 +57,7 @@ function RepairProgressStepper({ status }) {
   const upper = String(status || 'OPEN').toUpperCase();
   if (upper === 'CANCELLED') {
     return (
-      <span className="text-[11px] font-medium text-[#64748B] italic">Request cancelled</span>
+      <span className="text-[11px] font-medium text-[#475569] italic">Request cancelled</span>
     );
   }
   const activeIdx = getStageIndex(upper);
@@ -76,14 +76,14 @@ function RepairProgressStepper({ status }) {
                     ? isCurrent && upper !== 'RESOLVED' && upper !== 'CLOSED'
                       ? 'bg-[#147A6E] text-white ring-2 ring-[#147A6E]/25'
                       : 'bg-[#10B981] text-white'
-                    : 'bg-[#E5EAEB] text-[#64748B]'
+                    : 'bg-[#E5EAEB] text-[#475569]'
                 }`}
               >
                 {done ? <Check className="h-2.5 w-2.5" /> : idx + 1}
               </span>
               <span
                 className={`text-[10.5px] font-medium hidden sm:inline ${
-                  done ? 'text-[#0F172A]' : 'text-[#94A3B8]'
+                  done ? 'text-[#0F172A]' : 'text-[#475569]'
                 }`}
               >
                 {stage.label}
@@ -265,7 +265,7 @@ export default function TenantServiceDeskPage() {
           <h1 className="text-[20px] font-bold tracking-tight text-[#0F172A]">
             Resident Service Desk
           </h1>
-          <p className="text-[12.5px] text-[#64748B] mt-0.5">
+          <p className="text-[12.5px] text-[#475569] mt-0.5">
             Report apartment repairs with optional photos, track progress live, or send private complaints.
           </p>
         </div>
@@ -336,7 +336,7 @@ export default function TenantServiceDeskPage() {
               <Wrench className="h-8 w-8 text-[#94A3B8] mx-auto" />
               <div>
                 <h3 className="text-[14px] font-bold text-[#0F172A]">No maintenance tickets yet</h3>
-                <p className="text-[12.5px] text-[#64748B] mt-0.5">
+                <p className="text-[12.5px] text-[#475569] mt-0.5">
                   Everything looks good in your flat. Need a repair? Open a ticket anytime.
                 </p>
               </div>
@@ -381,9 +381,9 @@ export default function TenantServiceDeskPage() {
                             {formatEntityId('maintenance', m.id)}
                           </span>
                           <span className="text-[11px] text-[#94A3B8]">·</span>
-                          <span className="text-[11.5px] text-[#64748B]">{m.category}</span>
+                          <span className="text-[11.5px] text-[#475569]">{m.category}</span>
                           <span className="text-[11px] text-[#94A3B8]">·</span>
-                          <span className="text-[11.5px] text-[#64748B]">
+                          <span className="text-[11.5px] text-[#475569]">
                             {formatDate(m.created_at)}
                           </span>
                         </div>
@@ -429,7 +429,7 @@ export default function TenantServiceDeskPage() {
                           )}
                         </>
                       ) : (
-                        <span className="italic text-[#64748B]">Awaiting mechanic assignment</span>
+                        <span className="italic text-[#475569]">Awaiting mechanic assignment</span>
                       )}
                     </div>
 
@@ -461,7 +461,7 @@ export default function TenantServiceDeskPage() {
             <div className="bg-white rounded-xl border border-[#E5EAEB] p-10 text-center space-y-2">
               <MessageSquareWarning className="h-8 w-8 text-[#94A3B8] mx-auto" />
               <h3 className="text-[14px] font-bold text-[#0F172A]">No complaints logged</h3>
-              <p className="text-[12.5px] text-[#64748B]">
+              <p className="text-[12.5px] text-[#475569]">
                 Submit private feedback or building complaints directly to management.
               </p>
             </div>
@@ -479,7 +479,7 @@ export default function TenantServiceDeskPage() {
                           {formatEntityId('complaint', c.id)}
                         </span>
                         <span className="text-[11px] text-[#94A3B8]">·</span>
-                        <span className="text-[11.5px] text-[#64748B]">
+                        <span className="text-[11.5px] text-[#475569]">
                           {formatDate(c.created_at)}
                         </span>
                       </div>
@@ -569,7 +569,7 @@ export default function TenantServiceDeskPage() {
                 <textarea
                   id="maint_desc"
                   rows={3}
-                  className="w-full rounded-md border border-[#D4DCDF] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#147A6E]"
+                  className="w-full rounded-md border border-[#D4DCDF] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#147A6E]"
                   placeholder="Help our technician diagnose and fix the issue..."
                   value={maintDesc}
                   onChange={(e) => setMaintDesc(e.target.value)}
@@ -580,7 +580,7 @@ export default function TenantServiceDeskPage() {
               <div className="space-y-1.5">
                 <Label className="flex items-center gap-1.5">
                   <Camera className="h-3.5 w-3.5 text-[#147A6E]" />
-                  Issue Photo <span className="text-[#94A3B8] font-normal">(optional, max 2MB)</span>
+                  Issue Photo <span className="text-[#475569] font-normal">(optional, max 2MB)</span>
                 </Label>
                 <input
                   ref={maintPhotoInputRef}
@@ -682,7 +682,7 @@ export default function TenantServiceDeskPage() {
                 <textarea
                   id="complaint_desc"
                   rows={4}
-                  className="w-full rounded-md border border-[#D4DCDF] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#147A6E]"
+                  className="w-full rounded-md border border-[#D4DCDF] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#147A6E]"
                   placeholder="Describe the complaint in detail..."
                   value={complaintDesc}
                   onChange={(e) => setComplaintDesc(e.target.value)}

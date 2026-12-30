@@ -40,7 +40,7 @@ export class ErrorBoundary extends React.Component {
                   <h1 className="text-[16px] font-bold text-white leading-tight">
                     Something went wrong
                   </h1>
-                  <p className="text-[11px] text-[#C2D8D8] mt-0.5">
+                  <p className="text-[11px] text-[#D1E5E4] mt-0.5">
                     HomeBase encountered an unexpected error
                   </p>
                 </div>
@@ -53,7 +53,7 @@ export class ErrorBoundary extends React.Component {
               </p>
 
               {this.state.errorMessage && (
-                <div className="rounded-lg bg-[#F8FAFB] border border-[#E5EAEB] px-3 py-2 text-[11px] text-[#64748B] font-mono break-words">
+                <div className="rounded-lg bg-[#F8FAFB] border border-[#E5EAEB] px-3 py-2 text-[11px] text-[#475569] font-mono break-words">
                   {this.state.errorMessage}
                 </div>
               )}
