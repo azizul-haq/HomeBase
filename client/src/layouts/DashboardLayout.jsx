@@ -31,7 +31,6 @@ import {
   Printer,
   User,
   BarChart3,
-  Search,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { Button } from '@/components/ui/button';
@@ -45,7 +44,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { ChangePasswordModal } from '@/components/common/ChangePasswordModal';
 import { NotificationsDropdown } from '@/components/common/NotificationsDropdown';
-import { WorkspaceSearchModal } from '@/components/common/WorkspaceSearchModal';
+import { TopbarSearch } from '@/components/common/TopbarSearch';
 import { cn, getDefaultRouteForUser, getDocumentUrl } from '@/lib/utils';
 
 const NAV_SECTIONS = [
@@ -262,7 +261,6 @@ export default function DashboardLayout() {
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [licenseInfo, setLicenseInfo] = useState(null);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
@@ -281,17 +279,6 @@ export default function DashboardLayout() {
   useEffect(() => {
     const timer = setInterval(() => setNow(new Date()), 60000);
     return () => clearInterval(timer);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
   }, []);
 
   useEffect(() => {
@@ -536,37 +523,10 @@ export default function DashboardLayout() {
             </div>
           </div>
 
-          {/* Global Quick Search Trigger (Role-Aware Ctrl+K) */}
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            className="hidden md:flex items-center justify-between gap-3 h-9 px-3 w-[230px] lg:w-[290px] xl:w-[340px] rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-white hover:border-[#147A6E] text-[12.5px] text-[#475569] transition-colors shrink-0"
-            aria-label="Open quick search"
-          >
-            <span className="flex items-center gap-2 min-w-0">
-              <Search className="h-3.5 w-3.5 text-[#147A6E] shrink-0" />
-              <span className="truncate">
-                {roleLabel === 'Maintenance Staff'
-                  ? 'Search MNT-, notices, pages…'
-                  : 'Search buildings, tenants, INV-, REC-…'}
-              </span>
-            </span>
-            <kbd className="inline-flex items-center rounded border border-[#CBD5E1] bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#334155] shrink-0">
-              Ctrl K
-            </kbd>
-          </button>
+          {/* Inline Topbar Search + Anchored Dropdown */}
+          <TopbarSearch mode="workspace" theme="light" />
 
           <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              title="Search (Ctrl+K)"
-              aria-label="Search"
-              className="md:hidden h-9 w-9 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F0FDFA] flex items-center justify-center text-[#147A6E] transition-colors"
-            >
-              <Search className="h-4 w-4" />
-            </button>
-
             <span className="hidden xl:inline-block text-[12px] font-medium text-[#475569] tabular-nums mr-1">
               {formatTopbarDate(now)}
             </span>
@@ -696,13 +656,6 @@ export default function DashboardLayout() {
       <ChangePasswordModal
         open={passwordModalOpen}
         onOpenChange={setPasswordModalOpen}
-      />
-
-      {/* Global Role-Aware Quick Search (Ctrl+K) */}
-      <WorkspaceSearchModal
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        mode="workspace"
       />
     </div>
   );

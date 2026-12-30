@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Outlet, Link, useLocation, useNavigate, Navigate } from 'react-router-dom';
 import api from '@/api/axios';
 import {
@@ -15,14 +15,6 @@ import {
   Menu,
   X,
   CreditCard,
-  Search,
-  Download,
-  Bell,
-  ChevronRight,
-  Loader2,
-  CheckCircle2,
-  ArrowRight,
-  UserCog,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
@@ -30,6 +22,7 @@ import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { NotificationsDropdown } from '@/components/common/NotificationsDropdown';
 import { ChangePasswordModal } from '@/components/common/ChangePasswordModal';
+import { TopbarSearch } from '@/components/common/TopbarSearch';
 import {
   Dialog,
   DialogContent,
@@ -40,15 +33,11 @@ import {
 } from '@/components/ui/dialog';
 import {
   cn,
-  formatBillingMonth,
   formatDate,
   formatEntityId,
-  formatHumanLabel,
   formatMoney,
-  formatPaymentMethod,
   getDocumentUrl,
 } from '@/lib/utils';
-import { toast } from 'sonner';
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -100,23 +89,10 @@ function formatTopbarDate(date) {
   });
 }
 
-function getReceiptMethodLabel(payment) {
-  if (!payment) return '—';
-  const note = String(payment.note || '').toLowerCase();
-  if (
-    note.includes('debit / credit card') ||
-    String(payment.reference_no || '').startsWith('CARD-')
-  ) {
-    return 'Card';
-  }
-  return formatPaymentMethod(payment.method);
-}
-
 export default function TenantLayout() {
   const { user, logout } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
-  const searchInputRef = useRef(null);
 
   const [sidebarCollapsed, setSidebarCollapsed] = useState(() => {
     try {
@@ -129,18 +105,7 @@ export default function TenantLayout() {
   const [passwordModalOpen, setPasswordModalOpen] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
   const [portalSummary, setPortalSummary] = useState(null);
-
-  // Global Quick Search (Command Modal) State
-  const [searchOpen, setSearchOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState('');
-  const [searchLoading, setSearchLoading] = useState(false);
-  const [searchData, setSearchData] = useState({
-    invoices: [],
-    payments: [],
-    maintenance: [],
-  });
   const [selectedNotice, setSelectedNotice] = useState(null);
-  const [downloadingKey, setDownloadingKey] = useState(null);
 
   const isVerified = user?.role === 'OWNER' || user?.tenant_status === 'ACTIVE';
 
@@ -161,86 +126,13 @@ export default function TenantLayout() {
       const res = await api.get('/portal/dashboard');
       setPortalSummary(res?.data || null);
     } catch {
-      // Non-blocking: sidebar badges & residence pill degrade cleanly without toast noise
+      // Non-blocking: sidebar badges & residence pill degrade cleanly
     }
   }, [isVerified, user?.role]);
 
   useEffect(() => {
     loadSummary();
   }, [loadSummary]);
-
-  const loadSearchIndex = useCallback(async () => {
-    if (!isVerified || user?.role !== 'TENANT') return;
-    try {
-      setSearchLoading(true);
-      const [invRes, payRes, maintRes] = await Promise.allSettled([
-        api.get('/portal/invoices'),
-        api.get('/portal/payments'),
-        api.get('/portal/maintenance'),
-      ]);
-
-      const invRaw = invRes.status === 'fulfilled' ? invRes.value?.data : [];
-      const payRaw = payRes.status === 'fulfilled' ? payRes.value?.data : [];
-      const maintRaw = maintRes.status === 'fulfilled' ? maintRes.value?.data : [];
-
-      setSearchData({
-        invoices: Array.isArray(invRaw) ? invRaw : Array.isArray(invRaw?.data) ? invRaw.data : [],
-        payments: (Array.isArray(payRaw) ? payRaw : Array.isArray(payRaw?.data) ? payRaw.data : []).filter(
-          (p) => !p.is_void
-        ),
-        maintenance: Array.isArray(maintRaw)
-          ? maintRaw
-          : Array.isArray(maintRaw?.data)
-            ? maintRaw.data
-            : [],
-      });
-    } finally {
-      setSearchLoading(false);
-    }
-  }, [isVerified, user?.role]);
-
-  useEffect(() => {
-    if (searchOpen) {
-      loadSearchIndex();
-      setTimeout(() => searchInputRef.current?.focus(), 40);
-    } else {
-      setSearchQuery('');
-    }
-  }, [searchOpen, loadSearchIndex]);
-
-  // Global Ctrl+K / Cmd+K shortcut across ALL portal tabs
-  useEffect(() => {
-    if (!isVerified) return;
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isVerified]);
-
-  const downloadBlob = async (urlPath, filename, key, successMsg) => {
-    let objUrl = null;
-    try {
-      setDownloadingKey(key);
-      const blob = await api.get(urlPath, { responseType: 'blob' });
-      objUrl = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-      const link = document.createElement('a');
-      link.href = objUrl;
-      link.setAttribute('download', filename);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      toast.success(successMsg);
-    } catch (err) {
-      toast.error(err.message || 'Could not download PDF');
-    } finally {
-      setDownloadingKey(null);
-      if (objUrl) setTimeout(() => window.URL.revokeObjectURL(objUrl), 1000);
-    }
-  };
 
   const handleLogout = async () => {
     await logout();
@@ -370,6 +262,27 @@ export default function TenantLayout() {
     ];
   }, [isVerified, unpaidCount, openRequestsCount]);
 
+  const tenantSearchData = useMemo(
+    () => ({
+      portalSummary,
+      onOpenNotice: (notice) => setSelectedNotice(notice),
+    }),
+    [portalSummary]
+  );
+
+  const outletContext = useMemo(
+    () => ({
+      refreshPortalSummary: loadSummary,
+      portalSummary,
+    }),
+    [loadSummary, portalSummary]
+  );
+
+  // Early redirect placed strictly AFTER all React hooks (Rules of Hooks)
+  if (user?.role === 'TENANT' && !isVerified && location.pathname !== '/portal/onboarding') {
+    return <Navigate to="/portal/onboarding" replace />;
+  }
+
   const pageMeta =
     PAGE_META.find((m) => m.match(location.pathname)) || PAGE_META[0];
 
@@ -392,165 +305,6 @@ export default function TenantLayout() {
   const payDeepLink = earliestUnpaidId
     ? `/portal/invoices?pay=${earliestUnpaidId}`
     : '/portal/invoices';
-
-  const quickActions = useMemo(() => {
-    const items = [];
-    if (totalDue > 0) {
-      items.push({
-        id: 'qa-pay',
-        label: `Pay Rent (${formatMoney(totalDue)})`,
-        meta: 'Open online payment sandbox',
-        icon: CreditCard,
-        iconClass: 'text-[#059669]',
-        keywords: 'pay rent bill due bkash nagad card bank',
-        onSelect: () => {
-          setSearchOpen(false);
-          navigate(payDeepLink);
-        },
-      });
-    }
-    if (lease?.id) {
-      items.push({
-        id: 'qa-agreement',
-        label: 'Download Agreement PDF',
-        meta: `${agreementCode || 'Lease'} · Official tenancy copy`,
-        icon: Download,
-        iconClass: 'text-[#147A6E]',
-        keywords: 'download agreement lease pdf contract',
-        onSelect: () => {
-          downloadBlob(
-            `/agreements/${lease.id}/pdf`,
-            `Agreement-${agreementCode || lease.id}.pdf`,
-            'qa-agreement',
-            'Agreement PDF downloaded'
-          );
-        },
-      });
-    }
-    items.push(
-      {
-        id: 'qa-repair',
-        label: 'Request Repair',
-        meta: 'Open Service Desk & attach a photo',
-        icon: Wrench,
-        iconClass: 'text-[#D97706]',
-        keywords: 'repair maintenance plumber electrician complaint ticket',
-        onSelect: () => {
-          setSearchOpen(false);
-          navigate('/portal/service-desk');
-        },
-      },
-      {
-        id: 'qa-lease',
-        label: 'My Lease & Meters',
-        meta: 'Deposit ledger, tariffs & MTR- readings',
-        icon: FileText,
-        iconClass: 'text-[#0284C7]',
-        keywords: 'lease deposit meter reading mtr electricity utility',
-        onSelect: () => {
-          setSearchOpen(false);
-          navigate('/portal/lease');
-        },
-      },
-      {
-        id: 'qa-bills',
-        label: 'Bills & Receipts',
-        meta: 'All INV- invoices & REC- payment receipts',
-        icon: Receipt,
-        iconClass: 'text-[#059669]',
-        keywords: 'bills invoices receipts rec inv history payment',
-        onSelect: () => {
-          setSearchOpen(false);
-          navigate('/portal/invoices');
-        },
-      },
-      {
-        id: 'qa-profile',
-        label: 'Edit Profile',
-        meta: 'Photo, phone, emergency contact & password',
-        icon: UserCog,
-        iconClass: 'text-[#0284C7]',
-        keywords: 'profile photo phone emergency contact password nid',
-        onSelect: () => {
-          setSearchOpen(false);
-          navigate('/portal/profile');
-        },
-      }
-    );
-    return items;
-  }, [totalDue, lease?.id, agreementCode, payDeepLink, navigate]);
-
-  const trimmedQuery = searchQuery.trim().toLowerCase();
-  const commandResults = useMemo(() => {
-    const noticesSource = Array.isArray(portalSummary?.notices) ? portalSummary.notices : [];
-    if (!trimmedQuery) {
-      return {
-        invoices: [],
-        payments: [],
-        maintenance: [],
-        notices: [],
-        actions: quickActions,
-        total: quickActions.length,
-      };
-    }
-
-    const invoices = searchData.invoices
-      .filter((inv) =>
-        `${inv.invoice_no || ''} ${formatEntityId('invoice', inv.id)} ${formatBillingMonth(inv.billing_month)} ${inv.status || ''} ${inv.total || ''}`
-          .toLowerCase()
-          .includes(trimmedQuery)
-      )
-      .slice(0, 5);
-
-    const payments = searchData.payments
-      .filter((p) =>
-        `${p.receipt_no || ''} ${getReceiptMethodLabel(p)} ${p.invoice_no || ''} ${p.amount || ''} ${formatDate(p.paid_on)}`
-          .toLowerCase()
-          .includes(trimmedQuery)
-      )
-      .slice(0, 5);
-
-    const maintenance = searchData.maintenance
-      .filter((m) =>
-        `${formatEntityId('maintenance', m.id)} ${m.title || ''} ${m.category || ''} ${m.status || ''} ${m.mechanic_name || ''} ${m.description || ''}`
-          .toLowerCase()
-          .includes(trimmedQuery)
-      )
-      .slice(0, 5);
-
-    const notices = noticesSource
-      .filter((n) =>
-        `${formatEntityId('notice', n.id)} ${n.title || ''} ${n.body || ''}`
-          .toLowerCase()
-          .includes(trimmedQuery)
-      )
-      .slice(0, 5);
-
-    const actions = quickActions.filter((a) =>
-      `${a.label} ${a.meta} ${a.keywords}`.toLowerCase().includes(trimmedQuery)
-    );
-
-    return {
-      invoices,
-      payments,
-      maintenance,
-      notices,
-      actions,
-      total: invoices.length + payments.length + maintenance.length + notices.length + actions.length,
-    };
-  }, [trimmedQuery, searchData, portalSummary?.notices, quickActions]);
-
-  const outletContext = useMemo(
-    () => ({
-      refreshPortalSummary: loadSummary,
-      portalSummary,
-    }),
-    [loadSummary, portalSummary]
-  );
-
-  if (user?.role === 'TENANT' && !isVerified && location.pathname !== '/portal/onboarding') {
-    return <Navigate to="/portal/onboarding" replace />;
-  }
 
   return (
     <div className="h-screen w-full flex overflow-hidden bg-[#F4F7FA]">
@@ -787,37 +541,16 @@ export default function TenantLayout() {
             </div>
           </div>
 
-          {/* Global Quick Search Trigger (All 5 Portal Pages) */}
+          {/* Inline Topbar Search + Anchored Dropdown */}
           {isVerified && (
-            <button
-              type="button"
-              onClick={() => setSearchOpen(true)}
-              className="hidden md:flex items-center justify-between gap-3 h-9 px-3 w-[230px] lg:w-[290px] xl:w-[340px] rounded-xl border border-[#CBD5E1] bg-[#F8FAFC] hover:bg-white hover:border-[#147A6E] text-[12.5px] text-[#475569] transition-colors shrink-0"
-              aria-label="Open quick search"
-            >
-              <span className="flex items-center gap-2 min-w-0">
-                <Search className="h-3.5 w-3.5 text-[#147A6E] shrink-0" />
-                <span className="truncate">Search bills, REC-, MNT-, notices…</span>
-              </span>
-              <kbd className="inline-flex items-center rounded border border-[#CBD5E1] bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#334155] shrink-0">
-                Ctrl K
-              </kbd>
-            </button>
+            <TopbarSearch
+              mode="tenant"
+              theme="light"
+              tenantData={tenantSearchData}
+            />
           )}
 
           <div className="flex items-center gap-2 shrink-0">
-            {isVerified && (
-              <button
-                type="button"
-                onClick={() => setSearchOpen(true)}
-                title="Search (Ctrl+K)"
-                aria-label="Search"
-                className="md:hidden h-9 w-9 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F0FDFA] flex items-center justify-center text-[#147A6E]"
-              >
-                <Search className="h-4 w-4" />
-              </button>
-            )}
-
             <span className="hidden xl:inline-block text-[12px] font-medium text-[#475569] tabular-nums mr-1">
               {formatTopbarDate(new Date())}
             </span>
@@ -960,290 +693,7 @@ export default function TenantLayout() {
         </nav>
       )}
 
-      {/* Global Command / Quick Search Modal */}
-      <Dialog open={searchOpen} onOpenChange={setSearchOpen}>
-        <DialogContent className="max-w-xl p-0 gap-0 overflow-hidden rounded-2xl border-[#E2E8F0] bg-white">
-          <div className="flex items-center gap-2.5 px-4 py-3 border-b border-[#E2E8F0] pr-12">
-            <Search className="h-4.5 w-4.5 text-[#147A6E] shrink-0" />
-            <input
-              ref={searchInputRef}
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Search bills (INV-), receipts (REC-), repairs (MNT-), notices…"
-              aria-label="Global portal search"
-              className="flex-1 bg-transparent text-[14px] text-[#0F172A] placeholder:text-slate-500 outline-none min-w-0"
-            />
-            {searchLoading && <Loader2 className="h-4 w-4 animate-spin text-[#147A6E] shrink-0" />}
-            {searchQuery && !searchLoading && (
-              <button
-                type="button"
-                onClick={() => {
-                  setSearchQuery('');
-                  searchInputRef.current?.focus();
-                }}
-                className="h-6 w-6 rounded hover:bg-[#F1F5F9] flex items-center justify-center text-[#334155]"
-                aria-label="Clear search query"
-              >
-                <X className="h-3.5 w-3.5" />
-              </button>
-            )}
-          </div>
-
-          <div className="max-h-[420px] overflow-y-auto divide-y divide-[#EEF2F6]">
-            {commandResults.total === 0 ? (
-              <div className="px-5 py-10 text-center text-[13px] text-[#475569]">
-                No matches found for{' '}
-                <strong className="text-[#0F172A]">&ldquo;{searchQuery.trim()}&rdquo;</strong>.
-              </div>
-            ) : (
-              <>
-                {commandResults.invoices.length > 0 && (
-                  <div className="p-2.5 space-y-1">
-                    <div className="px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#334155]">
-                      Bills &amp; Invoices
-                    </div>
-                    {commandResults.invoices.map((inv) => {
-                      const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
-                      const key = `inv-${inv.id}`;
-                      return (
-                        <div
-                          key={key}
-                          className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC]"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setSearchOpen(false);
-                              navigate('/portal/invoices');
-                            }}
-                            className="flex items-center gap-2.5 min-w-0 flex-1 text-left"
-                          >
-                            <Receipt className="h-4 w-4 text-[#059669] shrink-0" />
-                            <div className="min-w-0">
-                              <div className="text-[13px] font-bold text-[#0F172A] flex items-center gap-2 flex-wrap">
-                                <span className="font-mono text-[#0F766E]">
-                                  {inv.invoice_no || formatEntityId('invoice', inv.id)}
-                                </span>
-                                <span className="font-medium text-[#475569]">
-                                  {formatBillingMonth(inv.billing_month)}
-                                </span>
-                              </div>
-                            </div>
-                          </button>
-                          <div className="flex items-center gap-1.5 shrink-0">
-                            <span className="text-[12.5px] font-bold text-[#0F172A] tabular-nums">
-                              {formatMoney(inv.total)}
-                            </span>
-                            <StatusBadge status={inv.status} />
-                            <button
-                              type="button"
-                              onClick={() =>
-                                downloadBlob(
-                                  `/invoices/${inv.id}/pdf`,
-                                  `${inv.invoice_no || `INV-${inv.id}`}.pdf`,
-                                  key,
-                                  'Invoice PDF downloaded'
-                                )
-                              }
-                              disabled={downloadingKey === key}
-                              title="Download Invoice PDF"
-                              className="h-7 px-2 rounded-md border border-[#CBD5E1] bg-white hover:bg-[#ECFDF5] text-[11px] font-semibold text-[#059669] inline-flex items-center gap-1"
-                            >
-                              {downloadingKey === key ? (
-                                <Loader2 className="h-3 w-3 animate-spin" />
-                              ) : (
-                                <Download className="h-3 w-3" />
-                              )}
-                              PDF
-                            </button>
-                            {due > 0 && inv.status !== 'CANCELLED' && (
-                              <button
-                                type="button"
-                                onClick={() => {
-                                  setSearchOpen(false);
-                                  navigate(`/portal/invoices?pay=${inv.id}`);
-                                }}
-                                className="h-7 px-2.5 rounded-md bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[11px] font-semibold"
-                              >
-                                Pay
-                              </button>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {commandResults.payments.length > 0 && (
-                  <div className="p-2.5 space-y-1">
-                    <div className="px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#334155]">
-                      Payment Receipts
-                    </div>
-                    {commandResults.payments.map((p) => {
-                      const key = `rec-${p.id}`;
-                      return (
-                        <div
-                          key={key}
-                          className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC]"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
-                            <div className="min-w-0">
-                              <div className="font-mono text-[13px] font-bold text-[#0F172A] truncate">
-                                {p.receipt_no || `REC-${p.id}`}
-                              </div>
-                              <div className="text-[11.5px] text-[#475569] truncate">
-                                {formatDate(p.paid_on)} · {getReceiptMethodLabel(p)}
-                              </div>
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[12.5px] font-bold text-[#059669] tabular-nums">
-                              {formatMoney(p.amount)}
-                            </span>
-                            <button
-                              type="button"
-                              onClick={() =>
-                                downloadBlob(
-                                  `/payments/${p.id}/receipt/pdf`,
-                                  `${p.receipt_no || `REC-${p.id}`}.pdf`,
-                                  key,
-                                  'Receipt PDF downloaded'
-                                )
-                              }
-                              disabled={downloadingKey === key}
-                              className="h-7 px-2.5 rounded-md border border-[#CBD5E1] bg-white hover:bg-[#ECFDF5] text-[11px] font-semibold text-[#059669] inline-flex items-center gap-1"
-                            >
-                              {downloadingKey === key ? (
-                                <Loader2 className="h-3 w-3 animate-spin" />
-                              ) : (
-                                <Download className="h-3 w-3" />
-                              )}
-                              PDF
-                            </button>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {commandResults.maintenance.length > 0 && (
-                  <div className="p-2.5 space-y-1">
-                    <div className="px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#334155]">
-                      Repairs
-                    </div>
-                    {commandResults.maintenance.map((m) => (
-                      <button
-                        key={`mnt-${m.id}`}
-                        type="button"
-                        onClick={() => {
-                          setSearchOpen(false);
-                          navigate('/portal/service-desk');
-                        }}
-                        className="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC]"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Wrench className="h-4 w-4 text-[#D97706] shrink-0" />
-                          <div className="min-w-0">
-                            <div className="text-[13px] font-bold text-[#0F172A] truncate">
-                              <span className="font-mono text-[#0F766E] mr-2">
-                                {formatEntityId('maintenance', m.id)}
-                              </span>
-                              {m.title}
-                            </div>
-                            <div className="text-[11.5px] text-[#475569] truncate">
-                              {m.category}
-                              {m.mechanic_name ? ` · ${m.mechanic_name}` : ''}
-                            </div>
-                          </div>
-                        </div>
-                        <StatusBadge status={m.status} label={formatHumanLabel(m.status)} />
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {commandResults.notices.length > 0 && (
-                  <div className="p-2.5 space-y-1">
-                    <div className="px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#334155]">
-                      Building Notices
-                    </div>
-                    {commandResults.notices.map((n) => (
-                      <button
-                        key={`ntc-${n.id}`}
-                        type="button"
-                        onClick={() => {
-                          setSearchOpen(false);
-                          setSelectedNotice(n);
-                        }}
-                        className="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC]"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Bell className="h-4 w-4 text-[#D97706] shrink-0" />
-                          <div className="min-w-0">
-                            <div className="text-[13px] font-bold text-[#0F172A] truncate">
-                              <span className="font-mono text-[#0F766E] mr-2">
-                                {formatEntityId('notice', n.id)}
-                              </span>
-                              {n.title}
-                            </div>
-                            <div className="text-[11.5px] text-[#475569]">
-                              {formatDate(n.publish_on)}
-                            </div>
-                          </div>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-[#475569] shrink-0" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {commandResults.actions.length > 0 && (
-                  <div className="p-2.5 space-y-1">
-                    <div className="px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#334155]">
-                      Quick Actions
-                    </div>
-                    {commandResults.actions.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={item.onSelect}
-                          className="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC]"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Icon className={cn('h-4 w-4 shrink-0', item.iconClass)} />
-                            <div className="min-w-0">
-                              <div className="text-[13px] font-bold text-[#0F172A]">
-                                {item.label}
-                              </div>
-                              <div className="text-[11.5px] text-[#475569] truncate">
-                                {item.meta}
-                              </div>
-                            </div>
-                          </div>
-                          <ArrowRight className="h-4 w-4 text-[#475569] shrink-0" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-
-          <div className="px-4 py-2 bg-[#F8FAFC] border-t border-[#E2E8F0] flex items-center justify-between text-[11px] font-medium text-[#475569]">
-            <span>Search across all portal sections</span>
-            <span>Esc to close</span>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* Notice Reader Modal (for notices opened from Global Search) */}
+      {/* Notice Reader Modal (for notices clicked inside Topbar Search dropdown) */}
       <Dialog
         open={Boolean(selectedNotice)}
         onOpenChange={(open) => !open && setSelectedNotice(null)}

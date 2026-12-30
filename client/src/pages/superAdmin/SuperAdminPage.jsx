@@ -5,7 +5,7 @@ import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
 import { formatMoney, formatDate, formatEntityId } from '@/lib/utils';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
-import { WorkspaceSearchModal } from '@/components/common/WorkspaceSearchModal';
+import { TopbarSearch } from '@/components/common/TopbarSearch';
 import {
   Users,
   CheckCircle2,
@@ -24,7 +24,6 @@ import {
   X,
   Building2,
   Loader2,
-  Search,
 } from 'lucide-react';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
@@ -75,7 +74,6 @@ export default function SuperAdminPage() {
 
   const [search, setSearch] = useState('');
   const [activeTab, setActiveTab] = useState('clients');
-  const [searchOpen, setSearchOpen] = useState(false);
   const [ownerPage, setOwnerPage] = useState(1);
   const [paymentSearch, setPaymentSearch] = useState('');
   const [paymentStatusFilter, setPaymentStatusFilter] = useState('ALL');
@@ -143,17 +141,6 @@ export default function SuperAdminPage() {
   useEffect(() => {
     fetchAll();
   }, [fetchAll]);
-
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSearchOpen((prev) => !prev);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
   const handleLogout = async () => {
     await logout();
@@ -364,32 +351,35 @@ export default function SuperAdminPage() {
           </div>
         </div>
 
-        {/* Global Quick Search Trigger (Super Admin Ctrl+K) */}
-        <button
-          type="button"
-          onClick={() => setSearchOpen(true)}
-          className="hidden md:flex items-center justify-between gap-3 h-9 px-3 w-[260px] lg:w-[340px] rounded-xl border border-[#2A5353] bg-[#183939] hover:border-[#17CF97]/60 text-[12.5px] text-[#E2F1F0] transition-colors shrink-0"
-          aria-label="Open platform quick search"
-        >
-          <span className="flex items-center gap-2 min-w-0">
-            <Search className="h-3.5 w-3.5 text-[#17CF97] shrink-0" />
-            <span className="truncate">Search workspaces, owners, join codes…</span>
-          </span>
-          <kbd className="inline-flex items-center rounded border border-[#2A5353] bg-[#0E2424] px-1.5 py-0.5 font-mono text-[10px] font-semibold text-[#D1E5E4] shrink-0">
-            Ctrl K
-          </kbd>
-        </button>
+        {/* Inline Topbar Search + Anchored Dropdown */}
+        <TopbarSearch
+          mode="super_admin"
+          theme="dark"
+          superAdminData={{
+            owners,
+            payments,
+            onSwitchTab: (tab) => setActiveTab(tab),
+            onOpenOnboard: () => setOnboardOpen(true),
+            onRefresh: () => fetchAll(),
+            onSelectOwner: (owner) => {
+              setActiveTab('clients');
+              setSearch(owner.workspace_name || owner.email || owner.name || '');
+              setOwnerPage(1);
+              openEditModal(owner);
+            },
+            onSelectRenewal: (payment) => {
+              setActiveTab('renewals');
+              setPaymentStatusFilter('ALL');
+              setPaymentSearch(payment.trx_id || payment.workspace_name || '');
+              setPaymentPage(1);
+              if (payment.status === 'PENDING') {
+                openReviewModal(payment, 'APPROVE');
+              }
+            },
+          }}
+        />
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            title="Search (Ctrl+K)"
-            aria-label="Search"
-            className="md:hidden h-8 w-8 rounded-lg bg-[#183939] border border-[#2A5353] flex items-center justify-center text-[#17CF97]"
-          >
-            <Search className="h-4 w-4" />
-          </button>
           <Button
             variant="outline"
             size="sm"
@@ -1188,35 +1178,6 @@ export default function SuperAdminPage() {
           </form>
         </DialogContent>
       </Dialog>
-
-      {/* Global Super Admin Quick Search (Ctrl+K) */}
-      <WorkspaceSearchModal
-        open={searchOpen}
-        onOpenChange={setSearchOpen}
-        mode="super_admin"
-        superAdminData={{
-          owners,
-          payments,
-          onSwitchTab: (tab) => setActiveTab(tab),
-          onOpenOnboard: () => setOnboardOpen(true),
-          onRefresh: () => fetchAll(),
-          onSelectOwner: (owner) => {
-            setActiveTab('clients');
-            setSearch(owner.workspace_name || owner.email || owner.name || '');
-            setOwnerPage(1);
-            openEditModal(owner);
-          },
-          onSelectRenewal: (payment) => {
-            setActiveTab('renewals');
-            setPaymentStatusFilter('ALL');
-            setPaymentSearch(payment.trx_id || payment.workspace_name || '');
-            setPaymentPage(1);
-            if (payment.status === 'PENDING') {
-              openReviewModal(payment, 'APPROVE');
-            }
-          },
-        }}
-      />
     </div>
   );
 }
