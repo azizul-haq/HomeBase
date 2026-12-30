@@ -15,8 +15,8 @@ import {
 const HERO_SLIDES = [
   {
     id: 'dhaka-apartment-1',
-    image: '/images/dhaka-building-1.webp',
-    alt: 'Modern residential apartment building in Dhaka',
+    image: '/images/dhaka-hero-apartments.jpg',
+    alt: 'Residential apartment buildings in Dhaka, Bangladesh',
     captionEn: 'Built for Bangladesh residential apartments',
     captionBn: 'বাংলাদেশের আধুনিক আবাসিক ভবনের জন্য তৈরি',
   },
