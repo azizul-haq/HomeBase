@@ -35,6 +35,20 @@ async function run() {
     await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS max_buildings INTEGER;`);
     await client.query(`
       DO $$
+      BEGIN
+        IF EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_schema = 'public' AND table_name = 'pricing_plans' AND column_name = 'monthly_fee'
+        ) AND NOT EXISTS (
+          SELECT 1 FROM information_schema.columns
+          WHERE table_schema = 'public' AND table_name = 'pricing_plans' AND column_name = 'half_yearly_fee'
+        ) THEN
+          ALTER TABLE pricing_plans RENAME COLUMN monthly_fee TO half_yearly_fee;
+        END IF;
+      END $$;
+    `);
+    await client.query(`
+      DO $$
       DECLARE
         constraint_rec RECORD;
       BEGIN

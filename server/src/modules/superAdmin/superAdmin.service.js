@@ -118,8 +118,8 @@ async function createOwner(payload) {
   let expiresAt = payload.expires_at;
   if (!expiresAt) {
     const d = new Date();
-    if (payload.billing_cycle === 'MONTHLY') {
-      d.setMonth(d.getMonth() + 1);
+    if (payload.billing_cycle === 'HALF_YEARLY') {
+      d.setMonth(d.getMonth() + 6);
     } else {
       d.setFullYear(d.getFullYear() + 1);
     }

@@ -19,7 +19,7 @@ const createOwnerSchema = z.object({
     (v) => (v === '' || v === undefined || v === null ? null : Number(v)),
     z.number().int().positive().nullable()
   ).optional().default(null),
-  billing_cycle: z.enum(['MONTHLY', 'YEARLY']).optional().default('YEARLY'),
+  billing_cycle: z.enum(['HALF_YEARLY', 'YEARLY']).optional().default('YEARLY'),
   setup_fee_paid: z.coerce.number().min(0).optional().default(0),
   maintenance_fee: z.coerce.number().min(0).optional().default(10000),
   max_units: z.preprocess(
@@ -41,7 +41,7 @@ const updateOwnerLicenseSchema = z.object({
     z.number().int().positive().nullable().optional()
   ),
   workspace_name: z.string().min(1).max(150).optional(),
-  billing_cycle: z.enum(['MONTHLY', 'YEARLY']).optional(),
+  billing_cycle: z.enum(['HALF_YEARLY', 'YEARLY']).optional(),
   setup_fee_paid: z.coerce.number().min(0).optional(),
   maintenance_fee: z.coerce.number().min(0).optional(),
   max_units: nullablePositiveInt,
@@ -53,7 +53,7 @@ const updateOwnerLicenseSchema = z.object({
   record_payment: z
     .object({
       amount: z.coerce.number().positive(),
-      billing_cycle: z.enum(['MONTHLY', 'YEARLY']).default('YEARLY'),
+      billing_cycle: z.enum(['HALF_YEARLY', 'YEARLY']).default('YEARLY'),
       payment_method: z.enum(['BKASH', 'NAGAD', 'BANK', 'CASH']).default('CASH'),
       trx_id: z.string().trim().min(2).max(100),
       admin_note: z.string().max(500).optional().nullable(),
@@ -73,7 +73,7 @@ const updatePlanSchema = z.object({
   max_units: nullablePositiveInt,
   max_buildings: nullablePositiveInt,
   setup_fee: z.coerce.number().min(0).optional(),
-  monthly_fee: z.coerce.number().min(0).optional(),
+  half_yearly_fee: z.coerce.number().min(0).optional(),
   yearly_fee: z.coerce.number().min(0).optional(),
   is_custom: z.boolean().optional(),
   is_popular: z.boolean().optional(),

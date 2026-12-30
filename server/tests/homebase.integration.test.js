@@ -1093,9 +1093,27 @@ describe('10. Security Hardening, Financial Fixes & Owner-Only Deletion Audit', 
 
 describe('11. Live SaaS Plans, Public Setup Leads & Super Admin Control Plane', () => {
   const createdInquiryIds = [];
+  const createdPaymentIds = [];
   let originalPlanBackup = null;
+  let originalOwnerLicenseBackup = null;
 
   after(async () => {
+    if (createdPaymentIds.length > 0) {
+      await query(`DELETE FROM maintenance_payments WHERE id = ANY($1::bigint[])`, [createdPaymentIds]);
+    }
+    if (originalOwnerLicenseBackup) {
+      await query(
+        `UPDATE owner_licenses
+         SET expires_at = $1, billing_cycle = $2, status = $3, updated_at = NOW()
+         WHERE owner_id = $4`,
+        [
+          originalOwnerLicenseBackup.expires_at,
+          originalOwnerLicenseBackup.billing_cycle,
+          originalOwnerLicenseBackup.status,
+          originalOwnerLicenseBackup.owner_id,
+        ]
+      );
+    }
     if (createdInquiryIds.length > 0) {
       await query(`DELETE FROM setup_inquiries WHERE id = ANY($1::bigint[])`, [createdInquiryIds]);
     }
@@ -1109,7 +1127,7 @@ describe('11. Live SaaS Plans, Public Setup Leads & Super Admin Control Plane', 
     }
   });
 
-  it('serves 3 active pricing plans on GET /api/v1/public/plans', async () => {
+  it('serves 3 active pricing plans with half_yearly_fee and yearly_fee on GET /api/v1/public/plans', async () => {
     const res = await fetch(`${baseUrl}/public/plans`);
     const json = await res.json();
     assert.equal(res.status, 200);
@@ -1117,6 +1135,10 @@ describe('11. Live SaaS Plans, Public Setup Leads & Super Admin Control Plane', 
     assert.ok(Array.isArray(json.data) && json.data.length >= 3);
     const slugs = json.data.map((p) => p.slug);
     assert.ok(slugs.includes('starter') && slugs.includes('growth') && slugs.includes('enterprise'));
+    const starter = json.data.find((p) => p.slug === 'starter');
+    assert.equal(typeof starter.half_yearly_fee, 'number');
+    assert.equal(typeof starter.yearly_fee, 'number');
+    assert.equal(starter.monthly_fee, undefined);
   });
 
   it('persists a Landing Page setup lead via POST /api/v1/public/setup-inquiries (201)', async () => {
@@ -1191,5 +1213,79 @@ describe('11. Live SaaS Plans, Public Setup Leads & Super Admin Control Plane', 
     const updPlanJson = await updPlanRes.json();
     assert.equal(updPlanRes.status, 200);
     assert.equal(Number(updPlanJson.data.yearly_fee), 10500);
+  });
+
+  it('rejects legacy MONTHLY billing cycle on POST /api/v1/license/renew with 400', async () => {
+    const res = await fetch(`${baseUrl}/license/renew`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokens.owner}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        billing_cycle: 'MONTHLY',
+        amount: 1000,
+        payment_method: 'BKASH',
+        trx_id: 'TRX-LEGACY-MONTHLY',
+      }),
+    });
+    assert.equal(res.status, 400);
+  });
+
+  it('accepts HALF_YEARLY renewal and extends expires_at by 6 months on SUPER_ADMIN approval', async () => {
+    const meRes = await fetch(`${baseUrl}/license/me`, {
+      headers: { Authorization: `Bearer ${tokens.owner}` },
+    });
+    const meJson = await meRes.json();
+    assert.equal(meRes.status, 200);
+    const lic = meJson.data.license;
+    originalOwnerLicenseBackup = {
+      owner_id: lic.owner_id,
+      expires_at: lic.expires_at,
+      billing_cycle: lic.billing_cycle,
+      status: lic.status,
+    };
+
+    const renewRes = await fetch(`${baseUrl}/license/renew`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokens.owner}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        billing_cycle: 'HALF_YEARLY',
+        amount: 5500,
+        payment_method: 'BKASH',
+        trx_id: `TRX-HY-${Date.now()}`,
+        sender_phone: '01711223344',
+      }),
+    });
+    const renewJson = await renewRes.json();
+    assert.equal(renewRes.status, 201);
+    const paymentId = renewJson.data?.id;
+    assert.ok(paymentId);
+    createdPaymentIds.push(paymentId);
+
+    const approveRes = await fetch(`${baseUrl}/super-admin/payments/${paymentId}/review`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${tokens.superAdmin}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({ action: 'APPROVE', admin_note: 'Half-yearly QA approval' }),
+    });
+    const approveJson = await approveRes.json();
+    assert.equal(approveRes.status, 200);
+    assert.equal(approveJson.data.license.billing_cycle, 'HALF_YEARLY');
+
+    const prevDate = new Date(`${String(lic.expires_at).slice(0, 10)}T00:00:00Z`);
+    const todayDhaka = new Date(new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Dhaka' }) + 'T00:00:00Z');
+    const baseDate = prevDate > todayDhaka ? prevDate : todayDhaka;
+    const expectedDate = new Date(baseDate);
+    expectedDate.setUTCMonth(expectedDate.getUTCMonth() + 6);
+    const actualExpires = new Date(approveJson.data.license.expires_at).toLocaleDateString('en-CA', {
+      timeZone: 'Asia/Dhaka',
+    });
+    assert.equal(actualExpires, expectedDate.toISOString().slice(0, 10));
   });
 });

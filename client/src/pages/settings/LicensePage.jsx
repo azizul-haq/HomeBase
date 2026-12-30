@@ -152,7 +152,23 @@ export default function LicensePage() {
     }
   };
 
-  const selectedAmount = renewForm.billing_cycle === 'MONTHLY' ? 1000 : 10000;
+  const halfYearlyAmount =
+    license?.half_yearly_fee != null && Number(license.half_yearly_fee) > 0
+      ? Number(license.half_yearly_fee)
+      : license?.billing_cycle === 'HALF_YEARLY'
+      ? Number(license?.maintenance_fee || 0)
+      : Math.round(Number(license?.maintenance_fee || 0) / 2);
+
+  const yearlyAmount =
+    license?.yearly_fee != null && Number(license.yearly_fee) > 0
+      ? Number(license.yearly_fee)
+      : license?.billing_cycle === 'HALF_YEARLY'
+      ? Number(license?.maintenance_fee || 0) * 2
+      : Number(license?.maintenance_fee || 0);
+
+  const selectedAmount =
+    renewForm.billing_cycle === 'HALF_YEARLY' ? halfYearlyAmount : yearlyAmount;
+  const savingsAmount = Math.max(0, halfYearlyAmount * 2 - yearlyAmount);
 
   const handleRenewSubmit = async (e) => {
     e.preventDefault();
@@ -454,16 +470,18 @@ export default function LicensePage() {
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
-                  onClick={() => setRenewForm({ ...renewForm, billing_cycle: 'MONTHLY' })}
+                  onClick={() => setRenewForm({ ...renewForm, billing_cycle: 'HALF_YEARLY' })}
                   className={`p-3 rounded-xl border text-left transition-all ${
-                    renewForm.billing_cycle === 'MONTHLY'
+                    renewForm.billing_cycle === 'HALF_YEARLY'
                       ? 'border-primary bg-primary/10 ring-2 ring-primary/30'
                       : 'border-border hover:bg-accent/40'
                   }`}
                 >
-                  <div className="text-xs font-medium text-muted-foreground">Monthly</div>
-                  <div className="text-lg font-bold mt-0.5">৳1,000</div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">30 days extension</div>
+                  <div className="text-xs font-medium text-muted-foreground">Half-Yearly (6 Months)</div>
+                  <div className="text-lg font-bold mt-0.5 tabular-nums">
+                    ৳{halfYearlyAmount.toLocaleString('en-IN')}
+                  </div>
+                  <div className="text-[11px] text-muted-foreground mt-0.5">6 months extension</div>
                 </button>
 
                 <button
@@ -475,11 +493,16 @@ export default function LicensePage() {
                       : 'border-border hover:bg-accent/40'
                   }`}
                 >
-                  <Badge className="absolute -top-2 right-2 text-[9px] px-1.5 py-0 bg-emerald-600">
-                    <Sparkles className="h-2.5 w-2.5 mr-0.5" /> Save 2 Months
-                  </Badge>
-                  <div className="text-xs font-medium text-muted-foreground">Yearly</div>
-                  <div className="text-lg font-bold mt-0.5">৳10,000</div>
+                  {savingsAmount > 0 && (
+                    <Badge className="absolute -top-2 right-2 text-[9px] px-1.5 py-0 bg-emerald-600">
+                      <Sparkles className="h-2.5 w-2.5 mr-0.5" /> Save ৳
+                      {savingsAmount.toLocaleString('en-IN')}
+                    </Badge>
+                  )}
+                  <div className="text-xs font-medium text-muted-foreground">Yearly (12 Months)</div>
+                  <div className="text-lg font-bold mt-0.5 tabular-nums">
+                    ৳{yearlyAmount.toLocaleString('en-IN')}
+                  </div>
                   <div className="text-[11px] text-muted-foreground mt-0.5">12 months extension</div>
                 </button>
               </div>

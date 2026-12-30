@@ -8,7 +8,7 @@ const createSetupInquirySchema = z.object({
   city: z.string().trim().max(80).optional().or(z.literal('')),
   estimated_units: z.string().trim().max(80).optional().or(z.literal('')),
   plan_slug: z.string().trim().max(40).optional().default('growth'),
-  billing_cycle: z.enum(['MONTHLY', 'YEARLY']).optional().default('YEARLY'),
+  billing_cycle: z.enum(['HALF_YEARLY', 'YEARLY']).optional().default('YEARLY'),
   notes: z.string().trim().max(1000).optional().or(z.literal('')),
 });
 

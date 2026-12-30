@@ -2,7 +2,8 @@ const { query } = require('../../config/db');
 
 async function getLicenseByOwnerId(ownerId) {
   const res = await query(
-    `SELECT ol.*, pp.name AS plan_name, pp.slug AS plan_slug
+    `SELECT ol.*, pp.name AS plan_name, pp.slug AS plan_slug,
+            pp.half_yearly_fee, pp.yearly_fee, pp.is_custom AS plan_is_custom
      FROM owner_licenses ol
      LEFT JOIN pricing_plans pp ON pp.id = ol.plan_id
      WHERE ol.owner_id = $1

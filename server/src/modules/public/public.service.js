@@ -4,7 +4,7 @@ const { formatEntityId } = require('../../utils/entityId');
 async function getActivePlans() {
   const res = await query(
     `SELECT id, slug, name, tagline, badge_text, max_units, max_buildings,
-            setup_fee, monthly_fee, yearly_fee, is_custom, features,
+            setup_fee, half_yearly_fee, yearly_fee, is_custom, features,
             is_popular, sort_order, updated_at
      FROM pricing_plans
      WHERE is_active = TRUE
@@ -13,7 +13,7 @@ async function getActivePlans() {
   return res.rows.map((r) => ({
     ...r,
     setup_fee: Number(r.setup_fee || 0),
-    monthly_fee: Number(r.monthly_fee || 0),
+    half_yearly_fee: Number(r.half_yearly_fee || 0),
     yearly_fee: Number(r.yearly_fee || 0),
     features: Array.isArray(r.features) ? r.features : [],
   }));

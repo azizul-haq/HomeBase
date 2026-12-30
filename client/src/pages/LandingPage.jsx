@@ -332,13 +332,13 @@ const COPY = {
     pricingTitle: 'Simple Setup + Maintenance Pricing',
     pricingSub:
       'Transparent local-market licensing with zero hidden per-tenant fees. Renew anytime via bKash, Nagad, or bank transfer.',
-    monthlyLabel: 'Monthly',
-    yearlyLabel: 'Yearly · Save 2 Months',
+    halfYearlyLabel: 'Half-Yearly (6 Months)',
+    yearlyLabel: 'Yearly (12 Months · Save ৳)',
     popularBadge: 'Most Popular',
     setupLabel: 'One-time setup',
     maintLabel: 'Maintenance',
     customLabel: 'Custom',
-    perMonth: '/mo',
+    perHalfYear: '/6 mo',
     perYear: '/yr',
     requestSetupBtn: 'Request Setup',
     tiers: [
@@ -347,7 +347,7 @@ const COPY = {
         name: 'Starter',
         units: 'Up to 20 units',
         setupAmount: 12000,
-        monthlyAmount: 1000,
+        halfYearlyAmount: 5500,
         yearlyAmount: 10000,
         desc: 'Single-building owners moving off paper registers and Excel.',
         featured: false,
@@ -364,7 +364,7 @@ const COPY = {
         name: 'Growth',
         units: 'Up to 50 units',
         setupAmount: 18000,
-        monthlyAmount: 1800,
+        halfYearlyAmount: 10000,
         yearlyAmount: 18000,
         desc: 'Multi-building landlords with a property manager & field staff.',
         featured: true,
@@ -381,7 +381,7 @@ const COPY = {
         name: 'Enterprise',
         units: '100+ units',
         setupAmount: null,
-        monthlyAmount: null,
+        halfYearlyAmount: null,
         yearlyAmount: null,
         desc: 'High-volume residential portfolios with custom capacity.',
         featured: false,
@@ -724,13 +724,13 @@ const COPY = {
     pricingTitle: 'স্বচ্ছ সেটআপ ও রক্ষণাবেক্ষণ প্যাকেজ',
     pricingSub:
       'ভাড়াটিয়া প্রতি কোনো লুকানো চার্জ নেই। বিকাশ, নগদ অথবা ব্যাংক ট্রান্সফারের মাধ্যমে সহজেই রিনিউ করুন।',
-    monthlyLabel: 'মাসিক',
-    yearlyLabel: 'বার্ষিক · ২ মাস সাশ্রয়',
+    halfYearlyLabel: 'ষাণ্মাসিক (৬ মাস)',
+    yearlyLabel: 'বাৎসরিক (১২ মাস · সাশ্রয়)',
     popularBadge: 'সবচেয়ে জনপ্রিয়',
     setupLabel: 'এককালীন সেটআপ',
     maintLabel: 'রক্ষণাবেক্ষণ',
     customLabel: 'আলোচনা সাপেক্ষে',
-    perMonth: '/মাস',
+    perHalfYear: '/৬ মাস',
     perYear: '/বছর',
     requestSetupBtn: 'সেটআপ অনুরোধ',
     tiers: [
@@ -739,7 +739,7 @@ const COPY = {
         name: 'Starter',
         units: '২০ ইউনিট পর্যন্ত',
         setupAmount: 12000,
-        monthlyAmount: 1000,
+        halfYearlyAmount: 5500,
         yearlyAmount: 10000,
         desc: 'খাতা ও এক্সেল থেকে ডিজিটাল সিস্টেমে আসতে চাওয়া একক বিল্ডিং মালিকদের জন্য।',
         featured: false,
@@ -756,7 +756,7 @@ const COPY = {
         name: 'Growth',
         units: '৫০ ইউনিট পর্যন্ত',
         setupAmount: 18000,
-        monthlyAmount: 1800,
+        halfYearlyAmount: 10000,
         yearlyAmount: 18000,
         desc: 'ম্যানেজার ও স্টাফসহ একাধিক বিল্ডিং পরিচালনার জন্য সেরা প্যাকেজ।',
         featured: true,
@@ -773,7 +773,7 @@ const COPY = {
         name: 'Enterprise',
         units: '১০০+ ইউনিট',
         setupAmount: null,
-        monthlyAmount: null,
+        halfYearlyAmount: null,
         yearlyAmount: null,
         desc: 'বড় আবাসিক পোর্টফোলিওর জন্য কাস্টম ক্যাপাসিটি।',
         featured: false,
@@ -882,7 +882,7 @@ export default function LandingPage() {
             name: lp.name || localMatch?.name || lp.slug,
             units: lp.badge_text || localMatch?.units || (lp.max_units ? `Up to ${lp.max_units} units` : '100+ units'),
             setupAmount: lp.is_custom ? null : Number(lp.setup_fee || 0),
-            monthlyAmount: lp.is_custom ? null : Number(lp.monthly_fee || 0),
+            halfYearlyAmount: lp.is_custom ? null : Number(lp.half_yearly_fee || 0),
             yearlyAmount: lp.is_custom ? null : Number(lp.yearly_fee || 0),
             desc: lang === 'bn' && localMatch ? localMatch.desc : lp.tagline || localMatch?.desc || '',
             featured: Boolean(lp.is_popular),
@@ -921,7 +921,7 @@ export default function LandingPage() {
         phone: inquiryForm.phone.trim(),
         estimated_units: inquiryForm.units.trim(),
         plan_slug: selectedSlug || 'growth',
-        billing_cycle: billingCycle === 'monthly' ? 'MONTHLY' : 'YEARLY',
+        billing_cycle: billingCycle === 'half_yearly' ? 'HALF_YEARLY' : 'YEARLY',
       });
       setInquiryReceipt(res?.data || null);
       setInquirySubmitted(true);
@@ -1828,14 +1828,14 @@ export default function LandingPage() {
             <div className="pt-2 inline-flex rounded-xl border border-[#E2E8F0] bg-[#F4F7FA] p-1">
               <button
                 type="button"
-                onClick={() => setBillingCycle('monthly')}
+                onClick={() => setBillingCycle('half_yearly')}
                 className={`px-4 py-1.5 rounded-lg text-[12.5px] font-semibold transition-colors ${
-                  billingCycle === 'monthly'
+                  billingCycle === 'half_yearly'
                     ? 'bg-white text-[#0F172A] shadow-sm'
                     : 'text-[#334155] hover:text-[#0F172A]'
                 }`}
               >
-                {t.monthlyLabel}
+                {t.halfYearlyLabel}
               </button>
               <button
                 type="button"
@@ -1854,17 +1854,17 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
             {displayedTiers.map((tier) => {
               const rate =
-                tier.monthlyAmount === null
+                tier.halfYearlyAmount === null
                   ? t.customLabel
                   : billingCycle === 'yearly'
                   ? formatMoney(tier.yearlyAmount)
-                  : formatMoney(tier.monthlyAmount);
+                  : formatMoney(tier.halfYearlyAmount);
               const suffix =
-                tier.monthlyAmount === null
+                tier.halfYearlyAmount === null
                   ? ''
                   : billingCycle === 'yearly'
                   ? t.perYear
-                  : t.perMonth;
+                  : t.perHalfYear;
 
               return (
                 <div

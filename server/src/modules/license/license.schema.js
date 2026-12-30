@@ -23,7 +23,7 @@ const updateJoinCodeSchema = z
   });
 
 const renewLicenseSchema = z.object({
-  billing_cycle: z.enum(['MONTHLY', 'YEARLY']),
+  billing_cycle: z.enum(['HALF_YEARLY', 'YEARLY']),
   amount: z.coerce.number().positive('Amount must be greater than 0'),
   payment_method: z.enum(['BKASH', 'NAGAD', 'BANK', 'CASH']),
   trx_id: z.string().min(3, 'Transaction ID is required').max(100),

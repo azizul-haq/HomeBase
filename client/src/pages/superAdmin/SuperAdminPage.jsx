@@ -214,7 +214,7 @@ export default function SuperAdminPage() {
     max_units: '',
     max_buildings: '',
     setup_fee: '0',
-    monthly_fee: '0',
+    half_yearly_fee: '0',
     yearly_fee: '0',
     is_custom: false,
     is_popular: false,
@@ -260,7 +260,9 @@ export default function SuperAdminPage() {
       return;
     }
     const maint =
-      billingCycle === 'MONTHLY' ? Number(plan.monthly_fee || 0) : Number(plan.yearly_fee || 0);
+      billingCycle === 'HALF_YEARLY'
+        ? Number(plan.half_yearly_fee || 0)
+        : Number(plan.yearly_fee || 0);
     setOnboardForm((prev) => ({
       ...prev,
       plan_id: String(plan.id),
@@ -298,10 +300,10 @@ export default function SuperAdminPage() {
       plans.find((p) => p.slug === inq.plan_slug) ||
       plans.find((p) => p.slug === 'growth') ||
       plans[0];
-    const cycle = inq.billing_cycle === 'MONTHLY' ? 'MONTHLY' : 'YEARLY';
+    const cycle = inq.billing_cycle === 'HALF_YEARLY' ? 'HALF_YEARLY' : 'YEARLY';
     const maint = matchedPlan
-      ? cycle === 'MONTHLY'
-        ? matchedPlan.monthly_fee
+      ? cycle === 'HALF_YEARLY'
+        ? matchedPlan.half_yearly_fee
         : matchedPlan.yearly_fee
       : 18000;
 
@@ -407,7 +409,7 @@ export default function SuperAdminPage() {
   const openExtendModal = (owner) => {
     setExtendOwner(owner);
     setExtendForm({
-      months: owner.billing_cycle === 'MONTHLY' ? '1' : '12',
+      months: owner.billing_cycle === 'HALF_YEARLY' ? '6' : '12',
       record_payment: true,
       amount: String(owner.maintenance_fee || 10000),
       payment_method: 'BKASH',
@@ -437,7 +439,7 @@ export default function SuperAdminPage() {
       if (extendForm.record_payment && Number(extendForm.amount) > 0) {
         payload.record_payment = {
           amount: Number(extendForm.amount),
-          billing_cycle: months >= 12 ? 'YEARLY' : 'MONTHLY',
+          billing_cycle: months >= 12 ? 'YEARLY' : 'HALF_YEARLY',
           payment_method: extendForm.payment_method,
           trx_id: extendForm.trx_id.trim() || `ADM-${Date.now().toString().slice(-6)}`,
           admin_note: extendForm.admin_note,
@@ -512,7 +514,7 @@ export default function SuperAdminPage() {
           ? String(plan.max_buildings)
           : '',
       setup_fee: String(plan.setup_fee ?? 0),
-      monthly_fee: String(plan.monthly_fee ?? 0),
+      half_yearly_fee: String(plan.half_yearly_fee ?? 0),
       yearly_fee: String(plan.yearly_fee ?? 0),
       is_custom: Boolean(plan.is_custom),
       is_popular: Boolean(plan.is_popular),
@@ -538,7 +540,7 @@ export default function SuperAdminPage() {
         max_units: planForm.max_units === '' ? null : Number(planForm.max_units),
         max_buildings: planForm.max_buildings === '' ? null : Number(planForm.max_buildings),
         setup_fee: Number(planForm.setup_fee || 0),
-        monthly_fee: Number(planForm.monthly_fee || 0),
+        half_yearly_fee: Number(planForm.half_yearly_fee || 0),
         yearly_fee: Number(planForm.yearly_fee || 0),
         is_custom: planForm.is_custom,
         is_popular: planForm.is_popular,
@@ -1274,7 +1276,7 @@ export default function SuperAdminPage() {
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <div className="font-semibold text-[#0F172A] tabular-nums">
                         {formatMoney(owner.maintenance_fee)} /{' '}
-                        {owner.billing_cycle === 'MONTHLY' ? 'mo' : 'yr'}
+                        {owner.billing_cycle === 'HALF_YEARLY' ? '6 mo' : 'yr'}
                       </div>
                       <div className="text-[11px] text-[#475569]">
                         Setup: {formatMoney(owner.setup_fee_paid)}
@@ -1528,11 +1530,11 @@ export default function SuperAdminPage() {
                           </span>
                         </div>
                         <div className="flex justify-between">
-                          <span className="text-[#475569]">Monthly / Yearly</span>
+                          <span className="text-[#475569]">Half-Yearly / Yearly</span>
                           <span className="font-bold text-[#147A6E] tabular-nums">
                             {plan.is_custom
                               ? 'Custom'
-                              : `${formatMoney(plan.monthly_fee)}/mo · ${formatMoney(plan.yearly_fee)}/yr`}
+                              : `${formatMoney(plan.half_yearly_fee)}/6mo · ${formatMoney(plan.yearly_fee)}/yr`}
                           </span>
                         </div>
                         <div className="flex justify-between">
@@ -1798,8 +1800,8 @@ export default function SuperAdminPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="YEARLY">Yearly</SelectItem>
-                    <SelectItem value="MONTHLY">Monthly</SelectItem>
+                    <SelectItem value="YEARLY">Yearly (12 mo)</SelectItem>
+                    <SelectItem value="HALF_YEARLY">Half-Yearly (6 mo)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -2085,8 +2087,8 @@ export default function SuperAdminPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="YEARLY">Yearly</SelectItem>
-                    <SelectItem value="MONTHLY">Monthly</SelectItem>
+                    <SelectItem value="YEARLY">Yearly (12 mo)</SelectItem>
+                    <SelectItem value="HALF_YEARLY">Half-Yearly (6 mo)</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -2147,8 +2149,7 @@ export default function SuperAdminPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="1">+1 Month</SelectItem>
-                  <SelectItem value="6">+6 Months</SelectItem>
+                  <SelectItem value="6">+6 Months (Half-Yearly)</SelectItem>
                   <SelectItem value="12">+1 Year (12 Months)</SelectItem>
                 </SelectContent>
               </Select>
@@ -2342,17 +2343,17 @@ export default function SuperAdminPage() {
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Monthly (৳)</Label>
+                <Label className="text-xs">Half-Yearly Fee (6 mo, ৳)</Label>
                 <Input
                   type="number"
                   min={0}
                   disabled={planForm.is_custom}
-                  value={planForm.monthly_fee}
-                  onChange={(e) => setPlanForm({ ...planForm, monthly_fee: e.target.value })}
+                  value={planForm.half_yearly_fee}
+                  onChange={(e) => setPlanForm({ ...planForm, half_yearly_fee: e.target.value })}
                 />
               </div>
               <div className="space-y-1">
-                <Label className="text-xs">Yearly (৳)</Label>
+                <Label className="text-xs">Yearly Fee (12 mo, ৳)</Label>
                 <Input
                   type="number"
                   min={0}

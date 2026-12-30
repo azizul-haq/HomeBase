@@ -362,7 +362,7 @@ async function reviewMaintenancePayment(paymentId, adminId, { action, admin_note
 
     let updatedLicense = null;
     if (action === 'APPROVE') {
-      const intervalStr = payment.billing_cycle === 'MONTHLY' ? '1 month' : '1 year';
+      const intervalStr = payment.billing_cycle === 'HALF_YEARLY' ? '6 months' : '1 year';
       const licRes = await client.query(
         `UPDATE owner_licenses
          SET expires_at = (GREATEST(expires_at, CURRENT_DATE) + $1::interval)::date,
@@ -399,7 +399,7 @@ async function listPlans() {
   return res.rows.map((r) => ({
     ...r,
     setup_fee: Number(r.setup_fee || 0),
-    monthly_fee: Number(r.monthly_fee || 0),
+    half_yearly_fee: Number(r.half_yearly_fee || 0),
     yearly_fee: Number(r.yearly_fee || 0),
     features: Array.isArray(r.features) ? r.features : [],
   }));
@@ -416,7 +416,7 @@ async function updatePlan(planId, fields) {
     'max_units',
     'max_buildings',
     'setup_fee',
-    'monthly_fee',
+    'half_yearly_fee',
     'yearly_fee',
     'is_custom',
     'is_popular',
@@ -456,7 +456,7 @@ async function updatePlan(planId, fields) {
   return {
     ...row,
     setup_fee: Number(row.setup_fee || 0),
-    monthly_fee: Number(row.monthly_fee || 0),
+    half_yearly_fee: Number(row.half_yearly_fee || 0),
     yearly_fee: Number(row.yearly_fee || 0),
     features: Array.isArray(row.features) ? row.features : [],
   };

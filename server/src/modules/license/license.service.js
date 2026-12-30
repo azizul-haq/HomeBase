@@ -40,6 +40,14 @@ async function getMyLicense(ownerId) {
   return {
     license: {
       ...license,
+      half_yearly_fee:
+        license.half_yearly_fee !== null && license.half_yearly_fee !== undefined
+          ? Number(license.half_yearly_fee)
+          : null,
+      yearly_fee:
+        license.yearly_fee !== null && license.yearly_fee !== undefined
+          ? Number(license.yearly_fee)
+          : null,
       effective_status: state.effectiveStatus,
       expires_at: state.expiresAt,
       grace_end_at: state.graceEndAt,
