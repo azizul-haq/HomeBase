@@ -491,17 +491,19 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* Smart Resident Handoff Box */}
-            <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
-              <span className="text-[#475569]">{t.residentPrompt}</span>
-              <Link
-                to={registerHref}
-                className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
-              >
-                {registerLinkLabel}
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
+            {/* Smart Resident Handoff Box (Workspace-Branded Only) */}
+            {workspace?.workspace_slug && (
+              <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
+                <span className="text-[#475569]">{t.residentPrompt}</span>
+                <Link
+                  to={registerHref}
+                  className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
+                >
+                  {registerLinkLabel}
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Link>
+              </div>
+            )}
 
             {/* Collapsible Demo Accounts (Collapsed by Default) */}
             <div className="mt-6 pt-5 border-t border-[#E5EAEB]">

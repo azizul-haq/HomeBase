@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
@@ -132,11 +132,6 @@ export default function RegisterPage() {
   const [slugLoading, setSlugLoading] = useState(Boolean(routeSlug || queryJoin));
   const [slugNotFound, setSlugNotFound] = useState(false);
 
-  // Bare /register Locator Gate state
-  const [locatorInput, setLocatorInput] = useState('');
-  const [locatorLoading, setLocatorLoading] = useState(false);
-  const [locatorError, setLocatorError] = useState('');
-
   // Tenant-only registration form state (used on /w/:slug/register)
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
@@ -185,8 +180,7 @@ export default function RegisterPage() {
       })
       .catch(() => {
         if (active) {
-          setSlugLoading(false);
-          setLocatorInput(queryJoin.toUpperCase());
+          navigate('/login', { replace: true });
         }
       });
 
@@ -236,25 +230,9 @@ export default function RegisterPage() {
 
   const t = REGISTER_COPY[lang];
 
-  const handleLocatorSubmit = async (e) => {
-    e.preventDefault();
-    const cleaned = locatorInput.trim();
-    if (!cleaned) return;
-    setLocatorError('');
-    setLocatorLoading(true);
-    try {
-      const res = await api.get(`/public/workspace/${encodeURIComponent(cleaned)}`);
-      if (res?.data?.workspace_slug) {
-        navigate(`/w/${encodeURIComponent(res.data.workspace_slug)}/register`);
-      } else {
-        setLocatorError(t.locatorNotFound);
-      }
-    } catch (_) {
-      setLocatorError(t.locatorNotFound);
-    } finally {
-      setLocatorLoading(false);
-    }
-  };
+  if (!routeSlug && !queryJoin && !inviteToken) {
+    return <Navigate to="/login" replace />;
+  }
 
   const handleTenantSubmit = async (e) => {
     e.preventDefault();
@@ -401,10 +379,10 @@ export default function RegisterPage() {
                 </div>
                 <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
                   <Link
-                    to="/register"
+                    to="/login"
                     className="flex-1 inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
                   >
-                    {t.findBuilding}
+                    {t.signIn}
                   </Link>
                   <Link
                     to="/"
@@ -581,119 +559,7 @@ export default function RegisterPage() {
                   </Link>
                 </div>
               </>
-            ) : (
-              /* Bare /register — 2-Card Workspace Locator Gate */
-              <div className="space-y-5">
-                <div className="space-y-1.5">
-                  <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#0F172A]">
-                    {t.gateTitle}
-                  </h1>
-                  <p className="text-[13.5px] text-[#475569]">{t.gateSubtitle}</p>
-                </div>
-
-                {/* Card 1: Resident Workspace Locator */}
-                <div className="rounded-2xl border border-[#E2E8F0] bg-white p-5 sm:p-6 shadow-xs space-y-4">
-                  <div className="flex items-start gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#E6F4F1] text-[#147A6E] flex items-center justify-center shrink-0">
-                      <KeyRound className="h-5 w-5" />
-                    </div>
-                    <div>
-                      <h2 className="text-[16px] font-bold text-[#0F172A]">
-                        {t.residentCardTitle}
-                      </h2>
-                      <p className="text-[13px] text-[#475569] mt-0.5">{t.residentCardDesc}</p>
-                    </div>
-                  </div>
-
-                  <form onSubmit={handleLocatorSubmit} className="space-y-3">
-                    {locatorError && (
-                      <div className="flex items-start gap-2 p-2.5 text-[12.5px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
-                        <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-                        <span>{locatorError}</span>
-                      </div>
-                    )}
-                    <div className="space-y-1.5">
-                      <Label htmlFor="locator" className="text-[12.5px] font-medium text-[#334155]">
-                        {t.locatorLabel}
-                      </Label>
-                      <Input
-                        id="locator"
-                        type="text"
-                        required
-                        placeholder={t.locatorPlaceholder}
-                        value={locatorInput}
-                        onChange={(e) => setLocatorInput(e.target.value)}
-                        className="h-11 rounded-lg border-[#D4DCDF] font-mono text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-                      />
-                    </div>
-                    <Button
-                      type="submit"
-                      disabled={locatorLoading}
-                      className="w-full h-11 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[13.5px] gap-2"
-                    >
-                      {locatorLoading ? (
-                        <>
-                          <Loader2 className="h-4 w-4 animate-spin" />
-                          {t.locatorChecking}
-                        </>
-                      ) : (
-                        <>
-                          {t.locatorBtn}
-                          <ArrowRight className="h-4 w-4" />
-                        </>
-                      )}
-                    </Button>
-                  </form>
-                </div>
-
-                {/* Card 2: Property Owner Managed Setup */}
-                <div className="rounded-2xl border border-[#147A6E]/25 bg-[#F8FAFC] p-5 sm:p-6 space-y-4">
-                  <div className="space-y-1.5">
-                    <span className="inline-block rounded-full bg-[#E6F4F1] px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wider text-[#147A6E]">
-                      {t.ownerCardBadge}
-                    </span>
-                    <h2 className="text-[16px] font-bold text-[#0F172A]">{t.ownerCardTitle}</h2>
-                    <p className="text-[13px] text-[#475569] leading-relaxed">{t.ownerCardDesc}</p>
-                  </div>
-
-                  <ul className="space-y-1.5 text-[12.5px] text-[#334155]">
-                    {t.ownerBullets.map((b) => (
-                      <li key={b} className="flex items-center gap-2">
-                        <Check className="h-3.5 w-3.5 text-[#147A6E] shrink-0" />
-                        <span>{b}</span>
-                      </li>
-                    ))}
-                  </ul>
-
-                  <div className="flex flex-wrap gap-2.5 pt-1">
-                    <Link
-                      to="/contact"
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 h-10 px-4 rounded-xl bg-[#122D2D] hover:bg-[#1a3f3f] text-white text-[13px] font-semibold transition-colors"
-                    >
-                      {t.requestSetupBtn}
-                      <ArrowRight className="h-3.5 w-3.5" />
-                    </Link>
-                    <Link
-                      to="/pricing"
-                      className="inline-flex items-center justify-center h-10 px-4 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[13px] font-semibold transition-colors"
-                    >
-                      {t.viewPricingBtn}
-                    </Link>
-                  </div>
-                </div>
-
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
-                  <span className="text-[#475569]">{t.alreadyHave}</span>
-                  <Link
-                    to="/login"
-                    className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
-                  >
-                    {t.signIn}
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Link>
-                </div>
-              </div>
-            )}
+            ) : null}
           </div>
         </main>
       </div>

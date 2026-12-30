@@ -267,7 +267,10 @@ export default function PublicLayout() {
             <div className="text-[13px] font-semibold text-white">{t.platformHeading}</div>
             <ul className="space-y-2 text-[13.5px] text-[#D1E5E4]">
               <li>
-                <Link to="/register?join=HB-AZIZUL" className="hover:text-white transition-colors">
+                <Link
+                  to="/w/md-azizul-haques-workspace/register"
+                  className="hover:text-white transition-colors"
+                >
                   {t.residentPortal}
                 </Link>
               </li>
