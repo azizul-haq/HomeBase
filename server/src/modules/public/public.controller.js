@@ -22,7 +22,17 @@ async function submitInquiry(req, res, next) {
   }
 }
 
+async function getWorkspaceByCode(req, res, next) {
+  try {
+    const data = await publicService.getWorkspaceByCode(req.params.code);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listPlans,
   submitInquiry,
+  getWorkspaceByCode,
 };

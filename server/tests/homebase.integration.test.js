@@ -1288,4 +1288,21 @@ describe('11. Live SaaS Plans, Public Setup Leads & Super Admin Control Plane', 
     });
     assert.equal(actualExpires, expectedDate.toISOString().slice(0, 10));
   });
+
+  it('serves safe public workspace branding on GET /api/v1/public/workspace/:code and 404 for unknown codes', async () => {
+    const okRes = await fetch(`${baseUrl}/public/workspace/hb-azizul`);
+    const okJson = await okRes.json();
+    assert.equal(okRes.status, 200);
+    assert.equal(okJson.success, true);
+    assert.equal(okJson.data.join_code, 'HB-AZIZUL');
+    assert.ok(okJson.data.workspace_name);
+    assert.equal(okJson.data.owner_id, undefined);
+    assert.equal(okJson.data.maintenance_fee, undefined);
+    assert.equal(okJson.data.setup_fee_paid, undefined);
+    assert.equal(okJson.data.email, undefined);
+    assert.equal(okJson.data.phone, undefined);
+
+    const badRes = await fetch(`${baseUrl}/public/workspace/HB-NONEXISTENT-999`);
+    assert.equal(badRes.status, 404);
+  });
 });

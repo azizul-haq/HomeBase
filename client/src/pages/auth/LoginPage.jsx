@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { Button } from '@/components/ui/button';
@@ -9,6 +10,7 @@ import {
   AlertCircle,
   ArrowLeft,
   ArrowRight,
+  Building2,
   ChevronDown,
   ChevronUp,
   Eye,
@@ -18,6 +20,7 @@ import {
 import { getDefaultRouteForUser } from '@/lib/utils';
 
 const LANG_STORAGE_KEY = 'homebase-public-lang';
+const REMEMBER_EMAIL_KEY = 'homebase-remembered-email';
 
 const DEMO_ACCOUNTS = [
   { label: 'Owner', email: 'azizul@ams.com', password: 'Password123!' },
@@ -30,16 +33,23 @@ const LOGIN_COPY = {
   en: {
     backHome: 'Back to Home',
     caption: 'One calm workspace for your buildings, rent bills, and residents.',
-    copyright: '© 2026 HomeBase · Dhaka, Bangladesh',
-    workspacePrefix: 'Workspace:',
-    title: 'Sign in to your workspace',
+    workspaceLeftSub: 'Authorized building portal for owners, staff, and residents.',
+    copyright: '© 2026 HomeBase · Dhaka',
+    portalBadge: 'Building Portal',
+    switchBuilding: 'Not your building? Switch',
+    titleDefault: 'Sign in to your workspace',
+    titleBrandedPrefix: 'Sign in to ',
     subtitle:
-      "For Property Owners, Managers, Maintenance Staff & Residents — you'll be redirected to your portal automatically.",
+      "For Property Owners, Managers, Maintenance Staff & Residents — we'll open your portal automatically.",
     expired: 'Your session has expired. Please sign in again.',
     emailLabel: 'Email address',
     emailPlaceholder: 'name@example.com',
     passwordLabel: 'Password',
     passwordPlaceholder: 'Enter your password',
+    rememberEmail: 'Remember my email',
+    forgotLink: 'Forgot password?',
+    forgotHelp:
+      'Tenants & staff: ask your Building Owner to reset your access. Property Owners: email support@homebase.com.bd',
     signIn: 'Sign in',
     signingIn: 'Signing in...',
     residentPrompt: 'New resident moving in?',
@@ -49,16 +59,23 @@ const LOGIN_COPY = {
   bn: {
     backHome: 'হোমে ফিরে যান',
     caption: 'ভবন, মাসিক ভাড়া ও ভাড়াটিয়াদের হিসাব—সব এক শান্ত প্ল্যাটফর্মে।',
-    copyright: '© ২০২৬ HomeBase · ঢাকা, বাংলাদেশ',
-    workspacePrefix: 'ওয়ার্কস্পেস:',
-    title: 'আপনার ওয়ার্কস্পেসে সাইন ইন করুন',
+    workspaceLeftSub: 'ভবন মালিক, স্টাফ ও ভাড়াটিয়াদের জন্য অনুমোদিত পোর্টাল।',
+    copyright: '© ২০২৬ HomeBase · ঢাকা',
+    portalBadge: 'ভবন পোর্টাল',
+    switchBuilding: 'আপনার ভবন নয়? পরিবর্তন করুন',
+    titleDefault: 'আপনার ওয়ার্কস্পেসে সাইন ইন করুন',
+    titleBrandedSuffix: '-এ সাইন ইন করুন',
     subtitle:
-      'ভবন মালিক, ম্যানেজার, মেইনটেন্যান্স স্টাফ ও ভাড়াটিয়াদের জন্য — সাইন ইন করলে স্বয়ংক্রিয়ভাবে আপনার পোর্টালে নিয়ে যাওয়া হবে।',
+      'ভবন মালিক, ম্যানেজার, মেইনটেন্যান্স স্টাফ ও ভাড়াটিয়াদের জন্য — স্বয়ংক্রিয়ভাবে আপনার পোর্টাল খুলে যাবে।',
     expired: 'আপনার সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার সাইন ইন করুন।',
     emailLabel: 'ইমেইল ঠিকানা',
     emailPlaceholder: 'name@example.com',
     passwordLabel: 'পাসওয়ার্ড',
     passwordPlaceholder: 'আপনার পাসওয়ার্ড লিখুন',
+    rememberEmail: 'আমার ইমেইল মনে রাখুন',
+    forgotLink: 'পাসওয়ার্ড ভুলে গেছেন?',
+    forgotHelp:
+      'ভাড়াটিয়া ও স্টাফ: আপনার ভবন মালিককে পাসওয়ার্ড রিসেট করতে বলুন। ভবন মালিক: support@homebase.com.bd-এ ইমেইল করুন।',
     signIn: 'সাইন ইন',
     signingIn: 'সাইন ইন হচ্ছে...',
     residentPrompt: 'নতুন ভাড়াটিয়া হিসেবে উঠছেন?',
@@ -71,9 +88,9 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
-  const [searchParams] = useSearchParams();
+  const [searchParams, setSearchParams] = useSearchParams();
   const sessionExpired = searchParams.get('expired') === '1';
-  const workspaceCode = (searchParams.get('code') || '').trim().toUpperCase();
+  const rawCode = (searchParams.get('code') || searchParams.get('join') || '').trim().toUpperCase();
 
   const [lang, setLangState] = useState(() => {
     try {
@@ -83,13 +100,50 @@ export default function LoginPage() {
       return 'en';
     }
   });
-  const [email, setEmail] = useState('');
+
+  const [rememberEmail, setRememberEmail] = useState(() => {
+    try {
+      return Boolean(localStorage.getItem(REMEMBER_EMAIL_KEY));
+    } catch (_) {
+      return false;
+    }
+  });
+  const [email, setEmail] = useState(() => {
+    try {
+      return localStorage.getItem(REMEMBER_EMAIL_KEY) || '';
+    } catch (_) {
+      return '';
+    }
+  });
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [showDemos, setShowDemos] = useState(false);
   const [bgFailed, setBgFailed] = useState(false);
+  const [workspace, setWorkspace] = useState(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    if (!rawCode) {
+      setWorkspace(null);
+      return undefined;
+    }
+    api
+      .get(`/public/workspace/${encodeURIComponent(rawCode)}`)
+      .then((res) => {
+        if (active && res?.data?.workspace_name) {
+          setWorkspace(res.data);
+        }
+      })
+      .catch(() => {
+        if (active) setWorkspace(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [rawCode]);
 
   const setLang = (nextLang) => {
     const valid = nextLang === 'bn' ? 'bn' : 'en';
@@ -101,8 +155,22 @@ export default function LoginPage() {
     }
   };
 
+  const handleClearBuilding = () => {
+    setWorkspace(null);
+    const next = new URLSearchParams(searchParams);
+    next.delete('code');
+    next.delete('join');
+    setSearchParams(next, { replace: true });
+  };
+
   const t = LOGIN_COPY[lang];
   const from = location.state?.from?.pathname || '/dashboard';
+
+  const headingText = workspace?.workspace_name
+    ? lang === 'bn'
+      ? `${workspace.workspace_name}${t.titleBrandedSuffix}`
+      : `${t.titleBrandedPrefix}${workspace.workspace_name}`
+    : t.titleDefault;
 
   const handleSelectDemo = (account) => {
     setEmail(account.email);
@@ -116,6 +184,16 @@ export default function LoginPage() {
     setLoading(true);
 
     try {
+      try {
+        if (rememberEmail) {
+          localStorage.setItem(REMEMBER_EMAIL_KEY, email.trim());
+        } else {
+          localStorage.removeItem(REMEMBER_EMAIL_KEY);
+        }
+      } catch (_) {
+        // ignore storage restrictions
+      }
+
       const loggedUser = await login(email, password);
       const defaultRoute = getDefaultRouteForUser(loggedUser);
       if (loggedUser?.role === 'SUPER_ADMIN' || loggedUser?.role === 'TENANT') {
@@ -156,7 +234,7 @@ export default function LoginPage() {
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#091818]/90 via-[#0E2222]/50 to-[#091818]/45"
+          className="absolute inset-0 bg-gradient-to-t from-[#091818]/92 via-[#0E2222]/55 to-[#091818]/45"
         />
 
         <div className="relative z-10">
@@ -166,10 +244,22 @@ export default function LoginPage() {
           </Link>
         </div>
 
-        <div className="relative z-10 max-w-md space-y-5">
-          <p className="text-[24px] xl:text-[28px] font-semibold leading-snug text-white">
-            {t.caption}
-          </p>
+        <div className="relative z-10 max-w-md space-y-4">
+          {workspace?.workspace_name ? (
+            <div className="space-y-3">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3.5 py-1.5 text-[13px] font-semibold text-white">
+                <Building2 className="h-4 w-4 text-[#17CF97]" />
+                <span>{workspace.workspace_name}</span>
+              </div>
+              <p className="text-[20px] xl:text-[22px] font-semibold leading-snug text-white">
+                {t.workspaceLeftSub}
+              </p>
+            </div>
+          ) : (
+            <p className="text-[24px] xl:text-[28px] font-semibold leading-snug text-white">
+              {t.caption}
+            </p>
+          )}
           <div className="pt-4 border-t border-white/20 text-[12.5px] text-[#D1E5E4]">
             {t.copyright}
           </div>
@@ -221,18 +311,27 @@ export default function LoginPage() {
         {/* Centered Form */}
         <main className="flex-1 flex items-center justify-center px-6 py-8 sm:px-10">
           <div className="w-full max-w-[400px]">
-            {workspaceCode && (
-              <div className="mb-4">
-                <span className="inline-flex items-center rounded-full bg-[#E6F4F1] border border-[#147A6E]/25 px-3 py-1 text-[12px] font-semibold text-[#147A6E]">
-                  {t.workspacePrefix}{' '}
-                  <span className="font-mono ml-1">{workspaceCode}</span>
+            {workspace?.join_code && (
+              <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4F1] border border-[#147A6E]/25 px-3 py-1 text-[12px] font-semibold text-[#147A6E]">
+                  <Building2 className="h-3.5 w-3.5" />
+                  <span>
+                    {t.portalBadge} · <span className="font-mono">{workspace.join_code}</span>
+                  </span>
                 </span>
+                <button
+                  type="button"
+                  onClick={handleClearBuilding}
+                  className="text-[12px] font-medium text-[#475569] hover:text-[#147A6E] underline"
+                >
+                  {t.switchBuilding}
+                </button>
               </div>
             )}
 
             <div className="space-y-2 mb-7">
               <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#0F172A]">
-                {t.title}
+                {headingText}
               </h1>
               <p className="text-[13.5px] text-[#475569] leading-relaxed">{t.subtitle}</p>
             </div>
@@ -297,6 +396,32 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              <div className="flex items-center justify-between gap-2 text-[12.5px]">
+                <label className="inline-flex items-center gap-2 text-[#334155] cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={rememberEmail}
+                    onChange={(e) => setRememberEmail(e.target.checked)}
+                    className="h-4 w-4 rounded border-[#CBD5E1] text-[#147A6E] focus:ring-[#147A6E]"
+                  />
+                  <span>{t.rememberEmail}</span>
+                </label>
+
+                <button
+                  type="button"
+                  onClick={() => setShowForgotHelp((v) => !v)}
+                  className="font-medium text-[#147A6E] hover:underline"
+                >
+                  {t.forgotLink}
+                </button>
+              </div>
+
+              {showForgotHelp && (
+                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[12.5px] text-[#334155] leading-relaxed">
+                  {t.forgotHelp}
+                </div>
+              )}
+
               <Button
                 type="submit"
                 className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px] mt-1"
@@ -313,11 +438,15 @@ export default function LoginPage() {
               </Button>
             </form>
 
-            {/* New Resident Callout Box */}
+            {/* Smart Resident Handoff Box */}
             <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
               <span className="text-[#475569]">{t.residentPrompt}</span>
               <Link
-                to={workspaceCode ? `/register?join=${workspaceCode}` : '/register'}
+                to={
+                  workspace?.join_code
+                    ? `/register?join=${encodeURIComponent(workspace.join_code)}`
+                    : '/register'
+                }
                 className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
               >
                 {t.residentLink}

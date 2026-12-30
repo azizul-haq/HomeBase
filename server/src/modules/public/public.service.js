@@ -1,5 +1,6 @@
 const { query } = require('../../config/db');
 const { formatEntityId } = require('../../utils/entityId');
+const { AppError } = require('../../middleware/error');
 
 async function getActivePlans() {
   const res = await query(
@@ -50,7 +51,27 @@ async function createSetupInquiry(data) {
   };
 }
 
+async function getWorkspaceByCode(rawCode) {
+  const code = String(rawCode || '').trim().toUpperCase();
+  if (!code || code.length < 3 || code.length > 32) {
+    throw new AppError('Workspace not found.', 404);
+  }
+  const res = await query(
+    `SELECT workspace_name, join_code, logo_url
+     FROM owner_licenses
+     WHERE UPPER(join_code) = $1
+       AND status != 'SUSPENDED'
+     LIMIT 1`,
+    [code]
+  );
+  if (res.rows.length === 0) {
+    throw new AppError('Workspace not found.', 404);
+  }
+  return res.rows[0];
+}
+
 module.exports = {
   getActivePlans,
   createSetupInquiry,
+  getWorkspaceByCode,
 };

@@ -18,7 +18,20 @@ const publicWriteLimiter = rateLimit({
   },
 });
 
+const publicReadLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 120,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: {
+    success: false,
+    message: 'Too many requests from this IP. Please try again later.',
+  },
+});
+
 router.get('/plans', publicController.listPlans);
+router.get('/workspace/:code', publicReadLimiter, publicController.getWorkspaceByCode);
 router.post(
   '/setup-inquiries',
   publicWriteLimiter,

@@ -8,6 +8,7 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
   const qrWrapperRef = useRef(null);
   const [copiedCode, setCopiedCode] = React.useState(false);
   const [copiedLink, setCopiedLink] = React.useState(false);
+  const [copiedLoginLink, setCopiedLoginLink] = React.useState(false);
 
   if (!joinCode) {
     return (
@@ -18,6 +19,7 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
   }
 
   const signupUrl = `${window.location.origin}/register?join=${encodeURIComponent(joinCode)}`;
+  const loginUrl = `${window.location.origin}/login?code=${encodeURIComponent(joinCode)}`;
 
   const handleCopy = async (text, kind) => {
     try {
@@ -26,6 +28,10 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
         setCopiedCode(true);
         toast.success(`Copied Join Code: ${joinCode}`);
         setTimeout(() => setCopiedCode(false), 1800);
+      } else if (kind === 'login') {
+        setCopiedLoginLink(true);
+        toast.success('Copied Branded Workspace Login Link');
+        setTimeout(() => setCopiedLoginLink(false), 1800);
       } else {
         setCopiedLink(true);
         toast.success('Copied Resident Signup Link');
@@ -154,6 +160,35 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
           </div>
           <p className="text-[11px] text-[#475569]">
             Print this QR for your building lobby or share the signup link via WhatsApp so only your prospective tenants see your buildings.
+          </p>
+        </div>
+
+        {/* Branded Workspace Login Link */}
+        <div className="space-y-1.5 pt-2 border-t border-[#E5EAEB]">
+          <div className="text-[11px] font-semibold text-[#334155]">
+            Branded Workspace Login Link
+          </div>
+          <div className="flex flex-col sm:flex-row gap-2">
+            <div className="flex-1 min-w-0 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] px-3 py-2 font-mono text-[11px] text-[#475569] truncate text-left">
+              {loginUrl}
+            </div>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              onClick={() => handleCopy(loginUrl, 'login')}
+              className="gap-1.5 border-[#147A6E]/35 text-[#147A6E] hover:bg-[#E6F4F1] shrink-0"
+            >
+              {copiedLoginLink ? (
+                <Check className="h-3.5 w-3.5" />
+              ) : (
+                <Link2 className="h-3.5 w-3.5" />
+              )}
+              {copiedLoginLink ? 'Copied!' : 'Copy Workspace Login Link'}
+            </Button>
+          </div>
+          <p className="text-[11px] text-[#475569]">
+            Share with your staff &amp; existing tenants for branded building login. Updating your Workspace Name in License &amp; Branding updates this login screen automatically.
           </p>
         </div>
       </div>
