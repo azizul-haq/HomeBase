@@ -88,8 +88,8 @@ export default function AppRoutes() {
         </Route>
 
         {/* Public Auth Routes */}
+        <Route path="/login" element={<LoginPage />} />
         <Route element={<AuthLayout />}>
-          <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/invite" element={<TenantOnboardingPage />} />
         </Route>

@@ -1,11 +1,23 @@
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
+import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Loader2, AlertCircle } from 'lucide-react';
+import {
+  AlertCircle,
+  ArrowLeft,
+  ArrowRight,
+  ChevronDown,
+  ChevronUp,
+  Eye,
+  EyeOff,
+  Loader2,
+} from 'lucide-react';
 import { getDefaultRouteForUser } from '@/lib/utils';
+
+const LANG_STORAGE_KEY = 'homebase-public-lang';
 
 const DEMO_ACCOUNTS = [
   { label: 'Owner', email: 'azizul@ams.com', password: 'Password123!' },
@@ -14,18 +26,82 @@ const DEMO_ACCOUNTS = [
   { label: 'Tenant', email: 'tanvir.ahmed@ams.com', password: 'Password123!' },
 ];
 
+const LOGIN_COPY = {
+  en: {
+    backHome: 'Back to Home',
+    caption: 'One calm workspace for your buildings, rent bills, and residents.',
+    copyright: '© 2026 HomeBase · Dhaka, Bangladesh',
+    workspacePrefix: 'Workspace:',
+    title: 'Sign in to your workspace',
+    subtitle:
+      "For Property Owners, Managers, Maintenance Staff & Residents — you'll be redirected to your portal automatically.",
+    expired: 'Your session has expired. Please sign in again.',
+    emailLabel: 'Email address',
+    emailPlaceholder: 'name@example.com',
+    passwordLabel: 'Password',
+    passwordPlaceholder: 'Enter your password',
+    signIn: 'Sign in',
+    signingIn: 'Signing in...',
+    residentPrompt: 'New resident moving in?',
+    residentLink: 'Join with Building Code',
+    demoToggle: 'Reviewer / Live Demo Accounts',
+  },
+  bn: {
+    backHome: 'হোমে ফিরে যান',
+    caption: 'ভবন, মাসিক ভাড়া ও ভাড়াটিয়াদের হিসাব—সব এক শান্ত প্ল্যাটফর্মে।',
+    copyright: '© ২০২৬ HomeBase · ঢাকা, বাংলাদেশ',
+    workspacePrefix: 'ওয়ার্কস্পেস:',
+    title: 'আপনার ওয়ার্কস্পেসে সাইন ইন করুন',
+    subtitle:
+      'ভবন মালিক, ম্যানেজার, মেইনটেন্যান্স স্টাফ ও ভাড়াটিয়াদের জন্য — সাইন ইন করলে স্বয়ংক্রিয়ভাবে আপনার পোর্টালে নিয়ে যাওয়া হবে।',
+    expired: 'আপনার সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার সাইন ইন করুন।',
+    emailLabel: 'ইমেইল ঠিকানা',
+    emailPlaceholder: 'name@example.com',
+    passwordLabel: 'পাসওয়ার্ড',
+    passwordPlaceholder: 'আপনার পাসওয়ার্ড লিখুন',
+    signIn: 'সাইন ইন',
+    signingIn: 'সাইন ইন হচ্ছে...',
+    residentPrompt: 'নতুন ভাড়াটিয়া হিসেবে উঠছেন?',
+    residentLink: 'ভবন কোড দিয়ে যুক্ত হন',
+    demoToggle: 'রিভিউয়ার / লাইভ ডেমো অ্যাকাউন্ট',
+  },
+};
+
 export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [searchParams] = useSearchParams();
   const sessionExpired = searchParams.get('expired') === '1';
+  const workspaceCode = (searchParams.get('code') || '').trim().toUpperCase();
 
+  const [lang, setLangState] = useState(() => {
+    try {
+      const saved = localStorage.getItem(LANG_STORAGE_KEY);
+      return saved === 'bn' ? 'bn' : 'en';
+    } catch (_) {
+      return 'en';
+    }
+  });
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showDemos, setShowDemos] = useState(false);
+  const [bgFailed, setBgFailed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
+  const setLang = (nextLang) => {
+    const valid = nextLang === 'bn' ? 'bn' : 'en';
+    setLangState(valid);
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, valid);
+    } catch (_) {
+      // ignore storage restrictions
+    }
+  };
+
+  const t = LOGIN_COPY[lang];
   const from = location.state?.from?.pathname || '/dashboard';
 
   const handleSelectDemo = (account) => {
@@ -63,109 +139,231 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="w-full max-w-[400px] mx-auto">
-      <div className="space-y-1.5 mb-7">
-        <h2 className="text-[24px] font-bold tracking-[-0.02em] text-[#0F172A]">
-          Sign in to your workspace
-        </h2>
-        <p className="text-[13.5px] text-[#475569]">
-          Enter your email and password to open your dashboard or resident portal.
-        </p>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {sessionExpired && !error && (
-          <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#D97706]" />
-            <span>Your session has expired. Please sign in again.</span>
-          </div>
-        )}
-        {error && (
-          <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
-            <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
-            Email address
-          </Label>
-          <Input
-            id="email"
-            type="email"
-            placeholder="name@example.com"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            required
-            autoComplete="email"
-            className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+    <div
+      className={`min-h-screen flex bg-white text-[#0F172A] overflow-x-clip ${
+        lang === 'bn' ? "font-['Hind_Siliguri',sans-serif]" : ''
+      }`}
+    >
+      {/* Left Architectural Photo Panel (Desktop) */}
+      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#0E2222] text-white flex-col justify-between p-10 xl:p-12">
+        {!bgFailed && (
+          <img
+            src="/images/hero-dhaka-skyline.jpg"
+            alt="Dhaka twilight residential skyline"
+            onError={() => setBgFailed(true)}
+            className="absolute inset-0 w-full h-full object-cover object-center opacity-100"
           />
+        )}
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-t from-[#091818]/90 via-[#0E2222]/50 to-[#091818]/45"
+        />
+
+        <div className="relative z-10">
+          <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
+            <HomeBaseIcon size={34} />
+            <span className="text-[19px] font-bold tracking-tight text-white">HomeBase</span>
+          </Link>
         </div>
 
-        <div className="space-y-1.5">
-          <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
-            Password
-          </Label>
-          <Input
-            id="password"
-            type="password"
-            placeholder="Enter your password"
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            required
-            autoComplete="current-password"
-            className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-          />
+        <div className="relative z-10 max-w-md space-y-5">
+          <p className="text-[24px] xl:text-[28px] font-semibold leading-snug text-white">
+            {t.caption}
+          </p>
+          <div className="pt-4 border-t border-white/20 text-[12.5px] text-[#D1E5E4]">
+            {t.copyright}
+          </div>
         </div>
+      </aside>
 
-        <Button
-          type="submit"
-          className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px] mt-1"
-          disabled={loading}
-        >
-          {loading ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin mr-2" />
-              Signing in...
-            </>
-          ) : (
-            'Sign in'
-          )}
-        </Button>
-      </form>
+      {/* Right Auth Form Panel */}
+      <div className="w-full lg:w-1/2 flex flex-col min-h-screen bg-white">
+        {/* Top Utility Row */}
+        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between gap-4">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-[13.5px] font-medium text-[#334155] hover:text-[#147A6E] transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            <span>{t.backHome}</span>
+          </Link>
 
-      <p className="text-[13px] text-[#475569] mt-5">
-        New resident?{' '}
-        <Link to="/register" className="text-[#147A6E] font-semibold hover:underline">
-          Join with a Workspace Code
-        </Link>
-      </p>
+          <div
+            className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
+            role="group"
+            aria-label="Language switcher"
+          >
+            <button
+              type="button"
+              onClick={() => setLang('bn')}
+              className={`px-2.5 py-1 rounded-full transition-colors ${
+                lang === 'bn'
+                  ? 'bg-[#147A6E] text-white'
+                  : 'text-[#334155] hover:text-[#0F172A]'
+              }`}
+            >
+              বাং
+            </button>
+            <button
+              type="button"
+              onClick={() => setLang('en')}
+              className={`px-2.5 py-1 rounded-full transition-colors ${
+                lang === 'en'
+                  ? 'bg-[#147A6E] text-white'
+                  : 'text-[#334155] hover:text-[#0F172A]'
+              }`}
+            >
+              EN
+            </button>
+          </div>
+        </header>
 
-      {/* Subtle Demo Switcher */}
-      <div className="mt-8 pt-6 border-t border-[#E5EAEB]">
-        <p className="text-[11.5px] font-medium text-[#475569] mb-2.5">
-          Quick fill demo credentials
-        </p>
-        <div className="flex flex-wrap gap-2">
-          {DEMO_ACCOUNTS.map((acc) => {
-            const isSelected = email === acc.email;
-            return (
-              <button
-                key={acc.label}
-                type="button"
-                onClick={() => handleSelectDemo(acc)}
-                className={`px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
-                  isSelected
-                    ? 'border-[#147A6E] bg-[#E6F4F2] text-[#0F766E]'
-                    : 'border-[#D4DCDF] bg-white text-[#334155] hover:border-[#147A6E]/50 hover:text-[#0F172A]'
-                }`}
+        {/* Centered Form */}
+        <main className="flex-1 flex items-center justify-center px-6 py-8 sm:px-10">
+          <div className="w-full max-w-[400px]">
+            {workspaceCode && (
+              <div className="mb-4">
+                <span className="inline-flex items-center rounded-full bg-[#E6F4F1] border border-[#147A6E]/25 px-3 py-1 text-[12px] font-semibold text-[#147A6E]">
+                  {t.workspacePrefix}{' '}
+                  <span className="font-mono ml-1">{workspaceCode}</span>
+                </span>
+              </div>
+            )}
+
+            <div className="space-y-2 mb-7">
+              <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#0F172A]">
+                {t.title}
+              </h1>
+              <p className="text-[13.5px] text-[#475569] leading-relaxed">{t.subtitle}</p>
+            </div>
+
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {sessionExpired && !error && (
+                <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#D97706]" />
+                  <span>{t.expired}</span>
+                </div>
+              )}
+              {error && (
+                <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                  <span>{error}</span>
+                </div>
+              )}
+
+              <div className="space-y-1.5">
+                <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
+                  {t.emailLabel}
+                </Label>
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder={t.emailPlaceholder}
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  required
+                  autoComplete="email"
+                  className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
+                  {t.passwordLabel}
+                </Label>
+                <div className="relative">
+                  <Input
+                    id="password"
+                    type={showPassword ? 'text' : 'password'}
+                    placeholder={t.passwordPlaceholder}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    required
+                    autoComplete="current-password"
+                    className="h-11 pr-10 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-4 w-4" />
+                    ) : (
+                      <Eye className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </div>
+
+              <Button
+                type="submit"
+                className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px] mt-1"
+                disabled={loading}
               >
-                {acc.label}
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                    {t.signingIn}
+                  </>
+                ) : (
+                  t.signIn
+                )}
+              </Button>
+            </form>
+
+            {/* New Resident Callout Box */}
+            <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
+              <span className="text-[#475569]">{t.residentPrompt}</span>
+              <Link
+                to={workspaceCode ? `/register?join=${workspaceCode}` : '/register'}
+                className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
+              >
+                {t.residentLink}
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Link>
+            </div>
+
+            {/* Collapsible Demo Accounts (Collapsed by Default) */}
+            <div className="mt-6 pt-5 border-t border-[#E5EAEB]">
+              <button
+                type="button"
+                onClick={() => setShowDemos((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#147A6E] transition-colors"
+              >
+                <span>{t.demoToggle}</span>
+                {showDemos ? (
+                  <ChevronUp className="h-3.5 w-3.5" />
+                ) : (
+                  <ChevronDown className="h-3.5 w-3.5" />
+                )}
               </button>
-            );
-          })}
-        </div>
+
+              {showDemos && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  {DEMO_ACCOUNTS.map((acc) => {
+                    const isSelected = email === acc.email;
+                    return (
+                      <button
+                        key={acc.label}
+                        type="button"
+                        onClick={() => handleSelectDemo(acc)}
+                        className={`px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
+                          isSelected
+                            ? 'border-[#147A6E] bg-[#E6F4F2] text-[#0F766E]'
+                            : 'border-[#D4DCDF] bg-white text-[#334155] hover:border-[#147A6E]/50 hover:text-[#0F172A]'
+                        }`}
+                      >
+                        {acc.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        </main>
       </div>
     </div>
   );
