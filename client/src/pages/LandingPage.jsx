@@ -29,11 +29,10 @@ const HERO_SLIDES = [
   },
   {
     id: 'excel-automation',
-    image:
-      'https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=1200&q=80',
-    alt: 'Digital billing workspace replacing spreadsheets',
-    captionEn: 'Replace manual Excel sheets with 1-click billing',
-    captionBn: 'ম্যানুয়াল এক্সেল বাদ দিয়ে ১-ক্লিকে মাসিক বিল',
+    image: '/images/digital-billing-hero.jpg',
+    alt: 'Digital building and billing workspace replacing paper registers',
+    captionEn: 'Replace paper registers & Excel with 1-click billing',
+    captionBn: 'কাগজের খাতা ও এক্সেল বাদ দিয়ে ১-ক্লিকে মাসিক বিল',
   },
   {
     id: 'resident-living',
