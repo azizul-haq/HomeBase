@@ -129,7 +129,11 @@ async function removeFamilyMember(familyId, tenantId, ownerId) {
   if (!tenant) {
     throw new AppError('Tenant not found in your workspace', 404);
   }
-  return tenantsRepository.removeFamilyMember(familyId);
+  const deleted = await tenantsRepository.removeFamilyMember(familyId, tenantId);
+  if (!deleted) {
+    throw new AppError('Family member not found for this tenant', 404);
+  }
+  return deleted;
 }
 
 async function inviteTenant(id, ownerId, invitedByUserId, data = {}) {
@@ -145,6 +149,31 @@ async function inviteTenant(id, ownerId, invitedByUserId, data = {}) {
   const email = data.email || tenant.email;
   if (!email) {
     throw new AppError('An email address is required to generate a portal invitation.', 400);
+  }
+
+  // C2: Block inviting emails that belong to privileged roles or other workspaces/tenants
+  const existingUserRes = await query(
+    `SELECT id, role, owner_id, email FROM users WHERE lower(email) = lower($1) LIMIT 1`,
+    [email]
+  );
+  if (existingUserRes.rows.length > 0) {
+    const existingUser = existingUserRes.rows[0];
+    const isProtectedRole = ['SUPER_ADMIN', 'OWNER', 'MANAGER'].includes(
+      String(existingUser.role || '').toUpperCase()
+    );
+    const isOtherWorkspace =
+      existingUser.owner_id !== null &&
+      existingUser.owner_id !== undefined &&
+      Number(existingUser.owner_id) !== Number(ownerId);
+    const isOtherTenant =
+      tenant.user_id && Number(tenant.user_id) !== Number(existingUser.id);
+
+    if (isProtectedRole || isOtherWorkspace || isOtherTenant) {
+      throw new AppError(
+        'This email address is already registered to another HomeBase account and cannot be invited as a tenant.',
+        409
+      );
+    }
   }
 
   if (data.email && data.email !== tenant.email) {

@@ -14,8 +14,14 @@ function convertToCSV(rows, fallbackHeaders = []) {
     const values = headers.map((header) => {
       let val = row[header];
       if (val === null || val === undefined) val = '';
-      if (typeof val === 'string' && (val.includes(',') || val.includes('"') || val.includes('\n'))) {
-        val = `"${val.replace(/"/g, '""')}"`;
+      if (typeof val === 'string') {
+        // L2: Neutralize CSV formula injection (=, +, -, @, tab, CR)
+        if (/^[=+\-@\t\r]/.test(val)) {
+          val = `'${val}`;
+        }
+        if (val.includes(',') || val.includes('"') || val.includes('\n') || val.includes('\r')) {
+          val = `"${val.replace(/"/g, '""')}"`;
+        }
       }
       return val;
     });

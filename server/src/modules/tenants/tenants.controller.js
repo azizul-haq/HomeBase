@@ -1,5 +1,7 @@
 const tenantsService = require('./tenants.service');
 const { AppError } = require('../../middleware/error');
+const { recordDeletionAudit, extractIp } = require('../../utils/deletionAudit');
+const { formatEntityId } = require('../../utils/entityId');
 
 async function listTenants(req, res, next) {
   try {
@@ -100,7 +102,21 @@ async function uploadDocument(req, res, next) {
 
 async function deleteTenant(req, res, next) {
   try {
+    const existing = await tenantsService.getTenantById(req.params.id, req.user.owner_id);
     const result = await tenantsService.deleteTenant(req.params.id, req.user.owner_id);
+    if (result.deleted) {
+      await recordDeletionAudit({
+        ownerId: req.user.owner_id,
+        actor: req.user,
+        actionType: 'DELETE',
+        entityType: 'tenant',
+        entityId: existing.id,
+        entityCode: formatEntityId('tenant', existing.id),
+        summary: `tenant "${existing.full_name}" (${existing.phone || 'no phone'})`,
+        snapshot: existing,
+        ipAddress: extractIp(req),
+      });
+    }
     res.status(200).json({
       success: true,
       ...result,
@@ -129,11 +145,22 @@ async function addFamilyMember(req, res, next) {
 
 async function removeFamilyMember(req, res, next) {
   try {
-    await tenantsService.removeFamilyMember(
+    const deletedMember = await tenantsService.removeFamilyMember(
       req.params.familyId,
       req.params.id,
       req.user.owner_id
     );
+    await recordDeletionAudit({
+      ownerId: req.user.owner_id,
+      actor: req.user,
+      actionType: 'DELETE',
+      entityType: 'tenant_family_member',
+      entityId: deletedMember?.id || req.params.familyId,
+      entityCode: formatEntityId('tenant', req.params.id),
+      summary: `family member "${deletedMember?.name || `#${req.params.familyId}`}" from tenant #${req.params.id}`,
+      snapshot: deletedMember || { family_id: req.params.familyId, tenant_id: req.params.id },
+      ipAddress: extractIp(req),
+    });
     res.status(200).json({
       success: true,
       message: 'Family member removed successfully',

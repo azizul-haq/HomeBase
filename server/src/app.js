@@ -49,13 +49,14 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 // Health check endpoint
 app.get(['/health', '/api/v1/health'], async (req, res) => {
   const dbHealth = await checkHealth();
+  const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   res.status(dbHealth.connected ? 200 : 503).json({
     success: dbHealth.connected,
     service: 'Apartment Management System API',
     version: '1.0.0',
     db: dbHealth.connected ? 'connected' : 'disconnected',
     timestamp: new Date().toISOString(),
-    details: dbHealth,
+    ...(isProd ? {} : { details: dbHealth }),
   });
 });
 

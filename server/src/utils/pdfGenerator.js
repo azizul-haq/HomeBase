@@ -1,5 +1,6 @@
 const PDFDocument = require('pdfkit');
 const { formatEntityId } = require('./entityId');
+const { formatDhakaBillingMonth, formatDhakaDate } = require('./dateDhaka');
 
 // Official 4-leaf geometric HomeBase logogram (matches client/public/favicon.svg)
 const LOGO_PATHS = [
@@ -46,7 +47,16 @@ const METHOD_LABELS = {
   CHEQUE: 'Cheque',
   ONLINE_MOCK: 'Online Payment',
   ADVANCE_ADJUST: 'Advance Adjusted',
+  SECURITY_ADJUST: 'Security Deposit Adjusted',
 };
+
+function sanitizePdfText(str) {
+  if (str === null || str === undefined) return '';
+  return String(str)
+    .replace(/\u09F3\s*/g, 'BDT ')
+    .replace(/\u2212/g, '-')
+    .replace(/\u2192/g, '->');
+}
 
 function formatBdt(amount) {
   const num = Number(amount) || 0;
@@ -68,12 +78,24 @@ function formatMethodLabel(method) {
 
 function formatPdfDate(val) {
   if (!val) return 'N/A';
-  const d = new Date(val);
-  if (isNaN(d.getTime())) return String(val);
-  return d.toLocaleDateString('en-GB', {
+  const ymd = formatDhakaDate(val);
+  if (/^\d{4}-\d{2}-\d{2}$/.test(ymd)) {
+    const [y, m, d] = ymd.split('-').map(Number);
+    const utcDate = new Date(Date.UTC(y, m - 1, d));
+    return utcDate.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      timeZone: 'UTC',
+    });
+  }
+  const parsed = new Date(val);
+  if (isNaN(parsed.getTime())) return sanitizePdfText(val);
+  return parsed.toLocaleDateString('en-GB', {
     day: '2-digit',
     month: 'short',
     year: 'numeric',
+    timeZone: 'Asia/Dhaka',
   });
 }
 
@@ -241,7 +263,7 @@ function generateInvoicePdf(invoice, stream) {
         .fontSize(9)
         .font('Helvetica')
         .text(
-          `${agrCode ? `Agreement: ${agrCode}  •  ` : ''}Month: ${invoice.billing_month ? String(invoice.billing_month).slice(0, 7) : 'N/A'}`,
+          `${agrCode ? `Agreement: ${agrCode}  •  ` : ''}Month: ${formatDhakaBillingMonth(invoice.billing_month, 'short')}`,
           330,
           topY + 32
         )
@@ -274,6 +296,10 @@ function generateInvoicePdf(invoice, stream) {
       // Line Items Rows
       const items = invoice.items || [];
       items.forEach((item, index) => {
+        if (tableY > 720) {
+          doc.addPage();
+          tableY = 50;
+        }
         const rowHeight = 23;
         doc.rect(40, tableY, 515, rowHeight).fill(index % 2 === 0 ? COLORS.white : COLORS.rowAlt);
         doc
@@ -283,7 +309,7 @@ function generateInvoicePdf(invoice, stream) {
           .lineTo(555, tableY + rowHeight)
           .stroke();
 
-        const catLabel = String(item.item_type || '').replace(/_/g, ' ');
+        const catLabel = sanitizePdfText(String(item.item_type || '').replace(/_/g, ' '));
         doc
           .fillColor(COLORS.secondary)
           .fontSize(8)
@@ -292,7 +318,7 @@ function generateInvoicePdf(invoice, stream) {
           .fillColor(COLORS.dark)
           .fontSize(8.5)
           .font('Helvetica')
-          .text(item.description || '—', 130, tableY + 7, { width: 195, ellipsis: true })
+          .text(sanitizePdfText(item.description || '—'), 130, tableY + 7, { width: 195, ellipsis: true })
           .text(String(Number(item.quantity || 0).toFixed(0)), 330, tableY + 7, {
             width: 35,
             align: 'right',
@@ -315,6 +341,10 @@ function generateInvoicePdf(invoice, stream) {
       const due = Math.max(0, total - paid);
 
       const boxHeight = 104 + (lateFee > 0 ? 15 : 0) + (discount > 0 ? 15 : 0);
+      if (tableY + boxHeight > 740) {
+        doc.addPage();
+        tableY = 50;
+      }
       const summaryX = 335;
       const summaryWidth = 220;
 
@@ -388,6 +418,10 @@ function generateInvoicePdf(invoice, stream) {
       // 5. Payment Receipts History (if any)
       if (invoice.payments && invoice.payments.length > 0) {
         let payY = Math.max(tableY + boxHeight + 22, 390);
+        if (payY > 720) {
+          doc.addPage();
+          payY = 50;
+        }
 
         doc
           .fillColor(COLORS.primary)
@@ -398,6 +432,10 @@ function generateInvoicePdf(invoice, stream) {
         payY += 14;
 
         invoice.payments.forEach((p) => {
+          if (payY > 750) {
+            doc.addPage();
+            payY = 50;
+          }
           doc
             .fontSize(8)
             .font('Helvetica')
@@ -598,7 +636,7 @@ function generateReceiptPdf(receipt, stream) {
         .text(receipt.invoice_no || '—', 50, tblY + 9)
         .fillColor(COLORS.dark)
         .font('Helvetica')
-        .text(receipt.billing_month ? String(receipt.billing_month).slice(0, 7) : '—', 155, tblY + 9)
+        .text(formatDhakaBillingMonth(receipt.billing_month, 'short'), 155, tblY + 9)
         .text(formatBdt(receipt.invoice_total), 225, tblY + 9, { width: 85, align: 'right' })
         .fillColor(COLORS.emerald)
         .text(formatBdt(receipt.invoice_paid_amount), 320, tblY + 9, { width: 85, align: 'right' })
@@ -629,7 +667,7 @@ function generateReceiptPdf(receipt, stream) {
           .fontSize(8.5)
           .font('Helvetica')
           .text(
-            `Reason: ${receipt.void_reason || 'Administrative reversal'}  •  Voided by: ${receipt.voided_by_name || 'Admin'}`,
+            `Reason: ${sanitizePdfText(receipt.void_reason || 'Administrative reversal')}  •  Voided by: ${sanitizePdfText(receipt.voided_by_name || 'Admin')}`,
             52,
             extraY + 29,
             { width: 490 }
@@ -648,7 +686,7 @@ function generateReceiptPdf(receipt, stream) {
           .fillColor(COLORS.dark)
           .fontSize(8.5)
           .font('Helvetica')
-          .text(receipt.note, 52, extraY + 23, { width: 490 });
+          .text(sanitizePdfText(receipt.note), 52, extraY + 23, { width: 490 });
         extraY += 62;
       }
 
@@ -967,6 +1005,10 @@ function generateAgreementPdf(agreementData, stream) {
         y += 24;
       } else {
         bills.forEach((b, idx) => {
+          if (y > 720) {
+            doc.addPage();
+            y = 50;
+          }
           const rh = 22;
           doc.rect(40, y, 515, rh).fill(idx % 2 === 0 ? COLORS.white : COLORS.rowAlt);
           doc.strokeColor(COLORS.border).lineWidth(0.5).moveTo(40, y + rh).lineTo(555, y + rh).stroke();
@@ -995,6 +1037,10 @@ function generateAgreementPdf(agreementData, stream) {
 
       // 5. Standard Clauses Note
       y += 18;
+      if (y > 700) {
+        doc.addPage();
+        y = 50;
+      }
       doc
         .roundedRect(40, y, 515, 48, 6)
         .fillAndStroke(COLORS.rowAlt, COLORS.border);
@@ -1144,8 +1190,8 @@ function generateMoveOutSettlementPdf(settlementData, stream) {
       const rows = [
         { label: 'Security Deposit Held', type: 'Credit (+)', amount: `+ ${formatBdt(secHeld)}`, color: COLORS.emerald },
         { label: 'Advance Rent Balance', type: 'Credit (+)', amount: `+ ${formatBdt(advBal)}`, color: COLORS.emerald },
-        { label: 'Outstanding Unpaid Invoices Deducted', type: 'Deduction (−)', amount: `− ${formatBdt(unpaidDed)}`, color: unpaidDed > 0 ? COLORS.crimson : COLORS.secondary },
-        { label: 'Damage / Cleaning Deductions', type: 'Deduction (−)', amount: `− ${formatBdt(dmgTotal)}`, color: dmgTotal > 0 ? COLORS.crimson : COLORS.secondary },
+        { label: 'Outstanding Unpaid Invoices Deducted', type: 'Deduction (-)', amount: `- ${formatBdt(unpaidDed)}`, color: unpaidDed > 0 ? COLORS.crimson : COLORS.secondary },
+        { label: 'Damage / Cleaning Deductions', type: 'Deduction (-)', amount: `- ${formatBdt(dmgTotal)}`, color: dmgTotal > 0 ? COLORS.crimson : COLORS.secondary },
       ];
 
       rows.forEach((r, idx) => {
@@ -1179,11 +1225,15 @@ function generateMoveOutSettlementPdf(settlementData, stream) {
           .text('DAMAGE / CLEANING ITEM BREAKDOWN', 50, y);
         y += 12;
         dmgItems.forEach((item) => {
+          if (y > 720) {
+            doc.addPage();
+            y = 50;
+          }
           doc
             .fillColor(COLORS.secondary)
             .fontSize(8)
             .font('Helvetica')
-            .text(`• ${item.description || 'Deduction item'}`, 56, y, { width: 365, ellipsis: true })
+            .text(`• ${sanitizePdfText(item.description || 'Deduction item')}`, 56, y, { width: 365, ellipsis: true })
             .fillColor(COLORS.crimson)
             .font('Helvetica-Bold')
             .text(formatBdt(item.amount || 0), 430, y, { width: 115, align: 'right' });
@@ -1193,6 +1243,10 @@ function generateMoveOutSettlementPdf(settlementData, stream) {
 
       // 3. Final Outcome Hero Box
       y += 22;
+      if (y > 680) {
+        doc.addPage();
+        y = 50;
+      }
       const netRefund = Number(settlementData.net_refund_to_tenant) || 0;
       const balanceDue = Number(settlementData.balance_due_from_tenant) || 0;
 

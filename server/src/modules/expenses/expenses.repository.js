@@ -138,6 +138,7 @@ async function listExpenses(ownerId, queryParams = {}) {
       building_id: 'e.building_id',
     },
     sortWhitelist: ['expense_date', 'amount', 'created_at', 'category_name'],
+    sortMap: { category_name: 'ec.name' },
     defaultSort: 'e.expense_date',
     defaultOrder: 'desc',
   });
@@ -173,6 +174,33 @@ async function findExpenseById(id, ownerId) {
 }
 
 async function createExpense(ownerId, userId, data) {
+  // H2: Validate category_id, building_id, and maintenance_request_id belong to this owner
+  const catCheck = await query(
+    `SELECT id FROM expense_categories WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+    [data.category_id, ownerId]
+  );
+  if (catCheck.rows.length === 0) {
+    throw { statusCode: 404, message: 'Expense category not found in your workspace' };
+  }
+  if (data.building_id) {
+    const bCheck = await query(
+      `SELECT id FROM buildings WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+      [data.building_id, ownerId]
+    );
+    if (bCheck.rows.length === 0) {
+      throw { statusCode: 404, message: 'Building not found in your workspace' };
+    }
+  }
+  if (data.maintenance_request_id) {
+    const mrCheck = await query(
+      `SELECT id FROM maintenance_requests WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+      [data.maintenance_request_id, ownerId]
+    );
+    if (mrCheck.rows.length === 0) {
+      throw { statusCode: 404, message: 'Maintenance request not found in your workspace' };
+    }
+  }
+
   // Guard against duplicate maintenance expense (BR-6.12)
   if (data.maintenance_request_id) {
     const dupCheck = await query(
@@ -229,6 +257,26 @@ async function createExpense(ownerId, userId, data) {
 }
 
 async function updateExpense(id, ownerId, data) {
+  // H2: Validate updated category_id and building_id belong to this owner
+  if (data.category_id !== undefined) {
+    const catCheck = await query(
+      `SELECT id FROM expense_categories WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+      [data.category_id, ownerId]
+    );
+    if (catCheck.rows.length === 0) {
+      throw { statusCode: 404, message: 'Expense category not found in your workspace' };
+    }
+  }
+  if (data.building_id) {
+    const bCheck = await query(
+      `SELECT id FROM buildings WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+      [data.building_id, ownerId]
+    );
+    if (bCheck.rows.length === 0) {
+      throw { statusCode: 404, message: 'Building not found in your workspace' };
+    }
+  }
+
   const fields = [];
   const params = [id, ownerId];
 

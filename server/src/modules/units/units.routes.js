@@ -14,11 +14,19 @@ const router = Router();
 router.use(authenticate);
 
 // Vacant KPI summary endpoint
-router.get('/vacant', rbac([], ['OWNER', 'MANAGER']), unitsController.getVacantSummary);
+router.get('/vacant', rbac(['unit.manage', 'building.manage', 'agreement.manage', 'report.view']), unitsController.getVacantSummary);
 
-// List and detail
-router.get('/', rbac([], ['OWNER', 'MANAGER']), unitsController.listUnits);
-router.get('/:id', rbac([], ['OWNER', 'MANAGER']), unitsController.getUnit);
+// List and detail (sensitive fields stripped for maintenance-only staff in controller)
+router.get(
+  '/',
+  rbac(['unit.manage', 'building.manage', 'agreement.manage', 'invoice.manage', 'meter.enter', 'maintenance.manage', 'report.view']),
+  unitsController.listUnits
+);
+router.get(
+  '/:id',
+  rbac(['unit.manage', 'building.manage', 'agreement.manage', 'invoice.manage', 'meter.enter', 'maintenance.manage', 'report.view']),
+  unitsController.getUnit
+);
 
 // Protected actions requiring unit.manage
 router.post(

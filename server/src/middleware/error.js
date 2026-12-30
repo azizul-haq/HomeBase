@@ -10,6 +10,7 @@ class AppError extends Error {
 }
 
 const errorHandler = (err, req, res, next) => {
+  const isProd = process.env.NODE_ENV === 'production' || Boolean(process.env.VERCEL);
   let statusCode = err.statusCode || 500;
   let message = err.message || 'Internal Server Error';
   let errors = err.errors || [];
@@ -19,17 +20,17 @@ const errorHandler = (err, req, res, next) => {
     // Unique violation
     statusCode = 409;
     message = 'Duplicate entry conflict: a record with these unique details already exists.';
-    errors = [{ detail: err.detail }];
+    errors = isProd ? [] : [{ detail: err.detail }];
   } else if (err.code === '23503') {
     // Foreign key violation
     statusCode = 422;
     message = 'Foreign key constraint violation: referenced entity does not exist or has active dependencies.';
-    errors = [{ detail: err.detail }];
+    errors = isProd ? [] : [{ detail: err.detail }];
   } else if (err.code === '23514') {
     // Check violation
     statusCode = 422;
     message = 'Data check constraint violated.';
-    errors = [{ detail: err.detail }];
+    errors = isProd ? [] : [{ detail: err.detail }];
   } else if (err.code === 'LIMIT_FILE_SIZE') {
     statusCode = 400;
     message = 'File size exceeds the 2MB limit. Please upload a smaller file.';
@@ -41,6 +42,10 @@ const errorHandler = (err, req, res, next) => {
       field: e.path.join('.'),
       message: e.message,
     }));
+  } else if (isProd && statusCode >= 500 && !err.isOperational) {
+    // L2: Hide internal error details in production
+    message = 'Internal server error. Please try again later.';
+    errors = [];
   }
 
   // Development logs

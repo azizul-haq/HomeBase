@@ -122,6 +122,11 @@ async function getActivityLogs(ownerId, queryParams) {
   return operationsRepo.listActivityLogs(ownerId, queryParams);
 }
 
+// Deletion & Void Audit Logs (Owner-only)
+async function getDeletionAuditLogs(ownerId, queryParams) {
+  return operationsRepo.listDeletionAuditLogs(ownerId, queryParams);
+}
+
 // Complaint Targets (scoped resident list)
 async function getComplaintTargets(ownerId) {
   return operationsRepo.listComplaintTargets(ownerId);
@@ -148,5 +153,6 @@ module.exports = {
   updateNotice,
   deleteNotice,
   getActivityLogs,
+  getDeletionAuditLogs,
   getComplaintTargets,
 };

@@ -1,4 +1,6 @@
 const operationsService = require('./operations.service');
+const { recordDeletionAudit, extractIp } = require('../../utils/deletionAudit');
+const { formatEntityId } = require('../../utils/entityId');
 
 // Mechanics
 async function listMechanics(req, res, next) {
@@ -39,7 +41,19 @@ async function updateMechanic(req, res, next) {
 
 async function deleteMechanic(req, res, next) {
   try {
+    const existing = await operationsService.getMechanicById(req.params.id, req.user.owner_id);
     await operationsService.deleteMechanic(req.params.id, req.user.owner_id);
+    await recordDeletionAudit({
+      ownerId: req.user.owner_id,
+      actor: req.user,
+      actionType: 'DELETE',
+      entityType: 'mechanic',
+      entityId: existing.id,
+      entityCode: formatEntityId('mechanic', existing.id),
+      summary: `mechanic "${existing.name}" (${existing.skill})`,
+      snapshot: existing,
+      ipAddress: extractIp(req),
+    });
     res.json({ success: true, message: 'Mechanic removed' });
   } catch (err) {
     next(err);
@@ -195,7 +209,19 @@ async function updateNotice(req, res, next) {
 
 async function deleteNotice(req, res, next) {
   try {
+    const existing = await operationsService.getNoticeById(req.params.id, req.user.owner_id);
     await operationsService.deleteNotice(req.params.id, req.user.owner_id);
+    await recordDeletionAudit({
+      ownerId: req.user.owner_id,
+      actor: req.user,
+      actionType: 'DELETE',
+      entityType: 'notice',
+      entityId: existing.id,
+      entityCode: formatEntityId('notice', existing.id),
+      summary: `notice "${existing.title}"`,
+      snapshot: existing,
+      ipAddress: extractIp(req),
+    });
     res.json({ success: true, message: 'Notice removed' });
   } catch (err) {
     next(err);
@@ -207,6 +233,21 @@ async function listActivityLogs(req, res, next) {
   try {
     const result = await operationsService.getActivityLogs(req.user.owner_id, req.query);
     res.json({ success: true, data: result.data, meta: result.meta });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// Owner-only Deletion & Void Audit Trail
+async function listDeletionAuditLogs(req, res, next) {
+  try {
+    const result = await operationsService.getDeletionAuditLogs(req.user.owner_id, req.query);
+    res.json({
+      success: true,
+      data: result.data,
+      meta: result.meta,
+      summary: result.summary,
+    });
   } catch (err) {
     next(err);
   }
@@ -243,5 +284,6 @@ module.exports = {
   updateNotice,
   deleteNotice,
   listActivityLogs,
+  listDeletionAuditLogs,
   listComplaintTargets,
 };

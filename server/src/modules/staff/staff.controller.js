@@ -1,4 +1,6 @@
 const staffService = require('./staff.service');
+const staffRepository = require('./staff.repository');
+const { recordDeletionAudit, extractIp } = require('../../utils/deletionAudit');
 
 async function getPermissions(req, res, next) {
   try {
@@ -90,10 +92,24 @@ async function toggleStatus(req, res, next) {
 
 async function deleteStaff(req, res, next) {
   try {
+    const existing = await staffRepository.findStaffById(req.params.id, req.user.owner_id);
     const result = await staffService.deleteStaff(
       req.params.id,
       req.user.owner_id
     );
+    if (existing) {
+      await recordDeletionAudit({
+        ownerId: req.user.owner_id,
+        actor: req.user,
+        actionType: 'DELETE',
+        entityType: 'staff',
+        entityId: existing.id,
+        entityCode: `STF-${String(existing.id).padStart(3, '0')}`,
+        summary: `staff account "${existing.name}" (${existing.email})`,
+        snapshot: existing,
+        ipAddress: extractIp(req),
+      });
+    }
     res.status(200).json({
       success: true,
       message: result.message,

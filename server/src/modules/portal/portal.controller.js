@@ -113,7 +113,7 @@ async function getAvailableBuildings(req, res, next) {
 
 async function getAvailableUnits(req, res, next) {
   try {
-    const data = await portalService.getAvailableUnits(req.query.building_id);
+    const data = await portalService.getAvailableUnits(req.query.building_id, req.query.join_code);
     res.json({ success: true, data });
   } catch (err) {
     next(err);

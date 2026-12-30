@@ -30,6 +30,6 @@ router.put(
   expensesController.updateExpense
 );
 
-router.delete('/:id', rbac(['expense.manage']), expensesController.deleteExpense);
+router.delete('/:id', rbac([], ['OWNER']), expensesController.deleteExpense);
 
 module.exports = router;

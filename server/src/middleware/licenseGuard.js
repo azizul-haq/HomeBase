@@ -1,5 +1,6 @@
 const { query } = require('../config/db');
 const { AppError } = require('./error');
+const { getDhakaTodayStr, formatDhakaDate, addDaysToDateStr: addDaysDhaka } = require('../utils/dateDhaka');
 
 // 60-second in-memory cache keyed by owner_id
 const licenseCache = new Map();
@@ -15,18 +16,15 @@ function invalidateLicenseCache(ownerId) {
 
 function toDateStr(val) {
   if (!val) return null;
-  if (val instanceof Date) return val.toISOString().slice(0, 10);
-  return String(val).slice(0, 10);
+  return formatDhakaDate(val);
 }
 
 function addDaysToDateStr(dateStr, days) {
-  const d = new Date(`${dateStr}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + (Number(days) || 0));
-  return d.toISOString().slice(0, 10);
+  return addDaysDhaka(dateStr, Number(days) || 0);
 }
 
 function computeLicenseState(license) {
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const todayStr = getDhakaTodayStr();
   const expiresStr = toDateStr(license.expires_at);
   const graceDays = Number(license.grace_days ?? 7);
   const graceEndStr = addDaysToDateStr(expiresStr, graceDays);

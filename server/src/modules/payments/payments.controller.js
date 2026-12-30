@@ -1,5 +1,6 @@
 const paymentsService = require('./payments.service');
 const { generateReceiptPdf } = require('../../utils/pdfGenerator');
+const { recordDeletionAudit, extractIp } = require('../../utils/deletionAudit');
 
 async function listPayments(req, res, next) {
   try {
@@ -62,12 +63,24 @@ async function collectFifo(req, res, next) {
 
 async function voidPayment(req, res, next) {
   try {
+    const preVoid = await paymentsService.getPaymentById(req.params.id, req.user.owner_id);
     const payment = await paymentsService.voidPayment(
       req.params.id,
       req.user.owner_id,
       req.user.id,
       req.body.void_reason
     );
+    await recordDeletionAudit({
+      ownerId: req.user.owner_id,
+      actor: req.user,
+      actionType: 'VOID',
+      entityType: 'payment',
+      entityId: payment.id,
+      entityCode: payment.receipt_no,
+      summary: `payment receipt ${payment.receipt_no} (BDT ${payment.amount}) — reason: ${req.body.void_reason || 'N/A'}`,
+      snapshot: preVoid,
+      ipAddress: extractIp(req),
+    });
     res.status(200).json({
       success: true,
       message: `Payment receipt ${payment.receipt_no} voided successfully and invoice balance restored`,

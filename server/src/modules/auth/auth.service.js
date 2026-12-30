@@ -174,22 +174,17 @@ async function login({ email, password }) {
 
   const authUser = authData.user;
 
-  // Find or link DB user
+  // Find or link DB user (C1: never auto-provision from client-controllable user_metadata)
   let dbUser = await authRepository.findUserByAuthId(authUser.id);
   if (!dbUser) {
     dbUser = await authRepository.findUserByEmail(authUser.email);
     if (dbUser) {
       dbUser = await authRepository.linkAuthUser(dbUser.id, authUser.id);
     } else {
-      // Auto-provision if created outside API
-      dbUser = await authRepository.createUser({
-        auth_user_id: authUser.id,
-        name: authUser.user_metadata?.full_name || authUser.email.split('@')[0],
-        email: authUser.email,
-        phone: authUser.user_metadata?.phone || null,
-        role: authUser.user_metadata?.role || 'OWNER',
-        owner_id: null,
-      });
+      throw new AppError(
+        'Account is not provisioned in HomeBase. Please contact your property administrator or register properly.',
+        401
+      );
     }
   }
 
@@ -306,13 +301,28 @@ async function getMe(userId) {
   };
 }
 
-async function changePassword(authUserId, newPassword) {
+async function changePassword(userId, authUserId, { current_password, new_password }) {
   if (!authUserId) {
     throw new AppError('Cannot update password: user is not linked to Supabase Auth', 400);
   }
 
+  const dbUser = await authRepository.findUserById(userId);
+  if (!dbUser || !dbUser.email) {
+    throw new AppError('User profile not found', 404);
+  }
+
+  // M4: Verify current password before updating
+  const { data: verifyData, error: verifyError } = await supabase.auth.signInWithPassword({
+    email: dbUser.email,
+    password: current_password,
+  });
+
+  if (verifyError || !verifyData?.user || verifyData.user.id !== authUserId) {
+    throw new AppError('Current password is incorrect', 400);
+  }
+
   const { error } = await supabaseAdmin.auth.admin.updateUserById(authUserId, {
-    password: newPassword,
+    password: new_password,
   });
 
   if (error) {
@@ -343,7 +353,6 @@ async function getInviteDetails(token) {
     tenant_name: invite.tenant_name,
     tenant_phone: invite.tenant_phone,
     permanent_address: invite.permanent_address,
-    nid_number: invite.nid_number,
     father_name: invite.father_name,
     occupation: invite.occupation,
     owner_name: invite.owner_name,
@@ -375,46 +384,69 @@ async function acceptTenantInvite({ token, name, password, phone, permanent_addr
   const finalPhone = phone || invite.tenant_phone || null;
   const finalAddress = permanent_address || invite.permanent_address || null;
 
+  // C2: Verify email does not belong to a protected role or another workspace/tenant
+  const existingDbUser = await authRepository.findUserByEmail(invite.email);
+  if (existingDbUser) {
+    const isProtectedRole = existingDbUser.role !== 'TENANT';
+    const isOtherWorkspace =
+      existingDbUser.owner_id !== null &&
+      existingDbUser.owner_id !== undefined &&
+      Number(existingDbUser.owner_id) !== Number(invite.owner_id);
+    const isOtherTenant =
+      invite.tenant_user_id &&
+      Number(invite.tenant_user_id) !== Number(existingDbUser.id);
+
+    if (isProtectedRole || isOtherWorkspace || isOtherTenant) {
+      throw new AppError(
+        'Cannot accept invite: email belongs to a protected or different workspace account.',
+        409
+      );
+    }
+  }
+
   // Supabase Auth: Check if user exists in auth or create
   let authUserId = null;
-  const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
-    email: invite.email,
-    password,
-    email_confirm: true,
-    user_metadata: {
-      full_name: finalName,
-      phone: finalPhone,
-      role: 'TENANT',
-    },
-  });
-
-  if (authError) {
-    const errMsg = (authError.message || '').toLowerCase();
-    if (errMsg.includes('already registered') || errMsg.includes('already exists')) {
-      const { data: listData } = await supabaseAdmin.auth.admin.listUsers();
-      const existingAuth = listData?.users?.find((u) => u.email?.toLowerCase() === invite.email.toLowerCase());
-      if (existingAuth) {
-        authUserId = existingAuth.id;
-        await supabaseAdmin.auth.admin.updateUserById(authUserId, {
-          password,
-          user_metadata: {
-            full_name: finalName,
-            phone: finalPhone,
-            role: 'TENANT',
-          },
-        });
-      } else {
-        throw new AppError(authError.message, 400);
-      }
-    } else {
-      throw new AppError(authError.message || 'Failed to initialize tenant credentials', 400);
+  if (existingDbUser && existingDbUser.auth_user_id) {
+    // Only update password for the exact same unactivated TENANT user belonging to this owner
+    authUserId = existingDbUser.auth_user_id;
+    const { error: updErr } = await supabaseAdmin.auth.admin.updateUserById(authUserId, {
+      password,
+      user_metadata: {
+        full_name: finalName,
+        phone: finalPhone,
+        role: 'TENANT',
+      },
+    });
+    if (updErr) {
+      throw new AppError(updErr.message || 'Failed to update tenant credentials', 400);
     }
   } else {
+    const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
+      email: invite.email,
+      password,
+      email_confirm: true,
+      user_metadata: {
+        full_name: finalName,
+        phone: finalPhone,
+        role: 'TENANT',
+      },
+    });
+
+    if (authError) {
+      const errMsg = (authError.message || '').toLowerCase();
+      if (errMsg.includes('already registered') || errMsg.includes('already exists')) {
+        throw new AppError(
+          'Cannot accept invite: this email address is already registered to another account.',
+          409
+        );
+      }
+      throw new AppError(authError.message || 'Failed to initialize tenant credentials', 400);
+    }
     authUserId = authData.user.id;
   }
 
   // Find or create in public.users
-  let dbUser = await authRepository.findUserByEmail(invite.email);
+  let dbUser = existingDbUser;
   if (!dbUser) {
     dbUser = await authRepository.createUser({
       auth_user_id: authUserId,

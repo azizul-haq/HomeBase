@@ -221,33 +221,64 @@ async function checkLeaseExpiries(ownerId = null) {
 }
 
 async function deleteAgreement(id, ownerId) {
-  const agreement = await agreementsRepository.findAgreementById(id, ownerId);
-  if (!agreement) {
-    throw new AppError('Agreement not found in your workspace', 404);
-  }
+  const { getClient } = require('../../config/db');
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
 
-  // Safety: If invoices exist for this agreement, block hard delete
-  const invRes = await query('SELECT COUNT(*) as count FROM invoices WHERE agreement_id = $1', [id]);
-  const invoiceCount = parseInt(invRes.rows[0]?.count || 0, 10);
-  if (invoiceCount > 0) {
-    throw new AppError(
-      `Cannot delete agreement: it has ${invoiceCount} linked invoice(s). Settle via Move-Out instead.`,
-      400
+    const lockRes = await client.query(
+      `SELECT a.*, u.unit_no, t.full_name AS tenant_name
+       FROM agreements a
+       JOIN units u ON u.id = a.unit_id
+       JOIN tenants t ON t.id = a.tenant_id
+       WHERE a.id = $1 AND a.owner_id = $2
+       FOR UPDATE OF a`,
+      [id, ownerId]
     );
+
+    if (lockRes.rows.length === 0) {
+      throw new AppError('Agreement not found in your workspace', 404);
+    }
+    const agreement = lockRes.rows[0];
+
+    // Safety: If invoices exist for this agreement, block hard delete
+    const invRes = await client.query('SELECT COUNT(*) as count FROM invoices WHERE agreement_id = $1', [id]);
+    const invoiceCount = parseInt(invRes.rows[0]?.count || 0, 10);
+    if (invoiceCount > 0) {
+      throw new AppError(
+        `Cannot delete agreement: it has ${invoiceCount} linked invoice(s). Settle via Move-Out instead.`,
+        400
+      );
+    }
+
+    // Delete deposit transactions, agreement bills & agreement atomically
+    await client.query('DELETE FROM deposit_transactions WHERE agreement_id = $1', [id]);
+    await client.query('DELETE FROM agreement_bills WHERE agreement_id = $1', [id]);
+    await client.query('DELETE FROM agreements WHERE id = $1 AND owner_id = $2', [id, ownerId]);
+
+    // Only free unit to VACANT if NO other ACTIVE agreement exists on that unit
+    await client.query(
+      `UPDATE units
+       SET status = 'VACANT', vacant_since = CURRENT_DATE, updated_at = NOW()
+       WHERE id = $1 AND status = 'OCCUPIED'
+         AND NOT EXISTS (
+           SELECT 1 FROM agreements WHERE unit_id = $1 AND status = 'ACTIVE'
+         )`,
+      [agreement.unit_id]
+    );
+
+    await client.query('COMMIT');
+    return {
+      success: true,
+      message: 'Lease agreement deleted successfully.',
+      deletedRecord: agreement,
+    };
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
   }
-
-  // Delete deposit transactions & agreement bills if any
-  await query('DELETE FROM deposit_transactions WHERE agreement_id = $1', [id]);
-  await query('DELETE FROM agreement_bills WHERE agreement_id = $1', [id]);
-  await query('DELETE FROM agreements WHERE id = $1 AND owner_id = $2', [id, ownerId]);
-
-  // If unit was OCCUPIED, free it to VACANT
-  await query(
-    "UPDATE units SET status = 'VACANT', vacant_since = CURRENT_DATE WHERE id = $1 AND status = 'OCCUPIED'",
-    [agreement.unit_id]
-  );
-
-  return { success: true, message: 'Lease agreement deleted successfully.' };
 }
 
 module.exports = {

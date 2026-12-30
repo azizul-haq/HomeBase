@@ -1,4 +1,5 @@
 const express = require('express');
+const rateLimit = require('express-rate-limit');
 const router = express.Router();
 const portalController = require('./portal.controller');
 const { authenticate } = require('../../middleware/auth');
@@ -12,28 +13,49 @@ const {
   updateProfileSchema,
 } = require('./portal.schema');
 
-router.use(authenticate);
-router.use(authorize('TENANT', 'OWNER'));
+const joinCodeRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: {
+    success: false,
+    message: 'Too many Join Code lookup attempts. Please try again in a few minutes.',
+  },
+});
 
-// Tenant Onboarding & Application
-router.get('/available-buildings', portalController.getAvailableBuildings);
-router.get('/available-units', portalController.getAvailableUnits);
-router.get('/onboarding-status', portalController.getOnboardingStatus);
-router.post('/upload', upload.single('file'), portalController.uploadDocument);
-router.post('/submit-onboarding', portalController.submitOnboarding);
-router.patch('/profile', validate(updateProfileSchema), portalController.updateProfile);
+function guardPaymentSandbox(req, res, next) {
+  if (String(process.env.ENABLE_PAYMENT_SANDBOX || '').toLowerCase() === 'false') {
+    return res.status(403).json({
+      success: false,
+      message: 'Online payment sandbox is disabled in this environment.',
+    });
+  }
+  return next();
+}
+
+router.use(authenticate);
+
+// Tenant Onboarding & Application (read previews allow TENANT/OWNER; mutating routes strictly TENANT)
+router.get('/available-buildings', authorize('TENANT', 'OWNER'), joinCodeRateLimiter, portalController.getAvailableBuildings);
+router.get('/available-units', authorize('TENANT', 'OWNER'), joinCodeRateLimiter, portalController.getAvailableUnits);
+router.get('/onboarding-status', authorize('TENANT', 'OWNER'), portalController.getOnboardingStatus);
+router.post('/upload', authorize('TENANT'), upload.single('file'), portalController.uploadDocument);
+router.post('/submit-onboarding', authorize('TENANT'), portalController.submitOnboarding);
+router.patch('/profile', authorize('TENANT'), validate(updateProfileSchema), portalController.updateProfile);
 
 // Active Tenancy Portal Features
-router.get('/dashboard', portalController.getDashboard);
-router.get('/lease-details', portalController.getLeaseDetails);
-router.get('/meter-readings', portalController.getMeterReadings);
-router.get('/invoices', portalController.getInvoices);
-router.get('/payments', portalController.getPayments);
-router.post('/pay-mock', validate(payMockSchema), portalController.payMock);
-router.get('/maintenance', portalController.getMaintenance);
-router.post('/maintenance', validate(createMaintenanceSchema), portalController.submitMaintenance);
-router.get('/complaints', portalController.getComplaints);
-router.post('/complaints', validate(createComplaintSchema), portalController.submitComplaint);
+router.get('/dashboard', authorize('TENANT', 'OWNER'), portalController.getDashboard);
+router.get('/lease-details', authorize('TENANT', 'OWNER'), portalController.getLeaseDetails);
+router.get('/meter-readings', authorize('TENANT', 'OWNER'), portalController.getMeterReadings);
+router.get('/invoices', authorize('TENANT', 'OWNER'), portalController.getInvoices);
+router.get('/payments', authorize('TENANT', 'OWNER'), portalController.getPayments);
+router.post('/pay-mock', authorize('TENANT'), guardPaymentSandbox, validate(payMockSchema), portalController.payMock);
+router.get('/maintenance', authorize('TENANT', 'OWNER'), portalController.getMaintenance);
+router.post('/maintenance', authorize('TENANT'), validate(createMaintenanceSchema), portalController.submitMaintenance);
+router.get('/complaints', authorize('TENANT', 'OWNER'), portalController.getComplaints);
+router.post('/complaints', authorize('TENANT'), validate(createComplaintSchema), portalController.submitComplaint);
 
 module.exports = router;
 

@@ -106,9 +106,20 @@ async function getAvailableBuildings(joinCode) {
   return result;
 }
 
-async function getAvailableUnits(buildingId) {
+async function getAvailableUnits(buildingId, joinCode) {
   if (!buildingId) throw new AppError('Building ID is required', 400);
-  return portalRepo.getAvailableUnits(buildingId);
+  const normalized = String(joinCode || '').trim().toUpperCase();
+  if (!normalized) {
+    throw new AppError('Workspace Join Code is required to load available units.', 400);
+  }
+  const units = await portalRepo.getAvailableUnits(buildingId, normalized);
+  if (units === null) {
+    throw new AppError(
+      'No matching active property found for that Join Code and building.',
+      404
+    );
+  }
+  return units;
 }
 
 const { uploadFile } = require('../../utils/storage');
@@ -167,6 +178,12 @@ async function submitOnboarding(userId, data) {
   if (!data.full_name || !data.phone) {
     throw new AppError('Full name and phone are required', 400);
   }
+
+  const normalizedJoinCode = String(data.join_code || '').trim().toUpperCase();
+  if (!normalizedJoinCode) {
+    throw new AppError('Workspace Join Code is required to submit an onboarding application.', 400);
+  }
+  data.join_code = normalizedJoinCode;
 
   // Verification document (NID / Passport) is strictly required
   let nidImageUrl = data.nid_image_url;

@@ -185,7 +185,7 @@ async function getNextInvoiceNo(client, yyyymm) {
 async function getNextReceiptNo(client, yyyymm) {
   // Use advisory lock scoped to this transaction to prevent concurrent duplicate receipt_no generation
   await client.query(`SELECT pg_advisory_xact_lock(hashtext('seq_receipt_' || $1))`, [yyyymm]);
-  const prefix = `MR-${yyyymm}-`;
+  const prefix = `REC-${yyyymm}-`;
   const lastRes = await client.query(
     `SELECT receipt_no FROM payments WHERE receipt_no LIKE $1 ORDER BY id DESC LIMIT 1`,
     [`${prefix}%`]
@@ -263,9 +263,9 @@ async function generateMonthlyInvoices(ownerId, userId, options = {}) {
 
   try {
     for (const ag of agreements) {
-      // 1. Idempotency check: Skip if invoice for this agreement and billing_month already exists
+      // 1. Idempotency check: Skip if a NON-CANCELLED invoice for this agreement and billing_month already exists
       const existingCheck = await client.query(
-        `SELECT id, invoice_no FROM invoices WHERE agreement_id = $1 AND billing_month = $2`,
+        `SELECT id, invoice_no FROM invoices WHERE agreement_id = $1 AND billing_month = $2 AND status != 'CANCELLED'`,
         [ag.agreement_id, billingMonth]
       );
 
@@ -363,8 +363,32 @@ async function generateMonthlyInvoices(ownerId, userId, options = {}) {
               amount: 0,
             });
           }
+        } else if (bill.calc === 'ONE_TIME') {
+          // ONE_TIME bill: only charge once per agreement across non-cancelled invoices
+          const priorOneTime = await client.query(
+            `SELECT ii.id
+             FROM invoice_items ii
+             JOIN invoices i ON i.id = ii.invoice_id
+             WHERE i.agreement_id = $1
+               AND ii.bill_type_id = $2
+               AND i.status != 'CANCELLED'
+             LIMIT 1`,
+            [ag.agreement_id, bill.bill_type_id]
+          );
+          if (priorOneTime.rows.length > 0) {
+            continue;
+          }
+          const rate = Number(bill.override_amount !== null ? bill.override_amount : bill.default_amount);
+          items.push({
+            item_type: 'BILL',
+            bill_type_id: bill.bill_type_id,
+            description: `${bill.name} (one-time)`,
+            quantity: 1,
+            unit_price: rate,
+            amount: rate,
+          });
         } else {
-          // Fixed or One-Time bill
+          // Fixed recurring bill
           const rate = Number(bill.override_amount !== null ? bill.override_amount : bill.default_amount);
           items.push({
             item_type: 'BILL',
@@ -501,28 +525,43 @@ async function generateMonthlyInvoices(ownerId, userId, options = {}) {
 }
 
 async function cancelInvoice(id, ownerId, userId, reason) {
-  const invoice = await findInvoiceById(id, ownerId);
-  if (!invoice) {
-    throw { statusCode: 404, message: 'Invoice not found in your workspace' };
+  const client = await getClient();
+  try {
+    await client.query('BEGIN');
+
+    const lockRes = await client.query(
+      `SELECT * FROM invoices WHERE id = $1 AND owner_id = $2 FOR UPDATE`,
+      [id, ownerId]
+    );
+    if (lockRes.rows.length === 0) {
+      throw { statusCode: 404, message: 'Invoice not found in your workspace' };
+    }
+
+    const invoice = lockRes.rows[0];
+    if (invoice.status === 'CANCELLED') {
+      throw { statusCode: 400, message: 'Invoice is already cancelled' };
+    }
+
+    if (Number(invoice.paid_amount) > 0) {
+      throw {
+        statusCode: 400,
+        message: `Cannot cancel invoice ${invoice.invoice_no} because it has payments recorded (BDT ${invoice.paid_amount}). Payments must be voided first.`,
+      };
+    }
+
+    await client.query(
+      `UPDATE invoices SET status = 'CANCELLED', cancelled_reason = $1, updated_at = NOW() WHERE id = $2 AND owner_id = $3`,
+      [reason, id, ownerId]
+    );
+
+    await client.query('COMMIT');
+    return findInvoiceById(id, ownerId);
+  } catch (err) {
+    await client.query('ROLLBACK');
+    throw err;
+  } finally {
+    client.release();
   }
-
-  if (invoice.status === 'CANCELLED') {
-    throw { statusCode: 400, message: 'Invoice is already cancelled' };
-  }
-
-  if (Number(invoice.paid_amount) > 0) {
-    throw {
-      statusCode: 400,
-      message: `Cannot cancel invoice ${invoice.invoice_no} because it has payments recorded (৳ ${invoice.paid_amount}). Payments must be voided first.`,
-    };
-  }
-
-  await query(
-    `UPDATE invoices SET status = 'CANCELLED', cancelled_reason = $1, updated_at = NOW() WHERE id = $2 AND owner_id = $3`,
-    [reason, id, ownerId]
-  );
-
-  return findInvoiceById(id, ownerId);
 }
 
 async function getAgingDues(ownerId, queryParams = {}) {
@@ -687,7 +726,7 @@ async function waiveLateFee(id, ownerId, userId, reason) {
     await client.query('BEGIN');
 
     const invRes = await client.query(
-      `SELECT id, invoice_no, total, late_fee, late_fee_applied FROM invoices WHERE id = $1 AND owner_id = $2 FOR UPDATE`,
+      `SELECT id, invoice_no, total, paid_amount, status, late_fee, late_fee_applied FROM invoices WHERE id = $1 AND owner_id = $2 FOR UPDATE`,
       [id, ownerId]
     );
 
@@ -702,6 +741,15 @@ async function waiveLateFee(id, ownerId, userId, reason) {
       throw { statusCode: 400, message: 'No late fee assessed on this invoice to waive' };
     }
 
+    const paidAmount = Number(invoice.paid_amount) || 0;
+    const calculatedTotal = Math.max(0, Math.round((Number(invoice.total) - lateFee) * 100) / 100);
+    if (calculatedTotal < paidAmount) {
+      throw {
+        statusCode: 400,
+        message: 'Cannot waive late fee: paid amount exceeds the reduced invoice total. Void excess payment first.',
+      };
+    }
+
     // 1. Insert negative adjustment item
     await client.query(
       `INSERT INTO invoice_items (invoice_id, item_type, description, quantity, unit_price, amount)
@@ -709,11 +757,14 @@ async function waiveLateFee(id, ownerId, userId, reason) {
       [invoice.id, `Waived Late Fee: ${reason || 'Administrative waiver'}`, -lateFee]
     );
 
-    // 2. Update invoice total and zero out late_fee, ensuring paid_amount <= total check constraint is not violated
-    const paidAmount = Number(invoice.paid_amount) || 0;
-    const calculatedTotal = Math.max(0, Number(invoice.total) - lateFee);
-    const newTotal = Math.max(paidAmount, calculatedTotal);
-    const newStatus = paidAmount >= newTotal && newTotal > 0 ? 'PAID' : (paidAmount > 0 ? 'PARTIAL' : invoice.status);
+    // 2. Update invoice total and zero out late_fee with valid PG enum status (never NULL)
+    const newTotal = calculatedTotal;
+    const newStatus =
+      paidAmount >= newTotal && newTotal > 0
+        ? 'PAID'
+        : paidAmount > 0
+        ? 'PARTIAL'
+        : 'UNPAID';
 
     await client.query(
       `UPDATE invoices 

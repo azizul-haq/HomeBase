@@ -1,4 +1,5 @@
 const billTypesService = require('./billTypes.service');
+const { recordDeletionAudit, extractIp } = require('../../utils/deletionAudit');
 
 async function listBillTypes(req, res, next) {
   try {
@@ -52,7 +53,19 @@ async function updateBillType(req, res, next) {
 
 async function deleteBillType(req, res, next) {
   try {
+    const existing = await billTypesService.getBillTypeById(req.params.id, req.user.owner_id);
     await billTypesService.deleteBillType(req.params.id, req.user.owner_id);
+    await recordDeletionAudit({
+      ownerId: req.user.owner_id,
+      actor: req.user,
+      actionType: 'DELETE',
+      entityType: 'bill_type',
+      entityId: existing.id,
+      entityCode: `BILL-${String(existing.id).padStart(4, '0')}`,
+      summary: `bill type "${existing.name}" (${existing.calc})`,
+      snapshot: existing,
+      ipAddress: extractIp(req),
+    });
     res.status(200).json({
       success: true,
       message: 'Utility bill category deleted successfully',

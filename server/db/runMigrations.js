@@ -26,6 +26,41 @@ async function run() {
     await client.query(schemaSql);
     console.log('Schema successfully applied!');
 
+    // Idempotent upgrades for existing databases
+    await client.query(`ALTER TYPE payment_method ADD VALUE IF NOT EXISTS 'SECURITY_ADJUST';`);
+    await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT;`);
+    await client.query(`ALTER TABLE maintenance_requests ADD COLUMN IF NOT EXISTS photo_url TEXT;`);
+    await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS join_code VARCHAR(32) UNIQUE;`);
+    await client.query(`
+      DO $$
+      DECLARE
+        constraint_rec RECORD;
+      BEGIN
+        FOR constraint_rec IN
+          SELECT con.conname
+          FROM pg_constraint con
+          JOIN pg_class rel ON rel.oid = con.conrelid
+          JOIN pg_namespace nsp ON nsp.oid = rel.relnamespace
+          WHERE nsp.nspname = 'public'
+            AND rel.relname = 'invoices'
+            AND con.contype = 'u'
+            AND (
+              SELECT array_agg(att.attname::text ORDER BY att.attname::text)
+              FROM unnest(con.conkey) AS k(attnum)
+              JOIN pg_attribute att ON att.attrelid = rel.oid AND att.attnum = k.attnum
+            ) = ARRAY['agreement_id', 'billing_month']
+        LOOP
+          EXECUTE format('ALTER TABLE public.invoices DROP CONSTRAINT IF EXISTS %I', constraint_rec.conname);
+        END LOOP;
+      END $$;
+    `);
+    await client.query(`
+      CREATE UNIQUE INDEX IF NOT EXISTS uq_invoices_active_agreement_month
+      ON invoices(agreement_id, billing_month)
+      WHERE status != 'CANCELLED';
+    `);
+    console.log('Idempotent schema upgrades verified!');
+
     const seedSql = fs.readFileSync(path.join(__dirname, 'seed.sql'), 'utf-8');
     console.log('Applying seed.sql...');
     await client.query(seedSql);

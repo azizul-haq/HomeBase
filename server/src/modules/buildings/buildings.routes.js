@@ -12,9 +12,17 @@ const router = Router();
 
 router.use(authenticate);
 
-// List and detail
-router.get('/', rbac([], ['OWNER', 'MANAGER']), buildingsController.listBuildings);
-router.get('/:id', rbac([], ['OWNER', 'MANAGER']), buildingsController.getBuilding);
+// List and detail (scoped by permission; sensitive fields stripped for maintenance-only staff in controller)
+router.get(
+  '/',
+  rbac(['building.manage', 'unit.manage', 'agreement.manage', 'invoice.manage', 'meter.enter', 'maintenance.manage', 'notice.manage', 'report.view']),
+  buildingsController.listBuildings
+);
+router.get(
+  '/:id',
+  rbac(['building.manage', 'unit.manage', 'agreement.manage', 'invoice.manage', 'meter.enter', 'maintenance.manage', 'notice.manage', 'report.view']),
+  buildingsController.getBuilding
+);
 
 // Protected actions requiring building.manage
 router.post(
@@ -33,7 +41,7 @@ router.put(
 
 router.delete(
   '/:id',
-  rbac(['building.manage']),
+  rbac([], ['OWNER']),
   buildingsController.deleteBuilding
 );
 

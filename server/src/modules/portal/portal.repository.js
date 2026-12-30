@@ -214,6 +214,22 @@ async function getTenantPayments(userId) {
   return res.rows;
 }
 
+async function getNextPortalReceiptNo(client, yyyymm) {
+  await client.query(`SELECT pg_advisory_xact_lock(hashtext('seq_receipt_' || $1))`, [yyyymm]);
+  const prefix = `REC-${yyyymm}-`;
+  const lastRes = await client.query(
+    `SELECT receipt_no FROM payments WHERE receipt_no LIKE $1 ORDER BY id DESC LIMIT 1`,
+    [`${prefix}%`]
+  );
+  let seq = 1;
+  if (lastRes.rows.length > 0) {
+    const parts = String(lastRes.rows[0].receipt_no || '').split('-');
+    const lastSeq = parseInt(parts[2], 10);
+    if (!isNaN(lastSeq)) seq = lastSeq + 1;
+  }
+  return `${prefix}${String(seq).padStart(4, '0')}`;
+}
+
 async function processOnlineMockPayment(userId, { invoice_id, amount, gateway = 'BKASH', reference_no = '' }) {
   const tenant = await getTenantProfileByUserId(userId);
   if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
@@ -233,13 +249,19 @@ async function processOnlineMockPayment(userId, { invoice_id, amount, gateway = 
     }
 
     const invoice = invRes.rows[0];
-    const dueAmount = Number(invoice.total) - Number(invoice.paid_amount);
+    if (String(invoice.status || '').toUpperCase() === 'CANCELLED') {
+      throw { statusCode: 400, message: 'Cannot pay a cancelled invoice' };
+    }
+
+    const totalAmount = Number(invoice.total);
+    const paidSoFar = Number(invoice.paid_amount);
+    const dueAmount = Math.round((totalAmount - paidSoFar) * 100) / 100;
 
     if (dueAmount <= 0 || invoice.status === 'PAID') {
       throw { statusCode: 400, message: 'Invoice is already fully paid' };
     }
 
-    const payAmount = Number(amount);
+    let payAmount = Math.round(Number(amount) * 100) / 100;
     if (payAmount <= 0) {
       throw { statusCode: 400, message: 'Payment amount must be greater than zero' };
     }
@@ -247,14 +269,16 @@ async function processOnlineMockPayment(userId, { invoice_id, amount, gateway = 
     if (payAmount > dueAmount + 0.001) {
       throw {
         statusCode: 400,
-        message: `Amount exceeds current due balance of ৳${dueAmount.toFixed(2)}`,
+        message: `Amount exceeds current due balance of BDT ${dueAmount.toFixed(2)}`,
       };
     }
+    payAmount = Math.min(payAmount, dueAmount);
 
-    // 2. Generate Receipt Number (Collision-safe)
-    const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
-    const randPart = crypto.randomBytes(4).toString('hex').toUpperCase();
-    const receiptNo = `REC-MOCK-${dateStr}-${invoice_id}-${randPart}`;
+    // 2. Generate Receipt Number (standardized REC-YYYYMM-xxxx, always <= 30 chars)
+    const { getDhakaMonthBounds } = require('../../utils/dateDhaka');
+    const { ym } = getDhakaMonthBounds();
+    const yyyymm = ym.replace('-', '');
+    const receiptNo = await getNextPortalReceiptNo(client, yyyymm);
 
     // 3. Map gateway safely to valid PostgreSQL payment_method enum
     const gatewayKey = String(gateway || 'BKASH').toUpperCase();
@@ -535,7 +559,28 @@ async function getAvailableBuildingsByJoinCode(normalizedJoinCode) {
   };
 }
 
-async function getAvailableUnits(buildingId) {
+async function getAvailableUnits(buildingId, normalizedJoinCode) {
+  const wsRes = await query(
+    `SELECT ol.owner_id
+     FROM owner_licenses ol
+     WHERE UPPER(ol.join_code) = $1
+       AND ol.status != 'SUSPENDED'
+     LIMIT 1`,
+    [normalizedJoinCode]
+  );
+  if (wsRes.rows.length === 0) {
+    return null;
+  }
+  const ownerId = wsRes.rows[0].owner_id;
+
+  const bCheck = await query(
+    `SELECT id FROM buildings WHERE id = $1 AND owner_id = $2 AND is_active = TRUE LIMIT 1`,
+    [buildingId, ownerId]
+  );
+  if (bCheck.rows.length === 0) {
+    return null;
+  }
+
   const sql = `
     SELECT id, building_id, unit_no, area_sqft, bedrooms, bathrooms, base_rent
     FROM units
@@ -579,6 +624,7 @@ async function submitTenantOnboarding(userId, data) {
     photo_url,
     building_id,
     unit_id,
+    join_code,
     emergency_contact_name,
     emergency_contact_phone,
     emergency_contact_relation,
@@ -597,12 +643,42 @@ async function submitTenantOnboarding(userId, data) {
     };
   }
 
-  // Resolve building owner
-  let ownerId = null;
-  if (building_id) {
-    const bRes = await query('SELECT owner_id FROM buildings WHERE id = $1', [building_id]);
-    if (bRes.rows[0]) {
-      ownerId = bRes.rows[0].owner_id;
+  // H5: Verify join_code, non-suspended license, building ownership, and unit-to-building match
+  const normalizedJoinCode = String(join_code || '').trim().toUpperCase();
+  if (!normalizedJoinCode) {
+    throw { statusCode: 400, message: 'Workspace Join Code is required.' };
+  }
+
+  const licRes = await query(
+    `SELECT owner_id, status FROM owner_licenses WHERE UPPER(join_code) = $1 LIMIT 1`,
+    [normalizedJoinCode]
+  );
+  if (licRes.rows.length === 0) {
+    throw { statusCode: 404, message: 'No property found for that Join Code.' };
+  }
+  if (licRes.rows[0].status === 'SUSPENDED') {
+    throw { statusCode: 403, message: 'This property workspace is currently suspended.' };
+  }
+  const ownerId = licRes.rows[0].owner_id;
+
+  if (!building_id) {
+    throw { statusCode: 400, message: 'Please select a building from your landlord workspace.' };
+  }
+  const bRes = await query(
+    `SELECT id, owner_id FROM buildings WHERE id = $1 AND owner_id = $2 AND is_active = TRUE LIMIT 1`,
+    [Number(building_id), ownerId]
+  );
+  if (bRes.rows.length === 0) {
+    throw { statusCode: 400, message: 'Selected building does not belong to the provided Join Code.' };
+  }
+
+  if (unit_id) {
+    const uRes = await query(
+      `SELECT id FROM units WHERE id = $1 AND building_id = $2 LIMIT 1`,
+      [Number(unit_id), Number(building_id)]
+    );
+    if (uRes.rows.length === 0) {
+      throw { statusCode: 400, message: 'Selected unit does not belong to the selected building.' };
     }
   }
 
@@ -866,7 +942,7 @@ async function getTenantMeterReadings(userId) {
   if (!tenant) throw { statusCode: 404, message: 'Tenant profile not found' };
 
   const agRes = await query(
-    `SELECT id AS agreement_id, unit_id
+    `SELECT id AS agreement_id, unit_id, start_date
      FROM agreements
      WHERE tenant_id = $1 AND status = 'ACTIVE'
      ORDER BY id DESC
@@ -875,7 +951,7 @@ async function getTenantMeterReadings(userId) {
   );
 
   if (agRes.rows.length === 0) return [];
-  const { agreement_id: agreementId, unit_id: unitId } = agRes.rows[0];
+  const { agreement_id: agreementId, unit_id: unitId, start_date: startDate } = agRes.rows[0];
 
   const sql = `
     SELECT
@@ -897,10 +973,11 @@ async function getTenantMeterReadings(userId) {
     JOIN bill_types bt ON bt.id = mr.bill_type_id
     LEFT JOIN agreement_bills ab ON ab.agreement_id = $2 AND ab.bill_type_id = mr.bill_type_id
     WHERE mr.unit_id = $1
+      AND mr.billing_month >= DATE_TRUNC('month', $3::DATE)
     ORDER BY mr.billing_month DESC, bt.name ASC
     LIMIT 36
   `;
-  const res = await query(sql, [unitId, agreementId]);
+  const res = await query(sql, [unitId, agreementId, startDate]);
   return res.rows;
 }
 

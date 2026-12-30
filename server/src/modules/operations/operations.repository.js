@@ -200,6 +200,24 @@ async function findMaintenanceById(id, ownerId) {
 }
 
 async function createMaintenance(ownerId, userId, data) {
+  // H2: Validate referenced building (and unit) belong to this owner
+  const bCheck = await query(
+    `SELECT id FROM buildings WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+    [data.building_id, ownerId]
+  );
+  if (bCheck.rows.length === 0) {
+    throw { statusCode: 404, message: 'Building not found in your workspace' };
+  }
+  if (data.unit_id) {
+    const uCheck = await query(
+      `SELECT id FROM units WHERE id = $1 AND building_id = $2 LIMIT 1`,
+      [data.unit_id, data.building_id]
+    );
+    if (uCheck.rows.length === 0) {
+      throw { statusCode: 400, message: 'Unit does not belong to the selected building in your workspace' };
+    }
+  }
+
   const sql = `
     INSERT INTO maintenance_requests (
       owner_id, building_id, unit_id, raised_by, title, description, category, priority, status
@@ -424,6 +442,15 @@ async function findComplaintById(id, ownerId) {
 }
 
 async function createComplaint(ownerId, data) {
+  // H2: Validate tenant belongs to this owner
+  const tCheck = await query(
+    `SELECT id FROM tenants WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+    [data.tenant_id, ownerId]
+  );
+  if (tCheck.rows.length === 0) {
+    throw { statusCode: 404, message: 'Tenant not found in your workspace' };
+  }
+
   const sql = `
     INSERT INTO complaints (owner_id, tenant_id, subject, description, status)
     VALUES ($1, $2, $3, $4, 'OPEN')
@@ -533,6 +560,17 @@ async function findNoticeById(id, ownerId) {
 }
 
 async function createNotice(ownerId, userId, data) {
+  // H2: Validate optional building belongs to this owner
+  if (data.building_id) {
+    const bCheck = await query(
+      `SELECT id FROM buildings WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+      [data.building_id, ownerId]
+    );
+    if (bCheck.rows.length === 0) {
+      throw { statusCode: 404, message: 'Building not found in your workspace' };
+    }
+  }
+
   const sql = `
     INSERT INTO notices (
       owner_id, building_id, title, body, is_pinned, publish_on, expires_on, created_by
@@ -561,6 +599,16 @@ async function createNotice(ownerId, userId, data) {
 }
 
 async function updateNotice(id, ownerId, data) {
+  if (data.building_id) {
+    const bCheck = await query(
+      `SELECT id FROM buildings WHERE id = $1 AND owner_id = $2 LIMIT 1`,
+      [data.building_id, ownerId]
+    );
+    if (bCheck.rows.length === 0) {
+      throw { statusCode: 404, message: 'Building not found in your workspace' };
+    }
+  }
+
   const fields = [];
   const params = [id, ownerId];
 
@@ -657,6 +705,78 @@ async function listActivityLogs(ownerId, queryParams = {}) {
   };
 }
 
+// 5b. IMMUTABLE DELETION & VOID AUDIT LOGS (Owner-only read)
+async function listDeletionAuditLogs(ownerId, queryParams = {}) {
+  const baseSelect = `
+    SELECT
+      dal.id,
+      dal.owner_id,
+      dal.actor_id,
+      dal.actor_name,
+      dal.actor_role,
+      dal.action_type,
+      dal.entity_type,
+      dal.entity_id,
+      dal.entity_code,
+      dal.summary,
+      dal.snapshot,
+      dal.ip_address,
+      dal.created_at
+  `;
+
+  const fromClause = `FROM deletion_audit_logs dal`;
+
+  const whereClauses = ['dal.owner_id = $1'];
+  if (String(queryParams.staff_only || '').toLowerCase() === 'true') {
+    whereClauses.push(`dal.actor_role != 'OWNER'`);
+  }
+
+  const { sql, countSql, params, countParams, page, limit } = buildPaginatedQuery({
+    baseSelect,
+    fromClause,
+    whereClauses,
+    initialParams: [ownerId],
+    queryParams,
+    searchColumns: ['dal.actor_name', 'dal.entity_type', 'dal.entity_code', 'dal.summary'],
+    filterMappings: {
+      entity_type: 'dal.entity_type',
+      action_type: 'dal.action_type',
+    },
+    sortWhitelist: ['created_at', 'action_type', 'entity_type', 'actor_name'],
+    defaultSort: 'dal.created_at',
+    defaultOrder: 'desc',
+  });
+
+  const summarySql = `
+    SELECT
+      COUNT(*)::int AS total_deletions,
+      COUNT(CASE WHEN actor_role != 'OWNER' THEN 1 END)::int AS staff_deletions,
+      COUNT(CASE WHEN action_type = 'VOID' THEN 1 END)::int AS voids_count,
+      COUNT(CASE WHEN created_at >= NOW() - INTERVAL '7 days' THEN 1 END)::int AS last_7_days
+    FROM deletion_audit_logs
+    WHERE owner_id = $1;
+  `;
+
+  const [dataRes, countRes, summaryRes] = await Promise.all([
+    query(sql, params),
+    query(countSql, countParams),
+    query(summarySql, [ownerId]),
+  ]);
+
+  const meta = buildPaginationMeta(countRes.rows[0]?.total || 0, page, limit);
+
+  return {
+    data: dataRes.rows,
+    meta,
+    summary: summaryRes.rows[0] || {
+      total_deletions: 0,
+      staff_deletions: 0,
+      voids_count: 0,
+      last_7_days: 0,
+    },
+  };
+}
+
 // 6. SCOPED COMPLAINT TARGETS (for complaint.manage staff without tenant.manage)
 async function listComplaintTargets(ownerId) {
   const sql = `
@@ -697,5 +817,6 @@ module.exports = {
   updateNotice,
   deleteNotice,
   listActivityLogs,
+  listDeletionAuditLogs,
   listComplaintTargets,
 };

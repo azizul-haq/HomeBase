@@ -108,8 +108,12 @@ async function uploadProfilePhoto(req, res, next) {
 async function changePassword(req, res, next) {
   try {
     const result = await authService.changePassword(
+      req.user.id,
       req.user.auth_user_id,
-      req.body.new_password
+      {
+        current_password: req.body.current_password,
+        new_password: req.body.new_password,
+      }
     );
     res.status(200).json({
       success: true,

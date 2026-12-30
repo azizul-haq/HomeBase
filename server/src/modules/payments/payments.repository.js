@@ -4,7 +4,7 @@ const { buildPaginatedQuery, buildPaginationMeta } = require('../../utils/pagina
 async function getNextReceiptNo(client, yyyymm) {
   // Use advisory lock scoped to this transaction to prevent concurrent duplicate receipt_no generation
   await client.query(`SELECT pg_advisory_xact_lock(hashtext('seq_receipt_' || $1))`, [yyyymm]);
-  const prefix = `MR-${yyyymm}-`;
+  const prefix = `REC-${yyyymm}-`;
   const lastRes = await client.query(
     `SELECT receipt_no FROM payments WHERE receipt_no LIKE $1 ORDER BY id DESC LIMIT 1`,
     [`${prefix}%`]
@@ -408,17 +408,20 @@ async function voidPayment(id, ownerId, userId, voidReason) {
       [voidReason, userId, id]
     );
 
-    // 5. If payment was auto-adjusted from advance rent, restore advance rent balance in ledger
-    if (payment.method === 'ADVANCE_ADJUST') {
+    // 5. If payment was auto-adjusted from advance rent or security deposit, restore that balance in ledger
+    if (payment.method === 'ADVANCE_ADJUST' || payment.method === 'SECURITY_ADJUST') {
+      const depositKind = payment.method === 'SECURITY_ADJUST' ? 'SECURITY' : 'ADVANCE_RENT';
+      const label = depositKind === 'SECURITY' ? 'security deposit' : 'advance rent';
       await client.query(
         `INSERT INTO deposit_transactions (
           agreement_id, kind, txn, amount, invoice_id, note, created_by
-        ) VALUES ($1, 'ADVANCE_RENT', 'RECEIVED', $2, $3, $4, $5)`,
+        ) VALUES ($1, $2, 'RECEIVED', $3, $4, $5, $6)`,
         [
           invoice.agreement_id,
+          depositKind,
           payment.amount,
           invoice.id,
-          `Restored advance rent from voided receipt ${payment.receipt_no}: ${voidReason}`,
+          `Restored ${label} from voided receipt ${payment.receipt_no}: ${voidReason}`,
           userId,
         ]
       );

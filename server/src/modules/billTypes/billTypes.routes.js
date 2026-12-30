@@ -13,9 +13,9 @@ const router = Router();
 
 router.use(authenticate);
 
-// Global bill catalog
-router.get('/', rbac([], ['OWNER', 'MANAGER']), billTypesController.listBillTypes);
-router.get('/:id', rbac([], ['OWNER', 'MANAGER']), billTypesController.getBillType);
+// Global bill catalog (restricted from Maintenance-only staff)
+router.get('/', rbac(['invoice.manage', 'agreement.manage', 'meter.enter', 'report.view']), billTypesController.listBillTypes);
+router.get('/:id', rbac(['invoice.manage', 'agreement.manage', 'meter.enter', 'report.view']), billTypesController.getBillType);
 
 router.post(
   '/',

@@ -1,4 +1,5 @@
 const { query } = require('../../config/db');
+const { getDhakaMonthBounds, getDhakaRecentMonths } = require('../../utils/dateDhaka');
 
 async function getDashboardKPIs(ownerId) {
   // 1. Property & Units Occupancy
@@ -28,14 +29,14 @@ async function getDashboardKPIs(ownerId) {
   const tRes = await query(`SELECT COUNT(*) as count FROM tenants WHERE owner_id = $1 AND status = 'ACTIVE'`, [ownerId]);
   const activeTenants = parseInt(tRes.rows[0]?.count || 0, 10);
 
-  // 4. Current Month Financials (Invoices & Payments)
-  const currentMonthStart = new Date().toISOString().slice(0, 7) + '-01';
+  // 4. Current Month Financials (Invoices & Payments) — Asia/Dhaka bounds, excluding CANCELLED
+  const { monthStart: currentMonthStart, nextMonthStart } = getDhakaMonthBounds();
   const finRes = await query(
     `SELECT 
        COALESCE(SUM(total), 0) as current_month_billed,
        COALESCE(SUM(paid_amount), 0) as current_month_collected
      FROM invoices
-     WHERE owner_id = $1 AND billing_month = $2::DATE`,
+     WHERE owner_id = $1 AND billing_month = $2::DATE AND status != 'CANCELLED'`,
     [ownerId, currentMonthStart]
   );
 
@@ -52,12 +53,12 @@ async function getDashboardKPIs(ownerId) {
   );
   const totalOutstandingDues = Number(dueRes.rows[0]?.total_dues || 0);
 
-  // 6. Current Month Operational Expenses
+  // 6. Current Month Operational Expenses (strict lower & upper Dhaka month bounds)
   const expRes = await query(
     `SELECT COALESCE(SUM(amount), 0) as current_month_expenses
      FROM expenses
-     WHERE owner_id = $1 AND expense_date >= $2::DATE`,
-    [ownerId, currentMonthStart]
+     WHERE owner_id = $1 AND expense_date >= $2::DATE AND expense_date < $3::DATE`,
+    [ownerId, currentMonthStart, nextMonthStart]
   );
   const monthExpenses = Number(expRes.rows[0]?.current_month_expenses || 0);
 
@@ -86,20 +87,17 @@ async function getDashboardKPIs(ownerId) {
 }
 
 async function getDashboardCharts(ownerId) {
-  // 1. Historical 6 Months Income vs Expense
-  const sixMonthsAgo = new Date();
-  sixMonthsAgo.setDate(1);
-  sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 5);
-  const sixMonthsStr = sixMonthsAgo.toISOString().slice(0, 7) + '-01';
+  // 1. Historical 6 Months Income vs Expense (Asia/Dhaka month buckets)
+  const { months: recentMonths, firstMonthStart: sixMonthsStr } = getDhakaRecentMonths(6);
 
-  // Billed and Collected by month
+  // Billed and Collected by month (excluding CANCELLED)
   const invRes = await query(
     `SELECT 
        TO_CHAR(billing_month, 'YYYY-MM') as month,
        COALESCE(SUM(total), 0) as billed,
        COALESCE(SUM(paid_amount), 0) as collected
      FROM invoices
-     WHERE owner_id = $1 AND billing_month >= $2::DATE
+     WHERE owner_id = $1 AND billing_month >= $2::DATE AND status != 'CANCELLED'
      GROUP BY TO_CHAR(billing_month, 'YYYY-MM')
      ORDER BY month ASC`,
     [ownerId, sixMonthsStr]
@@ -119,11 +117,7 @@ async function getDashboardCharts(ownerId) {
 
   // Combine monthly map
   const monthMap = {};
-  for (let i = 5; i >= 0; i--) {
-    const d = new Date();
-    d.setDate(1);
-    d.setMonth(d.getMonth() - i);
-    const mStr = d.toISOString().slice(0, 7);
+  for (const mStr of recentMonths) {
     monthMap[mStr] = {
       month: mStr,
       billed: 0,
@@ -265,7 +259,7 @@ async function getDueReport(ownerId) {
 }
 
 async function getProfitLossReport(ownerId, { from, to } = {}) {
-  let invWhere = `WHERE owner_id = $1`;
+  let invWhere = `WHERE owner_id = $1 AND status != 'CANCELLED'`;
   let expWhere = `WHERE owner_id = $1`;
   const params = [ownerId];
 

@@ -1,4 +1,5 @@
 const invoicesService = require('./invoices.service');
+const { recordDeletionAudit, extractIp } = require('../../utils/deletionAudit');
 
 async function listInvoices(req, res, next) {
   try {
@@ -56,12 +57,24 @@ async function generateInvoices(req, res, next) {
 
 async function cancelInvoice(req, res, next) {
   try {
+    const preCancel = await invoicesService.getInvoiceById(req.params.id, req.user.owner_id, req.user);
     const invoice = await invoicesService.cancelInvoice(
       req.params.id,
       req.user.owner_id,
       req.user.id,
       req.body.cancelled_reason
     );
+    await recordDeletionAudit({
+      ownerId: req.user.owner_id,
+      actor: req.user,
+      actionType: 'VOID',
+      entityType: 'invoice',
+      entityId: invoice.id,
+      entityCode: invoice.invoice_no,
+      summary: `invoice ${invoice.invoice_no} (BDT ${invoice.total}) — reason: ${req.body.cancelled_reason || 'N/A'}`,
+      snapshot: preCancel,
+      ipAddress: extractIp(req),
+    });
     res.status(200).json({
       success: true,
       message: `Invoice ${invoice.invoice_no} cancelled successfully`,

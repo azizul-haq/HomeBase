@@ -19,7 +19,7 @@ DO $$ BEGIN
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 
 DO $$ BEGIN
-    CREATE TYPE payment_method AS ENUM ('CASH', 'BANK', 'BKASH', 'NAGAD', 'CHEQUE', 'ONLINE_MOCK', 'ADVANCE_ADJUST');
+    CREATE TYPE payment_method AS ENUM ('CASH', 'BANK', 'BKASH', 'NAGAD', 'CHEQUE', 'ONLINE_MOCK', 'ADVANCE_ADJUST', 'SECURITY_ADJUST');
 EXCEPTION WHEN duplicate_object THEN null; END $$;
 
 DO $$ BEGIN
@@ -44,6 +44,7 @@ CREATE TABLE IF NOT EXISTS users (
     phone VARCHAR(20),
     password_hash TEXT,                  -- Optional when using Supabase Auth
     role user_role NOT NULL,
+    photo_url TEXT,
     is_active BOOLEAN DEFAULT TRUE,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -254,9 +255,10 @@ CREATE TABLE IF NOT EXISTS invoices (
     notes TEXT,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW(),
-    UNIQUE (agreement_id, billing_month),
     CHECK (paid_amount <= total)
 );
+
+CREATE UNIQUE INDEX IF NOT EXISTS uq_invoices_active_agreement_month ON invoices(agreement_id, billing_month) WHERE status != 'CANCELLED';
 
 CREATE TABLE IF NOT EXISTS invoice_items (
     id BIGSERIAL PRIMARY KEY,
@@ -335,6 +337,7 @@ CREATE TABLE IF NOT EXISTS maintenance_requests (
     status VARCHAR(15) DEFAULT 'OPEN',     -- OPEN | ASSIGNED | IN_PROGRESS | RESOLVED | CLOSED | CANCELLED
     mechanic_id BIGINT REFERENCES mechanics(id),
     cost NUMERIC(12,2),
+    photo_url TEXT,
     resolved_at TIMESTAMPTZ,
     created_at TIMESTAMPTZ DEFAULT NOW(),
     updated_at TIMESTAMPTZ DEFAULT NOW()
@@ -388,6 +391,24 @@ CREATE TABLE IF NOT EXISTS activity_logs (
     created_at TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE IF NOT EXISTS deletion_audit_logs (
+    id BIGSERIAL PRIMARY KEY,
+    owner_id BIGINT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    actor_id BIGINT REFERENCES users(id) ON DELETE SET NULL,
+    actor_name VARCHAR(120) NOT NULL,
+    actor_role VARCHAR(30) NOT NULL,
+    action_type VARCHAR(16) NOT NULL CHECK (action_type IN ('DELETE', 'VOID')),
+    entity_type VARCHAR(40) NOT NULL,
+    entity_id BIGINT,
+    entity_code VARCHAR(40),
+    summary TEXT NOT NULL,
+    snapshot JSONB NOT NULL DEFAULT '{}'::jsonb,
+    ip_address VARCHAR(45),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_deletion_audit_owner_created ON deletion_audit_logs(owner_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_deletion_audit_owner_entity ON deletion_audit_logs(owner_id, entity_type, action_type);
+
 -- INDEXES
 CREATE INDEX IF NOT EXISTS idx_units_building_status ON units(building_id, status);
 CREATE INDEX IF NOT EXISTS idx_invoices_owner_month ON invoices(owner_id, billing_month);
@@ -403,6 +424,7 @@ CREATE TABLE IF NOT EXISTS owner_licenses (
     id BIGSERIAL PRIMARY KEY,
     owner_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     workspace_name VARCHAR(150),
+    join_code VARCHAR(32) UNIQUE,
     logo_url TEXT,
     billing_cycle VARCHAR(20) NOT NULL DEFAULT 'YEARLY' CHECK (billing_cycle IN ('MONTHLY', 'YEARLY')),
     setup_fee_paid NUMERIC(12,2) NOT NULL DEFAULT 0,

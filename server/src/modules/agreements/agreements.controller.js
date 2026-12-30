@@ -1,6 +1,7 @@
 const agreementsService = require('./agreements.service');
 const { generateAgreementPdf, generateMoveOutSettlementPdf } = require('../../utils/pdfGenerator');
 const { formatEntityId } = require('../../utils/entityId');
+const { recordDeletionAudit, extractIp } = require('../../utils/deletionAudit');
 
 async function listAgreements(req, res, next) {
   try {
@@ -181,6 +182,18 @@ async function deleteAgreement(req, res, next) {
       req.params.id,
       req.user.owner_id
     );
+    const snap = result.deletedRecord || { id: req.params.id };
+    await recordDeletionAudit({
+      ownerId: req.user.owner_id,
+      actor: req.user,
+      actionType: 'DELETE',
+      entityType: 'agreement',
+      entityId: snap.id,
+      entityCode: formatEntityId('agreement', snap.id),
+      summary: `agreement ${formatEntityId('agreement', snap.id)} (${snap.tenant_name || 'tenant'} · Unit ${snap.unit_no || snap.unit_id})`,
+      snapshot: snap,
+      ipAddress: extractIp(req),
+    });
     res.status(200).json({
       success: true,
       message: result.message,

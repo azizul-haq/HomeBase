@@ -26,6 +26,7 @@ function buildPaginatedQuery({
   idSearch = [],
   filterMappings = {},
   sortWhitelist = [],
+  sortMap = {},
   defaultSort = 'id',
   defaultOrder = 'desc',
   countColumn = null,
@@ -109,10 +110,22 @@ function buildPaginatedQuery({
   const countTarget = countColumn ? `COUNT(DISTINCT ${countColumn})` : 'COUNT(*)';
   const countSql = `SELECT ${countTarget} as total ${fromClause} ${whereString};`;
 
-  // 5. Sorting (strictly whitelisted to prevent SQL injection)
-  const sortBy = queryParams.sortBy && sortWhitelist.includes(queryParams.sortBy)
+  // 5. Sorting (strictly whitelisted & table-qualified to prevent SQL injection and PG 42702 ambiguity)
+  const COMMON_QUALIFIED_COLS = new Set([
+    'id', 'created_at', 'updated_at', 'status', 'name', 'priority', 'cost',
+    'amount', 'total', 'due_date', 'billing_month', 'expense_date', 'paid_on',
+    'unit_no', 'base_rent', 'vacant_since', 'full_name', 'start_date', 'end_date',
+    'monthly_rent', 'action', 'entity', 'total_floors', 'issue_date', 'paid_amount',
+  ]);
+  let sortBy = queryParams.sortBy && sortWhitelist.includes(queryParams.sortBy)
     ? queryParams.sortBy
     : defaultSort;
+  if (sortMap && sortMap[sortBy]) {
+    sortBy = sortMap[sortBy];
+  } else if (!sortBy.includes('.') && defaultSort.includes('.') && COMMON_QUALIFIED_COLS.has(sortBy)) {
+    const defaultAlias = defaultSort.split('.')[0];
+    sortBy = `${defaultAlias}.${sortBy}`;
+  }
 
   const order = queryParams.order && ['asc', 'desc'].includes(queryParams.order.toLowerCase())
     ? queryParams.order.toUpperCase()

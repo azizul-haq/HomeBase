@@ -26,12 +26,24 @@ const authRateLimiter = rateLimit({
   },
 });
 
+const inviteLookupRateLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: 60,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skip: () => process.env.NODE_ENV === 'test',
+  message: {
+    success: false,
+    message: 'Too many invitation lookup requests. Please try again shortly.',
+  },
+});
+
 // Public routes
 router.get('/config', authController.getPublicConfig);
 router.post('/register', authRateLimiter, validate(registerSchema), authController.register);
 router.post('/register-tenant', authRateLimiter, validate(registerTenantSchema), authController.registerTenant);
 router.post('/login', authRateLimiter, validate(loginSchema), authController.login);
-router.get('/invite/:token', authController.getInvite);
+router.get('/invite/:token', inviteLookupRateLimiter, authController.getInvite);
 router.post('/accept-invite', authRateLimiter, validate(acceptTenantInviteSchema), authController.acceptInvite);
 
 // Protected routes

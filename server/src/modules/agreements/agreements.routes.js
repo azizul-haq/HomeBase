@@ -85,7 +85,7 @@ router.post(
 
 router.delete(
   '/:id',
-  rbac(['agreement.manage']),
+  rbac([], ['OWNER']),
   agreementsController.deleteAgreement
 );
 

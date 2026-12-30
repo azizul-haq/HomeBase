@@ -6,19 +6,17 @@ const { runMonthlyInvoices, runLateFees, runLeaseExpiries } = require('../../uti
 function verifyCronSecret(req, res, next) {
   const authHeader = req.headers.authorization;
   const cronSecret = process.env.CRON_SECRET;
-  
+
+  // M6: Always fail closed when CRON_SECRET is unset
   if (!cronSecret) {
-    console.warn('CRON_SECRET environment variable is not set!');
-    // If not set, you can either block it or allow it for local testing.
-    // For safety, we reject if it's missing in production.
-    if (process.env.NODE_ENV === 'production') {
-      return res.status(401).json({ error: 'Unauthorized: CRON_SECRET not configured' });
-    }
-  } else if (authHeader !== `Bearer ${cronSecret}`) {
+    console.warn('CRON_SECRET environment variable is not set — rejecting cron request.');
+    return res.status(503).json({ error: 'Unauthorized: CRON_SECRET not configured' });
+  }
+  if (authHeader !== `Bearer ${cronSecret}`) {
     return res.status(401).json({ error: 'Unauthorized: Invalid CRON_SECRET' });
   }
-  
-  next();
+
+  return next();
 }
 
 // Apply the middleware to all cron routes

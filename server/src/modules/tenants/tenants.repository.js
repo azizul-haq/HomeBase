@@ -356,12 +356,12 @@ async function addFamilyMember(tenantId, data) {
   return res.rows[0];
 }
 
-async function removeFamilyMember(familyId) {
+async function removeFamilyMember(familyId, tenantId) {
   const res = await query(
-    `DELETE FROM tenant_family_members WHERE id = $1 RETURNING id`,
-    [familyId]
+    `DELETE FROM tenant_family_members WHERE id = $1 AND tenant_id = $2 RETURNING *`,
+    [familyId, tenantId]
   );
-  return res.rows[0];
+  return res.rows[0] || null;
 }
 
 async function createOrUpdateInvitation({ tenant_id, owner_id, email, token, expires_at }) {

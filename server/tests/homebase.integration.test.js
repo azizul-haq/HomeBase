@@ -650,3 +650,443 @@ describe('9. Staff Profile API & Role-Aware Metrics', () => {
     }
   });
 });
+
+describe('10. Security Hardening, Financial Fixes & Owner-Only Deletion Audit', () => {
+  const { PassThrough } = require('node:stream');
+  const { supabase } = require('../src/config/supabase');
+  const authService = require('../src/modules/auth/auth.service');
+  const { generateInvoicePdf, generateMoveOutSettlementPdf } = require('../src/utils/pdfGenerator');
+  const { formatDhakaBillingMonth } = require('../src/utils/dateDhaka');
+
+  const created = {
+    buildingIds: [],
+    floorIds: [],
+    unitIds: [],
+    tenantIds: [],
+    familyIds: [],
+    agreementIds: [],
+    invoiceIds: [],
+    noticeIds: [],
+  };
+
+  async function pdfToBuffer(fn, data) {
+    return new Promise((resolve, reject) => {
+      const stream = new PassThrough();
+      const chunks = [];
+      stream.on('data', (c) => chunks.push(c));
+      stream.on('end', () => resolve(Buffer.concat(chunks)));
+      stream.on('error', reject);
+      fn(data, stream).catch(reject);
+    });
+  }
+
+  after(async () => {
+    try {
+      if (created.noticeIds.length > 0) {
+        await query(`DELETE FROM notices WHERE id = ANY($1::bigint[])`, [created.noticeIds]);
+      }
+      await query(
+        `DELETE FROM deletion_audit_logs WHERE summary LIKE '%__TEST_S10_%' OR entity_code = ANY($1::text[])`,
+        [created.noticeIds.map((id) => formatEntityId('notice', id))]
+      );
+      await query(
+        `DELETE FROM notifications WHERE message LIKE '%__TEST_S10_%' OR title LIKE '%__TEST_S10_%'`
+      );
+      if (created.agreementIds.length > 0) {
+        await query(`DELETE FROM maintenance_requests WHERE unit_id = ANY($1::bigint[])`, [created.unitIds]);
+        await query(`DELETE FROM payments WHERE invoice_id IN (SELECT id FROM invoices WHERE agreement_id = ANY($1::bigint[]))`, [created.agreementIds]);
+        await query(`DELETE FROM invoice_items WHERE invoice_id IN (SELECT id FROM invoices WHERE agreement_id = ANY($1::bigint[]))`, [created.agreementIds]);
+        await query(`DELETE FROM invoices WHERE agreement_id = ANY($1::bigint[])`, [created.agreementIds]);
+        await query(`DELETE FROM deposit_transactions WHERE agreement_id = ANY($1::bigint[])`, [created.agreementIds]);
+        await query(`DELETE FROM agreement_bills WHERE agreement_id = ANY($1::bigint[])`, [created.agreementIds]);
+        await query(`DELETE FROM activity_logs WHERE entity = 'agreements' AND entity_id = ANY($1::bigint[])`, [created.agreementIds]);
+        await query(`DELETE FROM agreements WHERE id = ANY($1::bigint[])`, [created.agreementIds]);
+      }
+      if (created.invoiceIds.length > 0) {
+        await query(`DELETE FROM payments WHERE invoice_id = ANY($1::bigint[])`, [created.invoiceIds]);
+        await query(`DELETE FROM invoice_items WHERE invoice_id = ANY($1::bigint[])`, [created.invoiceIds]);
+        await query(`DELETE FROM activity_logs WHERE entity = 'invoices' AND entity_id = ANY($1::bigint[])`, [created.invoiceIds]);
+        await query(`DELETE FROM invoices WHERE id = ANY($1::bigint[])`, [created.invoiceIds]);
+      }
+      if (created.familyIds.length > 0) {
+        await query(`DELETE FROM tenant_family_members WHERE id = ANY($1::bigint[])`, [created.familyIds]);
+      }
+      if (created.tenantIds.length > 0) {
+        await query(`DELETE FROM tenant_invitations WHERE tenant_id = ANY($1::bigint[])`, [created.tenantIds]);
+        await query(`DELETE FROM tenants WHERE id = ANY($1::bigint[])`, [created.tenantIds]);
+      }
+      if (created.unitIds.length > 0) {
+        await query(`DELETE FROM units WHERE id = ANY($1::bigint[])`, [created.unitIds]);
+      }
+      if (created.floorIds.length > 0) {
+        await query(`DELETE FROM floors WHERE id = ANY($1::bigint[])`, [created.floorIds]);
+      }
+      if (created.buildingIds.length > 0) {
+        await query(`DELETE FROM buildings WHERE id = ANY($1::bigint[])`, [created.buildingIds]);
+      }
+    } catch (cleanupErr) {
+      console.error('Suite 10 cleanup error:', cleanupErr.message);
+    }
+  });
+
+  it('rejects unprovisioned Supabase users on login() without auto-provisioning (C1)', async () => {
+    const fakeEmail = `unprovisioned-${Date.now()}@evil.example`;
+    const beforeCnt = Number((await query(`SELECT COUNT(*)::int AS cnt FROM users`)).rows[0].cnt);
+    const origSignIn = supabase.auth.signInWithPassword;
+    supabase.auth.signInWithPassword = async () => ({
+      data: {
+        user: {
+          id: '00000000-0000-4000-8000-000000009999',
+          email: fakeEmail,
+          user_metadata: { role: 'SUPER_ADMIN', full_name: 'Escalation Attempt' },
+        },
+        session: { access_token: 'fake' },
+      },
+      error: null,
+    });
+
+    try {
+      await assert.rejects(
+        () => authService.login({ email: fakeEmail, password: 'Password123!' }),
+        (err) => err.statusCode === 401
+      );
+      const afterCnt = Number((await query(`SELECT COUNT(*)::int AS cnt FROM users`)).rows[0].cnt);
+      assert.equal(afterCnt, beforeCnt, 'Unprovisioned login must never insert into public.users');
+    } finally {
+      supabase.auth.signInWithPassword = origSignIn;
+    }
+  });
+
+  it('blocks inviteTenant for privileged Owner/Manager emails with 409 (C2)', async () => {
+    const headers = {
+      Authorization: `Bearer ${tokens.owner}`,
+      'Content-Type': 'application/json',
+    };
+    const tRes = await fetch(`${baseUrl}/tenants`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        full_name: '__TEST_S10_INVITE_TARGET__',
+        phone: '01799001122',
+        nid_number: `9910${String(Date.now()).slice(-6)}`,
+      }),
+    });
+    const tJson = await tRes.json();
+    assert.equal(tRes.status, 201);
+    const tid = tJson.data.id;
+    created.tenantIds.push(tid);
+
+    for (const protectedEmail of ['azizul@ams.com', 'manager.azizul@ams.com']) {
+      const invRes = await fetch(`${baseUrl}/tenants/${tid}/invite`, {
+        method: 'POST',
+        headers,
+        body: JSON.stringify({ email: protectedEmail }),
+      });
+      assert.equal(invRes.status, 409, `Inviting ${protectedEmail} must return 409 Conflict`);
+    }
+  });
+
+  it('blocks cross-tenant removeFamilyMember IDOR (H1)', async () => {
+    const headers = {
+      Authorization: `Bearer ${tokens.owner}`,
+      'Content-Type': 'application/json',
+    };
+    const suffix = String(Date.now()).slice(-6);
+    const t1 = (await (await fetch(`${baseUrl}/tenants`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ full_name: '__TEST_S10_T1__', phone: '01788001101', nid_number: `9921${suffix}` }),
+    })).json()).data;
+    const t2 = (await (await fetch(`${baseUrl}/tenants`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ full_name: '__TEST_S10_T2__', phone: '01788001102', nid_number: `9922${suffix}` }),
+    })).json()).data;
+    created.tenantIds.push(t1.id, t2.id);
+
+    const famRes = await fetch(`${baseUrl}/tenants/${t1.id}/family`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ name: '__TEST_S10_FAM__', relation: 'Brother', age: 25 }),
+    });
+    assert.equal(famRes.status, 201);
+    const fam = (await famRes.json()).data;
+    created.familyIds.push(fam.id);
+
+    // Attempt to delete T1's family member via T2's URL
+    const idorRes = await fetch(`${baseUrl}/tenants/${t2.id}/family/${fam.id}`, {
+      method: 'DELETE',
+      headers,
+    });
+    assert.equal(idorRes.status, 404);
+
+    // Confirm family member still exists on T1
+    const check = await query(`SELECT id FROM tenant_family_members WHERE id = $1 AND tenant_id = $2`, [fam.id, t1.id]);
+    assert.equal(check.rows.length, 1);
+  });
+
+  it('waiveLateFee() succeeds cleanly without NULL status crash (H6)', async () => {
+    const headers = {
+      Authorization: `Bearer ${tokens.owner}`,
+      'Content-Type': 'application/json',
+    };
+    const bRes = await (await fetch(`${baseUrl}/buildings`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ name: `__TEST_S10_BLD_${Date.now()}`, total_floors: 1 }),
+    })).json();
+    const bId = bRes.data.id;
+    created.buildingIds.push(bId);
+
+    const fRes = await (await fetch(`${baseUrl}/buildings/${bId}/floors`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ floor_no: 1, label: 'Floor 1' }),
+    })).json();
+    const fId = fRes.data.id;
+    created.floorIds.push(fId);
+
+    const uRes = await (await fetch(`${baseUrl}/units`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ building_id: bId, floor_id: fId, unit_no: 'S10-1', base_rent: 10000 }),
+    })).json();
+    const uId = uRes.data.id;
+    created.unitIds.push(uId);
+
+    const tRes = await (await fetch(`${baseUrl}/tenants`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        full_name: '__TEST_S10_MOVE_TENANT__',
+        phone: '01777001122',
+        nid_number: `9930${String(Date.now()).slice(-6)}`,
+      }),
+    })).json();
+    const tId = tRes.data.id;
+    created.tenantIds.push(tId);
+
+    const agRes = await fetch(`${baseUrl}/agreements/move-in`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        tenant_id: tId,
+        unit_id: uId,
+        start_date: '2026-01-01',
+        end_date: '2027-01-01',
+        monthly_rent: 10000,
+        advance_months: 1,
+        security_deposit: 20000,
+      }),
+    });
+    assert.equal(agRes.status, 201);
+    const agId = (await agRes.json()).data.id;
+    created.agreementIds.push(agId);
+
+    const ownerId = (await query(`SELECT id FROM users WHERE email = 'azizul@ams.com' LIMIT 1`)).rows[0].id;
+    const suffix = String(Date.now()).slice(-5);
+
+    // Insert invoice with late_fee = 500 for waiveLateFee check
+    const inv1 = (await query(
+      `INSERT INTO invoices (
+         owner_id, invoice_no, agreement_id, tenant_id, unit_id, building_id,
+         billing_month, due_date, subtotal, late_fee, late_fee_applied, total, paid_amount, status
+       ) VALUES ($1, $2, $3, $4, $5, $6, '2028-01-01', '2028-01-10', 8000, 500, TRUE, 8500, 0, 'UNPAID')
+       RETURNING id`,
+      [ownerId, `INV-S10A-${suffix}`, agId, tId, uId, bId]
+    )).rows[0];
+    created.invoiceIds.push(inv1.id);
+
+    const waiveRes = await fetch(`${baseUrl}/invoices/${inv1.id}/waive-late-fee`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({ reason: 'Suite 10 waiver test' }),
+    });
+    const waiveJson = await waiveRes.json();
+    assert.equal(waiveRes.status, 200);
+    assert.equal(Number(waiveJson.data.late_fee), 0);
+    assert.equal(Number(waiveJson.data.total), 8000);
+    assert.equal(waiveJson.data.status, 'UNPAID');
+
+    // Second invoice for multi-invoice Move-Out settlement (total dues: 8000 + 15000 = 23000; adv: 10000, sec: 20000)
+    const inv2 = (await query(
+      `INSERT INTO invoices (
+         owner_id, invoice_no, agreement_id, tenant_id, unit_id, building_id,
+         billing_month, due_date, subtotal, late_fee, total, paid_amount, status
+       ) VALUES ($1, $2, $3, $4, $5, $6, '2028-02-01', '2028-02-10', 15000, 0, 15000, 0, 'UNPAID')
+       RETURNING id`,
+      [ownerId, `INV-S10B-${suffix}`, agId, tId, uId, bId]
+    )).rows[0];
+    created.invoiceIds.push(inv2.id);
+
+    // Execute Move-Out Settlement with BOTH Advance Rent (10000) + Security Deposit (20000)
+    const moRes = await fetch(`${baseUrl}/agreements/${agId}/move-out`, {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        move_out_date: '2028-02-20',
+        termination_reason: '__TEST_S10_MOVEOUT__',
+        damages: [],
+        create_make_ready: false,
+      }),
+    });
+    const moJson = await moRes.json();
+    assert.equal(moRes.status, 200, JSON.stringify(moJson));
+    assert.equal(Number(moJson.data.summary.total_refund_to_tenant), 7000);
+
+    const invCheck = await query(
+      `SELECT id, paid_amount, status FROM invoices WHERE id = ANY($1::bigint[]) ORDER BY billing_month ASC`,
+      [[inv1.id, inv2.id]]
+    );
+    assert.equal(Number(invCheck.rows[0].paid_amount), 8000);
+    assert.equal(invCheck.rows[0].status, 'PAID');
+    assert.equal(Number(invCheck.rows[1].paid_amount), 15000);
+    assert.equal(invCheck.rows[1].status, 'PAID');
+
+    const payCheck = await query(
+      `SELECT method, amount, receipt_no FROM payments WHERE invoice_id = ANY($1::bigint[]) ORDER BY id ASC`,
+      [[inv1.id, inv2.id]]
+    );
+    const methods = payCheck.rows.map((r) => r.method);
+    assert.ok(methods.includes('ADVANCE_ADJUST'), 'Must record ADVANCE_ADJUST');
+    assert.ok(methods.includes('SECURITY_ADJUST'), 'Must record SECURITY_ADJUST');
+    for (const p of payCheck.rows) {
+      assert.ok(p.receipt_no.startsWith('REC-'), `Receipt ${p.receipt_no} must start with REC-`);
+      assert.ok(p.receipt_no.length <= 30, `Receipt ${p.receipt_no} must be <= 30 chars`);
+    }
+  });
+
+  it('pay-mock rejects CANCELLED invoices cleanly', async () => {
+    const tRow = (await query(`SELECT id, owner_id FROM tenants WHERE user_id = $1 LIMIT 1`, [tenantUserId])).rows[0];
+    const agRow = (await query(`SELECT id, unit_id FROM agreements WHERE tenant_id = $1 AND status = 'ACTIVE' LIMIT 1`, [tRow.id])).rows[0];
+    const bRow = (await query(`SELECT building_id FROM units WHERE id = $1 LIMIT 1`, [agRow.unit_id])).rows[0];
+
+    const cancelInv = (await query(
+      `INSERT INTO invoices (
+         owner_id, invoice_no, agreement_id, tenant_id, unit_id, building_id,
+         billing_month, due_date, subtotal, late_fee, total, paid_amount, status, cancelled_reason
+       ) VALUES ($1, $2, $3, $4, $5, $6, '2035-01-01', '2035-01-10', 1000, 0, 1000, 0, 'CANCELLED', 'Suite 10 test')
+       RETURNING id`,
+      [tRow.owner_id, `INV-S10C-${String(Date.now()).slice(-5)}`, agRow.id, tRow.id, agRow.unit_id, bRow.building_id]
+    )).rows[0];
+    created.invoiceIds.push(cancelInv.id);
+
+    const res = await fetch(`${baseUrl}/portal/pay-mock`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokens.tenant}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        invoice_id: cancelInv.id,
+        amount: 1000,
+        gateway: 'BKASH',
+      }),
+    });
+    assert.equal(res.status, 400);
+  });
+
+  it('PDF generator formats billing month cleanly in Asia/Dhaka and sanitizes currency/minus glyphs', async () => {
+    const dateObj = new Date('2026-03-01T00:00:00.000Z');
+    assert.equal(formatDhakaBillingMonth(dateObj, 'short'), 'Mar 2026');
+    assert.equal(formatDhakaBillingMonth(new Date('2026-11-30T18:00:00.000Z'), 'short'), 'Dec 2026');
+
+    const invBuf = await pdfToBuffer(generateInvoicePdf, {
+      workspace_name: 'HomeBase QA',
+      building_name: 'Subash Villa',
+      invoice_no: 'INV-202603-0001',
+      status: 'UNPAID',
+      tenant_id: 1,
+      tenant_name: 'Tanvir Ahmed',
+      unit_id: 1,
+      unit_no: 'A-101',
+      agreement_id: 1,
+      billing_month: dateObj,
+      issue_date: '2026-03-01',
+      due_date: '2026-03-10',
+      subtotal: 12000,
+      late_fee: 0,
+      discount: 0,
+      total: 12000,
+      paid_amount: 0,
+      items: [
+        { item_type: 'RENT', description: 'Monthly Rent', quantity: 1, unit_price: 10000, amount: 10000 },
+        { item_type: 'BILL', description: 'Electricity: 160 units @ ৳ 12.5', quantity: 160, unit_price: 12.5, amount: 2000 },
+      ],
+    });
+    assert.equal(invBuf.subarray(0, 5).toString('utf8'), '%PDF-');
+
+    const setBuf = await pdfToBuffer(generateMoveOutSettlementPdf, {
+      workspace_name: 'HomeBase QA',
+      building_name: 'Subash Villa',
+      agreement_id: 1,
+      unit_id: 1,
+      unit_no: 'A-101',
+      tenant_id: 1,
+      tenant_name: 'Tanvir Ahmed',
+      move_out_date: '2026-12-30',
+      security_deposit_held: 20000,
+      advance_rent_balance: 10000,
+      unpaid_invoices_deducted: 5000,
+      damages_claimed: 2000,
+      net_refund_to_tenant: 23000,
+      balance_due_from_tenant: 0,
+    });
+    assert.equal(setBuf.subarray(0, 5).toString('utf8'), '%PDF-');
+  });
+
+  it('captures MANAGER deletion in deletion_audit_logs, notifies OWNER only, and enforces OWNER-only access', async () => {
+    const createRes = await fetch(`${baseUrl}/notices`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokens.manager}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title: '__TEST_S10_AUDIT_NOTICE__',
+        body: 'Temporary notice for Suite 10 deletion audit test.',
+      }),
+    });
+    assert.equal(createRes.status, 201);
+    const noticeId = (await createRes.json()).data.id;
+    created.noticeIds.push(noticeId);
+
+    const delRes = await fetch(`${baseUrl}/notices/${noticeId}`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${tokens.manager}` },
+    });
+    assert.equal(delRes.status, 200);
+
+    // MANAGER, MAINTENANCE STAFF, and TENANT must get 403
+    for (const roleName of ['manager', 'maintenance', 'tenant']) {
+      const deniedRes = await fetch(`${baseUrl}/activity-logs/deletions`, {
+        headers: { Authorization: `Bearer ${tokens[roleName]}` },
+      });
+      assert.equal(deniedRes.status, 403, `${roleName} must receive 403 on GET /activity-logs/deletions`);
+    }
+
+    // OWNER gets 200 with snapshot + summary
+    const ownerRes = await fetch(`${baseUrl}/activity-logs/deletions?staff_only=true&limit=20`, {
+      headers: { Authorization: `Bearer ${tokens.owner}` },
+    });
+    const ownerJson = await ownerRes.json();
+    assert.equal(ownerRes.status, 200);
+    assert.ok(ownerJson.summary && typeof ownerJson.summary.total_deletions === 'number');
+
+    const auditEntry = ownerJson.data.find(
+      (r) => r.entity_type === 'notice' && Number(r.entity_id) === Number(noticeId)
+    );
+    assert.ok(auditEntry, 'Deleted notice must appear in deletion_audit_logs');
+    assert.equal(auditEntry.action_type, 'DELETE');
+    assert.equal(auditEntry.actor_role, 'MANAGER');
+    assert.equal(auditEntry.snapshot?.title, '__TEST_S10_AUDIT_NOTICE__');
+
+    // Verify Owner-only alert notification created
+    const ownerId = (await query(`SELECT id FROM users WHERE email = 'azizul@ams.com' LIMIT 1`)).rows[0].id;
+    const notifRes = await query(
+      `SELECT id, user_id, link FROM notifications WHERE user_id = $1 AND link = '/activity-logs?tab=deletions' AND message LIKE '%__TEST_S10_AUDIT_NOTICE__%'`,
+      [ownerId]
+    );
+    assert.equal(notifRes.rows.length, 1, 'Owner-only deletion alert notification must be created');
+  });
+});

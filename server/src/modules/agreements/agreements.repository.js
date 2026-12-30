@@ -196,14 +196,18 @@ async function executeMoveInTransaction({
   try {
     await client.query('BEGIN');
 
-    // 1. Lock unit row for update (prevents concurrent move-in race condition)
+    // 1. Lock unit row for update and verify ownership (H2 + prevents concurrent move-in race condition)
     const unitRes = await client.query(
-      `SELECT id, building_id, unit_no, status FROM units WHERE id = $1 FOR UPDATE`,
-      [unit_id]
+      `SELECT u.id, u.building_id, u.unit_no, u.status
+       FROM units u
+       JOIN buildings b ON b.id = u.building_id
+       WHERE u.id = $1 AND b.owner_id = $2
+       FOR UPDATE OF u`,
+      [unit_id, owner_id]
     );
 
     if (unitRes.rows.length === 0) {
-      throw { statusCode: 404, message: 'Target apartment unit does not exist' };
+      throw { statusCode: 404, message: 'Target apartment unit does not exist in your workspace' };
     }
 
     const unit = unitRes.rows[0];
@@ -256,8 +260,21 @@ async function executeMoveInTransaction({
 
     const agreement = agRes.rows[0];
 
-    // 5. Attach utility bill types to agreement_bills
+    // 5. Attach utility bill types to agreement_bills (H2: verify every bill_type_id belongs to owner_id)
     if (bills && bills.length > 0) {
+      const requestedIds = [...new Set(bills.map((b) => Number(b.bill_type_id)).filter(Boolean))];
+      if (requestedIds.length > 0) {
+        const btCheck = await client.query(
+          `SELECT id FROM bill_types WHERE id = ANY($1::bigint[]) AND owner_id = $2`,
+          [requestedIds, owner_id]
+        );
+        if (btCheck.rows.length !== requestedIds.length) {
+          throw {
+            statusCode: 400,
+            message: 'One or more utility bill types do not belong to your workspace.',
+          };
+        }
+      }
       for (const bill of bills) {
         await client.query(
           `INSERT INTO agreement_bills (agreement_id, bill_type_id, override_amount)
@@ -594,33 +611,52 @@ async function executeMoveOutSettlement({
     const totalDamages = (damages || []).reduce((sum, d) => sum + Number(d.amount), 0);
 
     // 5. Settlement Execution (Strict Sequence)
+    const getNextSettlementReceiptNo = async (yyyymm) => {
+      await client.query(`SELECT pg_advisory_xact_lock(hashtext('seq_receipt_' || $1))`, [yyyymm]);
+      const prefix = `REC-${yyyymm}-`;
+      const lastRes = await client.query(
+        `SELECT receipt_no FROM payments WHERE receipt_no LIKE $1 ORDER BY id DESC LIMIT 1`,
+        [`${prefix}%`]
+      );
+      let seq = 1;
+      if (lastRes.rows.length > 0) {
+        const parts = String(lastRes.rows[0].receipt_no || '').split('-');
+        const lastSeq = parseInt(parts[2], 10);
+        if (!isNaN(lastSeq)) seq = lastSeq + 1;
+      }
+      return `${prefix}${String(seq).padStart(4, '0')}`;
+    };
+    const { formatDhakaDate } = require('../../utils/dateDhaka');
+    const moveOutYyyymm = formatDhakaDate(move_out_date || new Date()).replace(/-/g, '').slice(0, 6);
+
     // Step A: Adjust Advance Rent against unpaid invoice dues
-    const advDuesApplied = Math.min(advanceBalance, remainingDues);
+    const advDuesApplied = Math.round(Math.min(advanceBalance, remainingDues) * 100) / 100;
     if (advDuesApplied > 0) {
       await client.query(
         `INSERT INTO deposit_transactions (agreement_id, kind, txn, amount, note, txn_date, created_by)
          VALUES ($1, 'ADVANCE_RENT', 'ADJUSTED', $2, 'Applied to outstanding invoice dues at move-out', $3, $4)`,
         [agreement_id, advDuesApplied, move_out_date, user_id]
       );
-      advanceBalance -= advDuesApplied;
-      remainingDues -= advDuesApplied;
+      advanceBalance = Math.round((advanceBalance - advDuesApplied) * 100) / 100;
+      remainingDues = Math.round((remainingDues - advDuesApplied) * 100) / 100;
 
       // Apply to invoices and record payment receipts
       let toApply = advDuesApplied;
       for (const inv of unpaidInvoices) {
         if (toApply <= 0) break;
-        const d = Number(inv.due_amount);
-        const p = Math.min(toApply, d);
-        const newPaid = Number(inv.paid_amount) + p;
+        const d = Math.round(Number(inv.due_amount) * 100) / 100;
+        if (d <= 0) continue;
+        const p = Math.round(Math.min(toApply, d) * 100) / 100;
+        if (p <= 0) continue;
+
+        const newPaid = Math.round((Number(inv.paid_amount) + p) * 100) / 100;
+        const invStatus = newPaid >= Number(inv.total) - 0.001 ? 'PAID' : 'PARTIAL';
         await client.query(
           `UPDATE invoices SET paid_amount = $1, status = $2, updated_at = NOW() WHERE id = $3`,
-          [newPaid, newPaid >= Number(inv.total) ? 'PAID' : 'PARTIAL', inv.id]
+          [newPaid, invStatus, inv.id]
         );
 
-        // Record payment in payments table
-        const dateStr = String(move_out_date || new Date().toISOString().slice(0, 10)).replace(/-/g, '').slice(0, 6);
-        const randId = Math.random().toString(36).substring(2, 7).toUpperCase();
-        const receiptNo = `MR-ADJ-${dateStr}-${inv.id}-${randId}`;
+        const receiptNo = await getNextSettlementReceiptNo(moveOutYyyymm);
         await client.query(
           `INSERT INTO payments (
             owner_id, invoice_id, tenant_id, receipt_no, amount, method, paid_on, received_by, note
@@ -637,42 +673,44 @@ async function executeMoveOutSettlement({
           ]
         );
 
-        inv.due_amount = d - p;
-        toApply -= p;
+        inv.paid_amount = newPaid;
+        inv.due_amount = Math.round((d - p) * 100) / 100;
+        toApply = Math.round((toApply - p) * 100) / 100;
       }
     }
 
     // Step B: Deduct from Security Deposit for remaining invoice dues
-    const secDuesApplied = Math.min(securityBalance, remainingDues);
+    const secDuesApplied = Math.round(Math.min(securityBalance, remainingDues) * 100) / 100;
     if (secDuesApplied > 0) {
       await client.query(
         `INSERT INTO deposit_transactions (agreement_id, kind, txn, amount, note, txn_date, created_by)
          VALUES ($1, 'SECURITY', 'DEDUCTED', $2, 'Deducted for unpaid invoice dues at move-out', $3, $4)`,
         [agreement_id, secDuesApplied, move_out_date, user_id]
       );
-      securityBalance -= secDuesApplied;
-      remainingDues -= secDuesApplied;
+      securityBalance = Math.round((securityBalance - secDuesApplied) * 100) / 100;
+      remainingDues = Math.round((remainingDues - secDuesApplied) * 100) / 100;
 
       // Apply to invoices and record payment receipts
       let toApply = secDuesApplied;
       for (const inv of unpaidInvoices) {
         if (toApply <= 0) break;
-        const d = Number(inv.due_amount);
-        const p = Math.min(toApply, d);
-        const newPaid = Number(inv.paid_amount) + p;
+        const d = Math.round(Number(inv.due_amount) * 100) / 100;
+        if (d <= 0) continue;
+        const p = Math.round(Math.min(toApply, d) * 100) / 100;
+        if (p <= 0) continue;
+
+        const newPaid = Math.round((Number(inv.paid_amount) + p) * 100) / 100;
+        const invStatus = newPaid >= Number(inv.total) - 0.001 ? 'PAID' : 'PARTIAL';
         await client.query(
           `UPDATE invoices SET paid_amount = $1, status = $2, updated_at = NOW() WHERE id = $3`,
-          [newPaid, newPaid >= Number(inv.total) ? 'PAID' : 'PARTIAL', inv.id]
+          [newPaid, invStatus, inv.id]
         );
 
-        // Record payment in payments table
-        const dateStr = String(move_out_date || new Date().toISOString().slice(0, 10)).replace(/-/g, '').slice(0, 6);
-        const randId = Math.random().toString(36).substring(2, 7).toUpperCase();
-        const receiptNo = `MR-SEC-${dateStr}-${inv.id}-${randId}`;
+        const receiptNo = await getNextSettlementReceiptNo(moveOutYyyymm);
         await client.query(
           `INSERT INTO payments (
             owner_id, invoice_id, tenant_id, receipt_no, amount, method, paid_on, received_by, note
-          ) VALUES ($1, $2, $3, $4, $5, 'ADVANCE_ADJUST', $6, $7, $8)`,
+          ) VALUES ($1, $2, $3, $4, $5, 'SECURITY_ADJUST', $6, $7, $8)`,
           [
             owner_id,
             inv.id,
@@ -685,8 +723,9 @@ async function executeMoveOutSettlement({
           ]
         );
 
-        inv.due_amount = d - p;
-        toApply -= p;
+        inv.paid_amount = newPaid;
+        inv.due_amount = Math.round((d - p) * 100) / 100;
+        toApply = Math.round((toApply - p) * 100) / 100;
       }
     }
 
@@ -930,23 +969,12 @@ async function executeRenewalTransaction({
       throw { statusCode: 400, message: 'Monthly rent must be greater than zero' };
     }
 
-    // 3. Compute date range
-    let startDate = new_start_date;
-    if (!startDate) {
-      const oldEnd = new Date(oldAg.end_date);
-      oldEnd.setDate(oldEnd.getDate() + 1);
-      startDate = oldEnd.toISOString().split('T')[0];
-    }
+    // 3. Compute date range using Asia/Dhaka safe calendar math
+    const { addDaysToDateStr, addYearsToDateStr, formatDhakaDate } = require('../../utils/dateDhaka');
+    let startDate = new_start_date ? formatDhakaDate(new_start_date) : addDaysToDateStr(oldAg.end_date, 1);
+    let endDate = new_end_date ? formatDhakaDate(new_end_date) : addYearsToDateStr(startDate, 1, -1);
 
-    let endDate = new_end_date;
-    if (!endDate) {
-      const d = new Date(startDate);
-      d.setFullYear(d.getFullYear() + 1);
-      d.setDate(d.getDate() - 1);
-      endDate = d.toISOString().split('T')[0];
-    }
-
-    if (new Date(startDate) >= new Date(endDate)) {
+    if (startDate >= endDate) {
       throw { statusCode: 400, message: 'Renewal end date must be after start date' };
     }
 
