@@ -121,7 +121,7 @@ export default function TenantLeasePage() {
         </div>
       )}
 
-      <div className="bg-white rounded-xl border border-[#E5EAEB] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
             <h1 className="text-[18px] font-bold text-[#0F172A]">My Lease &amp; Utilities</h1>
@@ -155,7 +155,7 @@ export default function TenantLeasePage() {
       </div>
 
       {!lease ? (
-        <div className="bg-white rounded-xl border border-[#E5EAEB] p-10 text-center space-y-2">
+        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
           <Home className="h-8 w-8 text-[#94A3B8] mx-auto" />
           <h3 className="text-[14px] font-bold text-[#0F172A]">No Active Lease</h3>
           <p className="text-[12px] text-[#475569] max-w-md mx-auto">
@@ -198,7 +198,7 @@ export default function TenantLeasePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Active Lease Terms */}
-            <div className="lg:col-span-2 bg-white rounded-xl border border-[#E5EAEB] overflow-hidden">
+            <div className="lg:col-span-2 bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
               <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
                 <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                   <FileText className="h-4 w-4 text-[#147A6E]" /> Agreement Terms
@@ -263,7 +263,7 @@ export default function TenantLeasePage() {
             </div>
 
             {/* Assigned Utility Tariffs */}
-            <div className="bg-white rounded-xl border border-[#E5EAEB] overflow-hidden">
+            <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
               <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
                 <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                   <Zap className="h-4 w-4 text-[#147A6E]" /> Assigned Utilities
@@ -301,7 +301,7 @@ export default function TenantLeasePage() {
           </div>
 
           {/* Deposit Ledger */}
-          <div className="bg-white rounded-xl border border-[#E5EAEB] overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
               <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-[#147A6E]" /> Deposit Ledger
@@ -353,7 +353,7 @@ export default function TenantLeasePage() {
           </div>
 
           {/* Monthly Meter Consumption History */}
-          <div className="bg-white rounded-xl border border-[#E5EAEB] overflow-hidden">
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
               <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                 <Gauge className="h-4 w-4 text-[#147A6E]" /> Monthly Meter Reading History

@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
+import { useSearchParams, useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -64,6 +65,8 @@ function getGatewayLabel(gatewayId) {
 }
 
 export default function TenantInvoicesPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
+  const outletContext = useOutletContext() || {};
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -116,6 +119,19 @@ export default function TenantInvoicesPage() {
   useEffect(() => {
     fetchData();
   }, []);
+
+  useEffect(() => {
+    if (loading || invoices.length === 0) return;
+    const payId = searchParams.get('pay');
+    if (!payId) return;
+    const target = invoices.find((inv) => String(inv.id) === String(payId));
+    if (target && Number(target.total) - Number(target.paid_amount) > 0 && target.status !== 'CANCELLED') {
+      handleOpenPayModal(target);
+    }
+    const next = new URLSearchParams(searchParams);
+    next.delete('pay');
+    setSearchParams(next, { replace: true });
+  }, [loading, invoices, searchParams, setSearchParams]);
 
   const summary = useMemo(() => {
     const activeInvs = invoices.filter((i) => i.status !== 'CANCELLED');
@@ -340,6 +356,7 @@ export default function TenantInvoicesPage() {
       setSimStep(3);
       toast.success('Sandbox payment recorded successfully');
       fetchData();
+      outletContext?.refreshPortalSummary?.();
     } catch (err) {
       console.error('Payment failed:', err);
       setStepError(err.message || 'Payment processing failed. Please try again.');

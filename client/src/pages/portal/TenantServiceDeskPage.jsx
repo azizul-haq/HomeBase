@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -104,6 +105,7 @@ function RepairProgressStepper({ status }) {
 }
 
 export default function TenantServiceDeskPage() {
+  const outletContext = useOutletContext() || {};
   const [maintenanceTickets, setMaintenanceTickets] = useState([]);
   const [complaints, setComplaints] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -208,6 +210,7 @@ export default function TenantServiceDeskPage() {
       setMaintPhotoUrl('');
       setMaintPhotoName('');
       fetchServiceData();
+      outletContext?.refreshPortalSummary?.();
     } catch (err) {
       console.error('Failed to submit maintenance request:', err);
       toast.error(err.message || 'Failed to submit request');
@@ -235,6 +238,7 @@ export default function TenantServiceDeskPage() {
       setComplaintSubject('');
       setComplaintDesc('');
       fetchServiceData();
+      outletContext?.refreshPortalSummary?.();
     } catch (err) {
       console.error('Failed to submit complaint:', err);
       toast.error(err.message || 'Failed to submit complaint');
@@ -260,7 +264,7 @@ export default function TenantServiceDeskPage() {
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="bg-white rounded-xl border border-[#E5EAEB] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h1 className="text-[20px] font-bold tracking-tight text-[#0F172A]">
             Resident Service Desk
@@ -332,7 +336,7 @@ export default function TenantServiceDeskPage() {
               ))}
             </div>
           ) : maintenanceTickets.length === 0 ? (
-            <div className="bg-white rounded-xl border border-[#E5EAEB] p-10 text-center space-y-3">
+            <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-3">
               <Wrench className="h-8 w-8 text-[#94A3B8] mx-auto" />
               <div>
                 <h3 className="text-[14px] font-bold text-[#0F172A]">No maintenance tickets yet</h3>
@@ -353,7 +357,7 @@ export default function TenantServiceDeskPage() {
               {maintenanceTickets.map((m) => (
                 <article
                   key={m.id}
-                  className="bg-white rounded-xl border border-[#E5EAEB] p-4 sm:p-5 space-y-4"
+                  className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="flex items-start gap-3.5 min-w-0">
@@ -458,7 +462,7 @@ export default function TenantServiceDeskPage() {
               ))}
             </div>
           ) : complaints.length === 0 ? (
-            <div className="bg-white rounded-xl border border-[#E5EAEB] p-10 text-center space-y-2">
+            <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
               <MessageSquareWarning className="h-8 w-8 text-[#94A3B8] mx-auto" />
               <h3 className="text-[14px] font-bold text-[#0F172A]">No complaints logged</h3>
               <p className="text-[12.5px] text-[#475569]">
@@ -470,7 +474,7 @@ export default function TenantServiceDeskPage() {
               {complaints.map((c) => (
                 <article
                   key={c.id}
-                  className="bg-white rounded-xl border border-[#E5EAEB] p-4 sm:p-5 space-y-3"
+                  className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">

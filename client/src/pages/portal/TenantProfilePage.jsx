@@ -210,7 +210,7 @@ export default function TenantProfilePage() {
 
   if (loading) {
     return (
-      <div className="max-w-5xl mx-auto">
+      <div className="w-full space-y-5">
         <Skeleton className="h-[460px] rounded-2xl" />
       </div>
     );
@@ -227,7 +227,7 @@ export default function TenantProfilePage() {
     .toUpperCase();
 
   return (
-    <div className="max-w-5xl mx-auto space-y-5">
+    <div className="w-full space-y-5">
       {loadError && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
           <div className="flex items-center gap-2 min-w-0">
