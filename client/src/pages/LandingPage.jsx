@@ -99,7 +99,7 @@ const COPY = {
     },
     pricingBannerTitle: 'Simple, transparent setup and maintenance plans',
     pricingBannerSub: 'Half-Yearly and Yearly plans tailored for Dhaka and Bangladesh buildings.',
-    pricingBannerBtn: 'See Plans & Pricing',
+    pricingBannerBtn: 'View Plans & Pricing',
     demo: {
       title: 'Try the Live Demo',
       sub: 'Explore all four workspaces with pre-seeded Dhaka flats and bills.',
@@ -455,17 +455,17 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Quiet CTA Banner linking to /pricing */}
-          <div className="rounded-2xl border border-[#E2E8F0] bg-[#E6F4F1]/60 p-6 sm:p-8 flex flex-col sm:flex-row sm:items-center justify-between gap-5">
-            <div className="space-y-1.5">
-              <h2 className="text-[20px] sm:text-[22px] font-bold text-[#0F172A]">
+          {/* Dark Executive Teal CTA Banner linking to /pricing */}
+          <div className="rounded-2xl bg-[#122D2D] text-white p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+            <div className="space-y-2 max-w-xl">
+              <h2 className="text-[22px] sm:text-[26px] font-bold leading-snug">
                 {t.pricingBannerTitle}
               </h2>
-              <p className="text-[14.5px] text-[#475569]">{t.pricingBannerSub}</p>
+              <p className="text-[14.5px] text-[#D1E5E4]">{t.pricingBannerSub}</p>
             </div>
             <Link
               to="/pricing"
-              className="shrink-0 inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[14px] font-semibold transition-colors"
+              className="shrink-0 inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#122D2D] text-[14px] font-semibold transition-colors"
             >
               {t.pricingBannerBtn}
               <ArrowRight className="h-4 w-4" />

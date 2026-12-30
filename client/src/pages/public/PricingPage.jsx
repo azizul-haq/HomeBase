@@ -16,10 +16,11 @@ import { Check } from 'lucide-react';
 
 const PRICING_COPY = {
   en: {
+    bannerPill: 'PRICING',
     title: 'Simple, transparent pricing',
     sub: 'One-time setup with half-yearly or yearly maintenance. Renew easily via bKash, Nagad, or bank transfer.',
     halfYearlyLabel: 'Half-Yearly (6 Months)',
-    yearlyLabel: 'Yearly (12 Months)',
+    yearlyLabel: 'Yearly (12 Months · Save ৳)',
     popularBadge: 'Popular',
     setupLabel: 'One-time setup',
     maintLabel: 'Maintenance',
@@ -119,10 +120,11 @@ const PRICING_COPY = {
     },
   },
   bn: {
+    bannerPill: 'প্যাকেজ ও মূল্য',
     title: 'সহজ ও স্বচ্ছ মূল্য তালিকা',
     sub: 'এককালীন সেটআপ এবং ষাণ্মাসিক বা বাৎসরিক রক্ষণাবেক্ষণ। বিকাশ, নগদ বা ব্যাংকে সহজেই রিনিউ করুন।',
     halfYearlyLabel: 'ষাণ্মাসিক (৬ মাস)',
-    yearlyLabel: 'বাৎসরিক (১২ মাস)',
+    yearlyLabel: 'বাৎসরিক (১২ মাস · সাশ্রয়)',
     popularBadge: 'জনপ্রিয়',
     setupLabel: 'এককালীন সেটআপ',
     maintLabel: 'রক্ষণাবেক্ষণ',
@@ -318,21 +320,24 @@ export default function PricingPage() {
 
   return (
     <div className="bg-[#F8FAFC]">
-      {/* Header + Billing Cycle Toggle */}
-      <section className="bg-white py-16 lg:py-20 border-b border-[#E2E8F0]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-4">
-          <h1 className="text-[32px] sm:text-[42px] font-bold tracking-tight text-[#0F172A] leading-tight">
+      {/* Dark Executive Teal Top Banner + Billing Cycle Toggle */}
+      <section className="bg-[#0E2222] text-white py-16 lg:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#17CF97]">
+            {t.bannerPill}
+          </span>
+          <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight leading-tight max-w-2xl">
             {t.title}
           </h1>
-          <p className="text-[16px] sm:text-[17px] text-[#475569] leading-relaxed">{t.sub}</p>
-          <div className="pt-3 inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1">
+          <p className="text-[16px] text-[#D1E5E4] max-w-xl leading-relaxed">{t.sub}</p>
+          <div className="pt-2 inline-flex rounded-xl border border-white/15 bg-white/10 p-1">
             <button
               type="button"
               onClick={() => setBillingCycle('half_yearly')}
               className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors ${
                 billingCycle === 'half_yearly'
-                  ? 'bg-[#122D2D] text-white'
-                  : 'text-[#334155] hover:text-[#0F172A]'
+                  ? 'bg-white text-[#0E2222]'
+                  : 'text-white/85 hover:text-white'
               }`}
             >
               {t.halfYearlyLabel}
@@ -343,7 +348,7 @@ export default function PricingPage() {
               className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors ${
                 billingCycle === 'yearly'
                   ? 'bg-[#147A6E] text-white'
-                  : 'text-[#334155] hover:text-[#0F172A]'
+                  : 'text-white/85 hover:text-white'
               }`}
             >
               {t.yearlyLabel}

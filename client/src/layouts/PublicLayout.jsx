@@ -3,7 +3,7 @@ import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { getDefaultRouteForUser } from '@/lib/utils';
-import { ArrowRight, Menu, X } from 'lucide-react';
+import { ArrowRight, Clock, Mail, MapPin, Menu, X } from 'lucide-react';
 
 const LANG_STORAGE_KEY = 'homebase-public-lang';
 
@@ -13,14 +13,21 @@ const LAYOUT_COPY = {
     pricing: 'Pricing',
     about: 'About',
     contact: 'Contact',
-    signIn: 'Sign In',
+    login: 'Login',
     openWorkspace: 'Open Workspace',
-    footerTagline: 'Calm residential building management for apartment owners in Bangladesh.',
-    productHeading: 'Product',
-    accessHeading: 'Access',
-    home: 'Home',
-    residentJoin: 'Resident Join',
+    footerTagline:
+      'Your building’s digital co-pilot. Manage monthly rent, utility meters, repairs, and residents in one calm workspace.',
+    companyHeading: 'Company',
+    platformHeading: 'Platform',
+    contactHeading: 'Contact',
+    aboutUs: 'About us',
+    residentPortal: 'Resident Portal',
+    liveDemo: 'Live Demo',
     superAdmin: 'Platform Admin',
+    location: 'Dhaka, Bangladesh',
+    hours: 'Sun–Thu · 10 AM – 7 PM',
+    email: 'support@homebase.com.bd',
+    contactLink: 'Send a message',
     copyright: '© 2026 HomeBase · Dhaka, Bangladesh',
   },
   bn: {
@@ -28,14 +35,21 @@ const LAYOUT_COPY = {
     pricing: 'প্যাকেজ',
     about: 'আমাদের সম্পর্কে',
     contact: 'যোগাযোগ',
-    signIn: 'লগইন',
+    login: 'লগইন',
     openWorkspace: 'ড্যাশবোর্ডে যান',
-    footerTagline: 'বাংলাদেশের আবাসিক ভবন মালিকদের জন্য সহজ ও নির্ভরযোগ্য পরিচালনা ব্যবস্থা।',
-    productHeading: 'প্ল্যাটফর্ম',
-    accessHeading: 'অ্যাক্সেস',
-    home: 'হোম',
-    residentJoin: 'ভাড়াটিয়া যোগ',
+    footerTagline:
+      'আপনার ভবনের ডিজিটাল সহযোগী। মাসিক ভাড়া, মিটার বিল, মেরামত ও ভাড়াটিয়া পরিচালনা করুন এক জায়গায়।',
+    companyHeading: 'প্রতিষ্ঠান',
+    platformHeading: 'প্ল্যাটফর্ম',
+    contactHeading: 'যোগাযোগ',
+    aboutUs: 'আমাদের সম্পর্কে',
+    residentPortal: 'ভাড়াটিয়া পোর্টাল',
+    liveDemo: 'লাইভ ডেমো',
     superAdmin: 'সুপার অ্যাডমিন',
+    location: 'ঢাকা, বাংলাদেশ',
+    hours: 'রবি–বৃহঃ · সকাল ১০ – সন্ধ্যা ৭',
+    email: 'support@homebase.com.bd',
+    contactLink: 'বার্তা পাঠান',
     copyright: '© ২০২৬ HomeBase · ঢাকা, বাংলাদেশ',
   },
 };
@@ -91,7 +105,7 @@ export default function PublicLayout() {
         lang === 'bn' ? "font-['Hind_Siliguri',sans-serif]" : ''
       }`}
     >
-      {/* Bariseba-Clean Sticky Topbar */}
+      {/* Sticky White Topbar */}
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-[#E2E8F0]">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0">
@@ -157,7 +171,7 @@ export default function PublicLayout() {
                 to="/login"
                 className="hidden sm:inline-flex items-center h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
               >
-                {t.signIn}
+                {t.login}
               </Link>
             )}
 
@@ -202,7 +216,7 @@ export default function PublicLayout() {
                   to="/login"
                   className="w-full inline-flex items-center justify-center h-10 rounded-xl bg-[#147A6E] text-white text-[13.5px] font-semibold"
                 >
-                  {t.signIn}
+                  {t.login}
                 </Link>
               )}
             </div>
@@ -210,30 +224,30 @@ export default function PublicLayout() {
         )}
       </header>
 
-      {/* Main Public Content */}
+      {/* Main Content */}
       <main className="flex-1">
         <Outlet context={{ lang, setLang }} />
       </main>
 
-      {/* Minimal 3-Column Footer */}
-      <footer className="bg-[#122D2D] text-white py-12 mt-auto">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-3 gap-8">
+      {/* Dark Executive Teal 4-Column Footer */}
+      <footer className="bg-[#0E2222] text-white py-14 mt-auto">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
           <div className="space-y-3">
             <div className="flex items-center gap-2.5">
               <HomeBaseIcon size={28} />
               <span className="text-[16px] font-bold">HomeBase</span>
             </div>
-            <p className="text-[13.5px] text-[#D1E5E4] leading-relaxed max-w-xs">
+            <p className="text-[13.5px] text-[#D1E5E4] leading-relaxed">
               {t.footerTagline}
             </p>
           </div>
 
-          <div className="space-y-2.5">
-            <div className="text-[13px] font-semibold text-white">{t.productHeading}</div>
+          <div className="space-y-3">
+            <div className="text-[13px] font-semibold text-white">{t.companyHeading}</div>
             <ul className="space-y-2 text-[13.5px] text-[#D1E5E4]">
               <li>
-                <Link to="/" className="hover:text-white transition-colors">
-                  {t.home}
+                <Link to="/about" className="hover:text-white transition-colors">
+                  {t.aboutUs}
                 </Link>
               </li>
               <li>
@@ -246,35 +260,54 @@ export default function PublicLayout() {
                   {t.pricing}
                 </Link>
               </li>
-              <li>
-                <Link to="/about" className="hover:text-white transition-colors">
-                  {t.about}
-                </Link>
-              </li>
             </ul>
           </div>
 
-          <div className="space-y-2.5">
-            <div className="text-[13px] font-semibold text-white">{t.accessHeading}</div>
+          <div className="space-y-3">
+            <div className="text-[13px] font-semibold text-white">{t.platformHeading}</div>
             <ul className="space-y-2 text-[13.5px] text-[#D1E5E4]">
               <li>
-                <Link to="/contact" className="hover:text-white transition-colors">
-                  {t.contact}
-                </Link>
-              </li>
-              <li>
                 <Link to="/register?join=HB-AZIZUL" className="hover:text-white transition-colors">
-                  {t.residentJoin}
+                  {t.residentPortal}
                 </Link>
               </li>
               <li>
                 <Link to="/login" className="hover:text-white transition-colors">
-                  {t.signIn}
+                  {t.liveDemo}
                 </Link>
               </li>
               <li>
                 <Link to="/super-admin/login" className="hover:text-white transition-colors">
                   {t.superAdmin}
+                </Link>
+              </li>
+            </ul>
+          </div>
+
+          <div className="space-y-3">
+            <div className="text-[13px] font-semibold text-white">{t.contactHeading}</div>
+            <ul className="space-y-2.5 text-[13.5px] text-[#D1E5E4]">
+              <li className="flex items-center gap-2">
+                <MapPin className="h-3.5 w-3.5 text-[#17CF97] shrink-0" />
+                <span>{t.location}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Clock className="h-3.5 w-3.5 text-[#17CF97] shrink-0" />
+                <span>{t.hours}</span>
+              </li>
+              <li className="flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 text-[#17CF97] shrink-0" />
+                <a href={`mailto:${t.email}`} className="hover:text-white transition-colors">
+                  {t.email}
+                </a>
+              </li>
+              <li>
+                <Link
+                  to="/contact"
+                  className="inline-flex items-center gap-1 text-[#17CF97] hover:underline font-medium"
+                >
+                  {t.contactLink}
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </li>
             </ul>

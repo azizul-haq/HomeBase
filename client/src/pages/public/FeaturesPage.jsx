@@ -1,25 +1,139 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import {
   ArrowRight,
   Bell,
+  Check,
+  CreditCard,
   FileCheck,
   FileText,
   Gauge,
+  ListChecks,
   MessageSquareWarning,
   PhoneCall,
   QrCode,
   Receipt,
+  Search,
   ShieldAlert,
   TrendingUp,
   UserCheck,
   Wrench,
 } from 'lucide-react';
 
+const STATUS_BADGE = {
+  Paid: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Active: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Entered: 'bg-emerald-50 text-emerald-700 border-emerald-200',
+  Partial: 'bg-amber-50 text-amber-700 border-amber-200',
+  Unpaid: 'bg-sky-50 text-sky-700 border-sky-200',
+  Pending: 'bg-sky-50 text-sky-700 border-sky-200',
+  Overdue: 'bg-rose-50 text-rose-700 border-rose-200',
+};
+
+const TAB_PREVIEWS = {
+  bill_types: {
+    title: 'Bill Types',
+    searchPlaceholder: 'Search bill type',
+    columns: ['#', 'BILL TYPE', 'CALCULATION', 'DEFAULT RATE', 'STATUS'],
+    rows: [
+      ['1', 'Service Charge', 'Fixed Monthly', '৳2,500', 'Active'],
+      ['2', 'Electricity (DESCO)', 'Metered (৳8.5/unit)', 'Metered', 'Active'],
+      ['3', 'Gas (Titas)', 'Fixed Monthly', '৳1,080', 'Active'],
+      ['4', 'Water & WASA', 'Fixed Monthly', '৳650', 'Active'],
+      ['5', 'Generator & Lift', 'Fixed Monthly', '৳800', 'Active'],
+    ],
+  },
+  meter_readings: {
+    title: 'Meter Readings',
+    searchPlaceholder: 'Search flat or meter',
+    columns: ['#', 'FLAT', 'PERIOD', 'PREVIOUS', 'CURRENT', 'UNITS', 'STATUS'],
+    rows: [
+      ['1', 'A-101', 'Dec 2026', '1,420', '1,610', '190 u', 'Entered'],
+      ['2', 'A-102', 'Dec 2026', '980', '1,130', '150 u', 'Entered'],
+      ['3', 'B-201', 'Dec 2026', '2,100', '2,340', '240 u', 'Entered'],
+      ['4', 'B-202', 'Dec 2026', '1,755', '1,905', '150 u', 'Entered'],
+      ['5', 'C-301', 'Dec 2026', '840', '—', '—', 'Pending'],
+    ],
+  },
+  invoices: {
+    title: 'Monthly Invoices',
+    searchPlaceholder: 'Search invoice or flat',
+    columns: ['#', 'INVOICE NO', 'FLAT', 'PERIOD', 'ITEMS', 'TOTAL', 'PAID', 'DUE', 'STATUS'],
+    rows: [
+      ['1', 'INV-202612-0181', 'A-101', 'Dec 2026', '4 items', '৳32,680', '৳32,680', '৳0', 'Paid'],
+      ['2', 'INV-202612-0182', 'A-102', 'Dec 2026', '4 items', '৳28,450', '৳15,000', '৳13,450', 'Partial'],
+      ['3', 'INV-202612-0183', 'B-201', 'Dec 2026', '4 items', '৳34,120', '৳0', '৳34,120', 'Unpaid'],
+      ['4', 'INV-202612-0184', 'B-202', 'Dec 2026', '4 items', '৳26,900', '৳26,900', '৳0', 'Paid'],
+      ['5', 'INV-202611-0144', 'C-301', 'Nov 2026', '4 items', '৳25,500', '৳0', '৳25,500', 'Overdue'],
+    ],
+  },
+  due_list: {
+    title: 'Due List',
+    searchPlaceholder: 'Search pending flat',
+    columns: ['#', 'FLAT', 'TENANT', 'OLDEST DUE', 'TOTAL DUE', 'STATUS'],
+    rows: [
+      ['1', 'B-201', 'Tariqul Islam', 'Dec 2026', '৳34,120', 'Unpaid'],
+      ['2', 'C-301', 'Farhana Yasmin', 'Nov 2026', '৳25,500', 'Overdue'],
+      ['3', 'A-102', 'Mahmudul Hasan', 'Dec 2026', '৳13,450', 'Partial'],
+      ['4', 'D-402', 'Kamrul Ahsan', 'Dec 2026', '৳22,800', 'Unpaid'],
+    ],
+  },
+  payments: {
+    title: 'Payment Entry',
+    searchPlaceholder: 'Search receipt or flat',
+    columns: ['#', 'RECEIPT NO', 'FLAT', 'METHOD', 'AMOUNT', 'STATUS'],
+    rows: [
+      ['1', 'REC-202612-0041', 'A-101', 'bKash', '৳32,680', 'Paid'],
+      ['2', 'REC-202612-0042', 'B-202', 'Bank', '৳26,900', 'Paid'],
+      ['3', 'REC-202612-0043', 'A-102', 'Cash', '৳15,000', 'Partial'],
+      ['4', 'REC-202612-0044', 'D-401', 'Nagad', '৳29,500', 'Paid'],
+    ],
+  },
+};
+
 const FEATURES_COPY = {
   en: {
-    title: 'All features at a glance',
-    sub: 'Everything you need to run residential buildings, billing, staff, and resident communication in one place.',
+    bannerPill: 'FEATURES',
+    bannerTitle: 'Everything you need to run your buildings',
+    bannerSub: 'One platform for property owners, managers, maintenance staff, and residents.',
+    anchors: [
+      { id: 'billing', label: 'Billing & Dues' },
+      { id: 'operations', label: 'Operations' },
+      { id: 'residents', label: 'Resident Portal' },
+      { id: 'all-features', label: 'All Features' },
+    ],
+    showcasePill: 'RENT & UTILITY BILLING',
+    showcaseTitle: 'Monthly bills for every flat, all at once',
+    showcaseDesc:
+      'Set up fixed charges and metered electricity once. Generate monthly bills for all flats together, record full or partial payments, and see who owes what.',
+    tabs: [
+      { id: 'bill_types', label: 'Bill Types', icon: ListChecks },
+      { id: 'meter_readings', label: 'Meter Readings', icon: Gauge },
+      { id: 'invoices', label: 'Monthly Invoices', icon: Receipt },
+      { id: 'due_list', label: 'Due List', icon: FileText },
+      { id: 'payments', label: 'Payment Entry', icon: CreditCard },
+    ],
+    opsCard: {
+      pill: 'OPERATIONS & STAFF',
+      title: 'Clear repair workflows and staff accountability',
+      bullets: [
+        'Track repair tickets from Open to Assigned, In Progress, and Resolved',
+        'Keep a shared directory of plumbers, electricians, and lift technicians',
+        'Receive instant Owner alerts whenever staff delete or void a record',
+      ],
+    },
+    resCard: {
+      pill: 'RESIDENT PORTAL',
+      title: 'Self-service for every flat on phone or laptop',
+      bullets: [
+        'Residents join with your private Building Join Code & QR (e.g. HB-AZIZUL)',
+        'Check monthly rent, utility breakdown, and meter reading history anytime',
+        'Download official PDF invoices, money receipts, and tenancy agreements',
+      ],
+      cta: 'Try Resident Join',
+    },
+    gridTitle: 'All features at a glance',
+    gridSub: 'Twelve practical tools built for everyday residential building management.',
     cards: [
       {
         icon: Receipt,
@@ -88,8 +202,47 @@ const FEATURES_COPY = {
     contactBtn: 'Contact Us',
   },
   bn: {
-    title: 'এক নজরে সব ফিচার',
-    sub: 'আবাসিক ভবন পরিচালনা, মাসিক বিল, স্টাফ নিয়ন্ত্রণ এবং ভাড়াটিয়া যোগাযোগের সব সুবিধা এক জায়গায়।',
+    bannerPill: 'সুবিধাসমূহ',
+    bannerTitle: 'আপনার ভবন পরিচালনার সবকিছু এক জায়গায়',
+    bannerSub: 'ভবন মালিক, ম্যানেজার, মেইনটেন্যান্স স্টাফ এবং ভাড়াটিয়াদের জন্য একটি সমন্বিত প্ল্যাটফর্ম।',
+    anchors: [
+      { id: 'billing', label: 'বিল ও বকেয়া' },
+      { id: 'operations', label: 'অপারেশনস' },
+      { id: 'residents', label: 'ভাড়াটিয়া পোর্টাল' },
+      { id: 'all-features', label: 'সব ফিচার' },
+    ],
+    showcasePill: 'ভাড়া ও ইউটিলিটি বিলিং',
+    showcaseTitle: 'প্রতিটি ফ্ল্যাটের মাসিক বিল একসাথে তৈরি করুন',
+    showcaseDesc:
+      'একবার ফিক্সড চার্জ ও মিটারের হার সেট করুন। প্রতি মাসে সবার বিল একসাথে তৈরি করুন, আংশিক বা পূর্ণ পেমেন্ট লিখুন এবং বকেয়ার হিসাব দেখুন।',
+    tabs: [
+      { id: 'bill_types', label: 'বিলের ধরন', icon: ListChecks },
+      { id: 'meter_readings', label: 'মিটার রিডিং', icon: Gauge },
+      { id: 'invoices', label: 'মাসিক ইনভয়েস', icon: Receipt },
+      { id: 'due_list', label: 'বকেয়া তালিকা', icon: FileText },
+      { id: 'payments', label: 'পেমেন্ট এন্ট্রি', icon: CreditCard },
+    ],
+    opsCard: {
+      pill: 'মেরামত ও স্টাফ',
+      title: 'স্বচ্ছ মেরামত ট্র্যাকিং ও স্টাফ জবাবদিহিতা',
+      bullets: [
+        'মেরামতের কাজ Open থেকে Assigned, In Progress এবং Resolved পর্যন্ত অনুসরণ করুন',
+        'প্লাম্বার, ইলেকট্রিশিয়ান ও লিফট টেকনিশিয়ানদের নম্বর এক জায়গায় রাখুন',
+        'কোনো স্টাফ রেকর্ড মুছলে বা বাতিল করলে মালিক সাথে সাথে সতর্কবার্তা পাবেন',
+      ],
+    },
+    resCard: {
+      pill: 'ভাড়াটিয়া পোর্টাল',
+      title: 'মোবাইল বা ল্যাপটপ থেকে ভাড়াটিয়াদের সহজ পোর্টাল',
+      bullets: [
+        'ভবনের জয়েন কোড ও QR (যেমন HB-AZIZUL) দিয়ে সহজেই যুক্ত হন',
+        'যেকোনো সময় মাসিক ভাড়া, ইউটিলিটি বিল ও মিটারের ইতিহাস দেখুন',
+        'অফিসিয়াল PDF ইনভয়েস, মানি রসিদ ও ভাড়া চুক্তি ডাউনলোড করুন',
+      ],
+      cta: 'ভাড়াটিয়া জয়েন দেখুন',
+    },
+    gridTitle: 'এক নজরে সব ফিচার',
+    gridSub: 'আবাসিক ভবন পরিচালনার প্রতিদিনের কাজের জন্য ১২টি কার্যকর সুবিধা।',
     cards: [
       {
         icon: Receipt,
@@ -163,22 +316,211 @@ export default function FeaturesPage() {
   const outletCtx = useOutletContext();
   const lang = outletCtx?.lang === 'bn' ? 'bn' : 'en';
   const t = FEATURES_COPY[lang];
+  const [activeTab, setActiveTab] = useState('invoices');
+
+  const preview = TAB_PREVIEWS[activeTab] || TAB_PREVIEWS.invoices;
+
+  const scrollToSection = (id) => {
+    const el = document.getElementById(id);
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   return (
-    <div className="bg-[#F8FAFC]">
-      {/* Header */}
-      <section className="bg-white py-16 lg:py-20 border-b border-[#E2E8F0]">
-        <div className="max-w-3xl mx-auto px-4 sm:px-6 text-center space-y-4">
-          <h1 className="text-[32px] sm:text-[42px] font-bold tracking-tight text-[#0F172A] leading-tight">
-            {t.title}
+    <div className="bg-white">
+      {/* 1. Dark Top Banner */}
+      <section className="bg-[#0E2222] text-white py-16 lg:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#17CF97]">
+            {t.bannerPill}
+          </span>
+          <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight leading-tight max-w-2xl">
+            {t.bannerTitle}
           </h1>
-          <p className="text-[16px] sm:text-[17px] text-[#475569] leading-relaxed">{t.sub}</p>
+          <p className="text-[16px] text-[#D1E5E4] max-w-xl leading-relaxed">{t.bannerSub}</p>
+          <div className="flex flex-wrap items-center gap-2.5 pt-2">
+            {t.anchors.map((a) => (
+              <button
+                key={a.id}
+                type="button"
+                onClick={() => scrollToSection(a.id)}
+                className="rounded-full border border-white/25 px-4 py-1.5 text-[13px] font-medium text-white/90 hover:bg-white/10 transition-colors"
+              >
+                {a.label}
+              </button>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* Bariseba-Style 4-Column Feature Grid */}
-      <section className="py-16 lg:py-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6">
+      {/* 2. Interactive Feature Showcase */}
+      <section id="billing" className="bg-[#F8FAFC] py-16 lg:py-20 scroll-mt-16">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+          {/* Left 5-Tab Column */}
+          <div className="lg:col-span-5 space-y-5">
+            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#147A6E]">
+              {t.showcasePill}
+            </span>
+            <h2 className="text-[26px] sm:text-[32px] font-bold text-[#0F172A] leading-snug">
+              {t.showcaseTitle}
+            </h2>
+            <p className="text-[14.5px] text-[#475569] leading-relaxed">{t.showcaseDesc}</p>
+
+            <div className="space-y-2.5 pt-2">
+              {t.tabs.map((tab) => {
+                const Icon = tab.icon;
+                const isActive = activeTab === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setActiveTab(tab.id)}
+                    className={`w-full flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-[14px] font-semibold transition-all ${
+                      isActive
+                        ? 'bg-[#147A6E] border-[#147A6E] text-white shadow-sm'
+                        : 'bg-white border-[#E2E8F0] text-[#334155] hover:border-[#147A6E]/50'
+                    }`}
+                  >
+                    <Icon
+                      className={`h-4 w-4 shrink-0 ${
+                        isActive ? 'text-white' : 'text-[#147A6E]'
+                      }`}
+                    />
+                    <span>{tab.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Right Live Preview Table Card */}
+          <div className="lg:col-span-7 lg:pt-12">
+            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-md p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+                <h3 className="text-[15.5px] font-bold text-[#0F172A]">{preview.title}</h3>
+                <div className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-[12px] text-[#475569]">
+                  <Search className="h-3.5 w-3.5" />
+                  <span>{preview.searchPlaceholder}</span>
+                </div>
+              </div>
+
+              <div className="overflow-x-auto mt-3">
+                <table className="w-full text-left border-collapse min-w-[540px]">
+                  <thead>
+                    <tr className="border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                      {preview.columns.map((col) => (
+                        <th key={col} className="py-2.5 pr-3">
+                          {col}
+                        </th>
+                      ))}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0] text-[12.5px] text-[#334155]">
+                    {preview.rows.map((row, idx) => (
+                      <tr key={idx} className="hover:bg-[#F8FAFC]/70">
+                        {row.map((cell, cIdx) => {
+                          const isStatus = cIdx === row.length - 1;
+                          const badgeClass = STATUS_BADGE[cell];
+                          return (
+                            <td key={cIdx} className="py-3 pr-3 whitespace-nowrap">
+                              {isStatus && badgeClass ? (
+                                <span
+                                  className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}
+                                >
+                                  {cell}
+                                </span>
+                              ) : (
+                                <span
+                                  className={
+                                    cIdx === 1
+                                      ? 'font-mono font-medium text-[#147A6E]'
+                                      : cIdx === 2
+                                      ? 'font-semibold text-[#0F172A]'
+                                      : 'tabular-nums'
+                                  }
+                                >
+                                  {cell}
+                                </span>
+                              )}
+                            </td>
+                          );
+                        })}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 3. Operations & Resident Portal Highlights */}
+      <section
+        id="operations"
+        className="bg-white border-t border-[#E2E8F0] py-16 scroll-mt-16"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8 space-y-4">
+            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#147A6E]">
+              {t.opsCard.pill}
+            </span>
+            <h3 className="text-[22px] font-bold text-[#0F172A] leading-snug">
+              {t.opsCard.title}
+            </h3>
+            <ul className="space-y-2.5 text-[14.5px] text-[#334155]">
+              {t.opsCard.bullets.map((b) => (
+                <li key={b} className="flex items-start gap-2.5">
+                  <Check className="h-4 w-4 text-[#147A6E] shrink-0 mt-1" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div
+            id="residents"
+            className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8 space-y-4 scroll-mt-16"
+          >
+            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#147A6E]">
+              {t.resCard.pill}
+            </span>
+            <h3 className="text-[22px] font-bold text-[#0F172A] leading-snug">
+              {t.resCard.title}
+            </h3>
+            <ul className="space-y-2.5 text-[14.5px] text-[#334155]">
+              {t.resCard.bullets.map((b) => (
+                <li key={b} className="flex items-start gap-2.5">
+                  <Check className="h-4 w-4 text-[#147A6E] shrink-0 mt-1" />
+                  <span>{b}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="pt-1">
+              <Link
+                to="/register?join=HB-AZIZUL"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#147A6E] hover:text-[#0F5E55]"
+              >
+                {t.resCard.cta}
+                <ArrowRight className="h-4 w-4" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 4. All Features at a Glance (12-Card 4-Column Grid) */}
+      <section
+        id="all-features"
+        className="bg-white border-t border-[#E2E8F0] py-16 lg:py-20 scroll-mt-16"
+      >
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
+          <div className="text-center max-w-2xl mx-auto space-y-2">
+            <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] tracking-tight">
+              {t.gridTitle}
+            </h2>
+            <p className="text-[15px] text-[#475569]">{t.gridSub}</p>
+          </div>
+
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {t.cards.map((card) => {
               const Icon = card.icon;
@@ -190,7 +532,7 @@ export default function FeaturesPage() {
                   <div className="w-11 h-11 rounded-xl bg-[#E6F4F1] text-[#147A6E] flex items-center justify-center transition-colors group-hover:bg-[#147A6E] group-hover:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h2 className="text-[16px] font-bold text-[#0F172A] mt-5">{card.title}</h2>
+                  <h3 className="text-[16px] font-bold text-[#0F172A] mt-5">{card.title}</h3>
                   <p className="text-[14px] text-[#475569] leading-relaxed mt-2">{card.desc}</p>
                 </div>
               );
@@ -199,8 +541,8 @@ export default function FeaturesPage() {
         </div>
       </section>
 
-      {/* Quiet Bottom CTA Strip */}
-      <section className="bg-white border-t border-[#E2E8F0] py-14 lg:py-16">
+      {/* Bottom CTA Strip */}
+      <section className="bg-[#F8FAFC] border-t border-[#E2E8F0] py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
           <h2 className="text-[24px] sm:text-[28px] font-bold text-[#0F172A]">{t.ctaTitle}</h2>
           <p className="text-[15px] text-[#475569] max-w-xl mx-auto">{t.ctaSub}</p>
