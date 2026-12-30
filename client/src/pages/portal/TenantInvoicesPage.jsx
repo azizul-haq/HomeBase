@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
+import { KpiCard } from '@/components/ui/KpiCard';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
@@ -22,6 +23,15 @@ import {
   formatHumanLabel,
 } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+} from 'recharts';
 import { toast } from 'sonner';
 import {
   Receipt,
@@ -40,6 +50,7 @@ import {
   Loader2,
   RefreshCw,
   XCircle,
+  Search,
 } from 'lucide-react';
 
 const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
@@ -64,11 +75,50 @@ function getGatewayLabel(gatewayId) {
   return GATEWAYS.find((g) => g.id === gatewayId)?.fullLabel || formatPaymentMethod(gatewayId);
 }
 
+function formatCompactMoney(val) {
+  const num = Number(val) || 0;
+  if (num === 0) return '৳0';
+  if (Math.abs(num) >= 100000) return `৳${(num / 100000).toFixed(1).replace(/\.0$/, '')}L`;
+  if (Math.abs(num) >= 1000) return `৳${(num / 1000).toFixed(0)}k`;
+  return `৳${num}`;
+}
+
+function PaymentAnalyticsTooltip({ active, payload, label }) {
+  if (!active || !payload || payload.length === 0) return null;
+  const total = payload.reduce((s, e) => s + Number(e.value || 0), 0);
+  return (
+    <div className="rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 shadow-lg text-[12px] space-y-1">
+      <div className="font-bold text-[#0F172A]">{label}</div>
+      {payload.map((entry) => (
+        <div key={entry.dataKey} className="flex items-center justify-between gap-4">
+          <span className="inline-flex items-center gap-1.5 text-[#334155]">
+            <span
+              className="h-2.5 w-2.5 rounded-sm shrink-0"
+              style={{ backgroundColor: entry.color }}
+            />
+            {entry.name}
+          </span>
+          <span className="font-semibold text-[#0F172A] tabular-nums">
+            {formatMoney(entry.value)}
+          </span>
+        </div>
+      ))}
+      <div className="pt-1 border-t border-[#E2E8F0] flex items-center justify-between gap-4 font-bold text-[#0F172A]">
+        <span>Total</span>
+        <span className="tabular-nums">{formatMoney(total)}</span>
+      </div>
+    </div>
+  );
+}
+
 export default function TenantInvoicesPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const outletContext = useOutletContext() || {};
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
+  const [invoiceSearch, setInvoiceSearch] = useState('');
+  const [invoiceStatusFilter, setInvoiceStatusFilter] = useState('ALL');
+  const [receiptSearch, setReceiptSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
@@ -153,6 +203,30 @@ export default function TenantInvoicesPage() {
     };
   }, [invoices]);
 
+  const filteredInvoices = useMemo(() => {
+    const q = invoiceSearch.trim().toLowerCase();
+    return invoices.filter((inv) => {
+      const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
+      const isUnpaid = due > 0 && inv.status !== 'CANCELLED';
+      if (invoiceStatusFilter === 'UNPAID' && !isUnpaid) return false;
+      if (invoiceStatusFilter === 'PAID' && isUnpaid) return false;
+      if (!q) return true;
+      return `${inv.invoice_no || ''} ${formatBillingMonth(inv.billing_month)} ${inv.status || ''}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [invoices, invoiceSearch, invoiceStatusFilter]);
+
+  const filteredPayments = useMemo(() => {
+    const q = receiptSearch.trim().toLowerCase();
+    if (!q) return payments;
+    return payments.filter((p) =>
+      `${p.receipt_no || ''} ${getReceiptMethodLabel(p)} ${p.invoice_no || ''} ${formatDate(p.paid_on)}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [payments, receiptSearch]);
+
   const analyticsBars = useMemo(() => {
     return [...invoices]
       .filter((i) => i.status !== 'CANCELLED')
@@ -162,17 +236,15 @@ export default function TenantInvoicesPage() {
       .map((inv) => {
         const tot = Number(inv.total) || 0;
         const pd = Number(inv.paid_amount) || 0;
-        const paidPct = tot > 0 ? Math.min(100, Math.round((pd / tot) * 100)) : 0;
+        const due = Math.max(0, tot - pd);
         const fullMonth = formatBillingMonth(inv.billing_month);
         return {
           id: inv.id,
           month: fullMonth.split(' ')[0] || fullMonth,
           fullMonth,
-          paidPct,
-          pendingPct: 100 - paidPct,
-          total: tot,
           paid: pd,
-          due: Math.max(0, tot - pd),
+          pending: due,
+          total: tot,
         };
       });
   }, [invoices]);
@@ -371,20 +443,6 @@ export default function TenantInvoicesPage() {
 
   return (
     <div className="space-y-5">
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-        <div>
-          <h1 className="text-[22px] font-bold text-[#0F172A] tracking-tight">
-            Bills &amp; Finance
-          </h1>
-          <p className="text-[13px] text-[#475569] mt-0.5">
-            Review monthly rental invoices, pay dues via the online sandbox, and download official PDF receipts.
-          </p>
-        </div>
-        <span className="inline-flex items-center gap-1.5 w-fit rounded-full bg-[#E6F4F2] border border-[#147A6E]/25 px-3 py-1 text-[11px] font-semibold text-[#0F766E]">
-          <ShieldCheck className="h-3.5 w-3.5" /> Payment Sandbox Enabled
-        </span>
-      </div>
-
       {loadError && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
           <div className="flex items-center gap-2 min-w-0">
@@ -403,7 +461,7 @@ export default function TenantInvoicesPage() {
         </div>
       )}
 
-      {/* 1. Top 3 Metric Cards */}
+      {/* 1. Unified 3 KPI Cards */}
       {loading ? (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
           <Skeleton className="h-28 rounded-2xl" />
@@ -412,50 +470,31 @@ export default function TenantInvoicesPage() {
         </div>
       ) : (
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#475569]">Total Billed</span>
-              <Wallet className="h-4.5 w-4.5 text-[#147A6E]" />
-            </div>
-            <div className="mt-2.5 text-[28px] font-bold text-[#0F172A] tabular-nums leading-tight">
-              {formatMoney(summary.totalBilled)}
-            </div>
-            <p className="mt-1 text-[12px] text-[#475569]">
-              {summary.invoiceCount} invoice(s) recorded
-            </p>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#475569]">Amount Paid</span>
-              <CheckCircle2 className="h-4.5 w-4.5 text-[#10B981]" />
-            </div>
-            <div className="mt-2.5 text-[28px] font-bold text-[#10B981] tabular-nums leading-tight">
-              {formatMoney(summary.totalPaid)}
-            </div>
-            <p className="mt-1 text-[12px] text-[#475569]">{summary.settledPct}% settled</p>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
-            <div className="flex items-center justify-between">
-              <span className="text-[12.5px] font-medium text-[#475569]">Pending Due</span>
-              <AlertCircle
-                className={`h-4.5 w-4.5 ${summary.pendingDue > 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'}`}
-              />
-            </div>
-            <div
-              className={`mt-2.5 text-[28px] font-bold tabular-nums leading-tight ${
-                summary.pendingDue > 0 ? 'text-[#F59E0B]' : 'text-[#10B981]'
-              }`}
-            >
-              {formatMoney(summary.pendingDue)}
-            </div>
-            <p className="mt-1 text-[12px] text-[#475569]">
-              {summary.nextUnpaid
+          <KpiCard
+            label="TOTAL BILLED"
+            value={formatMoney(summary.totalBilled)}
+            subtitle={`${summary.invoiceCount} invoice(s) recorded`}
+            icon={Wallet}
+            accent="teal"
+          />
+          <KpiCard
+            label="AMOUNT PAID"
+            value={formatMoney(summary.totalPaid)}
+            subtitle={`${summary.settledPct}% settled`}
+            icon={CheckCircle2}
+            accent="emerald"
+          />
+          <KpiCard
+            label="PENDING DUE"
+            value={formatMoney(summary.pendingDue)}
+            subtitle={
+              summary.nextUnpaid
                 ? `Next due ${formatDate(summary.nextUnpaid.due_date)}`
-                : 'All dues cleared'}
-            </p>
-          </div>
+                : 'All dues cleared'
+            }
+            icon={AlertCircle}
+            accent={summary.pendingDue > 0 ? 'amber' : 'emerald'}
+          />
         </div>
       )}
 
@@ -463,20 +502,43 @@ export default function TenantInvoicesPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Monthly Invoices & Dues */}
         <div className="lg:col-span-8 bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#EEF2F6] flex items-center justify-between gap-2">
-            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
+          <div className="px-5 py-4 border-b border-[#EEF2F6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2 shrink-0">
               <Receipt className="h-4 w-4 text-[#147A6E]" />
               Monthly Invoices &amp; Dues
             </h2>
-            {summary.nextUnpaid && (
-              <Button
-                size="sm"
-                onClick={() => handleOpenPayModal(summary.nextUnpaid)}
-                className="h-8 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs gap-1.5"
-              >
-                <CreditCard className="h-3.5 w-3.5" /> Pay Earliest Due
-              </Button>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <div className="relative flex-1 sm:flex-none sm:w-[190px]">
+                <Search className="h-3.5 w-3.5 text-[#475569] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={invoiceSearch}
+                  onChange={(e) => setInvoiceSearch(e.target.value)}
+                  placeholder="Search INV- or month..."
+                  className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#147A6E]"
+                />
+              </div>
+              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] p-0.5 text-[11.5px] font-semibold">
+                {[
+                  { id: 'ALL', label: 'All' },
+                  { id: 'UNPAID', label: 'Unpaid' },
+                  { id: 'PAID', label: 'Paid' },
+                ].map((tab) => (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => setInvoiceStatusFilter(tab.id)}
+                    className={`px-2.5 py-1 rounded-md transition-colors ${
+                      invoiceStatusFilter === tab.id
+                        ? 'bg-white text-[#0F172A] shadow-sm'
+                        : 'text-[#475569] hover:text-[#0F172A]'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
 
           {/* Desktop Table */}
@@ -500,14 +562,16 @@ export default function TenantInvoicesPage() {
                       </td>
                     </tr>
                   ))
-                ) : invoices.length === 0 ? (
+                ) : filteredInvoices.length === 0 ? (
                   <tr>
                     <td colSpan={5} className="px-5 py-10 text-center text-[#475569]">
-                      No invoices generated for your account yet.
+                      {invoices.length === 0
+                        ? 'No invoices generated for your account yet.'
+                        : 'No invoices match the current search or filter.'}
                     </td>
                   </tr>
                 ) : (
-                  invoices.map((inv) => {
+                  filteredInvoices.map((inv) => {
                     const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
                     return (
                       <tr key={inv.id} className="hover:bg-[#F4F7FA]/60 transition-colors">
@@ -581,12 +645,14 @@ export default function TenantInvoicesPage() {
           <div className="md:hidden p-4 space-y-3">
             {loading ? (
               [...Array(3)].map((_, i) => <Skeleton key={i} className="h-36 w-full rounded-xl" />)
-            ) : invoices.length === 0 ? (
+            ) : filteredInvoices.length === 0 ? (
               <div className="py-6 text-center text-xs text-[#475569]">
-                No invoices generated for your account yet.
+                {invoices.length === 0
+                  ? 'No invoices generated for your account yet.'
+                  : 'No invoices match the current search or filter.'}
               </div>
             ) : (
-              invoices.map((inv) => {
+              filteredInvoices.map((inv) => {
                 const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
                 return (
                   <div
@@ -665,26 +731,21 @@ export default function TenantInvoicesPage() {
             )}
           </div>
 
-          <div className="px-5 py-3.5 bg-[#F4F7FA] border-t border-[#EEF2F6] flex flex-wrap items-center justify-between gap-2 text-[13px]">
+          <div className="px-5 py-3 bg-[#F4F7FA] border-t border-[#EEF2F6] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+            <span className="text-[#475569]">
+              Showing <strong className="text-[#0F172A]">{filteredInvoices.length}</strong> of{' '}
+              <strong className="text-[#0F172A]">{invoices.length}</strong> invoice(s)
+            </span>
             <span className="text-[#475569]">
               Pending Balance:{' '}
               <strong className="text-[#0F172A] tabular-nums">
                 {formatMoney(summary.pendingDue)}
               </strong>
             </span>
-            {summary.nextUnpaid && (
-              <Button
-                size="sm"
-                onClick={() => handleOpenPayModal(summary.nextUnpaid)}
-                className="h-8 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs font-semibold"
-              >
-                Pay Pending Due
-              </Button>
-            )}
           </div>
         </div>
 
-        {/* Right: Payment Sandbox Summary + Supported Methods */}
+        {/* Right: Merged Quick Pay Sandbox + 2x2 Payment Method Pills */}
         <div className="lg:col-span-4 space-y-5">
           <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
@@ -736,111 +797,125 @@ export default function TenantInvoicesPage() {
               </div>
             )}
 
-            <p className="text-[11.5px] text-[#475569] leading-relaxed">
-              Test full or partial rent payments with simulated bKash, Nagad, Card, or Bank checkout. Sandbox OTP:{' '}
-              <span className="font-mono font-bold text-[#0F172A]">123456</span>. No real money is charged.
-            </p>
-          </div>
-
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
-            <h3 className="text-[14.5px] font-bold text-[#0F172A]">Supported Payment Methods</h3>
             <div className="space-y-2">
-              {GATEWAYS.map((m) => (
-                <button
-                  key={m.id}
-                  type="button"
-                  disabled={!summary.nextUnpaid}
-                  onClick={() => summary.nextUnpaid && handleOpenPayModal(summary.nextUnpaid, m.id)}
-                  className="w-full rounded-xl bg-[#F4F7FA] hover:bg-[#E6F4F2]/70 px-3.5 py-2.5 flex items-center justify-between text-[13px] font-medium text-[#0F172A] transition-colors disabled:opacity-70 disabled:hover:bg-[#F4F7FA]"
-                >
-                  <span>{m.fullLabel}</span>
-                  <CheckCircle2 className="h-4 w-4 text-[#10B981]" />
-                </button>
-              ))}
+              <div className="text-[11.5px] font-semibold uppercase tracking-wider text-[#334155]">
+                Pay directly with
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {GATEWAYS.map((m) => {
+                  const Icon = m.icon;
+                  return (
+                    <button
+                      key={m.id}
+                      type="button"
+                      disabled={!summary.nextUnpaid}
+                      onClick={() => summary.nextUnpaid && handleOpenPayModal(summary.nextUnpaid, m.id)}
+                      className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-teal-50 hover:border-[#147A6E]/40 px-3 py-2 flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#0F172A] transition-colors disabled:opacity-60 disabled:hover:bg-[#F8FAFC]"
+                    >
+                      <span className="inline-flex items-center gap-1.5 truncate">
+                        <Icon className="h-3.5 w-3.5 text-[#147A6E] shrink-0" />
+                        {m.label}
+                      </span>
+                      <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981] shrink-0" />
+                    </button>
+                  );
+                })}
+              </div>
             </div>
+
+            <p className="text-[11.5px] text-[#475569] leading-relaxed">
+              Sandbox OTP: <span className="font-mono font-bold text-[#0F172A]">123456</span>. Full or partial test payments — no real money is charged.
+            </p>
           </div>
         </div>
       </div>
 
-      {/* 3. Bottom 2-Column Split: Payment Analytics + Payment Receipts History */}
+      {/* 3. Bottom 2-Column Split: Recharts Payment Analytics + Searchable Payment Receipts History */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Payment Analytics */}
+        {/* Payment Analytics (Recharts BarChart) */}
         <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
-          <h3 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-            <TrendingUp className="h-4 w-4 text-[#147A6E]" />
-            Payment Analytics
-          </h3>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h3 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
+              <TrendingUp className="h-4 w-4 text-[#147A6E]" />
+              Payment Analytics
+            </h3>
+            <div className="flex items-center gap-4 text-[12px] font-medium text-[#334155]">
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#147A6E]" /> Paid
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" /> Pending
+              </span>
+            </div>
+          </div>
 
           {loading ? (
-            <Skeleton className="h-40 w-full rounded-xl" />
+            <Skeleton className="h-[220px] w-full rounded-xl" />
           ) : analyticsBars.length === 0 ? (
             <div className="rounded-xl bg-[#F4F7FA] py-12 text-center text-[12.5px] text-[#475569]">
               Analytics appear once monthly invoices are generated.
             </div>
           ) : (
-            <>
-              <div className="grid grid-cols-3 sm:grid-cols-6 gap-3 pt-2">
-                {analyticsBars.map((bar) => (
-                  <div
-                    key={bar.id}
-                    className="flex flex-col items-center gap-2"
-                    title={`${bar.fullMonth}: Paid ${formatMoney(bar.paid)} / Total ${formatMoney(bar.total)}${
-                      bar.due > 0 ? ` · Due ${formatMoney(bar.due)}` : ''
-                    }`}
-                  >
-                    <div className="w-full h-32 rounded-xl bg-[#EAECEF] overflow-hidden flex flex-col justify-end">
-                      {bar.pendingPct > 0 && bar.paidPct === 0 ? (
-                        <div className="w-full h-full bg-[#F5C58C]/75" />
-                      ) : (
-                        <>
-                          {bar.pendingPct > 0 && (
-                            <div
-                              className="w-full bg-[#F5C58C]/75"
-                              style={{ height: `${bar.pendingPct}%` }}
-                            />
-                          )}
-                          {bar.paidPct > 0 && (
-                            <div
-                              className="w-full bg-[#10B981] rounded-t-md"
-                              style={{ height: `${bar.paidPct}%` }}
-                            />
-                          )}
-                        </>
-                      )}
-                    </div>
-                    <div className="text-center leading-tight">
-                      <span className="text-[11.5px] font-medium text-[#475569] block">
-                        {bar.month}
-                      </span>
-                      <span className="text-[10px] font-semibold text-[#0F766E] tabular-nums">
-                        {bar.paidPct}%
-                      </span>
-                    </div>
-                  </div>
-                ))}
-              </div>
-              <div className="flex items-center justify-center gap-5 text-[12px] text-[#475569] pt-1">
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#10B981]" /> Paid
-                </span>
-                <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#F5C58C]" /> Pending
-                </span>
-              </div>
-            </>
+            <div className="h-[220px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={analyticsBars}
+                  margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
+                  <XAxis
+                    dataKey="month"
+                    tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
+                    axisLine={{ stroke: '#E2E8F0' }}
+                    tickLine={false}
+                  />
+                  <YAxis
+                    tickFormatter={formatCompactMoney}
+                    tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
+                    axisLine={false}
+                    tickLine={false}
+                    width={52}
+                  />
+                  <Tooltip content={<PaymentAnalyticsTooltip />} cursor={{ fill: '#F1F5F9' }} />
+                  <Bar
+                    dataKey="paid"
+                    name="Paid"
+                    stackId="a"
+                    fill="#147A6E"
+                    maxBarSize={38}
+                    radius={[0, 0, 4, 4]}
+                  />
+                  <Bar
+                    dataKey="pending"
+                    name="Pending"
+                    stackId="a"
+                    fill="#F59E0B"
+                    maxBarSize={38}
+                    radius={[6, 6, 0, 0]}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
           )}
         </div>
 
         {/* Payment Receipts History */}
         <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <h3 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
               <Clock className="h-4 w-4 text-[#147A6E]" />
               Payment Receipts History
             </h3>
-            <span className="text-[11.5px] font-medium text-[#475569]">
-              {payments.length} receipt(s)
-            </span>
+            <div className="relative sm:w-[190px]">
+              <Search className="h-3.5 w-3.5 text-[#475569] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={receiptSearch}
+                onChange={(e) => setReceiptSearch(e.target.value)}
+                placeholder="Search REC- or method..."
+                className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#147A6E]"
+              />
+            </div>
           </div>
 
           {loading ? (
@@ -849,13 +924,15 @@ export default function TenantInvoicesPage() {
                 <Skeleton key={i} className="h-16 w-full rounded-xl" />
               ))}
             </div>
-          ) : payments.length === 0 ? (
+          ) : filteredPayments.length === 0 ? (
             <p className="text-[12.5px] text-[#475569] text-center py-8">
-              No completed payment receipts yet.
+              {payments.length === 0
+                ? 'No completed payment receipts yet.'
+                : 'No receipts match your search.'}
             </p>
           ) : (
-            <div className="space-y-2.5 max-h-[260px] overflow-y-auto pr-1">
-              {payments.map((p) => (
+            <div className="space-y-2.5 max-h-[240px] overflow-y-auto pr-1">
+              {filteredPayments.map((p) => (
                 <div
                   key={p.id}
                   className="rounded-xl bg-[#F4F7FA] p-3.5 flex items-center justify-between gap-3"

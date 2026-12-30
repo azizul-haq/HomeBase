@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import api from '@/api/axios';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -24,11 +24,13 @@ import {
   Wallet,
   Download,
   RefreshCw,
+  Search,
 } from 'lucide-react';
 
 export default function TenantLeasePage() {
   const [leaseData, setLeaseData] = useState(null);
   const [meterReadings, setMeterReadings] = useState([]);
+  const [meterSearch, setMeterSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [downloadingPdf, setDownloadingPdf] = useState(false);
@@ -100,9 +102,18 @@ export default function TenantLeasePage() {
   const deposits = leaseData?.deposits || { security_balance: 0, advance_balance: 0, transactions: [] };
   const utilityBills = leaseData?.utility_bills || [];
 
+  const filteredMeters = useMemo(() => {
+    const q = meterSearch.trim().toLowerCase();
+    if (!q) return meterReadings;
+    return meterReadings.filter((mr) =>
+      `${formatEntityId('meter', mr.id)} ${formatBillingMonth(mr.billing_month)} ${mr.utility_name || ''}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [meterReadings, meterSearch]);
+
   return (
     <div className="space-y-4">
-      {/* Header */}
       {loadError && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
           <div className="flex items-center gap-2 min-w-0">
@@ -121,38 +132,33 @@ export default function TenantLeasePage() {
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <div className="flex items-center gap-2 flex-wrap">
-            <h1 className="text-[18px] font-bold text-[#0F172A]">My Lease &amp; Utilities</h1>
-            {lease && (
-              <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
-                {formatEntityId('agreement', lease.id)}
-              </span>
-            )}
-          </div>
-          <p className="text-[12px] text-[#475569] mt-0.5">
-            {lease
-              ? `${formatEntityId('unit', lease.unit_id)} · Unit ${lease.unit_no}, ${lease.building_name}`
-              : 'No active lease contract is currently linked to your account.'}
-          </p>
-        </div>
-        {lease && (
-          <div className="flex items-center gap-2 shrink-0">
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={downloadingPdf}
-              onClick={handleDownloadAgreementPdf}
-              className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2]"
-            >
-              <Download className="h-3.5 w-3.5" />
-              {downloadingPdf ? 'Generating...' : 'Download Agreement PDF'}
-            </Button>
+      {/* Slim Single-Row Active Lease Bar */}
+      {lease && (
+        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0 text-[13px]">
+            <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+              {formatEntityId('agreement', lease.id)}
+            </span>
+            <span className="font-bold text-[#0F172A]">
+              Flat {lease.unit_no} · {lease.building_name}
+            </span>
+            <span className="text-[#475569] font-mono text-[11.5px]">
+              {formatEntityId('unit', lease.unit_id)}
+            </span>
             <StatusBadge status={lease.status} />
           </div>
-        )}
-      </div>
+          <Button
+            variant="outline"
+            size="sm"
+            disabled={downloadingPdf}
+            onClick={handleDownloadAgreementPdf}
+            className="gap-1.5 h-8 rounded-lg border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2] shrink-0"
+          >
+            <Download className="h-3.5 w-3.5" />
+            {downloadingPdf ? 'Generating...' : 'Download Agreement PDF'}
+          </Button>
+        </div>
+      )}
 
       {!lease ? (
         <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
@@ -354,13 +360,25 @@ export default function TenantLeasePage() {
 
           {/* Monthly Meter Consumption History */}
           <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
-              <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-                <Gauge className="h-4 w-4 text-[#147A6E]" /> Monthly Meter Reading History
-              </h3>
-              <p className="text-[11px] text-[#475569] mt-0.5">
-                Transparent breakdown of your unit&apos;s metered utility consumption and calculated charges.
-              </p>
+            <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+              <div>
+                <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
+                  <Gauge className="h-4 w-4 text-[#147A6E]" /> Monthly Meter Reading History
+                </h3>
+                <p className="text-[11px] text-[#475569] mt-0.5">
+                  Transparent breakdown of your unit&apos;s metered utility consumption and calculated charges.
+                </p>
+              </div>
+              <div className="relative sm:w-[210px] shrink-0">
+                <Search className="h-3.5 w-3.5 text-[#475569] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <input
+                  type="text"
+                  value={meterSearch}
+                  onChange={(e) => setMeterSearch(e.target.value)}
+                  placeholder="Search MTR- or month..."
+                  className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#147A6E]"
+                />
+              </div>
             </div>
 
             {/* Desktop Table */}
@@ -379,23 +397,25 @@ export default function TenantLeasePage() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E5EAEB]">
-                  {meterReadings.length === 0 ? (
+                  {filteredMeters.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
-                        No meter readings recorded for your unit yet.
+                        {meterReadings.length === 0
+                          ? 'No meter readings recorded for your unit yet.'
+                          : 'No meter readings match your search.'}
                       </td>
                     </tr>
                   ) : (
-                    meterReadings.map((mr) => (
+                    filteredMeters.map((mr) => (
                       <tr key={mr.id} className="hover:bg-[#F8FAFB]">
-                        <td className="px-5 py-3 font-mono text-[11px] text-[#475569]">
+                        <td className="px-5 py-3 font-mono text-[11.5px] font-medium text-slate-700">
                           {formatEntityId('meter', mr.id)}
                         </td>
                         <td className="px-5 py-3 font-medium text-[#0F172A]">
                           {formatBillingMonth(mr.billing_month)}
                         </td>
                         <td className="px-5 py-3 text-[#334155]">{mr.utility_name}</td>
-                        <td className="px-5 py-3 text-right font-mono text-[#475569] tabular-nums">
+                        <td className="px-5 py-3 text-right font-mono text-[#334155] tabular-nums">
                           {Number(mr.previous_reading || 0).toFixed(2)}
                         </td>
                         <td className="px-5 py-3 text-right font-mono text-[#0F172A] tabular-nums">
@@ -404,8 +424,15 @@ export default function TenantLeasePage() {
                         <td className="px-5 py-3 text-right font-semibold text-[#0F766E] tabular-nums">
                           {Number(mr.units_consumed || 0).toFixed(2)}
                         </td>
-                        <td className="px-5 py-3 text-right text-[#475569] tabular-nums">
-                          {formatMoney(mr.rate)}
+                        <td className="px-5 py-3 text-right text-[#334155] tabular-nums">
+                          <div className="font-medium text-[#0F172A]">
+                            {formatMoney(mr.rate)}/unit
+                          </div>
+                          {Number(mr.fixed_service_charge || 0) > 0 && (
+                            <div className="text-[10.5px] font-medium text-[#475569]">
+                              + {formatMoney(mr.fixed_service_charge)} fixed
+                            </div>
+                          )}
                         </td>
                         <td className="px-5 py-3 text-right font-bold text-[#0F172A] tabular-nums">
                           {formatMoney(mr.calculated_cost)}
@@ -419,12 +446,14 @@ export default function TenantLeasePage() {
 
             {/* Mobile Stacked Cards */}
             <div className="md:hidden p-4 space-y-3">
-              {meterReadings.length === 0 ? (
+              {filteredMeters.length === 0 ? (
                 <p className="text-xs text-[#475569] text-center py-6">
-                  No meter readings recorded for your unit yet.
+                  {meterReadings.length === 0
+                    ? 'No meter readings recorded for your unit yet.'
+                    : 'No meter readings match your search.'}
                 </p>
               ) : (
-                meterReadings.map((mr) => (
+                filteredMeters.map((mr) => (
                   <div
                     key={mr.id}
                     className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3.5 space-y-2 text-[12px]"

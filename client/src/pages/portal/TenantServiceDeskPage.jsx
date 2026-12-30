@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
 import { Button } from '@/components/ui/button';
@@ -34,6 +34,8 @@ import {
   Phone,
   PlusCircle,
   RefreshCw,
+  Search,
+  ShieldCheck,
   Trash2,
   UserCheck,
   Wrench,
@@ -108,6 +110,8 @@ export default function TenantServiceDeskPage() {
   const outletContext = useOutletContext() || {};
   const [maintenanceTickets, setMaintenanceTickets] = useState([]);
   const [complaints, setComplaints] = useState([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState(null);
@@ -261,38 +265,49 @@ export default function TenantServiceDeskPage() {
     }
   };
 
+  const ticketCounts = useMemo(() => {
+    let open = 0;
+    let inProgress = 0;
+    let resolved = 0;
+    maintenanceTickets.forEach((m) => {
+      const s = String(m.status || '').toUpperCase();
+      if (s === 'RESOLVED' || s === 'CLOSED') resolved += 1;
+      else if (s === 'IN_PROGRESS' || s === 'ASSIGNED') inProgress += 1;
+      else if (s !== 'CANCELLED') open += 1;
+    });
+    return { open, inProgress, resolved };
+  }, [maintenanceTickets]);
+
+  const filteredMaintenance = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return maintenanceTickets.filter((m) => {
+      const s = String(m.status || '').toUpperCase();
+      if (statusFilter === 'OPEN' && s !== 'OPEN') return false;
+      if (statusFilter === 'IN_PROGRESS' && s !== 'IN_PROGRESS' && s !== 'ASSIGNED') return false;
+      if (statusFilter === 'RESOLVED' && s !== 'RESOLVED' && s !== 'CLOSED') return false;
+      if (!q) return true;
+      return `${formatEntityId('maintenance', m.id)} ${m.title || ''} ${m.category || ''} ${m.description || ''} ${m.mechanic_name || ''}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [maintenanceTickets, searchTerm, statusFilter]);
+
+  const filteredComplaints = useMemo(() => {
+    const q = searchTerm.trim().toLowerCase();
+    return complaints.filter((c) => {
+      const s = String(c.status || '').toUpperCase();
+      if (statusFilter === 'OPEN' && s !== 'OPEN') return false;
+      if (statusFilter === 'IN_PROGRESS' && s !== 'IN_PROGRESS' && s !== 'REVIEWING') return false;
+      if (statusFilter === 'RESOLVED' && s !== 'RESOLVED') return false;
+      if (!q) return true;
+      return `${formatEntityId('complaint', c.id)} ${c.subject || ''} ${c.description || ''} ${c.response || ''}`
+        .toLowerCase()
+        .includes(q);
+    });
+  }, [complaints, searchTerm, statusFilter]);
+
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-[20px] font-bold tracking-tight text-[#0F172A]">
-            Resident Service Desk
-          </h1>
-          <p className="text-[12.5px] text-[#475569] mt-0.5">
-            Report apartment repairs with optional photos, track progress live, or send private complaints.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-2 sm:flex items-center gap-2.5 shrink-0">
-          <Button
-            size="sm"
-            onClick={() => setMaintDialogOpen(true)}
-            className="h-9 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5 text-[12.5px] font-semibold"
-          >
-            <PlusCircle className="h-4 w-4" /> Request Repair
-          </Button>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setComplaintDialogOpen(true)}
-            className="h-9 rounded-lg border-[#D4DCDF] text-[#334155] hover:bg-[#F4F7FA] gap-1.5 text-[12.5px] font-semibold"
-          >
-            <MessageSquareWarning className="h-4 w-4 text-[#147A6E]" /> Lodge Complaint
-          </Button>
-        </div>
-      </div>
-
+    <div className="space-y-4">
       {loadError && (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
           <div className="flex items-center gap-2 min-w-0">
@@ -311,21 +326,80 @@ export default function TenantServiceDeskPage() {
         </div>
       )}
 
-      <Tabs defaultValue="maintenance" className="space-y-4">
-        <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-xl">
-          <TabsTrigger
-            value="maintenance"
-            className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#147A6E] data-[state=active]:text-white"
-          >
-            <Wrench className="h-3.5 w-3.5" /> Maintenance Tickets ({maintenanceTickets.length})
-          </TabsTrigger>
-          <TabsTrigger
-            value="complaints"
-            className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#147A6E] data-[state=active]:text-white"
-          >
-            <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints ({complaints.length})
-          </TabsTrigger>
-        </TabsList>
+      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
+        <div className="xl:col-span-8 space-y-4">
+          <Tabs defaultValue="maintenance" className="space-y-4">
+            {/* Compact Toolbar: Tabs + Search + Filter + Primary Actions */}
+            <div className="flex flex-col gap-3">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-xl">
+                  <TabsTrigger
+                    value="maintenance"
+                    className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#147A6E] data-[state=active]:text-white"
+                  >
+                    <Wrench className="h-3.5 w-3.5" /> Maintenance ({maintenanceTickets.length})
+                  </TabsTrigger>
+                  <TabsTrigger
+                    value="complaints"
+                    className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#147A6E] data-[state=active]:text-white"
+                  >
+                    <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints ({complaints.length})
+                  </TabsTrigger>
+                </TabsList>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button
+                    size="sm"
+                    onClick={() => setMaintDialogOpen(true)}
+                    className="h-9 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5 text-[12.5px] font-semibold"
+                  >
+                    <PlusCircle className="h-4 w-4" /> Request Repair
+                  </Button>
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => setComplaintDialogOpen(true)}
+                    className="h-9 rounded-lg border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F4F7FA] gap-1.5 text-[12.5px] font-semibold"
+                  >
+                    <MessageSquareWarning className="h-4 w-4 text-[#147A6E]" /> Lodge Complaint
+                  </Button>
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
+                <div className="relative flex-1">
+                  <Search className="h-3.5 w-3.5 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    placeholder="Search MNT- or keyword..."
+                    className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-[12.5px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#147A6E]"
+                  />
+                </div>
+                <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-white p-0.5 text-[11.5px] font-semibold overflow-x-auto">
+                  {[
+                    { id: 'ALL', label: 'All' },
+                    { id: 'OPEN', label: 'Open' },
+                    { id: 'IN_PROGRESS', label: 'In Progress' },
+                    { id: 'RESOLVED', label: 'Resolved' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setStatusFilter(tab.id)}
+                      className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
+                        statusFilter === tab.id
+                          ? 'bg-[#147A6E] text-white'
+                          : 'text-[#475569] hover:text-[#0F172A]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
 
         {/* TAB 1: MAINTENANCE */}
         <TabsContent value="maintenance" className="space-y-3.5">
@@ -335,26 +409,45 @@ export default function TenantServiceDeskPage() {
                 <Skeleton key={i} className="h-32 w-full rounded-xl" />
               ))}
             </div>
-          ) : maintenanceTickets.length === 0 ? (
+          ) : filteredMaintenance.length === 0 ? (
             <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-3">
               <Wrench className="h-8 w-8 text-[#94A3B8] mx-auto" />
               <div>
-                <h3 className="text-[14px] font-bold text-[#0F172A]">No maintenance tickets yet</h3>
+                <h3 className="text-[14px] font-bold text-[#0F172A]">
+                  {maintenanceTickets.length === 0
+                    ? 'No maintenance tickets yet'
+                    : 'No tickets match your filter'}
+                </h3>
                 <p className="text-[12.5px] text-[#475569] mt-0.5">
-                  Everything looks good in your flat. Need a repair? Open a ticket anytime.
+                  {maintenanceTickets.length === 0
+                    ? 'Everything looks good in your flat. Need a repair? Open a ticket anytime.'
+                    : 'Try clearing your search or selecting a different status filter.'}
                 </p>
               </div>
-              <Button
-                size="sm"
-                onClick={() => setMaintDialogOpen(true)}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg gap-1.5"
-              >
-                <PlusCircle className="h-3.5 w-3.5" /> Request Repair
-              </Button>
+              {maintenanceTickets.length === 0 ? (
+                <Button
+                  size="sm"
+                  onClick={() => setMaintDialogOpen(true)}
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg gap-1.5"
+                >
+                  <PlusCircle className="h-3.5 w-3.5" /> Request Repair
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setStatusFilter('ALL');
+                  }}
+                >
+                  Reset Filters
+                </Button>
+              )}
             </div>
           ) : (
             <div className="space-y-3.5">
-              {maintenanceTickets.map((m) => (
+              {filteredMaintenance.map((m) => (
                 <article
                   key={m.id}
                   className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-4"
@@ -461,17 +554,21 @@ export default function TenantServiceDeskPage() {
                 <Skeleton key={i} className="h-28 w-full rounded-xl" />
               ))}
             </div>
-          ) : complaints.length === 0 ? (
+          ) : filteredComplaints.length === 0 ? (
             <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
               <MessageSquareWarning className="h-8 w-8 text-[#94A3B8] mx-auto" />
-              <h3 className="text-[14px] font-bold text-[#0F172A]">No complaints logged</h3>
+              <h3 className="text-[14px] font-bold text-[#0F172A]">
+                {complaints.length === 0 ? 'No complaints logged' : 'No complaints match your filter'}
+              </h3>
               <p className="text-[12.5px] text-[#475569]">
-                Submit private feedback or building complaints directly to management.
+                {complaints.length === 0
+                  ? 'Submit private feedback or building complaints directly to management.'
+                  : 'Try clearing your search or selecting a different status filter.'}
               </p>
             </div>
           ) : (
             <div className="space-y-3.5">
-              {complaints.map((c) => (
+              {filteredComplaints.map((c) => (
                 <article
                   key={c.id}
                   className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-3"
@@ -507,7 +604,84 @@ export default function TenantServiceDeskPage() {
             </div>
           )}
         </TabsContent>
-      </Tabs>
+          </Tabs>
+        </div>
+
+        {/* Right-Rail Sticky Summary & Repair Guide */}
+        <aside className="xl:col-span-4 xl:sticky xl:top-4 space-y-4">
+          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
+            <h3 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
+              <ShieldCheck className="h-4 w-4 text-[#147A6E]" />
+              Ticket Summary
+            </h3>
+
+            <div className="grid grid-cols-3 gap-2.5 text-center">
+              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
+                <div className="text-[20px] font-bold text-amber-800 tabular-nums">
+                  {ticketCounts.open}
+                </div>
+                <div className="text-[11px] font-semibold text-amber-800 mt-0.5">Open</div>
+              </div>
+              <div className="rounded-xl border border-sky-200 bg-sky-50 p-3">
+                <div className="text-[20px] font-bold text-sky-800 tabular-nums">
+                  {ticketCounts.inProgress}
+                </div>
+                <div className="text-[11px] font-semibold text-sky-800 mt-0.5">Active</div>
+              </div>
+              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
+                <div className="text-[20px] font-bold text-emerald-800 tabular-nums">
+                  {ticketCounts.resolved}
+                </div>
+                <div className="text-[11px] font-semibold text-emerald-800 mt-0.5">Resolved</div>
+              </div>
+            </div>
+
+            <div className="space-y-2.5 pt-2 border-t border-[#EEF2F6] text-[12.5px] text-[#334155]">
+              <div className="font-bold text-[#0F172A]">Repair &amp; Response Guide</div>
+              <ul className="space-y-2">
+                <li className="flex items-start gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-rose-600 mt-1.5 shrink-0" />
+                  <span>
+                    <strong className="text-[#0F172A]">Emergency:</strong> Active leaks or power outages are prioritized immediately.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#147A6E] mt-1.5 shrink-0" />
+                  <span>
+                    <strong className="text-[#0F172A]">Attach a photo:</strong> Helps management assign the right plumber or electrician faster.
+                  </span>
+                </li>
+                <li className="flex items-start gap-2">
+                  <span className="h-1.5 w-1.5 rounded-full bg-amber-600 mt-1.5 shrink-0" />
+                  <span>
+                    <strong className="text-[#0F172A]">Private complaints:</strong> Only property management sees your submitted complaints and replies.
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2 pt-1">
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setMaintDialogOpen(true)}
+                className="h-9 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs font-semibold gap-1"
+              >
+                <PlusCircle className="h-3.5 w-3.5" /> New Repair
+              </Button>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                onClick={() => setComplaintDialogOpen(true)}
+                className="h-9 rounded-lg border-[#CBD5E1] text-[#334155] text-xs font-semibold"
+              >
+                Complaint
+              </Button>
+            </div>
+          </div>
+        </aside>
+      </div>
 
       {/* NEW MAINTENANCE REQUEST DIALOG */}
       <Dialog open={maintDialogOpen} onOpenChange={setMaintDialogOpen}>

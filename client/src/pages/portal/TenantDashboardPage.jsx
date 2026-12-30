@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
@@ -20,7 +20,6 @@ import {
   formatMoney,
   formatEntityId,
   formatHumanLabel,
-  formatPaymentMethod,
   getDocumentUrl,
 } from '@/lib/utils';
 import { toast } from 'sonner';
@@ -35,19 +34,15 @@ import {
   CreditCard,
   Download,
   Eye,
-  FileText,
   Home,
   Loader2,
   Phone,
   Pin,
   Receipt,
   RefreshCw,
-  Search,
   ShieldCheck,
   UserCheck,
-  UserCog,
   Wrench,
-  X,
 } from 'lucide-react';
 
 const PROGRESS_STAGES = [
@@ -90,18 +85,6 @@ function getInitials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
-function getReceiptMethodLabel(payment) {
-  if (!payment) return '—';
-  const note = String(payment.note || '').toLowerCase();
-  if (
-    note.includes('debit / credit card') ||
-    String(payment.reference_no || '').startsWith('CARD-')
-  ) {
-    return 'Card';
-  }
-  return formatPaymentMethod(payment.method);
-}
-
 function CompactStepper({ status }) {
   const upper = String(status || 'OPEN').toUpperCase();
   const activeIdx = getStageIndex(upper);
@@ -142,20 +125,17 @@ export default function TenantDashboardPage() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const outletContext = useOutletContext() || {};
-  const searchInputRef = useRef(null);
 
   const [data, setData] = useState(null);
   const [invoices, setInvoices] = useState([]);
   const [maintenance, setMaintenance] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
-  const [searchQuery, setSearchQuery] = useState('');
   const [billFilter, setBillFilter] = useState('ALL');
   const [selectedNotice, setSelectedNotice] = useState(null);
   const [breakdownInvoice, setBreakdownInvoice] = useState(null);
   const [downloadingAgreement, setDownloadingAgreement] = useState(false);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
-  const [downloadingReceiptId, setDownloadingReceiptId] = useState(null);
   const [avatarFailed, setAvatarFailed] = useState(false);
 
   const loadDashboard = useCallback(async () => {
@@ -199,21 +179,6 @@ export default function TenantDashboardPage() {
   useEffect(() => {
     loadDashboard();
   }, [loadDashboard]);
-
-  // Global Ctrl/Cmd + K shortcut to focus search bar; Escape clears
-  useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      } else if (e.key === 'Escape' && document.activeElement === searchInputRef.current) {
-        setSearchQuery('');
-        searchInputRef.current?.blur();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, []);
 
   const handleDownloadAgreement = useCallback(async () => {
     const leaseId = data?.lease?.id;
@@ -263,28 +228,6 @@ export default function TenantDashboardPage() {
     }
   };
 
-  const handleDownloadReceiptPdf = async (payment) => {
-    if (!payment?.id) return;
-    let url = null;
-    try {
-      setDownloadingReceiptId(payment.id);
-      const blob = await api.get(`/payments/${payment.id}/receipt/pdf`, { responseType: 'blob' });
-      url = window.URL.createObjectURL(new Blob([blob], { type: 'application/pdf' }));
-      const link = document.createElement('a');
-      link.href = url;
-      link.setAttribute('download', `${payment.receipt_no || `MR-${payment.id}`}.pdf`);
-      document.body.appendChild(link);
-      link.click();
-      link.remove();
-      toast.success('Receipt PDF downloaded');
-    } catch (err) {
-      toast.error(err.message || 'Could not download Receipt PDF');
-    } finally {
-      setDownloadingReceiptId(null);
-      if (url) setTimeout(() => window.URL.revokeObjectURL(url), 1000);
-    }
-  };
-
   const sortedInvoices = useMemo(() => {
     return [...invoices].sort(
       (a, b) => new Date(b.billing_month) - new Date(a.billing_month)
@@ -329,122 +272,10 @@ export default function TenantDashboardPage() {
       .slice(0, 2);
   }, [maintenance]);
 
-  // Unified Live Search Results across bills, receipts, repairs, notices, and quick pages
-  const trimmedQuery = searchQuery.trim().toLowerCase();
-  const searchResults = useMemo(() => {
-    if (!trimmedQuery) return null;
-
-    const receiptsSource = Array.isArray(data?.recent_payments) ? data.recent_payments : [];
-    const noticesSource = Array.isArray(data?.notices) ? data.notices : [];
-
-    const matchedInvoices = sortedInvoices
-      .filter((inv) => {
-        const hay = `${inv.invoice_no || ''} ${formatEntityId('invoice', inv.id)} ${formatBillingMonth(inv.billing_month)} ${inv.status || ''} ${inv.total || ''}`.toLowerCase();
-        return hay.includes(trimmedQuery);
-      })
-      .slice(0, 4);
-
-    const matchedReceipts = receiptsSource
-      .filter((p) => {
-        const hay = `${p.receipt_no || ''} ${formatEntityId('payment', p.id)} ${getReceiptMethodLabel(p)} ${p.invoice_no || ''} ${p.amount || ''} ${formatDate(p.paid_on)}`.toLowerCase();
-        return hay.includes(trimmedQuery);
-      })
-      .slice(0, 4);
-
-    const matchedRepairs = maintenance
-      .filter((m) => {
-        const hay = `${formatEntityId('maintenance', m.id)} ${m.title || ''} ${m.category || ''} ${m.status || ''} ${m.mechanic_name || ''} ${m.description || ''}`.toLowerCase();
-        return hay.includes(trimmedQuery);
-      })
-      .slice(0, 4);
-
-    const matchedNotices = noticesSource
-      .filter((n) => {
-        const hay = `${formatEntityId('notice', n.id)} ${n.title || ''} ${n.body || ''}`.toLowerCase();
-        return hay.includes(trimmedQuery);
-      })
-      .slice(0, 4);
-
-    const quickPages = [
-      {
-        id: 'page-lease',
-        label: 'My Lease & Meters',
-        meta: 'Agreement terms, deposit ledger & meter readings',
-        icon: FileText,
-        keywords: 'lease agreement deposit meter reading electricity utility unit',
-        onSelect: () => navigate('/portal/lease'),
-      },
-      {
-        id: 'page-bills',
-        label: 'Bills & Receipts',
-        meta: 'All invoices, payment sandbox & receipt PDFs',
-        icon: Receipt,
-        keywords: 'bill invoice receipt payment pay bkash nagad card bank',
-        onSelect: () => navigate('/portal/invoices'),
-      },
-      {
-        id: 'page-service',
-        label: 'Service Desk',
-        meta: 'Submit a repair ticket or complaint',
-        icon: Wrench,
-        keywords: 'repair maintenance complaint plumber electrician ticket',
-        onSelect: () => navigate('/portal/service-desk'),
-      },
-      {
-        id: 'page-profile',
-        label: 'My Profile',
-        meta: 'Photo, phone, emergency contact & password',
-        icon: UserCog,
-        keywords: 'profile photo phone emergency contact password nid',
-        onSelect: () => navigate('/portal/profile'),
-      },
-      ...(data?.lease?.id
-        ? [
-            {
-              id: 'action-agreement-pdf',
-              label: 'Download Agreement PDF',
-              meta: `${formatEntityId('agreement', data.lease.id)} · Official lease copy`,
-              icon: Download,
-              keywords: 'download agreement lease pdf contract',
-              onSelect: () => handleDownloadAgreement(),
-            },
-          ]
-        : []),
-    ].filter((item) =>
-      `${item.label} ${item.meta} ${item.keywords}`.toLowerCase().includes(trimmedQuery)
-    );
-
-    const totalMatches =
-      matchedInvoices.length +
-      matchedReceipts.length +
-      matchedRepairs.length +
-      matchedNotices.length +
-      quickPages.length;
-
-    return {
-      invoices: matchedInvoices,
-      receipts: matchedReceipts,
-      repairs: matchedRepairs,
-      notices: matchedNotices,
-      pages: quickPages,
-      totalMatches,
-    };
-  }, [
-    trimmedQuery,
-    sortedInvoices,
-    data?.recent_payments,
-    data?.notices,
-    data?.lease?.id,
-    maintenance,
-    navigate,
-    handleDownloadAgreement,
-  ]);
-
   if (loading) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-[80px] w-full rounded-2xl" />
-        <Skeleton className="h-[46px] w-full rounded-xl" />
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
           <Skeleton className="h-24 rounded-2xl" />
           <Skeleton className="h-24 rounded-2xl" />
@@ -555,13 +386,6 @@ export default function TenantDashboardPage() {
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
-            to={payDeepLink}
-            className="inline-flex items-center gap-1.5 h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13px] font-semibold transition-colors"
-          >
-            <CreditCard className="h-4 w-4" />
-            {totalDue > 0 ? 'Pay Rent' : 'View Bills'}
-          </Link>
-          <Link
             to="/portal/service-desk"
             className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#183939] border border-[#2A5858] hover:bg-[#1E4747] text-white text-[13px] font-semibold transition-colors"
           >
@@ -586,256 +410,7 @@ export default function TenantDashboardPage() {
         </div>
       </section>
 
-      {/* 2. Prominent Unified Live Search Bar */}
-      <section className="relative">
-        <div className="flex items-center gap-2.5 h-12 px-4 rounded-xl border border-[#CBD5E1] bg-white shadow-sm focus-within:border-[#147A6E] focus-within:ring-2 focus-within:ring-[#147A6E]/15 transition-all">
-          <Search className="h-4.5 w-4.5 text-[#147A6E] shrink-0" />
-          <input
-            ref={searchInputRef}
-            type="text"
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search invoices (INV-), receipts (MR-), repairs (MNT-), notices, or actions..."
-            aria-label="Search dashboard"
-            className="flex-1 bg-transparent text-[13.5px] text-[#0F172A] placeholder:text-slate-500 outline-none min-w-0"
-          />
-          {searchQuery ? (
-            <button
-              type="button"
-              onClick={() => {
-                setSearchQuery('');
-                searchInputRef.current?.focus();
-              }}
-              className="h-7 w-7 rounded-lg hover:bg-[#F1F5F9] flex items-center justify-center text-[#334155] shrink-0"
-              aria-label="Clear search"
-            >
-              <X className="h-4 w-4" />
-            </button>
-          ) : (
-            <kbd className="hidden sm:inline-flex items-center rounded-md border border-[#CBD5E1] bg-[#F8FAFC] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#334155] shrink-0">
-              Ctrl K
-            </kbd>
-          )}
-        </div>
-
-        {/* Categorized Live Search Results Panel */}
-        {searchResults && (
-          <div className="mt-2 rounded-2xl border border-[#E2E8F0] bg-white shadow-[0_14px_36px_-10px_rgba(15,23,42,0.16)] overflow-hidden divide-y divide-[#EEF2F6] max-h-[420px] overflow-y-auto">
-            {searchResults.totalMatches === 0 ? (
-              <div className="px-5 py-7 text-center text-[13px] text-[#475569]">
-                No matching bills, receipts, repairs, or notices found for{' '}
-                <strong className="text-[#0F172A]">&ldquo;{searchQuery.trim()}&rdquo;</strong>.
-              </div>
-            ) : (
-              <>
-                {searchResults.invoices.length > 0 && (
-                  <div className="p-3 space-y-1">
-                    <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#334155]">
-                      Bills &amp; Invoices
-                    </div>
-                    {searchResults.invoices.map((inv) => {
-                      const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
-                      return (
-                        <div
-                          key={`s-inv-${inv.id}`}
-                          className="flex flex-wrap items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC] transition-colors"
-                        >
-                          <button
-                            type="button"
-                            onClick={() => setBreakdownInvoice(inv)}
-                            className="flex items-center gap-2.5 min-w-0 text-left flex-1"
-                          >
-                            <Receipt className="h-4 w-4 text-[#059669] shrink-0" />
-                            <div className="min-w-0">
-                              <div className="text-[13px] font-bold text-[#0F172A] flex items-center gap-2">
-                                <span className="font-mono text-[#0F766E]">
-                                  {inv.invoice_no || formatEntityId('invoice', inv.id)}
-                                </span>
-                                <span className="font-medium text-[#475569]">
-                                  {formatBillingMonth(inv.billing_month)}
-                                </span>
-                              </div>
-                            </div>
-                          </button>
-                          <div className="flex items-center gap-2 shrink-0">
-                            <span className="text-[12.5px] font-bold text-[#0F172A] tabular-nums">
-                              {formatMoney(inv.total)}
-                            </span>
-                            <StatusBadge status={inv.status} />
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadInvoicePdf(inv)}
-                              disabled={downloadingInvoiceId === inv.id}
-                              className="h-7 px-2 rounded-md border border-[#CBD5E1] bg-white hover:bg-[#ECFDF5] text-[11px] font-semibold text-[#059669] inline-flex items-center gap-1"
-                            >
-                              {downloadingInvoiceId === inv.id ? (
-                                <Loader2 className="h-3 w-3 animate-spin" />
-                              ) : (
-                                <Download className="h-3 w-3" />
-                              )}
-                              PDF
-                            </button>
-                            {due > 0 && inv.status !== 'CANCELLED' && (
-                              <Link
-                                to={`/portal/invoices?pay=${inv.id}`}
-                                className="h-7 px-2.5 rounded-md bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[11px] font-semibold inline-flex items-center"
-                              >
-                                Pay
-                              </Link>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                )}
-
-                {searchResults.receipts.length > 0 && (
-                  <div className="p-3 space-y-1">
-                    <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#334155]">
-                      Payment Receipts
-                    </div>
-                    {searchResults.receipts.map((p) => (
-                      <div
-                        key={`s-pay-${p.id}`}
-                        className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC] transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <CheckCircle2 className="h-4 w-4 text-[#059669] shrink-0" />
-                          <div className="min-w-0">
-                            <div className="font-mono text-[13px] font-bold text-[#0F172A] truncate">
-                              {p.receipt_no || formatEntityId('payment', p.id)}
-                            </div>
-                            <div className="text-[11.5px] text-[#475569] truncate">
-                              {formatDate(p.paid_on)} · {getReceiptMethodLabel(p)}
-                            </div>
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-2 shrink-0">
-                          <span className="text-[12.5px] font-bold text-[#059669] tabular-nums">
-                            {formatMoney(p.amount)}
-                          </span>
-                          <button
-                            type="button"
-                            onClick={() => handleDownloadReceiptPdf(p)}
-                            disabled={downloadingReceiptId === p.id}
-                            className="h-7 px-2.5 rounded-md border border-[#CBD5E1] bg-white hover:bg-[#ECFDF5] text-[11px] font-semibold text-[#059669] inline-flex items-center gap-1"
-                          >
-                            {downloadingReceiptId === p.id ? (
-                              <Loader2 className="h-3 w-3 animate-spin" />
-                            ) : (
-                              <Download className="h-3 w-3" />
-                            )}
-                            PDF
-                          </button>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                )}
-
-                {searchResults.repairs.length > 0 && (
-                  <div className="p-3 space-y-1">
-                    <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#334155]">
-                      Repairs
-                    </div>
-                    {searchResults.repairs.map((m) => (
-                      <Link
-                        key={`s-mnt-${m.id}`}
-                        to="/portal/service-desk"
-                        className="flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC] transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Wrench className="h-4 w-4 text-[#D97706] shrink-0" />
-                          <div className="min-w-0">
-                            <div className="text-[13px] font-bold text-[#0F172A] truncate">
-                              <span className="font-mono text-[#0F766E] mr-2">
-                                {formatEntityId('maintenance', m.id)}
-                              </span>
-                              {m.title}
-                            </div>
-                            <div className="text-[11.5px] text-[#475569] truncate">
-                              {m.category}
-                              {m.mechanic_name ? ` · ${m.mechanic_name}` : ''}
-                            </div>
-                          </div>
-                        </div>
-                        <StatusBadge status={m.status} label={formatHumanLabel(m.status)} />
-                      </Link>
-                    ))}
-                  </div>
-                )}
-
-                {searchResults.notices.length > 0 && (
-                  <div className="p-3 space-y-1">
-                    <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#334155]">
-                      Building Notices
-                    </div>
-                    {searchResults.notices.map((n) => (
-                      <button
-                        key={`s-ntc-${n.id}`}
-                        type="button"
-                        onClick={() => setSelectedNotice(n)}
-                        className="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC] transition-colors"
-                      >
-                        <div className="flex items-center gap-2.5 min-w-0">
-                          <Bell className="h-4 w-4 text-[#D97706] shrink-0" />
-                          <div className="min-w-0">
-                            <div className="text-[13px] font-bold text-[#0F172A] truncate">
-                              <span className="font-mono text-[#0F766E] mr-2">
-                                {formatEntityId('notice', n.id)}
-                              </span>
-                              {n.title}
-                            </div>
-                            <div className="text-[11.5px] text-[#475569]">
-                              {formatDate(n.publish_on)}
-                            </div>
-                          </div>
-                        </div>
-                        <ChevronRight className="h-4 w-4 text-[#475569] shrink-0" />
-                      </button>
-                    ))}
-                  </div>
-                )}
-
-                {searchResults.pages.length > 0 && (
-                  <div className="p-3 space-y-1">
-                    <div className="px-2 pb-1 text-[11px] font-bold uppercase tracking-wider text-[#334155]">
-                      Quick Pages &amp; Actions
-                    </div>
-                    {searchResults.pages.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.id}
-                          type="button"
-                          onClick={item.onSelect}
-                          className="w-full text-left flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl hover:bg-[#F8FAFC] transition-colors"
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Icon className="h-4 w-4 text-[#147A6E] shrink-0" />
-                            <div className="min-w-0">
-                              <div className="text-[13px] font-bold text-[#0F172A]">
-                                {item.label}
-                              </div>
-                              <div className="text-[11.5px] text-[#475569] truncate">
-                                {item.meta}
-                              </div>
-                            </div>
-                          </div>
-                          <ArrowRight className="h-4 w-4 text-[#475569] shrink-0" />
-                        </button>
-                      );
-                    })}
-                  </div>
-                )}
-              </>
-            )}
-          </div>
-        )}
-      </section>
-
-      {/* 3. Slim Conditional Action Strip (Only when Due > 0 or Lease <= 60 days) */}
+      {/* 2. Slim Conditional Action Strip (Only when Due > 0 or Lease <= 60 days) */}
       {totalDue > 0 && earliestUnpaid ? (
         <section
           className={`rounded-xl border px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${

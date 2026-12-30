@@ -32,6 +32,7 @@ import {
   Pencil,
   Loader2,
   RefreshCw,
+  Wallet,
   X,
 } from 'lucide-react';
 
@@ -190,7 +191,7 @@ export default function TenantProfilePage() {
     payments.slice(0, 3).forEach((p) => {
       items.push({
         id: `pay-${p.id}`,
-        title: `Paid ${formatMoney(p.amount)} (${p.receipt_no})`,
+        title: `Paid ${formatMoney(p.amount)} (${p.receipt_no || `REC-${p.id}`})`,
         meta: `${formatDate(p.paid_on)} · ${formatPaymentMethod(p.method)}`,
         dot: 'bg-[#10B981]',
       });
@@ -384,33 +385,113 @@ export default function TenantProfilePage() {
 
           {/* Right KPIs, Summary Feed & Shortcuts */}
           <div className="lg:col-span-8 flex flex-col justify-between gap-6">
-            {/* 4 Clean Light KPI Tiles */}
+            {/* 4 Executive Teal Bordered KPI Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
-                <div className="text-[18px] font-bold text-[#147A6E] tabular-nums">
+              <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
+                    Monthly Rent
+                  </span>
+                  <span className="h-7 w-7 rounded-lg bg-[#F0FDFA] text-[#147A6E] flex items-center justify-center shrink-0">
+                    <Receipt className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="text-[18px] font-bold text-[#0F172A] tabular-nums mt-2">
                   {formatMoney(lease?.monthly_rent || 0)}
                 </div>
-                <div className="text-[11px] font-medium text-[#475569] mt-1">Monthly Rent</div>
               </div>
-              <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
-                <div className="text-[18px] font-bold text-[#10B981] tabular-nums">
+
+              <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
+                    Security
+                  </span>
+                  <span className="h-7 w-7 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
+                    <ShieldCheck className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="text-[18px] font-bold text-[#059669] tabular-nums mt-2">
                   {formatMoney(deposits.security_balance || 0)}
                 </div>
-                <div className="text-[11px] font-medium text-[#475569] mt-1">Security Deposit</div>
               </div>
-              <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
-                <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
+
+              <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
+                    Advance
+                  </span>
+                  <span className="h-7 w-7 rounded-lg bg-[#F0F9FF] text-[#0284C7] flex items-center justify-center shrink-0">
+                    <Wallet className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="text-[18px] font-bold text-[#0F172A] tabular-nums mt-2">
                   {formatMoney(deposits.advance_balance || 0)}
                 </div>
-                <div className="text-[11px] font-medium text-[#475569] mt-1">Advance Balance</div>
               </div>
-              <div className="rounded-xl bg-[#F4F7FA] p-4 text-center">
-                <div className="text-[18px] font-bold text-[#147A6E] font-mono">
+
+              <div className="rounded-xl border border-[#E2E8F0] bg-white p-4">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
+                    Active Lease
+                  </span>
+                  <span className="h-7 w-7 rounded-lg bg-[#F5F3FF] text-[#7C3AED] flex items-center justify-center shrink-0">
+                    <FileText className="h-3.5 w-3.5" />
+                  </span>
+                </div>
+                <div className="text-[17px] font-bold text-[#0F766E] font-mono mt-2">
                   {lease ? formatEntityId('agreement', lease.id) : '—'}
                 </div>
-                <div className="text-[11px] font-medium text-[#475569] mt-1">Active Lease</div>
               </div>
             </div>
+
+            {/* Visible Emergency Contact Block */}
+            {!editing && (
+              <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="flex items-start gap-3 min-w-0">
+                  <div className="h-9 w-9 rounded-lg bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                    <Phone className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <div className="text-[11px] font-bold uppercase tracking-wider text-[#334155]">
+                      Emergency Contact
+                    </div>
+                    {record?.emergency_contact_name ? (
+                      <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[13px]">
+                        <span className="font-bold text-[#0F172A]">
+                          {record.emergency_contact_name}
+                        </span>
+                        {record.emergency_contact_relation && (
+                          <span className="text-[#475569]">
+                            ({record.emergency_contact_relation})
+                          </span>
+                        )}
+                        {record.emergency_contact_phone && (
+                          <a
+                            href={`tel:${record.emergency_contact_phone}`}
+                            className="font-mono font-semibold text-[#0F766E] hover:underline"
+                          >
+                            {record.emergency_contact_phone}
+                          </a>
+                        )}
+                      </div>
+                    ) : (
+                      <p className="text-[12.5px] text-[#475569] mt-0.5">
+                        Not added yet — click Edit to add an emergency contact for safety.
+                      </p>
+                    )}
+                  </div>
+                </div>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => setEditing(true)}
+                  className="h-8 rounded-lg border-[#CBD5E1] bg-white text-[#0F172A] text-xs font-semibold shrink-0"
+                >
+                  {record?.emergency_contact_name ? 'Update' : 'Add Contact'}
+                </Button>
+              </div>
+            )}
 
             {/* Inline Edit Form (when toggled) OR Recent Summary List */}
             {editing ? (
