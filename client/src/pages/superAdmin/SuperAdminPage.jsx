@@ -802,8 +802,8 @@ export default function SuperAdminPage() {
 
         <div className="p-2.5 shrink-0">
           <div
-            className={`rounded-[10px] bg-[#183939] border border-[#244D4D] p-2.5 flex items-center gap-2.5 ${
-              sidebarCollapsed ? 'md:justify-center md:p-2' : ''
+            className={`rounded-[10px] bg-[#183939] border border-[#244D4D] p-2.5 flex ${
+              sidebarCollapsed ? 'flex-col items-center gap-2 p-2' : 'items-center gap-2.5'
             }`}
           >
             <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
@@ -819,16 +819,15 @@ export default function SuperAdminPage() {
                 </div>
               </div>
             )}
-            {!sidebarCollapsed && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Sign Out"
-                className="h-7 w-7 rounded-md border border-[#244D4D] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="h-7 w-7 rounded-md border border-[#244D4D] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </aside>
@@ -1367,7 +1366,7 @@ export default function SuperAdminPage() {
                           title="Extend & Record Payment"
                         >
                           <CalendarPlus className="h-3.5 w-3.5 text-[#0F766E]" />
-                          +1Y
+                          {owner.billing_cycle === 'HALF_YEARLY' ? '+6M' : '+1Y'}
                         </Button>
                         <Button
                           size="sm"
@@ -2024,6 +2023,54 @@ export default function SuperAdminPage() {
                     {detailOwner.join_code || '—'}
                   </span>
                 </div>
+                {detailOwner.workspace_slug && (
+                  <>
+                    <div className="px-4 py-2.5 flex justify-between items-center bg-white gap-2">
+                      <span className="text-[#475569]">Workspace Slug</span>
+                      <span className="font-mono font-semibold text-[#0F172A]">
+                        {detailOwner.workspace_slug}
+                      </span>
+                    </div>
+                    <div className="px-4 py-2.5 flex justify-between items-center bg-[#F8FAFB] gap-2">
+                      <span className="text-[#475569]">Resident Signup URL</span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const url = `${window.location.origin}/w/${detailOwner.workspace_slug}/register`;
+                          try {
+                            await navigator.clipboard.writeText(url);
+                            toast.success(`Copied /w/${detailOwner.workspace_slug}/register`);
+                          } catch (_) {
+                            toast.error('Could not copy URL');
+                          }
+                        }}
+                        className="font-mono text-[11.5px] font-semibold text-[#147A6E] hover:underline truncate max-w-[260px]"
+                        title="Click to copy Resident Signup URL"
+                      >
+                        /w/{detailOwner.workspace_slug}/register
+                      </button>
+                    </div>
+                    <div className="px-4 py-2.5 flex justify-between items-center bg-white gap-2">
+                      <span className="text-[#475569]">Workspace Login URL</span>
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          const url = `${window.location.origin}/w/${detailOwner.workspace_slug}/login`;
+                          try {
+                            await navigator.clipboard.writeText(url);
+                            toast.success(`Copied /w/${detailOwner.workspace_slug}/login`);
+                          } catch (_) {
+                            toast.error('Could not copy URL');
+                          }
+                        }}
+                        className="font-mono text-[11.5px] font-semibold text-[#334155] hover:text-[#147A6E] hover:underline truncate max-w-[260px]"
+                        title="Click to copy Workspace Login URL"
+                      >
+                        /w/{detailOwner.workspace_slug}/login
+                      </button>
+                    </div>
+                  </>
+                )}
                 <div className="px-4 py-2.5 flex justify-between bg-white">
                   <span className="text-[#475569]">Capacity Caps</span>
                   <span className="font-semibold text-[#0F172A]">

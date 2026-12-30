@@ -12,8 +12,6 @@ import {
   Building2,
   ChevronDown,
   ChevronUp,
-  Eye,
-  EyeOff,
   Loader2,
 } from 'lucide-react';
 import { getDefaultRouteForUser } from '@/lib/utils';
@@ -123,7 +121,6 @@ export default function LoginPage() {
     }
   });
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [showForgotHelp, setShowForgotHelp] = useState(false);
   const [showDemos, setShowDemos] = useState(false);
   const [bgFailed, setBgFailed] = useState(false);
@@ -420,30 +417,16 @@ export default function LoginPage() {
                 <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
                   {t.passwordLabel}
                 </Label>
-                <div className="relative">
-                  <Input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder={t.passwordPlaceholder}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    required
-                    autoComplete="current-password"
-                    className="h-11 pr-10 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((v) => !v)}
-                    aria-label={showPassword ? 'Hide password' : 'Show password'}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
-                  >
-                    {showPassword ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
+                <Input
+                  id="password"
+                  type="password"
+                  placeholder={t.passwordPlaceholder}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  required
+                  autoComplete="current-password"
+                  className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                />
               </div>
 
               <div className="flex items-center justify-between gap-2 text-[12.5px]">

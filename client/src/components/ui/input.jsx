@@ -2,7 +2,7 @@ import * as React from "react"
 import { Eye, EyeOff } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-const Input = React.forwardRef(({ className, type, ...props }, ref) => {
+const Input = React.forwardRef(({ className, type, passwordToggleClassName, ...props }, ref) => {
   const [showPassword, setShowPassword] = React.useState(false)
 
   if (type === "password") {
@@ -21,7 +21,10 @@ const Input = React.forwardRef(({ className, type, ...props }, ref) => {
           type="button"
           onClick={() => setShowPassword((prev) => !prev)}
           disabled={props.disabled}
-          className="absolute right-0 top-0 h-full px-3 text-muted-foreground hover:text-foreground transition-colors focus:outline-none disabled:pointer-events-none disabled:opacity-50 flex items-center justify-center cursor-pointer select-none"
+          className={cn(
+            "absolute right-0 top-0 h-full px-3 text-muted-foreground hover:text-foreground transition-colors focus:outline-none disabled:pointer-events-none disabled:opacity-50 flex items-center justify-center cursor-pointer select-none",
+            passwordToggleClassName
+          )}
           tabIndex={-1}
           aria-label={showPassword ? "Hide password" : "Show password"}
         >

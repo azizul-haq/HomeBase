@@ -1,8 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
-import { toast } from 'sonner';
-import { AlertCircle, Eye, EyeOff, Loader2, Lock, Mail } from 'lucide-react';
+import { AlertCircle, Loader2, Lock, Mail } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
@@ -13,9 +12,9 @@ export default function SuperAdminLoginPage() {
 
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const submittingRef = useRef(false);
 
   useEffect(() => {
     if (isAuthenticated && user?.role === 'SUPER_ADMIN') {
@@ -25,6 +24,8 @@ export default function SuperAdminLoginPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (submittingRef.current || loading) return;
+    submittingRef.current = true;
     setError('');
     setLoading(true);
 
@@ -32,17 +33,14 @@ export default function SuperAdminLoginPage() {
       const loggedUser = await login(email, password);
       if (loggedUser?.role !== 'SUPER_ADMIN') {
         await logout();
-        const msg = 'Access denied: Super Admin credentials required';
-        setError(msg);
-        toast.error(msg);
+        setError('Access denied: Super Admin credentials required');
         return;
       }
       navigate('/super-admin', { replace: true });
     } catch (err) {
-      const msg = err.message || 'Invalid email or password';
-      setError(msg);
-      toast.error(msg);
+      setError(err.message || 'Invalid email or password');
     } finally {
+      submittingRef.current = false;
       setLoading(false);
     }
   };
@@ -120,25 +118,18 @@ export default function SuperAdminLoginPage() {
                 Password
               </Label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#89AAA8] pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#89AAA8] z-10 pointer-events-none" />
                 <Input
                   id="sa-password"
-                  type={showPassword ? 'text' : 'password'}
+                  type="password"
                   placeholder="••••••••"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
+                  passwordToggleClassName="text-[#89AAA8] hover:text-white"
                   className="h-11 pl-10 pr-10 bg-[#081515]/80 border border-white/15 focus:border-[#17CF97] focus-visible:ring-2 focus-visible:ring-[#17CF97]/20 focus-visible:ring-offset-0 text-white placeholder:text-[#6F8F8D] rounded-xl"
                 />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? 'Hide password' : 'Show password'}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#89AAA8] hover:text-white transition-colors"
-                >
-                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
               </div>
             </div>
 
