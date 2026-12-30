@@ -7,6 +7,8 @@ const {
   createOwnerSchema,
   updateOwnerLicenseSchema,
   reviewPaymentSchema,
+  updatePlanSchema,
+  updateInquirySchema,
 } = require('./superAdmin.schema');
 
 const router = Router();
@@ -20,5 +22,10 @@ router.post('/owners', validate(createOwnerSchema), superAdminController.createO
 router.patch('/owners/:ownerId/license', validate(updateOwnerLicenseSchema), superAdminController.updateOwnerLicense);
 router.get('/payments', superAdminController.listPayments);
 router.patch('/payments/:id/review', validate(reviewPaymentSchema), superAdminController.reviewPayment);
+
+router.get('/plans', superAdminController.listPlans);
+router.patch('/plans/:id', validate(updatePlanSchema), superAdminController.updatePlan);
+router.get('/inquiries', superAdminController.listInquiries);
+router.patch('/inquiries/:id', validate(updateInquirySchema), superAdminController.updateInquiry);
 
 module.exports = router;

@@ -115,6 +115,7 @@ const ENTITY_PREFIX_MAP = {
   user: { prefix: 'USR', pad: 3 },
   license: { prefix: 'LIC', pad: 3 },
   renewal: { prefix: 'RNW', pad: 4 },
+  inquiry: { prefix: 'INQ', pad: 4 },
   log: { prefix: 'LOG', pad: 4 },
 };
 

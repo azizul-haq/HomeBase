@@ -2,7 +2,11 @@ const { query } = require('../../config/db');
 
 async function getLicenseByOwnerId(ownerId) {
   const res = await query(
-    `SELECT * FROM owner_licenses WHERE owner_id = $1 LIMIT 1`,
+    `SELECT ol.*, pp.name AS plan_name, pp.slug AS plan_slug
+     FROM owner_licenses ol
+     LEFT JOIN pricing_plans pp ON pp.id = ol.plan_id
+     WHERE ol.owner_id = $1
+     LIMIT 1`,
     [ownerId]
   );
   return res.rows[0] || null;

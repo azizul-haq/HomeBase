@@ -31,6 +31,8 @@ async function run() {
     await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT;`);
     await client.query(`ALTER TABLE maintenance_requests ADD COLUMN IF NOT EXISTS photo_url TEXT;`);
     await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS join_code VARCHAR(32) UNIQUE;`);
+    await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS plan_id INTEGER REFERENCES pricing_plans(id) ON DELETE SET NULL;`);
+    await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS max_buildings INTEGER;`);
     await client.query(`
       DO $$
       DECLARE

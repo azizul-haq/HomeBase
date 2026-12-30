@@ -7,8 +7,17 @@ const { CLIENT_URL } = require('../../config/env');
 const { AppError } = require('../../middleware/error');
 
 async function getOverview() {
-  const { owners, total_maintenance_revenue, pending_payments_count } =
-    await superAdminRepository.getOverviewStats();
+  const {
+    owners,
+    total_maintenance_revenue,
+    pending_payments_count,
+    pending_inquiries_count,
+    platform_buildings,
+    platform_units,
+    platform_tenants,
+    monthly_revenue,
+    plan_breakdown,
+  } = await superAdminRepository.getOverviewStats();
 
   let activeCount = 0;
   let expiringSoonCount = 0;
@@ -45,6 +54,12 @@ async function getOverview() {
     expired_clients: expiredCount,
     suspended_clients: suspendedCount,
     pending_payments_count,
+    pending_inquiries_count,
+    platform_buildings,
+    platform_units,
+    platform_tenants,
+    monthly_revenue,
+    plan_breakdown,
     total_setup_revenue: totalSetupRevenue,
     total_maintenance_revenue,
     total_revenue: totalSetupRevenue + total_maintenance_revenue,
@@ -118,10 +133,13 @@ async function createOwner(payload) {
       email: authData.user.email,
       phone: payload.phone || null,
       workspace_name: payload.workspace_name || `${payload.name}'s Workspace`,
+      plan_id: payload.plan_id ?? null,
+      inquiry_id: payload.inquiry_id ?? null,
       billing_cycle: payload.billing_cycle,
       setup_fee_paid: payload.setup_fee_paid,
       maintenance_fee: payload.maintenance_fee,
       max_units: payload.max_units ?? null,
+      max_buildings: payload.max_buildings ?? null,
       expires_at: expiresAt,
       grace_days: payload.grace_days ?? 7,
       notes: payload.notes || null,
@@ -155,8 +173,8 @@ async function createOwner(payload) {
   }
 }
 
-async function updateOwnerLicense(ownerId, payload) {
-  const updated = await superAdminRepository.updateOwnerLicense(ownerId, payload);
+async function updateOwnerLicense(ownerId, payload, adminId = null) {
+  const updated = await superAdminRepository.updateOwnerLicense(ownerId, payload, adminId);
   if (!updated) {
     throw new AppError('Owner not found', 404);
   }
@@ -182,6 +200,30 @@ async function reviewPayment(paymentId, adminId, payload) {
   return result;
 }
 
+async function listPlans() {
+  return superAdminRepository.listPlans();
+}
+
+async function updatePlan(planId, payload) {
+  const updated = await superAdminRepository.updatePlan(planId, payload);
+  if (!updated) {
+    throw new AppError('Pricing plan not found', 404);
+  }
+  return updated;
+}
+
+async function listInquiries(status) {
+  return superAdminRepository.listSetupInquiries(status || null);
+}
+
+async function updateInquiry(inquiryId, payload) {
+  const updated = await superAdminRepository.updateSetupInquiry(inquiryId, payload);
+  if (!updated) {
+    throw new AppError('Setup inquiry not found', 404);
+  }
+  return updated;
+}
+
 module.exports = {
   getOverview,
   listOwners,
@@ -189,4 +231,8 @@ module.exports = {
   updateOwnerLicense,
   listPayments,
   reviewPayment,
+  listPlans,
+  updatePlan,
+  listInquiries,
+  updateInquiry,
 };

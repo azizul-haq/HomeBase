@@ -358,6 +358,24 @@ export function TopbarSearch({
           onSelect: () => runAction(() => superAdminData?.onSwitchTab?.('renewals')),
         },
         {
+          id: 'sa-plans',
+          title: 'Plans & Pricing',
+          subtitle: 'Edit Starter, Growth & Enterprise tiers',
+          icon: SlidersHorizontal,
+          iconClass: 'text-[#7C3AED]',
+          keywords: 'plans pricing starter growth enterprise',
+          onSelect: () => runAction(() => superAdminData?.onSwitchTab?.('plans')),
+        },
+        {
+          id: 'sa-leads',
+          title: 'Setup Leads (INQ-)',
+          subtitle: 'Review Landing Page setup requests',
+          icon: Bell,
+          iconClass: 'text-[#D97706]',
+          keywords: 'leads inquiries setup request inq',
+          onSelect: () => runAction(() => superAdminData?.onSwitchTab?.('leads')),
+        },
+        {
           id: 'sa-onboard',
           title: 'Onboard New Client',
           subtitle: 'Provision a new property owner workspace',
@@ -764,6 +782,8 @@ export function TopbarSearch({
     if (isSuperAdmin) {
       const owners = Array.isArray(superAdminData?.owners) ? superAdminData.owners : [];
       const renewals = Array.isArray(superAdminData?.payments) ? superAdminData.payments : [];
+      const plansList = Array.isArray(superAdminData?.plans) ? superAdminData.plans : [];
+      const leadsList = Array.isArray(superAdminData?.inquiries) ? superAdminData.inquiries : [];
 
       const matchedOwners = owners
         .filter((o) =>
@@ -820,6 +840,50 @@ export function TopbarSearch({
         }));
       if (matchedRenewals.length > 0) {
         groups.push({ label: 'Maintenance Renewals', items: matchedRenewals });
+      }
+
+      const matchedPlans = plansList
+        .filter((pl) => matchesQuery(trimmed, [pl.name, pl.slug, pl.badge_text, pl.tagline]))
+        .map((pl) => ({
+          id: `sa-plan-${pl.id}`,
+          code: String(pl.slug || '').toUpperCase(),
+          title: pl.name,
+          subtitle: pl.is_custom
+            ? 'Custom capacity & pricing'
+            : `${formatMoney(pl.setup_fee)} setup · ${formatMoney(pl.yearly_fee)}/yr`,
+          icon: SlidersHorizontal,
+          iconClass: 'text-[#7C3AED]',
+          onSelect: () => runAction(() => superAdminData?.onSelectPlan?.(pl)),
+        }));
+      if (matchedPlans.length > 0) {
+        groups.push({ label: 'Plans & Pricing', items: matchedPlans });
+      }
+
+      const matchedLeads = leadsList
+        .filter((inq) =>
+          matchesQuery(trimmed, [
+            formatEntityId('inquiry', inq.id),
+            `INQ-${inq.id}`,
+            inq.full_name,
+            inq.phone,
+            inq.building_name,
+            inq.city,
+            inq.status,
+          ])
+        )
+        .slice(0, 5)
+        .map((inq) => ({
+          id: `sa-inq-${inq.id}`,
+          code: formatEntityId('inquiry', inq.id),
+          title: inq.full_name,
+          subtitle: `${inq.phone}${inq.building_name ? ` · ${inq.building_name}` : ''}`,
+          status: inq.status,
+          icon: Bell,
+          iconClass: 'text-[#D97706]',
+          onSelect: () => runAction(() => superAdminData?.onSelectInquiry?.(inq)),
+        }));
+      if (matchedLeads.length > 0) {
+        groups.push({ label: 'Setup Leads', items: matchedLeads });
       }
 
       const matchedPages = quickPages.filter((p) =>

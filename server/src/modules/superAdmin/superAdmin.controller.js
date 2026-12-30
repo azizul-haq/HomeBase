@@ -33,7 +33,11 @@ async function createOwner(req, res, next) {
 
 async function updateOwnerLicense(req, res, next) {
   try {
-    const data = await superAdminService.updateOwnerLicense(Number(req.params.ownerId), req.body);
+    const data = await superAdminService.updateOwnerLicense(
+      Number(req.params.ownerId),
+      req.body,
+      req.user.id
+    );
     res.status(200).json({
       success: true,
       message: 'Owner license updated successfully',
@@ -70,6 +74,50 @@ async function reviewPayment(req, res, next) {
   }
 }
 
+async function listPlans(req, res, next) {
+  try {
+    const data = await superAdminService.listPlans();
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updatePlan(req, res, next) {
+  try {
+    const data = await superAdminService.updatePlan(Number(req.params.id), req.body);
+    res.status(200).json({
+      success: true,
+      message: `Plan "${data.name}" updated and synced to public pricing.`,
+      data,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function listInquiries(req, res, next) {
+  try {
+    const data = await superAdminService.listInquiries(req.query.status);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function updateInquiry(req, res, next) {
+  try {
+    const data = await superAdminService.updateInquiry(Number(req.params.id), req.body);
+    res.status(200).json({
+      success: true,
+      message: 'Setup inquiry updated successfully',
+      data,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getOverview,
   listOwners,
@@ -77,4 +125,8 @@ module.exports = {
   updateOwnerLicense,
   listPayments,
   reviewPayment,
+  listPlans,
+  updatePlan,
+  listInquiries,
+  updateInquiry,
 };

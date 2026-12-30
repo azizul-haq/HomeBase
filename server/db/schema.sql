@@ -420,9 +420,46 @@ CREATE INDEX IF NOT EXISTS idx_expenses_owner_date ON expenses(owner_id, expense
 CREATE INDEX IF NOT EXISTS idx_tenants_name ON tenants(owner_id, lower(full_name));
 
 -- 9. SAAS LICENSING & MAINTENANCE RENEWALS
+CREATE TABLE IF NOT EXISTS pricing_plans (
+    id SERIAL PRIMARY KEY,
+    slug VARCHAR(40) UNIQUE NOT NULL,
+    name VARCHAR(80) NOT NULL,
+    tagline TEXT,
+    badge_text VARCHAR(60),
+    max_units INTEGER NULL,
+    max_buildings INTEGER NULL,
+    setup_fee NUMERIC(12,2) NOT NULL DEFAULT 0,
+    monthly_fee NUMERIC(12,2) NOT NULL DEFAULT 0,
+    yearly_fee NUMERIC(12,2) NOT NULL DEFAULT 0,
+    is_custom BOOLEAN NOT NULL DEFAULT FALSE,
+    features JSONB NOT NULL DEFAULT '[]'::jsonb,
+    is_popular BOOLEAN NOT NULL DEFAULT FALSE,
+    is_active BOOLEAN NOT NULL DEFAULT TRUE,
+    sort_order INTEGER NOT NULL DEFAULT 0,
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS setup_inquiries (
+    id BIGSERIAL PRIMARY KEY,
+    full_name VARCHAR(120) NOT NULL,
+    phone VARCHAR(30) NOT NULL,
+    email VARCHAR(150),
+    building_name VARCHAR(150),
+    city VARCHAR(80),
+    estimated_units VARCHAR(80),
+    plan_slug VARCHAR(40) DEFAULT 'growth',
+    billing_cycle VARCHAR(20) DEFAULT 'YEARLY',
+    notes TEXT,
+    status VARCHAR(20) NOT NULL DEFAULT 'PENDING' CHECK (status IN ('PENDING', 'CONTACTED', 'CONVERTED', 'ARCHIVED')),
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+    updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS idx_setup_inquiries_status_created ON setup_inquiries(status, created_at DESC);
+
 CREATE TABLE IF NOT EXISTS owner_licenses (
     id BIGSERIAL PRIMARY KEY,
     owner_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    plan_id INTEGER REFERENCES pricing_plans(id) ON DELETE SET NULL,
     workspace_name VARCHAR(150),
     join_code VARCHAR(32) UNIQUE,
     logo_url TEXT,
@@ -430,6 +467,7 @@ CREATE TABLE IF NOT EXISTS owner_licenses (
     setup_fee_paid NUMERIC(12,2) NOT NULL DEFAULT 0,
     maintenance_fee NUMERIC(12,2) NOT NULL DEFAULT 10000,
     max_units INTEGER NULL,
+    max_buildings INTEGER NULL,
     status VARCHAR(20) NOT NULL DEFAULT 'ACTIVE' CHECK (status IN ('ACTIVE', 'GRACE', 'READ_ONLY', 'SUSPENDED')),
     expires_at DATE NOT NULL,
     grace_days INTEGER NOT NULL DEFAULT 7,

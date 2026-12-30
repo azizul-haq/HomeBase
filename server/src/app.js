@@ -139,6 +139,10 @@ app.use('/api/v1/reports', reportsRoutes);
 const cronRoutes = require('./modules/cron/cron.routes');
 app.use('/api/v1/cron', cronRoutes);
 
+// Public SaaS Plans & Setup Inquiries
+const publicRoutes = require('./modules/public/public.routes');
+app.use('/api/v1/public', publicRoutes);
+
 // SaaS Licensing & Super Admin
 const superAdminRoutes = require('./modules/superAdmin/superAdmin.routes');
 const licenseRoutes = require('./modules/license/license.routes');

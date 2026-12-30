@@ -1090,3 +1090,106 @@ describe('10. Security Hardening, Financial Fixes & Owner-Only Deletion Audit', 
     assert.equal(notifRes.rows.length, 1, 'Owner-only deletion alert notification must be created');
   });
 });
+
+describe('11. Live SaaS Plans, Public Setup Leads & Super Admin Control Plane', () => {
+  const createdInquiryIds = [];
+  let originalPlanBackup = null;
+
+  after(async () => {
+    if (createdInquiryIds.length > 0) {
+      await query(`DELETE FROM setup_inquiries WHERE id = ANY($1::bigint[])`, [createdInquiryIds]);
+    }
+    if (originalPlanBackup) {
+      await query(
+        `UPDATE pricing_plans
+         SET yearly_fee = $1, badge_text = $2, updated_at = NOW()
+         WHERE id = $3`,
+        [originalPlanBackup.yearly_fee, originalPlanBackup.badge_text, originalPlanBackup.id]
+      );
+    }
+  });
+
+  it('serves 3 active pricing plans on GET /api/v1/public/plans', async () => {
+    const res = await fetch(`${baseUrl}/public/plans`);
+    const json = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(json.success, true);
+    assert.ok(Array.isArray(json.data) && json.data.length >= 3);
+    const slugs = json.data.map((p) => p.slug);
+    assert.ok(slugs.includes('starter') && slugs.includes('growth') && slugs.includes('enterprise'));
+  });
+
+  it('persists a Landing Page setup lead via POST /api/v1/public/setup-inquiries (201)', async () => {
+    const res = await fetch(`${baseUrl}/public/setup-inquiries`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        full_name: '__TEST_S11_LEAD__',
+        phone: '01711223344',
+        building_name: 'S11 Tower',
+        city: 'Dhaka',
+        estimated_units: '24 units',
+        plan_slug: 'growth',
+        billing_cycle: 'YEARLY',
+      }),
+    });
+    const json = await res.json();
+    assert.equal(res.status, 201);
+    assert.ok(json.data?.id);
+    assert.ok(String(json.data.inquiry_code).startsWith('INQ-'));
+    assert.equal(json.data.status, 'PENDING');
+    createdInquiryIds.push(json.data.id);
+  });
+
+  it('blocks non-SuperAdmin roles (OWNER, MANAGER, TENANT) from /super-admin/plans and /super-admin/inquiries with 403', async () => {
+    for (const roleName of ['owner', 'manager', 'tenant']) {
+      const headers = { Authorization: `Bearer ${tokens[roleName]}` };
+      const pRes = await fetch(`${baseUrl}/super-admin/plans`, { headers });
+      assert.equal(pRes.status, 403, `${roleName} must get 403 on /super-admin/plans`);
+      const iRes = await fetch(`${baseUrl}/super-admin/inquiries`, { headers });
+      assert.equal(iRes.status, 403, `${roleName} must get 403 on /super-admin/inquiries`);
+    }
+  });
+
+  it('allows SUPER_ADMIN to list/update inquiries and update a plan cleanly', async () => {
+    const headers = {
+      Authorization: `Bearer ${tokens.superAdmin}`,
+      'Content-Type': 'application/json',
+    };
+
+    const inqListRes = await fetch(`${baseUrl}/super-admin/inquiries`, { headers });
+    const inqListJson = await inqListRes.json();
+    assert.equal(inqListRes.status, 200);
+    const createdLead = inqListJson.data.find((i) => i.full_name === '__TEST_S11_LEAD__');
+    assert.ok(createdLead, 'Created lead must appear in SUPER_ADMIN inquiries list');
+
+    const updInqRes = await fetch(`${baseUrl}/super-admin/inquiries/${createdLead.id}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ status: 'CONTACTED', notes: 'Called lead for demo' }),
+    });
+    const updInqJson = await updInqRes.json();
+    assert.equal(updInqRes.status, 200);
+    assert.equal(updInqJson.data.status, 'CONTACTED');
+
+    const plansRes = await fetch(`${baseUrl}/super-admin/plans`, { headers });
+    const plansJson = await plansRes.json();
+    assert.equal(plansRes.status, 200);
+    const starter = plansJson.data.find((p) => p.slug === 'starter');
+    assert.ok(starter);
+    originalPlanBackup = {
+      id: starter.id,
+      yearly_fee: starter.yearly_fee,
+      badge_text: starter.badge_text,
+    };
+
+    const updPlanRes = await fetch(`${baseUrl}/super-admin/plans/${starter.id}`, {
+      method: 'PATCH',
+      headers,
+      body: JSON.stringify({ yearly_fee: 10500, badge_text: 'Up to 20 units QA' }),
+    });
+    const updPlanJson = await updPlanRes.json();
+    assert.equal(updPlanRes.status, 200);
+    assert.equal(Number(updPlanJson.data.yearly_fee), 10500);
+  });
+});

@@ -209,11 +209,16 @@ export default function LicensePage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
-            Workspace License & Maintenance
+          <h1 className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2 flex-wrap">
+            Workspace License &amp; Maintenance
             {license.id && (
               <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
                 {formatEntityId('license', license.id)}
+              </span>
+            )}
+            {license.plan_name && (
+              <span className="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 border border-teal-200">
+                {license.plan_name} Plan
               </span>
             )}
           </h1>

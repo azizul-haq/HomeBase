@@ -1,5 +1,6 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { formatMoney, getDefaultRouteForUser } from '@/lib/utils';
@@ -351,9 +352,9 @@ const COPY = {
         desc: 'Single-building owners moving off paper registers and Excel.',
         featured: false,
         items: [
-          'Buildings, floors, rent roll & vacancy tracking',
+          'Up to 2 buildings & 20 rentable units with vacancy tracking',
           'Metered utility billing & FIFO rent collection',
-          'NID KYC & Resident Portal with Join QR',
+          'NID KYC & Resident Portal with Join Code + QR',
           '4 official Executive Teal PDF formats',
           'bKash, Nagad & bank maintenance renewals',
         ],
@@ -368,11 +369,11 @@ const COPY = {
         desc: 'Multi-building landlords with a property manager & field staff.',
         featured: true,
         items: [
-          'Everything in Starter with zero per-tenant fees',
+          'Up to 10 buildings & 50 units with zero per-tenant fees',
           'Granular Manager & Maintenance Staff RBAC',
-          'Mechanics directory & auto-linked repair costs',
-          'Activity audit log & lease expiry monitoring',
-          'Guided onboarding for Dhaka property teams',
+          'Mechanics directory & auto-linked repair expenses',
+          'Owner-only Deletion & Void audit trail + lease expiry alerts',
+          'Workspace branding & custom Join Code management',
         ],
       },
       {
@@ -382,14 +383,14 @@ const COPY = {
         setupAmount: null,
         monthlyAmount: null,
         yearlyAmount: null,
-        desc: 'Real estate portfolios requiring custom migration & SLA.',
+        desc: 'High-volume residential portfolios with custom capacity.',
         featured: false,
         items: [
           'Unlimited buildings & high-volume units',
-          'Custom branding, domain & storage quotas',
-          'Legacy Excel & register migration help',
-          'SMTP / Resend email delivery setup',
-          'Priority support & annual SLA',
+          'Full RBAC team delegation & multi-building rent roll',
+          'Official PDF statements (Invoices, Receipts, Leases & Settlements)',
+          'Owner-only Deletion & Void snapshot audit log',
+          'Dedicated onboarding & platform email configuration',
         ],
       },
     ],
@@ -743,9 +744,9 @@ const COPY = {
         desc: 'খাতা ও এক্সেল থেকে ডিজিটাল সিস্টেমে আসতে চাওয়া একক বিল্ডিং মালিকদের জন্য।',
         featured: false,
         items: [
-          'বিল্ডিং, তলা, ফ্ল্যাট ও খালি ইউনিটের হিসাব',
+          '২টি বিল্ডিং ও ২০টি ইউনিট পর্যন্ত ভাড়া ও খালি ফ্ল্যাটের হিসাব',
           'মিটারভিত্তিক বিল ও FIFO ভাড়া আদায়',
-          'NID যাচাই ও জয়েন QR সহ ভাড়াটিয়া পোর্টাল',
+          'NID যাচাই ও জয়েন কোড + QR সহ ভাড়াটিয়া পোর্টাল',
           '৪ ধরনের অফিসিয়াল Executive Teal PDF',
           'বিকাশ, নগদ ও ব্যাংকে সহজ রিনিউয়াল',
         ],
@@ -760,11 +761,11 @@ const COPY = {
         desc: 'ম্যানেজার ও স্টাফসহ একাধিক বিল্ডিং পরিচালনার জন্য সেরা প্যাকেজ।',
         featured: true,
         items: [
-          'Starter-এর সব সুবিধা — লুকানো চার্জ ছাড়াই',
+          '১০টি বিল্ডিং ও ৫০টি ইউনিট — লুকানো চার্জ ছাড়াই',
           'ম্যানেজার ও স্টাফের জন্য আলাদা RBAC পারমিশন',
           'মিস্ত্রি ডিরেক্টরি ও খরচের অটো-লিঙ্ক',
-          'অ্যাক্টিভিটি অডিট লগ ও চুক্তি মেয়াদ সতর্কতা',
-          'ঢাকার প্রপার্টি টিমের জন্য গাইডেড অনবোর্ডিং',
+          'শুধুমাত্র মালিকের জন্য ডিলিট অডিট লগ ও চুক্তি সতর্কতা',
+          'ওয়ার্কস্পেস ব্র্যান্ডিং ও কাস্টম জয়েন কোড',
         ],
       },
       {
@@ -774,14 +775,14 @@ const COPY = {
         setupAmount: null,
         monthlyAmount: null,
         yearlyAmount: null,
-        desc: 'বড় রিয়েল এস্টেট পোর্টফোলিওর জন্য কাস্টম মাইগ্রেশন ও সাপোর্ট।',
+        desc: 'বড় আবাসিক পোর্টফোলিওর জন্য কাস্টম ক্যাপাসিটি।',
         featured: false,
         items: [
           'আনলিমিটেড বিল্ডিং ও বড় সংখ্যক ইউনিট',
-          'কাস্টম ব্র্যান্ডিং, ডোমেইন ও স্টোরেজ কোটা',
-          'পুরনো এক্সেল ও খাতার ডাটা মাইগ্রেশন সহায়তা',
-          'SMTP / Resend ইমেইল ডেলিভারি সেটআপ',
-          'প্রায়োরিটি সাপোর্ট ও বার্ষিক SLA',
+          'পূর্ণাঙ্গ RBAC টিম ডেলিগেশন ও রেন্ট রোল',
+          'অফিসিয়াল PDF (ইনভয়েস, রসিদ, চুক্তি ও সেটেলমেন্ট)',
+          'ডিলিট ও ভয়েড স্ন্যাপশট অডিট লগ',
+          'ডেডিকেটেড অনবোর্ডিং ও ইমেইল কনফিগারেশন',
         ],
       },
     ],
@@ -842,13 +843,58 @@ export default function LandingPage() {
   const [billingCycle, setBillingCycle] = useState('yearly');
   const [setupModalOpen, setSetupModalOpen] = useState(false);
   const [selectedTier, setSelectedTier] = useState('Growth');
+  const [selectedSlug, setSelectedSlug] = useState('growth');
+  const [livePlans, setLivePlans] = useState([]);
   const [inquirySubmitted, setInquirySubmitted] = useState(false);
+  const [inquirySubmitting, setInquirySubmitting] = useState(false);
+  const [inquiryError, setInquiryError] = useState('');
+  const [inquiryReceipt, setInquiryReceipt] = useState(null);
   const [inquiryForm, setInquiryForm] = useState({ name: '', phone: '', units: '' });
+
+  useEffect(() => {
+    let active = true;
+    api
+      .get('/public/plans')
+      .then((res) => {
+        if (active && Array.isArray(res?.data) && res.data.length > 0) {
+          setLivePlans(res.data);
+        }
+      })
+      .catch(() => {
+        // Keep instant static fallback if offline
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const t = COPY[lang];
   const slide = t.heroSlides[heroSlide] || t.heroSlides[0];
   const activeRole = t.roles.find((r) => r.id === activeRoleId) || t.roles[0];
   const workspaceRoute = getDefaultRouteForUser(user);
+
+  const displayedTiers =
+    livePlans.length > 0
+      ? livePlans.map((lp) => {
+          const localMatch = t.tiers.find((lt) => lt.id === lp.slug);
+          return {
+            id: lp.slug,
+            name: lp.name || localMatch?.name || lp.slug,
+            units: lp.badge_text || localMatch?.units || (lp.max_units ? `Up to ${lp.max_units} units` : '100+ units'),
+            setupAmount: lp.is_custom ? null : Number(lp.setup_fee || 0),
+            monthlyAmount: lp.is_custom ? null : Number(lp.monthly_fee || 0),
+            yearlyAmount: lp.is_custom ? null : Number(lp.yearly_fee || 0),
+            desc: lang === 'bn' && localMatch ? localMatch.desc : lp.tagline || localMatch?.desc || '',
+            featured: Boolean(lp.is_popular),
+            items:
+              lang === 'bn' && localMatch
+                ? localMatch.items
+                : Array.isArray(lp.features) && lp.features.length > 0
+                ? lp.features
+                : localMatch?.items || [],
+          };
+        })
+      : t.tiers;
 
   const scrollTo = (id) => {
     setMobileMenuOpen(false);
@@ -856,15 +902,34 @@ export default function LandingPage() {
     if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
   };
 
-  const openSetupModal = (tierName) => {
+  const openSetupModal = (tierName, tierSlug = 'growth') => {
     setSelectedTier(tierName);
+    setSelectedSlug(tierSlug);
     setInquirySubmitted(false);
+    setInquiryError('');
+    setInquiryReceipt(null);
     setSetupModalOpen(true);
   };
 
-  const handleInquirySubmit = (e) => {
+  const handleInquirySubmit = async (e) => {
     e.preventDefault();
-    setInquirySubmitted(true);
+    setInquiryError('');
+    setInquirySubmitting(true);
+    try {
+      const res = await api.post('/public/setup-inquiries', {
+        full_name: inquiryForm.name.trim(),
+        phone: inquiryForm.phone.trim(),
+        estimated_units: inquiryForm.units.trim(),
+        plan_slug: selectedSlug || 'growth',
+        billing_cycle: billingCycle === 'monthly' ? 'MONTHLY' : 'YEARLY',
+      });
+      setInquiryReceipt(res?.data || null);
+      setInquirySubmitted(true);
+    } catch (err) {
+      setInquiryError(err.message || 'Could not submit inquiry right now. Please try again.');
+    } finally {
+      setInquirySubmitting(false);
+    }
   };
 
   return (
@@ -1787,7 +1852,7 @@ export default function LandingPage() {
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-stretch">
-            {t.tiers.map((tier) => {
+            {displayedTiers.map((tier) => {
               const rate =
                 tier.monthlyAmount === null
                   ? t.customLabel
@@ -1858,7 +1923,7 @@ export default function LandingPage() {
 
                   <button
                     type="button"
-                    onClick={() => openSetupModal(tier.name)}
+                    onClick={() => openSetupModal(tier.name, tier.id)}
                     className={`mt-7 w-full h-10 rounded-xl text-[13.5px] font-semibold transition-colors ${
                       tier.featured
                         ? 'bg-[#147A6E] hover:bg-[#0F5E55] text-white'
@@ -2079,6 +2144,9 @@ export default function LandingPage() {
                   {t.modal.recordedMid} <strong>{selectedTier}</strong> {t.modal.recordedSuffix}
                 </p>
                 <div className="rounded-lg bg-white border border-[#E2E8F0] p-2.5 text-[12px] text-[#334155] space-y-0.5">
+                  {inquiryReceipt?.inquiry_code && (
+                    <div><strong>Reference:</strong> <span className="font-mono text-[#147A6E]">{inquiryReceipt.inquiry_code}</span></div>
+                  )}
                   <div><strong>Plan:</strong> {selectedTier}</div>
                   <div><strong>Name:</strong> {inquiryForm.name}</div>
                   <div><strong>Phone:</strong> {inquiryForm.phone}</div>
@@ -2130,6 +2198,11 @@ export default function LandingPage() {
             </div>
           ) : (
             <form onSubmit={handleInquirySubmit} className="space-y-3.5">
+              {inquiryError && (
+                <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[12px] font-medium text-rose-700">
+                  {inquiryError}
+                </div>
+              )}
               <div className="space-y-1.5">
                 <Label htmlFor="inq_name" className="text-[#334155] font-semibold">
                   {t.modal.nameLabel}
@@ -2179,9 +2252,10 @@ export default function LandingPage() {
                 </button>
                 <button
                   type="submit"
-                  className="h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-sm font-semibold"
+                  disabled={inquirySubmitting}
+                  className="h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-sm font-semibold disabled:opacity-60"
                 >
-                  {t.modal.submit}
+                  {inquirySubmitting ? 'Submitting...' : t.modal.submit}
                 </button>
               </DialogFooter>
             </form>

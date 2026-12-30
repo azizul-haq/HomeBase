@@ -1,5 +1,27 @@
 const buildingsRepository = require('./buildings.repository');
+const { query } = require('../../config/db');
 const { AppError } = require('../../middleware/error');
+
+async function enforceBuildingCap(ownerId) {
+  const licRes = await query(
+    `SELECT max_buildings FROM owner_licenses WHERE owner_id = $1 LIMIT 1`,
+    [ownerId]
+  );
+  const maxBuildings = licRes.rows[0]?.max_buildings;
+  if (maxBuildings === null || maxBuildings === undefined) return;
+
+  const countRes = await query(
+    `SELECT COUNT(*)::int AS total FROM buildings WHERE owner_id = $1`,
+    [ownerId]
+  );
+  const currentTotal = countRes.rows[0]?.total || 0;
+  if (currentTotal >= maxBuildings) {
+    throw new AppError(
+      `Building limit reached (${currentTotal}/${maxBuildings} buildings used on your current plan). Please upgrade your plan to add more buildings.`,
+      403
+    );
+  }
+}
 
 async function getBuildings(ownerId, queryParams) {
   return buildingsRepository.listBuildings(ownerId, queryParams);
@@ -19,6 +41,8 @@ async function createBuilding(ownerId, data) {
   if (existing) {
     throw new AppError(`A building named "${data.name}" already exists in your workspace.`, 409);
   }
+
+  await enforceBuildingCap(ownerId);
 
   return buildingsRepository.createBuilding({
     owner_id: ownerId,
