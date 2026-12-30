@@ -12,29 +12,28 @@ import {
   Smartphone,
 } from 'lucide-react';
 
-const HERO_BG_IMAGE = '/images/hero-apartment-bg.jpg';
-
 const HERO_SLIDES = [
   {
     id: 'dhaka-apartment-1',
-    image: '/images/dhaka-hero-apartments.jpg',
-    alt: 'Residential apartment buildings in Dhaka, Bangladesh',
-    captionEn: 'Built for Bangladesh residential apartments',
+    image: '/images/hero-apartment-bg.jpg',
+    alt: 'Modern residential apartment building in Bangladesh',
+    captionEn: 'Built for modern Bangladesh apartments',
     captionBn: 'বাংলাদেশের আধুনিক আবাসিক ভবনের জন্য তৈরি',
-  },
-  {
-    id: 'dhaka-apartment-2',
-    image: '/images/dhaka-building-2.webp',
-    alt: 'Multi-storey residential apartment building in Bangladesh',
-    captionEn: 'Manage multiple buildings & flats effortlessly',
-    captionBn: 'একাধিক ভবন ও ফ্ল্যাট পরিচালনা করুন সহজেই',
   },
   {
     id: 'excel-automation',
     image: '/images/digital-billing-hero.jpg',
     alt: 'Digital building and billing workspace replacing paper registers',
     captionEn: 'Replace paper registers & Excel with 1-click billing',
-    captionBn: 'কাগজের খাতা ও এক্সেল বাদ দিয়ে ১-ক্লিকে মাসিক বিল',
+    captionBn: 'খাতা ও এক্সেল বাদ দিয়ে ১-ক্লিকে মাসিক বিল',
+    bgWhite: true,
+  },
+  {
+    id: 'dhaka-apartment-2',
+    image: '/images/dhaka-hero-apartments.jpg',
+    alt: 'Multi-storey residential apartment buildings in Dhaka',
+    captionEn: 'Manage multiple buildings & flats effortlessly',
+    captionBn: 'একাধিক ভবন ও ফ্ল্যাট পরিচালনা করুন সহজেই',
   },
   {
     id: 'resident-living',
@@ -230,47 +229,37 @@ export default function LandingPage() {
 
   return (
     <>
-      {/* 1. Split Hero with Crisp High-Res Apartment Background & Dark Executive Teal Scrim */}
-      <section className="relative overflow-hidden bg-[#0E2222] py-14 lg:py-24">
-        <img
-          src={HERO_BG_IMAGE}
-          alt=""
-          aria-hidden="true"
-          className="absolute inset-0 w-full h-full object-cover object-center opacity-100"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0B1F1F]/88 via-[#0E2222]/55 to-[#0E2222]/20"
-        />
-        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      {/* 1. Split Hero on Calm Executive Light Surface */}
+      <section className="bg-gradient-to-b from-white via-[#F7FBFA] to-[#EDF6F4] border-b border-[#E2E8F0] py-14 lg:py-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
-            <h1 className="text-[34px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight text-white drop-shadow-sm leading-[1.15]">
+            <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-[#0F172A] leading-[1.12]">
               {t.heroTitle}
             </h1>
-            <p className="text-[16px] sm:text-[17px] text-[#E6F4F1] leading-relaxed max-w-lg">
+            <p className="text-lg text-[#475569] leading-relaxed max-w-lg">
               {t.heroSub}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#17CF97] hover:bg-[#14b886] text-[#0B1F1F] text-[14.5px] font-semibold transition-colors"
+                className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#147A6E] hover:bg-[#0F6359] text-white text-[14.5px] font-semibold shadow-sm transition-colors"
               >
                 {t.heroPrimary}
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to={isAuthenticated ? workspaceRoute : '/features'}
-                className="inline-flex items-center justify-center h-11 px-6 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14.5px] font-semibold transition-colors"
+                className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14.5px] font-semibold transition-colors"
               >
                 {isAuthenticated ? t.openWorkspace : t.heroSecondary}
               </Link>
             </div>
-            <p className="text-[13px] text-[#D1E5E4] pt-1">{t.heroTrust}</p>
+            <p className="text-sm text-[#475569] pt-1">{t.heroTrust}</p>
           </div>
 
           <div className="lg:col-span-6">
             <div
-              className="group relative rounded-2xl overflow-hidden bg-[#122D2D] ring-1 ring-white/25 shadow-2xl aspect-[4/3] sm:aspect-[16/11] select-none"
+              className="group relative rounded-2xl overflow-hidden bg-white border border-[#E2E8F0] shadow-xl aspect-[4/3] sm:aspect-[16/11] select-none"
               onMouseEnter={() => setSliderPaused(true)}
               onMouseLeave={() => setSliderPaused(false)}
               onTouchStart={handleTouchStart}
@@ -284,6 +273,8 @@ export default function LandingPage() {
                     key={slide.id}
                     aria-hidden={!isActive}
                     className={`absolute inset-0 transition-opacity duration-700 ease-in-out ${
+                      slide.bgWhite ? 'bg-white' : 'bg-[#122D2D]'
+                    } ${
                       isActive ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'
                     }`}
                   >
@@ -303,7 +294,7 @@ export default function LandingPage() {
                         className="w-full h-full object-cover"
                       />
                     )}
-                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-[#0F172A]/85 via-[#0F172A]/45 to-transparent pt-14 pb-10 px-5">
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/35 to-transparent pt-14 pb-10 px-5">
                       <p className="text-[14px] sm:text-[15px] font-medium text-white">
                         {lang === 'bn' ? slide.captionBn : slide.captionEn}
                       </p>
