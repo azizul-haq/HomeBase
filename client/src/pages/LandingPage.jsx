@@ -228,9 +228,18 @@ export default function LandingPage() {
 
   return (
     <>
-      {/* 1. Split Hero with 4-Slide Dhaka Building & Automation Slider */}
-      <section className="bg-white py-14 lg:py-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+      {/* 1. Split Hero with Bangladesh Apartment Background & 4-Slide Slider */}
+      <section className="relative overflow-hidden bg-white py-14 lg:py-24">
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
+          style={{ backgroundImage: "url('/images/dhaka-hero-apartments.jpg')" }}
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-white/95 via-white/90 to-white/75"
+        />
+        <div className="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           <div className="lg:col-span-6 space-y-6">
             <h1 className="text-[34px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight text-[#0F172A] leading-[1.15]">
               {t.heroTitle}
