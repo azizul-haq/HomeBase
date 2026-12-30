@@ -242,10 +242,6 @@ export default function TenantLayout() {
     }
   };
 
-  if (user?.role === 'TENANT' && !isVerified && location.pathname !== '/portal/onboarding') {
-    return <Navigate to="/portal/onboarding" replace />;
-  }
-
   const handleLogout = async () => {
     await logout();
     navigate('/login');
@@ -551,6 +547,10 @@ export default function TenantLayout() {
     }),
     [loadSummary, portalSummary]
   );
+
+  if (user?.role === 'TENANT' && !isVerified && location.pathname !== '/portal/onboarding') {
+    return <Navigate to="/portal/onboarding" replace />;
+  }
 
   return (
     <div className="h-screen w-full flex overflow-hidden bg-[#F4F7FA]">

@@ -84,6 +84,17 @@ export default function TenantLeasePage() {
     loadLease();
   }, []);
 
+  const filteredMeters = useMemo(() => {
+    const list = Array.isArray(meterReadings) ? meterReadings : [];
+    const q = meterSearch.trim().toLowerCase();
+    if (!q) return list;
+    return list.filter((mr) =>
+      `${formatEntityId('meter', mr.id)} ${formatBillingMonth(mr.billing_month)} ${mr.utility_name || ''}`
+        .toLowerCase()
+        .includes(q)
+    );
+  }, [meterReadings, meterSearch]);
+
   if (loading) {
     return (
       <div className="space-y-4">
@@ -101,16 +112,6 @@ export default function TenantLeasePage() {
   const lease = leaseData?.lease;
   const deposits = leaseData?.deposits || { security_balance: 0, advance_balance: 0, transactions: [] };
   const utilityBills = leaseData?.utility_bills || [];
-
-  const filteredMeters = useMemo(() => {
-    const q = meterSearch.trim().toLowerCase();
-    if (!q) return meterReadings;
-    return meterReadings.filter((mr) =>
-      `${formatEntityId('meter', mr.id)} ${formatBillingMonth(mr.billing_month)} ${mr.utility_name || ''}`
-        .toLowerCase()
-        .includes(q)
-    );
-  }, [meterReadings, meterSearch]);
 
   return (
     <div className="space-y-4">
