@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useAuth } from '@/context/AuthContext';
 import {
   Dialog,
@@ -11,40 +11,54 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { KeyRound, Loader2, Eye, EyeOff } from 'lucide-react';
+import { KeyRound, Loader2 } from 'lucide-react';
 
 export function ChangePasswordModal({ open, onOpenChange }) {
   const { changePassword } = useAuth();
+  const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
-  const [showNewPassword, setShowNewPassword] = useState(false);
-  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  useEffect(() => {
+    if (!open) {
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmPassword('');
+      setError('');
+      setSuccess('');
+    }
+  }, [open]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
     setSuccess('');
 
+    if (!currentPassword) {
+      setError('Please enter your current password');
+      return;
+    }
     if (newPassword.length < 8) {
-      setError('Password must be at least 8 characters long');
+      setError('New password must be at least 8 characters long');
       return;
     }
     if (!/[A-Za-z]/.test(newPassword) || !/\d/.test(newPassword)) {
-      setError('Password must contain at least one letter and one number');
+      setError('New password must contain at least one letter and one number');
       return;
     }
     if (newPassword !== confirmPassword) {
-      setError('Passwords do not match');
+      setError('New passwords do not match');
       return;
     }
 
     setLoading(true);
     try {
-      await changePassword(newPassword);
+      await changePassword(currentPassword, newPassword);
       setSuccess('Your password has been updated successfully!');
+      setCurrentPassword('');
       setNewPassword('');
       setConfirmPassword('');
       setTimeout(() => {
@@ -67,7 +81,7 @@ export function ChangePasswordModal({ open, onOpenChange }) {
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">Change Password</DialogTitle>
           </div>
           <DialogDescription className="text-[12px] text-[#475569]">
-            Update your account password. You will use this new password for subsequent logins.
+            Verify your current password and choose a new password for subsequent logins.
           </DialogDescription>
         </DialogHeader>
 
@@ -84,49 +98,51 @@ export function ChangePasswordModal({ open, onOpenChange }) {
           )}
 
           <div className="space-y-1.5">
-            <Label htmlFor="new_password" className="text-[12px] font-semibold text-[#0F172A]">New Password</Label>
-            <div className="relative">
-              <Input
-                id="new_password"
-                type={showNewPassword ? 'text' : 'password'}
-                placeholder="Minimum 8 chars with letter & number"
-                className="border-[#D4DCDF] focus:border-[#147A6E] pr-9"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowNewPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
-                aria-label={showNewPassword ? 'Hide new password' : 'Show new password'}
-              >
-                {showNewPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
+            <Label htmlFor="current_password" className="text-[12px] font-semibold text-[#0F172A]">
+              Current Password
+            </Label>
+            <Input
+              id="current_password"
+              type="password"
+              placeholder="Enter your current password"
+              className="border-[#D4DCDF] focus:border-[#147A6E]"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              autoComplete="current-password"
+              required
+            />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="confirm_password" className="text-[12px] font-semibold text-[#0F172A]">Confirm New Password</Label>
-            <div className="relative">
-              <Input
-                id="confirm_password"
-                type={showConfirmPassword ? 'text' : 'password'}
-                placeholder="Re-enter new password"
-                className="border-[#D4DCDF] focus:border-[#147A6E] pr-9"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                required
-              />
-              <button
-                type="button"
-                onClick={() => setShowConfirmPassword((v) => !v)}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#475569] hover:text-[#0F172A]"
-                aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
-              >
-                {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-              </button>
-            </div>
+            <Label htmlFor="new_password" className="text-[12px] font-semibold text-[#0F172A]">
+              New Password
+            </Label>
+            <Input
+              id="new_password"
+              type="password"
+              placeholder="Minimum 8 chars with letter & number"
+              className="border-[#D4DCDF] focus:border-[#147A6E]"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              autoComplete="new-password"
+              required
+            />
+          </div>
+
+          <div className="space-y-1.5">
+            <Label htmlFor="confirm_password" className="text-[12px] font-semibold text-[#0F172A]">
+              Confirm New Password
+            </Label>
+            <Input
+              id="confirm_password"
+              type="password"
+              placeholder="Re-enter new password"
+              className="border-[#D4DCDF] focus:border-[#147A6E]"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              autoComplete="new-password"
+              required
+            />
           </div>
 
           <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">

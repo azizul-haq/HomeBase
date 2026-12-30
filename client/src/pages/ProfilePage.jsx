@@ -82,7 +82,7 @@ function getInitials(name) {
 }
 
 export default function ProfilePage() {
-  const { user, refreshUser } = useAuth();
+  const { user, refreshUser, hasPermission } = useAuth();
   const [profile, setProfile] = useState(null);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -299,26 +299,22 @@ export default function ProfilePage() {
             },
           ];
 
-  const shortcutLinks =
-    roleVariant === 'OWNER'
-      ? [
-          { to: '/buildings', label: 'Buildings', icon: Building2, color: 'text-[#147A6E]' },
-          { to: '/tenants', label: 'Tenants', icon: Users, color: 'text-[#0284C7]' },
-          { to: '/staff', label: 'Staff & Roles', icon: ShieldCheck, color: 'text-[#0284C7]' },
-          { to: '/settings/license', label: 'License & Join Code', icon: BadgeCheck, color: 'text-[#7C3AED]' },
-        ]
-      : roleVariant === 'MAINTENANCE_STAFF'
-        ? [
-            { to: '/operations/maintenance', label: 'Maintenance', icon: Wrench, color: 'text-[#D97706]' },
-            { to: '/operations/complaints', label: 'Complaints', icon: MessageSquareWarning, color: 'text-[#E11D48]' },
-            { to: '/operations/notices', label: 'Notices', icon: FileText, color: 'text-[#D97706]' },
-          ]
-        : [
-            { to: '/buildings', label: 'Buildings', icon: Building2, color: 'text-[#147A6E]' },
-            { to: '/tenants', label: 'Tenants', icon: Users, color: 'text-[#0284C7]' },
-            { to: '/billing/invoices', label: 'Invoices', icon: FileText, color: 'text-[#059669]' },
-            { to: '/operations/maintenance', label: 'Maintenance', icon: Wrench, color: 'text-[#D97706]' },
-          ];
+  const shortcutLinks = [
+    { to: '/buildings', label: 'Buildings', icon: Building2, color: 'text-[#147A6E]', perm: 'building.manage' },
+    { to: '/tenants', label: 'Tenants', icon: Users, color: 'text-[#0284C7]', perm: 'tenant.manage' },
+    { to: '/billing/invoices', label: 'Invoices', icon: FileText, color: 'text-[#059669]', perm: 'invoice.manage' },
+    { to: '/operations/maintenance', label: 'Maintenance', icon: Wrench, color: 'text-[#D97706]', perm: 'maintenance.manage' },
+    { to: '/operations/complaints', label: 'Complaints', icon: MessageSquareWarning, color: 'text-[#E11D48]', perm: 'complaint.manage' },
+    { to: '/operations/notices', label: 'Notices', icon: FileText, color: 'text-[#D97706]', perm: 'notice.manage' },
+    { to: '/staff', label: 'Staff & Roles', icon: ShieldCheck, color: 'text-[#0284C7]', ownerOnly: true },
+    { to: '/settings/license', label: 'License & Join Code', icon: BadgeCheck, color: 'text-[#7C3AED]', ownerOnly: true },
+  ]
+    .filter((item) => {
+      if (roleVariant === 'OWNER') return true;
+      if (item.ownerOnly) return false;
+      return item.perm ? hasPermission(item.perm) : true;
+    })
+    .slice(0, 4);
 
   return (
     <div className="max-w-5xl mx-auto space-y-5">

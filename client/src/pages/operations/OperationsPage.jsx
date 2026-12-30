@@ -45,7 +45,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Switch } from '@/components/ui/switch';
-import { formatDate, formatMoney, formatHumanLabel, formatEntityId, getDocumentUrl } from '@/lib/utils';
+import { formatDate, formatMoney, formatHumanLabel, formatEntityId, getDocumentUrl, getTodayDhaka } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Wrench,
@@ -70,22 +70,38 @@ import {
 } from 'lucide-react';
 
 export default function OperationsPage() {
-  const { user } = useAuth();
+  const { user, hasPermission } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
+  const canMaint = hasPermission('maintenance.manage');
+  const canComplaint = hasPermission('complaint.manage');
+  const canNotice = hasPermission('notice.manage');
+  const canMechanics = canMaint;
+
+  const allowedTabs = [
+    ...(canMaint ? ['maintenance'] : []),
+    ...(canComplaint ? ['complaints'] : []),
+    ...(canNotice ? ['notices'] : []),
+    ...(canMechanics ? ['mechanics'] : []),
+  ];
+
   const getTabFromPath = () => {
-    if (location.pathname.includes('/complaints')) return 'complaints';
-    if (location.pathname.includes('/notices')) return 'notices';
-    if (location.pathname.includes('/mechanics')) return 'mechanics';
-    return 'maintenance';
+    let preferred = 'maintenance';
+    if (location.pathname.includes('/complaints')) preferred = 'complaints';
+    else if (location.pathname.includes('/notices')) preferred = 'notices';
+    else if (location.pathname.includes('/mechanics')) preferred = 'mechanics';
+    if (allowedTabs.length > 0 && !allowedTabs.includes(preferred)) {
+      return allowedTabs[0];
+    }
+    return preferred;
   };
 
   const [activeTab, setActiveTab] = useState(getTabFromPath);
 
   useEffect(() => {
     setActiveTab(getTabFromPath());
-  }, [location.pathname]);
+  }, [location.pathname, canMaint, canComplaint, canNotice]);
 
   const handleTabChange = (val) => {
     setActiveTab(val);
@@ -152,7 +168,7 @@ export default function OperationsPage() {
     title: '',
     body: '',
     is_pinned: false,
-    publish_on: new Date().toISOString().split('T')[0],
+    publish_on: getTodayDhaka(),
     expires_on: '',
   });
 
@@ -171,20 +187,31 @@ export default function OperationsPage() {
   });
 
   const fetchCommonData = async () => {
-    const [bRes, tRes, mRes] = await Promise.allSettled([
-      api.get('/buildings?limit=100'),
-      api.get('/operations/complaint-targets'),
-      api.get('/mechanics'),
-    ]);
-    if (bRes.status === 'fulfilled') {
-      setBuildings(bRes.value?.data || []);
+    const tasks = [];
+    if (canMaint || canNotice) {
+      tasks.push(
+        api.get('/buildings?limit=100').then((r) => ({ key: 'buildings', data: r?.data || [] }))
+      );
     }
-    if (tRes.status === 'fulfilled') {
-      setTenants(tRes.value?.data || []);
+    if (canComplaint) {
+      tasks.push(
+        api.get('/operations/complaint-targets').then((r) => ({ key: 'tenants', data: r?.data || [] }))
+      );
     }
-    if (mRes.status === 'fulfilled') {
-      setMechanics(mRes.value?.data || []);
+    if (canMechanics) {
+      tasks.push(
+        api.get('/mechanics').then((r) => ({ key: 'mechanics', data: r?.data || [] }))
+      );
     }
+    if (tasks.length === 0) return;
+
+    const results = await Promise.allSettled(tasks);
+    results.forEach((res) => {
+      if (res.status !== 'fulfilled') return;
+      if (res.value.key === 'buildings') setBuildings(res.value.data);
+      if (res.value.key === 'tenants') setTenants(res.value.data);
+      if (res.value.key === 'mechanics') setMechanics(res.value.data);
+    });
   };
 
   const fetchMaintenance = async () => {
@@ -225,10 +252,10 @@ export default function OperationsPage() {
 
   useEffect(() => {
     fetchCommonData();
-    fetchMaintenance();
-    fetchComplaints();
-    fetchNotices();
-  }, []);
+    if (canMaint) fetchMaintenance();
+    if (canComplaint) fetchComplaints();
+    if (canNotice) fetchNotices();
+  }, [canMaint, canComplaint, canNotice]);
 
   // Maintenance Actions
   const handleCreateMaintenance = async (e) => {
@@ -446,35 +473,39 @@ export default function OperationsPage() {
         </div>
 
         <div className="flex items-center gap-2.5 shrink-0">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('maintenance');
-              setMaintStatusFilter('OPEN');
-            }}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/35"
-          >
-            <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
-            {openMaintCount} Open Tickets
-          </button>
-          <Button
-            size="sm"
-            onClick={() => {
-              setActiveTab('maintenance');
-              setMaintForm({
-                building_id: buildings[0]?.id ? String(buildings[0].id) : '',
-                unit_id: '',
-                title: '',
-                description: '',
-                category: 'Plumbing',
-                priority: 'MEDIUM',
-              });
-              setMaintModalOpen(true);
-            }}
-            className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5"
-          >
-            <PlusCircle className="h-4 w-4" /> New Work Order
-          </Button>
+          {canMaint && (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('maintenance');
+                  setMaintStatusFilter('OPEN');
+                }}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/35"
+              >
+                <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
+                {openMaintCount} Open Tickets
+              </button>
+              <Button
+                size="sm"
+                onClick={() => {
+                  setActiveTab('maintenance');
+                  setMaintForm({
+                    building_id: buildings[0]?.id ? String(buildings[0].id) : '',
+                    unit_id: '',
+                    title: '',
+                    description: '',
+                    category: 'Plumbing',
+                    priority: 'MEDIUM',
+                  });
+                  setMaintModalOpen(true);
+                }}
+                className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5"
+              >
+                <PlusCircle className="h-4 w-4" /> New Work Order
+              </Button>
+            </>
+          )}
         </div>
       </div>
 
@@ -511,31 +542,39 @@ export default function OperationsPage() {
       </div>
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-[10px] grid grid-cols-4 w-full sm:w-[500px]">
-          <TabsTrigger
-            value="maintenance"
-            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
-          >
-            <Wrench className="h-3.5 w-3.5" /> Maintenance
-          </TabsTrigger>
-          <TabsTrigger
-            value="complaints"
-            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
-          >
-            <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints
-          </TabsTrigger>
-          <TabsTrigger
-            value="notices"
-            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
-          >
-            <Bell className="h-3.5 w-3.5" /> Notices
-          </TabsTrigger>
-          <TabsTrigger
-            value="mechanics"
-            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
-          >
-            <Users className="h-3.5 w-3.5" /> Mechanics
-          </TabsTrigger>
+        <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-[10px] flex flex-wrap sm:inline-flex w-full sm:w-auto gap-1 h-auto">
+          {canMaint && (
+            <TabsTrigger
+              value="maintenance"
+              className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+            >
+              <Wrench className="h-3.5 w-3.5" /> Maintenance
+            </TabsTrigger>
+          )}
+          {canComplaint && (
+            <TabsTrigger
+              value="complaints"
+              className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+            >
+              <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints
+            </TabsTrigger>
+          )}
+          {canNotice && (
+            <TabsTrigger
+              value="notices"
+              className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+            >
+              <Bell className="h-3.5 w-3.5" /> Notices
+            </TabsTrigger>
+          )}
+          {canMechanics && (
+            <TabsTrigger
+              value="mechanics"
+              className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+            >
+              <Users className="h-3.5 w-3.5" /> Mechanics
+            </TabsTrigger>
+          )}
         </TabsList>
 
         {/* TAB 1: MAINTENANCE */}
@@ -1108,7 +1147,7 @@ export default function OperationsPage() {
                     title: '',
                     body: '',
                     is_pinned: false,
-                    publish_on: new Date().toISOString().split('T')[0],
+                    publish_on: getTodayDhaka(),
                     expires_on: '',
                   });
                   setNoticeModalOpen(true);

@@ -21,7 +21,7 @@ import {
   ExternalLink,
   ArrowRight,
 } from 'lucide-react';
-import { formatDate } from '@/lib/utils';
+import { formatDate, getDocumentUrl } from '@/lib/utils';
 
 export default function TenantVerificationModal({ tenant, open, onOpenChange, onSuccess }) {
   const navigate = useNavigate();
@@ -229,14 +229,14 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
             <div className="flex flex-wrap gap-2.5">
               {tenant.nid_image_url && (
                 <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5 border-[#E5EAEB]">
-                  <a href={tenant.nid_image_url} target="_blank" rel="noopener noreferrer">
+                  <a href={getDocumentUrl(tenant.nid_image_url)} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-3.5 w-3.5" /> View NID Document
                   </a>
                 </Button>
               )}
               {tenant.photo_url && (
                 <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5 border-[#E5EAEB]">
-                  <a href={tenant.photo_url} target="_blank" rel="noopener noreferrer">
+                  <a href={getDocumentUrl(tenant.photo_url)} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-3.5 w-3.5" /> View Photo
                   </a>
                 </Button>

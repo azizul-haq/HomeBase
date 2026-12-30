@@ -21,6 +21,7 @@ import {
   formatEntityId,
   formatHumanLabel,
   getDocumentUrl,
+  getTodayDhaka,
 } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -321,7 +322,7 @@ export default function TenantDashboardPage() {
 
   const daysToDue = nextDueDate
     ? Math.ceil(
-        (new Date(nextDueDate) - new Date(new Date().toISOString().slice(0, 10))) / 86400000
+        (new Date(nextDueDate) - new Date(getTodayDhaka())) / 86400000
       )
     : null;
   const isOverdue = totalDue > 0 && daysToDue !== null && daysToDue < 0;
@@ -899,7 +900,7 @@ export default function TenantDashboardPage() {
 
           <div className="px-6 py-4 space-y-4 max-h-[60vh] overflow-y-auto text-[12px]">
             {Array.isArray(breakdownInvoice?.items) && breakdownInvoice.items.length > 0 ? (
-              <div className="border border-[#EEF2F6] rounded-xl overflow-hidden">
+              <div className="border border-[#EEF2F6] rounded-xl overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10.5px] font-bold uppercase text-[#334155]">

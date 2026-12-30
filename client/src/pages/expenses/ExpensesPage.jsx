@@ -31,7 +31,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
+import { formatDate, formatMoney, formatEntityId, getTodayDhaka } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   Wallet,
@@ -67,7 +67,7 @@ export default function ExpensesPage() {
     category_id: '',
     building_id: '',
     amount: '',
-    expense_date: new Date().toISOString().split('T')[0],
+    expense_date: getTodayDhaka(),
     description: '',
     paid_to: '',
   });
@@ -142,7 +142,7 @@ export default function ExpensesPage() {
       category_id: categories[0]?.id ? String(categories[0].id) : '',
       building_id: 'corporate',
       amount: '',
-      expense_date: new Date().toISOString().split('T')[0],
+      expense_date: getTodayDhaka(),
       description: '',
       paid_to: '',
     });
@@ -555,7 +555,7 @@ export default function ExpensesPage() {
                 <Input
                   id="expense_date"
                   type="date"
-                  max={new Date().toISOString().split('T')[0]}
+                  max={getTodayDhaka()}
                   required
                   className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
                   value={expenseForm.expense_date}

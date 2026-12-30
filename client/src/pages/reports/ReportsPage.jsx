@@ -12,7 +12,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { toast } from 'sonner';
-import { formatMoney, formatEntityId } from '@/lib/utils';
+import { formatMoney, formatEntityId, getTodayDhaka } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { Loader2 } from 'lucide-react';
 
@@ -125,12 +125,8 @@ function flattenRecord(obj, prefix = '', out = {}) {
 export default function ReportsPage() {
   const { user } = useAuth();
   const [buildings, setBuildings] = useState([]);
-  const [fromDate, setFromDate] = useState(() => {
-    const d = new Date();
-    d.setDate(1);
-    return d.toISOString().split('T')[0];
-  });
-  const [toDate, setToDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [fromDate, setFromDate] = useState(() => `${getTodayDhaka().slice(0, 7)}-01`);
+  const [toDate, setToDate] = useState(() => getTodayDhaka());
   const [buildingId, setBuildingId] = useState('');
 
   const [runningId, setRunningId] = useState(null);
@@ -193,7 +189,7 @@ export default function ReportsPage() {
         link.href = url;
         link.setAttribute(
           'download',
-          `${report.id}-${new Date().toISOString().slice(0, 10)}.csv`
+          `${report.id}-${getTodayDhaka()}.csv`
         );
         document.body.appendChild(link);
         link.click();
@@ -234,7 +230,7 @@ export default function ReportsPage() {
       link.href = url;
       link.setAttribute(
         'download',
-        `${report.id}-${new Date().toISOString().slice(0, 10)}.csv`
+        `${report.id}-${getTodayDhaka()}.csv`
       );
       document.body.appendChild(link);
       link.click();

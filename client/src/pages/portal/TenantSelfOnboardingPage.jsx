@@ -140,7 +140,7 @@ export default function TenantSelfOnboardingPage() {
 
       if (stillMatches) {
         setFormData((prev) => ({ ...prev, building_id: targetBuildingId }));
-        loadUnits(targetBuildingId);
+        loadUnits(targetBuildingId, wsJoinCode);
       } else {
         setFormData((prev) => ({ ...prev, building_id: '', unit_id: '' }));
         setUnits([]);
@@ -241,17 +241,32 @@ export default function TenantSelfOnboardingPage() {
     }
   };
 
-  const loadUnits = async (buildingId) => {
+  const loadUnits = async (buildingId, codeOverride = null) => {
     if (!buildingId) {
+      setUnits([]);
+      return;
+    }
+    const activeJoinCode = String(
+      codeOverride || verifiedWorkspace?.join_code || joinCodeInput || ''
+    )
+      .trim()
+      .toUpperCase();
+    if (!activeJoinCode) {
       setUnits([]);
       return;
     }
     try {
       setLoadingUnits(true);
-      const res = await api.get(`/portal/available-units?building_id=${buildingId}`);
+      const res = await api.get('/portal/available-units', {
+        params: {
+          building_id: buildingId,
+          join_code: activeJoinCode,
+        },
+      });
       setUnits(res.data || []);
     } catch (err) {
       console.error('Failed to load units:', err);
+      setUnits([]);
     } finally {
       setLoadingUnits(false);
     }
@@ -365,9 +380,20 @@ export default function TenantSelfOnboardingPage() {
       return;
     }
 
+    const activeJoinCode = String(verifiedWorkspace?.join_code || joinCodeInput || '')
+      .trim()
+      .toUpperCase();
+    if (!activeJoinCode) {
+      setError('Please enter and verify the Workspace Join Code provided by your landlord.');
+      return;
+    }
+
     setSubmitting(true);
     try {
-      await api.post('/portal/submit-onboarding', formData);
+      await api.post('/portal/submit-onboarding', {
+        ...formData,
+        join_code: activeJoinCode,
+      });
       try {
         sessionStorage.removeItem('homebase_join_code');
       } catch (_) {

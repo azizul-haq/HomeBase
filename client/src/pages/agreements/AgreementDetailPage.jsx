@@ -36,7 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
+import { formatDate, formatMoney, formatEntityId, getTodayDhaka } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   FileText,
@@ -77,7 +77,7 @@ export default function AgreementDetailPage() {
     txn: 'RECEIVED',
     amount: '',
     note: '',
-    txn_date: new Date().toISOString().split('T')[0],
+    txn_date: getTodayDhaka(),
   });
 
   // Utility Bills State (AP-09)
@@ -171,7 +171,7 @@ export default function AgreementDetailPage() {
   const [settlementResultOpen, setSettlementResultOpen] = useState(false);
   const [settlementSummary, setSettlementSummary] = useState(null);
   const [moveOutForm, setMoveOutForm] = useState({
-    move_out_date: new Date().toISOString().split('T')[0],
+    move_out_date: getTodayDhaka(),
     termination_reason: 'Lease ended / Tenant moving out',
     damages: [],
     create_make_ready: false,
@@ -181,11 +181,11 @@ export default function AgreementDetailPage() {
     if (!agreement) return;
     const oldEnd = new Date(agreement.end_date);
     oldEnd.setDate(oldEnd.getDate() + 1);
-    const startDate = oldEnd.toISOString().split('T')[0];
+    const startDate = getTodayDhaka(oldEnd);
 
-    const d = new Date(startDate);
-    d.setFullYear(d.getFullYear() + 1);
-    d.setDate(d.getDate() - 1);
+    const d = new Date(`${startDate}T00:00:00Z`);
+    d.setUTCFullYear(d.getUTCFullYear() + 1);
+    d.setUTCDate(d.getUTCDate() - 1);
     const endDate = d.toISOString().split('T')[0];
 
     const inc = Number(agreement.annual_increment_percent) || 0;
@@ -225,7 +225,7 @@ export default function AgreementDetailPage() {
 
   const handleOpenMoveOutModal = () => {
     setMoveOutForm({
-      move_out_date: new Date().toISOString().split('T')[0],
+      move_out_date: getTodayDhaka(),
       termination_reason: 'Lease ended / Tenant moving out',
       damages: [],
       create_make_ready: false,
@@ -394,7 +394,7 @@ export default function AgreementDetailPage() {
         txn: 'RECEIVED',
         amount: '',
         note: '',
-        txn_date: new Date().toISOString().split('T')[0],
+        txn_date: getTodayDhaka(),
       });
       fetchDeposits();
       fetchAgreement();

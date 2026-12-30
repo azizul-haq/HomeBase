@@ -221,9 +221,9 @@ const PAGE_META = [
     subtitle: 'Delegate operations to Property Managers with granular RBAC permission codes',
   },
   {
-    match: (p) => p === '/activity-log',
+    match: (p) => p === '/activity-log' || p === '/activity-logs',
     title: 'Activity log',
-    subtitle: 'Timestamped audit trail of leasing, billing, voids and administrative actions',
+    subtitle: 'Timestamped audit trail of leasing, billing, deletions, voids and admin actions',
   },
   {
     match: (p) => p === '/settings/license',
@@ -604,9 +604,15 @@ export default function DashboardLayout() {
                 Read-Only Mode — Your maintenance license has expired. Renew maintenance to create or edit records.
               </span>
             </div>
-            <Button asChild size="sm" variant="secondary" className="h-7 text-xs shrink-0">
-              <Link to="/settings/license">Renew Maintenance</Link>
-            </Button>
+            {user?.role === 'OWNER' ? (
+              <Button asChild size="sm" variant="secondary" className="h-7 text-xs shrink-0">
+                <Link to="/settings/license">Renew Maintenance</Link>
+              </Button>
+            ) : (
+              <span className="text-[11px] font-medium text-white/90 shrink-0">
+                Contact your workspace owner to renew.
+              </span>
+            )}
           </div>
         )}
 
@@ -626,14 +632,16 @@ export default function DashboardLayout() {
                 </span>
               </div>
               <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  asChild
-                  size="sm"
-                  variant="outline"
-                  className="h-7 text-xs border-[#F59E0B]/40 hover:bg-[#FEF3C7]"
-                >
-                  <Link to="/settings/license">Renew Now</Link>
-                </Button>
+                {user?.role === 'OWNER' && (
+                  <Button
+                    asChild
+                    size="sm"
+                    variant="outline"
+                    className="h-7 text-xs border-[#F59E0B]/40 hover:bg-[#FEF3C7]"
+                  >
+                    <Link to="/settings/license">Renew Now</Link>
+                  </Button>
+                )}
                 <button
                   type="button"
                   onClick={() => setBannerDismissed(true)}

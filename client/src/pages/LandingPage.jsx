@@ -421,11 +421,11 @@ const COPY = {
       titlePrefix: 'Request',
       titleSuffix: 'Setup',
       desc: 'Leave your details for a Dhaka onboarding walkthrough or explore the live demo immediately.',
-      recordedTitle: 'Inquiry Recorded',
+      recordedTitle: 'Request Summary Ready',
       recordedPrefix: 'Thanks,',
-      recordedMid: '. Our onboarding desk will follow up regarding the',
-      recordedSuffix: 'plan.',
-      contactLine: 'WhatsApp: +880 1XXX-XXXXXX · onboarding@homebase.com.bd',
+      recordedMid: '. Your onboarding summary for the',
+      recordedSuffix: 'plan is ready — copy it or open a pre-filled email draft below.',
+      contactLine: 'onboarding@homebase.com.bd · Live Demo Join Code: HB-AZIZUL',
       close: 'Close',
       openDemo: 'Open Live Demo',
       nameLabel: 'Full Name',
@@ -434,9 +434,9 @@ const COPY = {
       phonePlaceholder: '017XXXXXXXX',
       unitsLabel: 'Buildings & Approx. Units',
       unitsPlaceholder: '2 buildings, 24 flats in Uttara',
-      note: 'Dhaka onboarding desk (placeholder): +880 1XXX-XXXXXX · onboarding@homebase.com.bd',
+      note: 'No spam — submitting prepares a copyable summary and email draft for our onboarding team.',
       cancel: 'Cancel',
-      submit: 'Submit Request',
+      submit: 'Prepare Request',
     },
   },
   bn: {
@@ -813,11 +813,11 @@ const COPY = {
       titlePrefix: '',
       titleSuffix: 'প্যাকেজ সেটআপ অনুরোধ',
       desc: 'ঢাকা অনবোর্ডিং টিমের সাথে কথা বলতে তথ্য দিন অথবা সরাসরি লাইভ ডেমো দেখুন।',
-      recordedTitle: 'অনুরোধ জমা হয়েছে',
+      recordedTitle: 'অনুরোধ সারাংশ তৈরি',
       recordedPrefix: 'ধন্যবাদ,',
-      recordedMid: '। আমাদের অনবোর্ডিং টিম',
-      recordedSuffix: 'প্যাকেজের বিষয়ে শীঘ্রই যোগাযোগ করবে।',
-      contactLine: 'হোয়াটসঅ্যাপ: +880 1XXX-XXXXXX · onboarding@homebase.com.bd',
+      recordedMid: '।',
+      recordedSuffix: 'প্যাকেজের জন্য আপনার সারাংশ তৈরি — কপি করুন অথবা সরাসরি ইমেইল ড্রাফট খুলুন।',
+      contactLine: 'onboarding@homebase.com.bd · লাইভ ডেমো কোড: HB-AZIZUL',
       close: 'বন্ধ করুন',
       openDemo: 'লাইভ ডেমো খুলুন',
       nameLabel: 'পুরো নাম',
@@ -826,9 +826,9 @@ const COPY = {
       phonePlaceholder: '017XXXXXXXX',
       unitsLabel: 'বিল্ডিং ও আনুমানিক ফ্ল্যাট সংখ্যা',
       unitsPlaceholder: 'উত্তরায় ২টি বিল্ডিং, ২৪টি ফ্ল্যাট',
-      note: 'ঢাকা অনবোর্ডিং ডেস্ক (প্লেসহোল্ডার): +880 1XXX-XXXXXX · onboarding@homebase.com.bd',
+      note: 'সাবমিট করলে কপিযোগ্য সারাংশ ও প্রি-ফিল্ড ইমেইল ড্রাফট তৈরি হবে।',
       cancel: 'বাতিল',
-      submit: 'অনুরোধ পাঠান',
+      submit: 'অনুরোধ তৈরি করুন',
     },
   },
 };
@@ -2015,11 +2015,13 @@ export default function LandingPage() {
               </li>
               <li className="flex items-center gap-2">
                 <Mail className="h-4 w-4 text-[#17CF97] shrink-0" />
-                <span>onboarding@homebase.com.bd</span>
+                <a href="mailto:onboarding@homebase.com.bd" className="hover:text-white transition-colors">
+                  onboarding@homebase.com.bd
+                </a>
               </li>
               <li className="flex items-center gap-2">
                 <Phone className="h-4 w-4 text-[#17CF97] shrink-0" />
-                <span>+880 1XXX-XXXXXX</span>
+                <span>{lang === 'en' ? 'Demo Join Code: HB-AZIZUL' : 'ডেমো জয়েন কোড: HB-AZIZUL'}</span>
               </li>
             </ul>
           </div>
@@ -2076,9 +2078,47 @@ export default function LandingPage() {
                   {t.modal.recordedPrefix} {inquiryForm.name}
                   {t.modal.recordedMid} <strong>{selectedTier}</strong> {t.modal.recordedSuffix}
                 </p>
-                <p className="font-mono text-[12px] text-[#0F172A] pt-1">{t.modal.contactLine}</p>
+                <div className="rounded-lg bg-white border border-[#E2E8F0] p-2.5 text-[12px] text-[#334155] space-y-0.5">
+                  <div><strong>Plan:</strong> {selectedTier}</div>
+                  <div><strong>Name:</strong> {inquiryForm.name}</div>
+                  <div><strong>Phone:</strong> {inquiryForm.phone}</div>
+                  {inquiryForm.units && <div><strong>Portfolio:</strong> {inquiryForm.units}</div>}
+                </div>
+                <p className="font-mono text-[11.5px] text-[#0F172A] pt-0.5">{t.modal.contactLine}</p>
               </div>
-              <DialogFooter className="gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={async () => {
+                    const text = `HomeBase Setup Request\nPlan: ${selectedTier}\nName: ${inquiryForm.name}\nPhone: ${inquiryForm.phone}\nPortfolio: ${inquiryForm.units || 'Not specified'}`;
+                    try {
+                      await navigator.clipboard.writeText(text);
+                    } catch (_) {
+                      // ignore clipboard restrictions
+                    }
+                  }}
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl border border-[#CBD5E1] bg-white text-[12.5px] font-semibold text-[#0F172A] hover:bg-[#F4F7FA]"
+                >
+                  {lang === 'en' ? 'Copy Summary' : 'সারাংশ কপি করুন'}
+                </button>
+                <a
+                  href={`mailto:onboarding@homebase.com.bd?subject=${encodeURIComponent(
+                    `HomeBase ${selectedTier} Setup Inquiry`
+                  )}&body=${encodeURIComponent(
+                    `Hello HomeBase Team,\n\nI would like a demo/setup walkthrough.\nPlan: ${selectedTier}\nName: ${inquiryForm.name}\nPhone: ${inquiryForm.phone}\nPortfolio: ${inquiryForm.units || 'Not specified'}\n`
+                  )}`}
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#122D2D] hover:bg-[#193d3d] text-white text-[12.5px] font-semibold"
+                >
+                  {lang === 'en' ? 'Open Email Draft' : 'ইমেইল ড্রাফট খুলুন'}
+                </a>
+                <Link
+                  to="/login"
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold"
+                >
+                  {t.modal.openDemo}
+                </Link>
+              </div>
+              <DialogFooter>
                 <button
                   type="button"
                   onClick={() => setSetupModalOpen(false)}
@@ -2086,12 +2126,6 @@ export default function LandingPage() {
                 >
                   {t.modal.close}
                 </button>
-                <Link
-                  to="/login"
-                  className="inline-flex items-center justify-center h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-sm font-semibold"
-                >
-                  {t.modal.openDemo}
-                </Link>
               </DialogFooter>
             </div>
           ) : (

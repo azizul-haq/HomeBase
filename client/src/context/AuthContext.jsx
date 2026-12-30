@@ -6,8 +6,14 @@ const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(() => {
-    const saved = localStorage.getItem('ams-user');
-    return saved ? JSON.parse(saved) : null;
+    try {
+      const saved = localStorage.getItem('ams-user');
+      return saved ? JSON.parse(saved) : null;
+    } catch (_) {
+      localStorage.removeItem('ams-user');
+      localStorage.removeItem('ams-token');
+      return null;
+    }
   });
   const [token, setToken] = useState(() => localStorage.getItem('ams-token') || null);
   const [loading, setLoading] = useState(true);
@@ -190,8 +196,8 @@ export function AuthProvider({ children }) {
     localStorage.removeItem('ams-token');
   };
 
-  const changePassword = async (new_password) => {
-    const res = await api.post('/auth/change-password', { new_password });
+  const changePassword = async (current_password, new_password) => {
+    const res = await api.post('/auth/change-password', { current_password, new_password });
     return res;
   };
 

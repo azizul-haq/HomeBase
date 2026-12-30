@@ -23,11 +23,29 @@ api.interceptors.response.use(
   (response) => response.data,
   (error) => {
     if (error.response?.status === 401) {
-      // If unauthenticated or token expired, trigger logout if needed
-      if (!window.location.pathname.includes('/login') && !window.location.pathname.includes('/register') && !window.location.pathname.includes('/invite')) {
+      const path = window.location.pathname || '/';
+      const isPublicRoute =
+        path === '/' ||
+        path.startsWith('/login') ||
+        path.startsWith('/register') ||
+        path.startsWith('/super-admin/login') ||
+        path.startsWith('/invite');
+
+      if (!isPublicRoute) {
+        let prevUser = null;
+        try {
+          prevUser = JSON.parse(localStorage.getItem('ams-user') || 'null');
+        } catch (_) {
+          prevUser = null;
+        }
+        const isSuperAdminSession =
+          path.startsWith('/super-admin') || prevUser?.role === 'SUPER_ADMIN';
+
         localStorage.removeItem('ams-token');
         localStorage.removeItem('ams-user');
-        window.location.href = '/login?expired=1';
+        window.location.href = isSuperAdminSession
+          ? '/super-admin/login?expired=1'
+          : '/login?expired=1';
       }
     }
     if (error.response?.status === 402) {

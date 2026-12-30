@@ -25,7 +25,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import { formatDate, formatMoney, formatPaymentMethod, formatEntityId } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod, formatEntityId, getTodayDhaka } from '@/lib/utils';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { toast } from 'sonner';
 import {
@@ -59,7 +59,7 @@ export default function PaymentsPage() {
     amount: '',
     method: 'CASH',
     reference_no: '',
-    paid_on: new Date().toISOString().split('T')[0],
+    paid_on: getTodayDhaka(),
     note: '',
   });
 
@@ -73,7 +73,7 @@ export default function PaymentsPage() {
     amount: '',
     method: 'BKASH',
     reference_no: '',
-    paid_on: new Date().toISOString().split('T')[0],
+    paid_on: getTodayDhaka(),
     note: '',
   });
 
@@ -166,7 +166,7 @@ export default function PaymentsPage() {
         amount: '',
         method: 'CASH',
         reference_no: '',
-        paid_on: new Date().toISOString().split('T')[0],
+        paid_on: getTodayDhaka(),
         note: '',
       });
       fetchPayments();
@@ -203,7 +203,7 @@ export default function PaymentsPage() {
         amount: '',
         method: 'BKASH',
         reference_no: '',
-        paid_on: new Date().toISOString().split('T')[0],
+        paid_on: getTodayDhaka(),
         note: '',
       });
       fetchPayments();

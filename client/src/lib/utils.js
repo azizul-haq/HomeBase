@@ -5,24 +5,50 @@ export function cn(...inputs) {
   return twMerge(clsx(inputs));
 }
 
+export function getTodayDhaka(date = new Date()) {
+  const d = date instanceof Date ? date : new Date(date);
+  return new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Asia/Dhaka',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
+  }).format(d);
+}
+
 export function formatDate(date) {
   if (!date) return '-';
-  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date)) {
-    const [year, month, day] = date.split('-').map(Number);
-    const d = new Date(year, month - 1, day);
-    return d.toLocaleDateString('en-US', {
+  if (typeof date === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(date.trim())) {
+    const [year, month, day] = date.trim().split('-').map(Number);
+    return new Intl.DateTimeFormat('en-US', {
       month: 'short',
       day: 'numeric',
       year: 'numeric',
-    });
+      timeZone: 'UTC',
+    }).format(new Date(Date.UTC(year, month - 1, day)));
   }
   const d = new Date(date);
   if (isNaN(d.getTime())) return '-';
-  return d.toLocaleDateString('en-US', {
+  return new Intl.DateTimeFormat('en-US', {
     month: 'short',
     day: 'numeric',
     year: 'numeric',
-  });
+    timeZone: 'Asia/Dhaka',
+  }).format(d);
+}
+
+export function formatDateTimeDhaka(date) {
+  if (!date) return '-';
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return '-';
+  return new Intl.DateTimeFormat('en-US', {
+    month: 'short',
+    day: 'numeric',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: true,
+    timeZone: 'Asia/Dhaka',
+  }).format(d);
 }
 
 export function formatMoney(amount) {
@@ -146,6 +172,7 @@ const PAYMENT_METHOD_LABELS = {
   CHEQUE: 'Cheque',
   ONLINE_MOCK: 'Online Payment',
   ADVANCE_ADJUST: 'Advance Adjusted',
+  SECURITY_ADJUST: 'Security Deposit Adjusted',
 };
 
 const HUMAN_LABELS = {

@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
-import { formatMoney, formatDate, formatEntityId } from '@/lib/utils';
+import { formatMoney, formatDate, formatEntityId, getTodayDhaka } from '@/lib/utils';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { TopbarSearch } from '@/components/common/TopbarSearch';
 import {
@@ -222,10 +222,11 @@ export default function SuperAdminPage() {
 
   const handleQuickExtend = async (owner, months) => {
     try {
-      const base = owner.expires_at ? new Date(String(owner.expires_at).slice(0, 10)) : new Date();
-      const today = new Date();
-      const start = base > today ? base : today;
-      start.setMonth(start.getMonth() + months);
+      const todayStr = getTodayDhaka();
+      const baseStr = owner.expires_at ? String(owner.expires_at).slice(0, 10) : todayStr;
+      const startStr = baseStr > todayStr ? baseStr : todayStr;
+      const [sy, sm, sd] = startStr.split('-').map(Number);
+      const start = new Date(Date.UTC(sy, sm - 1 + months, sd));
       const nextDate = start.toISOString().slice(0, 10);
 
       await api.patch(`/super-admin/owners/${owner.id}/license`, {

@@ -21,7 +21,7 @@ import {
   DialogDescription,
   DialogFooter,
 } from '@/components/ui/dialog';
-import { formatMoney, formatEntityId } from '@/lib/utils';
+import { formatMoney, formatEntityId, getTodayDhaka } from '@/lib/utils';
 import {
   UserCheck,
   ArrowLeft,
@@ -50,10 +50,10 @@ export default function MoveInWizardPage() {
   const [tenants, setTenants] = useState([]);
   const [loadingData, setLoadingData] = useState(true);
 
-  // Form State
-  const todayStr = new Date().toISOString().split('T')[0];
-  const nextYearDate = new Date();
-  nextYearDate.setFullYear(nextYearDate.getFullYear() + 1);
+  // Form State (Asia/Dhaka safe)
+  const todayStr = getTodayDhaka();
+  const [ty, tm, td] = todayStr.split('-').map(Number);
+  const nextYearDate = new Date(Date.UTC(ty + 1, tm - 1, td));
   const nextYearStr = nextYearDate.toISOString().split('T')[0];
 
   const [formData, setFormData] = useState({

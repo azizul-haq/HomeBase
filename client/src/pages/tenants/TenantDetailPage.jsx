@@ -32,6 +32,7 @@ import {
   formatMoney,
   formatPaymentMethod,
   formatEntityId,
+  getDocumentUrl,
 } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
@@ -348,7 +349,7 @@ export default function TenantDetailPage() {
           </Button>
           {tenant.photo_url ? (
             <img
-              src={tenant.photo_url}
+              src={getDocumentUrl(tenant.photo_url)}
               alt={tenant.full_name}
               className="w-12 h-12 rounded-full object-cover border border-[#E5EAEB] shrink-0"
             />
@@ -522,7 +523,7 @@ export default function TenantDetailPage() {
         <div className="flex items-center flex-wrap gap-2">
           {tenant.nid_image_url ? (
             <Button asChild variant="outline" size="sm" className="gap-1.5 border-[#E5EAEB]">
-              <a href={tenant.nid_image_url} target="_blank" rel="noopener noreferrer">
+              <a href={getDocumentUrl(tenant.nid_image_url)} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-3.5 w-3.5" /> View NID Scan
               </a>
             </Button>

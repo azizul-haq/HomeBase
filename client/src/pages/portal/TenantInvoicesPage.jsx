@@ -1383,7 +1383,7 @@ export default function TenantInvoicesPage() {
 
           <div className="px-6 py-4 space-y-4 max-h-[60vh] overflow-y-auto text-[12px]">
             {Array.isArray(breakdownInvoice?.items) && breakdownInvoice.items.length > 0 ? (
-              <div className="border border-[#EEF2F6] rounded-xl overflow-hidden">
+              <div className="border border-[#EEF2F6] rounded-xl overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
                     <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase text-[#334155]">
