@@ -299,6 +299,7 @@ export default function LicensePage() {
           <WorkspaceJoinShare
             joinCode={license.join_code}
             workspaceName={license.workspace_name}
+            workspaceSlug={license.workspace_slug}
           />
 
           {isOwner && (
@@ -350,6 +351,13 @@ export default function LicensePage() {
           <CardTitle className="text-lg">Workspace Branding</CardTitle>
           <CardDescription>
             Customize your property workspace name and logo URL.
+            {license.workspace_slug && (
+              <>
+                {' '}
+                Your permanent URLs (<span className="font-mono text-[#147A6E]">/w/{license.workspace_slug}/register</span> and{' '}
+                <span className="font-mono text-[#147A6E]">/w/{license.workspace_slug}/login</span>) and printed QR codes never break when you rename your workspace.
+              </>
+            )}
           </CardDescription>
         </CardHeader>
         <CardContent>

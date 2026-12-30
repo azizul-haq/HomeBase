@@ -11,6 +11,14 @@ const createOwnerSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
   phone: z.string().max(20).optional().nullable().or(z.literal('')),
   workspace_name: z.string().max(150).optional().or(z.literal('')),
+  workspace_slug: z
+    .string()
+    .trim()
+    .toLowerCase()
+    .max(64)
+    .optional()
+    .nullable()
+    .or(z.literal('')),
   plan_id: z.preprocess(
     (v) => (v === '' || v === undefined || v === null ? null : Number(v)),
     z.number().int().positive().nullable()

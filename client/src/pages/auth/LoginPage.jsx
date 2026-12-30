@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useLocation, useParams, useSearchParams } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
@@ -37,10 +37,13 @@ const LOGIN_COPY = {
     copyright: '© 2026 HomeBase · Dhaka',
     portalBadge: 'Building Portal',
     switchBuilding: 'Not your building? Switch',
+    invalidSlugNote: 'We could not find an active building for that link. Sign in below or switch buildings.',
+    useStandardLogin: 'Use standard sign in',
     titleDefault: 'Sign in to your workspace',
     titleBrandedPrefix: 'Sign in to ',
-    subtitle:
+    subtitleDefault:
       "For Property Owners, Managers, Maintenance Staff & Residents — we'll open your portal automatically.",
+    subtitleBrandedPrefix: 'For Owner, Manager, Maintenance & Residents of ',
     expired: 'Your session has expired. Please sign in again.',
     emailLabel: 'Email address',
     emailPlaceholder: 'name@example.com',
@@ -53,7 +56,8 @@ const LOGIN_COPY = {
     signIn: 'Sign in',
     signingIn: 'Signing in...',
     residentPrompt: 'New resident moving in?',
-    residentLink: 'Join with Building Code',
+    residentLinkDefault: 'Join with Building Code',
+    residentLinkBrandedPrefix: 'Register for ',
     demoToggle: 'Reviewer / Live Demo Accounts',
   },
   bn: {
@@ -63,10 +67,13 @@ const LOGIN_COPY = {
     copyright: '© ২০২৬ HomeBase · ঢাকা',
     portalBadge: 'ভবন পোর্টাল',
     switchBuilding: 'আপনার ভবন নয়? পরিবর্তন করুন',
+    invalidSlugNote: 'এই লিংকের জন্য কোনো সক্রিয় ভবন পাওয়া যায়নি। নিচে সাইন ইন করুন।',
+    useStandardLogin: 'সাধারণ লগইন ব্যবহার করুন',
     titleDefault: 'আপনার ওয়ার্কস্পেসে সাইন ইন করুন',
     titleBrandedSuffix: '-এ সাইন ইন করুন',
-    subtitle:
+    subtitleDefault:
       'ভবন মালিক, ম্যানেজার, মেইনটেন্যান্স স্টাফ ও ভাড়াটিয়াদের জন্য — স্বয়ংক্রিয়ভাবে আপনার পোর্টাল খুলে যাবে।',
+    subtitleBrandedSuffix: '-এর মালিক, ম্যানেজার, স্টাফ ও ভাড়াটিয়াদের জন্য।',
     expired: 'আপনার সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার সাইন ইন করুন।',
     emailLabel: 'ইমেইল ঠিকানা',
     emailPlaceholder: 'name@example.com',
@@ -79,7 +86,8 @@ const LOGIN_COPY = {
     signIn: 'সাইন ইন',
     signingIn: 'সাইন ইন হচ্ছে...',
     residentPrompt: 'নতুন ভাড়াটিয়া হিসেবে উঠছেন?',
-    residentLink: 'ভবন কোড দিয়ে যুক্ত হন',
+    residentLinkDefault: 'ভবন কোড দিয়ে যুক্ত হন',
+    residentLinkBrandedSuffix: '-এ নিবন্ধন করুন',
     demoToggle: 'রিভিউয়ার / লাইভ ডেমো অ্যাকাউন্ট',
   },
 };
@@ -88,9 +96,11 @@ export default function LoginPage() {
   const { login } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const { slug: routeSlug } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const sessionExpired = searchParams.get('expired') === '1';
-  const rawCode = (searchParams.get('code') || searchParams.get('join') || '').trim().toUpperCase();
+  const queryCode = (searchParams.get('code') || searchParams.get('join') || '').trim();
+  const lookupIdentifier = (routeSlug || queryCode).trim();
 
   const [lang, setLangState] = useState(() => {
     try {
@@ -121,29 +131,36 @@ export default function LoginPage() {
   const [showDemos, setShowDemos] = useState(false);
   const [bgFailed, setBgFailed] = useState(false);
   const [workspace, setWorkspace] = useState(null);
+  const [slugInvalid, setSlugInvalid] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   useEffect(() => {
     let active = true;
-    if (!rawCode) {
+    if (!lookupIdentifier) {
       setWorkspace(null);
+      setSlugInvalid(false);
       return undefined;
     }
+    setSlugInvalid(false);
     api
-      .get(`/public/workspace/${encodeURIComponent(rawCode)}`)
+      .get(`/public/workspace/${encodeURIComponent(lookupIdentifier)}`)
       .then((res) => {
         if (active && res?.data?.workspace_name) {
           setWorkspace(res.data);
+          setSlugInvalid(false);
         }
       })
       .catch(() => {
-        if (active) setWorkspace(null);
+        if (active) {
+          setWorkspace(null);
+          if (routeSlug) setSlugInvalid(true);
+        }
       });
     return () => {
       active = false;
     };
-  }, [rawCode]);
+  }, [lookupIdentifier, routeSlug]);
 
   const setLang = (nextLang) => {
     const valid = nextLang === 'bn' ? 'bn' : 'en';
@@ -157,6 +174,11 @@ export default function LoginPage() {
 
   const handleClearBuilding = () => {
     setWorkspace(null);
+    setSlugInvalid(false);
+    if (routeSlug) {
+      navigate('/login', { replace: true });
+      return;
+    }
     const next = new URLSearchParams(searchParams);
     next.delete('code');
     next.delete('join');
@@ -171,6 +193,24 @@ export default function LoginPage() {
       ? `${workspace.workspace_name}${t.titleBrandedSuffix}`
       : `${t.titleBrandedPrefix}${workspace.workspace_name}`
     : t.titleDefault;
+
+  const subtitleText = workspace?.workspace_name
+    ? lang === 'bn'
+      ? `${workspace.workspace_name}${t.subtitleBrandedSuffix}`
+      : `${t.subtitleBrandedPrefix}${workspace.workspace_name}.`
+    : t.subtitleDefault;
+
+  const registerHref = workspace?.workspace_slug
+    ? `/w/${encodeURIComponent(workspace.workspace_slug)}/register`
+    : workspace?.join_code
+    ? `/register?join=${encodeURIComponent(workspace.join_code)}`
+    : '/register';
+
+  const registerLinkLabel = workspace?.workspace_name
+    ? lang === 'bn'
+      ? `${workspace.workspace_name}${t.residentLinkBrandedSuffix}`
+      : `${t.residentLinkBrandedPrefix}${workspace.workspace_name}`
+    : t.residentLinkDefault;
 
   const handleSelectDemo = (account) => {
     setEmail(account.email);
@@ -311,6 +351,19 @@ export default function LoginPage() {
         {/* Centered Form */}
         <main className="flex-1 flex items-center justify-center px-6 py-8 sm:px-10">
           <div className="w-full max-w-[400px]">
+            {slugInvalid && (
+              <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-[12.5px] text-amber-900 space-y-1.5">
+                <p>{t.invalidSlugNote}</p>
+                <button
+                  type="button"
+                  onClick={handleClearBuilding}
+                  className="font-semibold text-[#147A6E] hover:underline"
+                >
+                  {t.useStandardLogin}
+                </button>
+              </div>
+            )}
+
             {workspace?.join_code && (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4F1] border border-[#147A6E]/25 px-3 py-1 text-[12px] font-semibold text-[#147A6E]">
@@ -333,7 +386,7 @@ export default function LoginPage() {
               <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#0F172A]">
                 {headingText}
               </h1>
-              <p className="text-[13.5px] text-[#475569] leading-relaxed">{t.subtitle}</p>
+              <p className="text-[13.5px] text-[#475569] leading-relaxed">{subtitleText}</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
@@ -442,14 +495,10 @@ export default function LoginPage() {
             <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
               <span className="text-[#475569]">{t.residentPrompt}</span>
               <Link
-                to={
-                  workspace?.join_code
-                    ? `/register?join=${encodeURIComponent(workspace.join_code)}`
-                    : '/register'
-                }
+                to={registerHref}
                 className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
               >
-                {t.residentLink}
+                {registerLinkLabel}
                 <ArrowRight className="h-3.5 w-3.5" />
               </Link>
             </div>

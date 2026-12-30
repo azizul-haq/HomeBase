@@ -1,5 +1,6 @@
 const { query, getClient } = require('../../config/db');
 const { generateUniqueJoinCode } = require('../../utils/joinCode');
+const { generateUniqueWorkspaceSlug } = require('../../utils/slugifyWorkspace');
 
 async function getOverviewStats() {
   const [ownersRes, maintRevRes, pendingRevRes, pendingInqRes, footprintRes, monthlyRes, planBreakRes] =
@@ -86,6 +87,7 @@ async function listOwnersWithLicenses() {
       pp.name AS plan_name,
       pp.slug AS plan_slug,
       ol.workspace_name,
+      ol.workspace_slug,
       ol.join_code,
       ol.logo_url,
       ol.billing_cycle,
@@ -134,6 +136,7 @@ async function createOwnerAndLicense({
   email,
   phone,
   workspace_name,
+  workspace_slug,
   plan_id,
   inquiry_id,
   billing_cycle,
@@ -162,17 +165,25 @@ async function createOwnerAndLicense({
       workspace_name || name
     );
 
+    const resolvedSlug =
+      workspace_slug ||
+      (await generateUniqueWorkspaceSlug(
+        (sql, params) => client.query(sql, params),
+        workspace_name || name
+      ));
+
     const licRes = await client.query(
       `INSERT INTO owner_licenses (
-         owner_id, plan_id, workspace_name, join_code, billing_cycle, setup_fee_paid,
+         owner_id, plan_id, workspace_name, workspace_slug, join_code, billing_cycle, setup_fee_paid,
          maintenance_fee, max_units, max_buildings, status, expires_at, grace_days, notes
        )
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, 'ACTIVE', $10, $11, $12)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, 'ACTIVE', $11, $12, $13)
        RETURNING *`,
       [
         owner.id,
         plan_id || null,
         workspace_name || `${name}'s Workspace`,
+        resolvedSlug,
         joinCode,
         billing_cycle,
         setup_fee_paid,

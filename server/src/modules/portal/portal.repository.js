@@ -529,10 +529,10 @@ async function getTenantComplaints(userId) {
 
 async function getAvailableBuildingsByJoinCode(normalizedJoinCode) {
   const wsRes = await query(
-    `SELECT ol.owner_id, ol.workspace_name, ol.join_code, u.name AS owner_name
+    `SELECT ol.owner_id, ol.workspace_name, ol.workspace_slug, ol.join_code, u.name AS owner_name
      FROM owner_licenses ol
      JOIN users u ON u.id = ol.owner_id
-     WHERE UPPER(ol.join_code) = $1
+     WHERE (UPPER(ol.join_code) = UPPER($1) OR LOWER(ol.workspace_slug) = LOWER($1))
        AND ol.status != 'SUSPENDED'
      LIMIT 1`,
     [normalizedJoinCode]
@@ -563,7 +563,7 @@ async function getAvailableUnits(buildingId, normalizedJoinCode) {
   const wsRes = await query(
     `SELECT ol.owner_id
      FROM owner_licenses ol
-     WHERE UPPER(ol.join_code) = $1
+     WHERE (UPPER(ol.join_code) = UPPER($1) OR LOWER(ol.workspace_slug) = LOWER($1))
        AND ol.status != 'SUSPENDED'
      LIMIT 1`,
     [normalizedJoinCode]
@@ -650,7 +650,7 @@ async function submitTenantOnboarding(userId, data) {
   }
 
   const licRes = await query(
-    `SELECT owner_id, status FROM owner_licenses WHERE UPPER(join_code) = $1 LIMIT 1`,
+    `SELECT owner_id, status FROM owner_licenses WHERE (UPPER(join_code) = UPPER($1) OR LOWER(workspace_slug) = LOWER($1)) LIMIT 1`,
     [normalizedJoinCode]
   );
   if (licRes.rows.length === 0) {

@@ -1,5 +1,5 @@
 import React, { Suspense, lazy } from 'react';
-import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate, useParams } from 'react-router-dom';
 import DashboardLayout from '@/layouts/DashboardLayout';
 import AuthLayout from '@/layouts/AuthLayout';
 import TenantLayout from '@/layouts/TenantLayout';
@@ -65,6 +65,11 @@ function PageLoader() {
   );
 }
 
+function WorkspaceRootRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={`/w/${encodeURIComponent(slug || '')}/login`} replace />;
+}
+
 function RootRedirect() {
   const { user, isAuthenticated, loading } = useAuth();
   if (loading) {
@@ -90,6 +95,9 @@ export default function AppRoutes() {
         {/* Public Auth Routes */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/register" element={<RegisterPage />} />
+        <Route path="/w/:slug" element={<WorkspaceRootRedirect />} />
+        <Route path="/w/:slug/login" element={<LoginPage />} />
+        <Route path="/w/:slug/register" element={<RegisterPage />} />
         <Route element={<AuthLayout />}>
           <Route path="/invite" element={<TenantOnboardingPage />} />
         </Route>

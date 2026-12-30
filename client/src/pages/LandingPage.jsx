@@ -382,7 +382,7 @@ export default function LandingPage() {
               </ul>
               <div className="pt-2">
                 <Link
-                  to="/register?join=HB-AZIZUL"
+                  to="/w/md-azizul-haques-workspace/register"
                   className="inline-flex items-center gap-2 h-10 px-5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[13.5px] font-semibold transition-colors"
                 >
                   <KeyRound className="h-4 w-4 text-[#147A6E]" />

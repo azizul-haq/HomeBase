@@ -151,6 +151,8 @@ export default function SuperAdminPage() {
     password: '',
     phone: '',
     workspace_name: '',
+    workspace_slug: '',
+    slugEdited: false,
     plan_id: '',
     inquiry_id: '',
     billing_cycle: 'YEARLY',
@@ -281,6 +283,8 @@ export default function SuperAdminPage() {
       password: '',
       phone: '',
       workspace_name: '',
+      workspace_slug: '',
+      slugEdited: false,
       plan_id: growthPlan ? String(growthPlan.id) : '',
       inquiry_id: '',
       billing_cycle: 'YEARLY',
@@ -307,12 +311,22 @@ export default function SuperAdminPage() {
         : matchedPlan.yearly_fee
       : 18000;
 
+    const suggestedWsName = inq.building_name ? `${inq.building_name} Workspace` : '';
+    const suggestedSlug = suggestedWsName
+      .toLowerCase()
+      .replace(/['’]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-+|-+$/g, '')
+      .slice(0, 48);
+
     setOnboardForm({
       name: inq.full_name || '',
       email: inq.email || '',
       password: '',
       phone: inq.phone || '',
-      workspace_name: inq.building_name ? `${inq.building_name} Workspace` : '',
+      workspace_name: suggestedWsName,
+      workspace_slug: suggestedSlug,
+      slugEdited: false,
       plan_id: matchedPlan ? String(matchedPlan.id) : '',
       inquiry_id: String(inq.id),
       billing_cycle: cycle,
@@ -337,6 +351,7 @@ export default function SuperAdminPage() {
         password: onboardForm.password,
         phone: onboardForm.phone,
         workspace_name: onboardForm.workspace_name,
+        workspace_slug: onboardForm.workspace_slug.trim() || undefined,
         plan_id: onboardForm.plan_id ? Number(onboardForm.plan_id) : null,
         inquiry_id: onboardForm.inquiry_id ? Number(onboardForm.inquiry_id) : null,
         billing_cycle: onboardForm.billing_cycle,
@@ -1257,6 +1272,42 @@ export default function SuperAdminPage() {
                       <div className="text-[11px] text-[#475569] mt-0.5">
                         {owner.name} · {owner.email}
                       </div>
+                      {owner.workspace_slug && (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const url = `${window.location.origin}/w/${owner.workspace_slug}/register`;
+                              try {
+                                await navigator.clipboard.writeText(url);
+                                toast.success(`Copied /w/${owner.workspace_slug}/register`);
+                              } catch (_) {
+                                toast.error('Could not copy URL');
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded bg-[#F8FAFB] border border-[#E2E8F0] hover:border-[#147A6E]/50 px-1.5 py-0.5 font-mono text-[10px] text-[#147A6E]"
+                            title="Copy Resident Register Link"
+                          >
+                            /w/{owner.workspace_slug}/register
+                          </button>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              const url = `${window.location.origin}/w/${owner.workspace_slug}/login`;
+                              try {
+                                await navigator.clipboard.writeText(url);
+                                toast.success(`Copied /w/${owner.workspace_slug}/login`);
+                              } catch (_) {
+                                toast.error('Could not copy URL');
+                              }
+                            }}
+                            className="inline-flex items-center gap-1 rounded bg-[#F8FAFB] border border-[#E2E8F0] hover:border-[#147A6E]/50 px-1.5 py-0.5 font-mono text-[10px] text-[#334155]"
+                            title="Copy Workspace Login Link"
+                          >
+                            /login
+                          </button>
+                        </div>
+                      )}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span
@@ -1773,15 +1824,49 @@ export default function SuperAdminPage() {
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <Label>Workspace / Company Name</Label>
-              <Input
-                value={onboardForm.workspace_name}
-                onChange={(e) =>
-                  setOnboardForm({ ...onboardForm, workspace_name: e.target.value })
-                }
-                placeholder="e.g. GreenView Properties"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
+                <Label>Workspace / Company Name</Label>
+                <Input
+                  value={onboardForm.workspace_name}
+                  onChange={(e) => {
+                    const nextName = e.target.value;
+                    const autoSlug = nextName
+                      .toLowerCase()
+                      .replace(/['’]/g, '')
+                      .replace(/[^a-z0-9]+/g, '-')
+                      .replace(/^-+|-+$/g, '')
+                      .slice(0, 48);
+                    setOnboardForm((prev) => ({
+                      ...prev,
+                      workspace_name: nextName,
+                      workspace_slug: prev.slugEdited ? prev.workspace_slug : autoSlug,
+                    }));
+                  }}
+                  placeholder="e.g. Subash Villa"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <Label>Workspace URL Slug (Optional)</Label>
+                <Input
+                  value={onboardForm.workspace_slug}
+                  onChange={(e) =>
+                    setOnboardForm({
+                      ...onboardForm,
+                      workspace_slug: e.target.value
+                        .toLowerCase()
+                        .replace(/[^a-z0-9-]/g, '')
+                        .slice(0, 48),
+                      slugEdited: true,
+                    })
+                  }
+                  placeholder="e.g. subash-villa"
+                  className="font-mono text-xs"
+                />
+                <p className="text-[11px] text-[#475569] font-mono truncate">
+                  .../w/{onboardForm.workspace_slug || 'auto-generated'}/register
+                </p>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

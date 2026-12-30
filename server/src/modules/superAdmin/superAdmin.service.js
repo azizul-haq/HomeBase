@@ -5,6 +5,11 @@ const { computeLicenseState, invalidateLicenseCache } = require('../../middlewar
 const { sendOwnerWelcomeEmail } = require('../../utils/mailer');
 const { CLIENT_URL } = require('../../config/env');
 const { AppError } = require('../../middleware/error');
+const {
+  isValidWorkspaceSlug,
+  isReservedWorkspaceSlug,
+} = require('../../utils/slugifyWorkspace');
+const { query } = require('../../config/db');
 
 async function getOverview() {
   const {
@@ -97,6 +102,34 @@ async function createOwner(payload) {
     throw new AppError('An account with this email address already exists.', 409);
   }
 
+  let explicitSlug = null;
+  if (payload.workspace_slug && String(payload.workspace_slug).trim()) {
+    const candidate = String(payload.workspace_slug).trim().toLowerCase();
+    if (!isValidWorkspaceSlug(candidate)) {
+      throw new AppError(
+        'Workspace slug must use only lowercase letters, numbers, and hyphens (e.g. subash-villa).',
+        400
+      );
+    }
+    if (isReservedWorkspaceSlug(candidate)) {
+      throw new AppError(
+        `Workspace slug "${candidate}" is reserved. Please choose another URL slug.`,
+        400
+      );
+    }
+    const slugConflict = await query(
+      `SELECT 1 FROM owner_licenses WHERE LOWER(workspace_slug) = LOWER($1) LIMIT 1`,
+      [candidate]
+    );
+    if (slugConflict.rows.length > 0) {
+      throw new AppError(
+        `Workspace URL slug "${candidate}" is already in use. Please choose another.`,
+        409
+      );
+    }
+    explicitSlug = candidate;
+  }
+
   const { data: authData, error: authError } = await supabaseAdmin.auth.admin.createUser({
     email: payload.email,
     password: payload.password,
@@ -133,6 +166,7 @@ async function createOwner(payload) {
       email: authData.user.email,
       phone: payload.phone || null,
       workspace_name: payload.workspace_name || `${payload.name}'s Workspace`,
+      workspace_slug: explicitSlug,
       plan_id: payload.plan_id ?? null,
       inquiry_id: payload.inquiry_id ?? null,
       billing_cycle: payload.billing_cycle,

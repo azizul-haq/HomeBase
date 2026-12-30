@@ -497,7 +497,7 @@ export default function FeaturesPage() {
             </ul>
             <div className="pt-1">
               <Link
-                to="/register?join=HB-AZIZUL"
+                to="/w/md-azizul-haques-workspace/register"
                 className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#147A6E] hover:text-[#0F5E55]"
               >
                 {t.resCard.cta}

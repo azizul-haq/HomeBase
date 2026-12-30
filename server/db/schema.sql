@@ -461,6 +461,7 @@ CREATE TABLE IF NOT EXISTS owner_licenses (
     owner_id BIGINT UNIQUE NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     plan_id INTEGER REFERENCES pricing_plans(id) ON DELETE SET NULL,
     workspace_name VARCHAR(150),
+    workspace_slug VARCHAR(64),
     join_code VARCHAR(32) UNIQUE,
     logo_url TEXT,
     billing_cycle VARCHAR(20) NOT NULL DEFAULT 'YEARLY' CHECK (billing_cycle IN ('HALF_YEARLY', 'YEARLY')),
@@ -492,4 +493,5 @@ CREATE TABLE IF NOT EXISTS maintenance_payments (
 );
 
 CREATE INDEX IF NOT EXISTS idx_owner_licenses_status_expires ON owner_licenses(status, expires_at);
+CREATE UNIQUE INDEX IF NOT EXISTS uq_owner_licenses_workspace_slug ON owner_licenses (LOWER(workspace_slug)) WHERE workspace_slug IS NOT NULL;
 CREATE INDEX IF NOT EXISTS idx_maintenance_payments_owner_status ON maintenance_payments(owner_id, status);

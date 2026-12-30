@@ -31,6 +31,8 @@ async function run() {
     await client.query(`ALTER TABLE users ADD COLUMN IF NOT EXISTS photo_url TEXT;`);
     await client.query(`ALTER TABLE maintenance_requests ADD COLUMN IF NOT EXISTS photo_url TEXT;`);
     await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS join_code VARCHAR(32) UNIQUE;`);
+    await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS workspace_slug VARCHAR(64);`);
+    await client.query(`CREATE UNIQUE INDEX IF NOT EXISTS uq_owner_licenses_workspace_slug ON owner_licenses (LOWER(workspace_slug)) WHERE workspace_slug IS NOT NULL;`);
     await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS plan_id INTEGER REFERENCES pricing_plans(id) ON DELETE SET NULL;`);
     await client.query(`ALTER TABLE owner_licenses ADD COLUMN IF NOT EXISTS max_buildings INTEGER;`);
     await client.query(`

@@ -52,17 +52,17 @@ async function createSetupInquiry(data) {
 }
 
 async function getWorkspaceByCode(rawCode) {
-  const code = String(rawCode || '').trim().toUpperCase();
-  if (!code || code.length < 3 || code.length > 32) {
+  const identifier = String(rawCode || '').trim();
+  if (!identifier || identifier.length < 2 || identifier.length > 64) {
     throw new AppError('Workspace not found.', 404);
   }
   const res = await query(
-    `SELECT workspace_name, join_code, logo_url
+    `SELECT workspace_name, workspace_slug, join_code, logo_url
      FROM owner_licenses
-     WHERE UPPER(join_code) = $1
+     WHERE (LOWER(workspace_slug) = LOWER($1) OR UPPER(join_code) = UPPER($1))
        AND status != 'SUSPENDED'
      LIMIT 1`,
-    [code]
+    [identifier]
   );
   if (res.rows.length === 0) {
     throw new AppError('Workspace not found.', 404);

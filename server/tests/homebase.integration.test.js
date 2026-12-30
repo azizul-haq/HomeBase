@@ -1306,3 +1306,102 @@ describe('11. Live SaaS Plans, Public Setup Leads & Super Admin Control Plane', 
     assert.equal(badRes.status, 404);
   });
 });
+
+describe('12. Path-Based Multi-Tenant Workspace URL Slugs (/w/:slug)', () => {
+  let originalWorkspaceName = null;
+
+  after(async () => {
+    if (originalWorkspaceName) {
+      await query(
+        `UPDATE owner_licenses SET workspace_name = $1, updated_at = NOW() WHERE join_code = 'HB-AZIZUL'`,
+        [originalWorkspaceName]
+      );
+    }
+  });
+
+  it('normalizes workspace names to clean slugs and appends -2 on collision', async () => {
+    const {
+      slugifyWorkspaceName,
+      generateUniqueWorkspaceSlug,
+      isReservedWorkspaceSlug,
+    } = require('../src/utils/slugifyWorkspace');
+
+    assert.equal(slugifyWorkspaceName("Md Azizul Haque's Workspace"), 'md-azizul-haques-workspace');
+    assert.equal(slugifyWorkspaceName('Subash Villa! #1'), 'subash-villa-1');
+    assert.equal(isReservedWorkspaceSlug('admin'), true);
+    assert.equal(isReservedWorkspaceSlug('login'), true);
+    assert.equal(isReservedWorkspaceSlug('register'), true);
+
+    const uniqueSlug = await generateUniqueWorkspaceSlug(
+      query,
+      "Md Azizul Haque's Workspace"
+    );
+    assert.ok(uniqueSlug.startsWith('md-azizul-haques-workspace-'));
+  });
+
+  it('rejects reserved workspace_slugs on POST /api/v1/super-admin/owners with 400', async () => {
+    const res = await fetch(`${baseUrl}/super-admin/owners`, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${tokens.superAdmin}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        name: 'Reserved Slug Test',
+        email: `reserved.slug.${Date.now()}@homebase.local`,
+        password: 'Password123!',
+        workspace_name: 'Admin Tower',
+        workspace_slug: 'admin',
+      }),
+    });
+    assert.equal(res.status, 400);
+  });
+
+  it('resolves GET /api/v1/public/workspace/:slug with safe fields and 404 for unknown slug', async () => {
+    const res = await fetch(`${baseUrl}/public/workspace/md-azizul-haques-workspace`);
+    const json = await res.json();
+    assert.equal(res.status, 200);
+    assert.equal(json.data.workspace_slug, 'md-azizul-haques-workspace');
+    assert.equal(json.data.join_code, 'HB-AZIZUL');
+    assert.ok(json.data.workspace_name);
+    assert.equal(json.data.owner_id, undefined);
+    assert.equal(json.data.email, undefined);
+
+    const bad = await fetch(`${baseUrl}/public/workspace/non-existent-building-xyz`);
+    assert.equal(bad.status, 404);
+  });
+
+  it('resolves tenant portal buildings by workspace_slug and keeps workspace_slug immutable on rename', async () => {
+    const bRes = await fetch(
+      `${baseUrl}/portal/available-buildings?join_code=md-azizul-haques-workspace`,
+      {
+        headers: { Authorization: `Bearer ${tokens.tenant}` },
+      }
+    );
+    const bJson = await bRes.json();
+    assert.equal(bRes.status, 200);
+    assert.equal(bJson.data.join_code, 'HB-AZIZUL');
+
+    const meRes = await fetch(`${baseUrl}/license/me`, {
+      headers: { Authorization: `Bearer ${tokens.owner}` },
+    });
+    const meJson = await meRes.json();
+    originalWorkspaceName = meJson.data.license.workspace_name;
+    const originalSlug = meJson.data.license.workspace_slug;
+
+    const patchRes = await fetch(`${baseUrl}/license/branding`, {
+      method: 'PATCH',
+      headers: {
+        Authorization: `Bearer ${tokens.owner}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        workspace_name: 'Subash Villa QA Rename',
+        logo_url: meJson.data.license.logo_url || '',
+      }),
+    });
+    const patchJson = await patchRes.json();
+    assert.equal(patchRes.status, 200);
+    assert.equal(patchJson.data.workspace_slug, originalSlug);
+  });
+});

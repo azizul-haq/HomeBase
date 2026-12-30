@@ -4,7 +4,12 @@ import { Copy, Check, Link2, Download, QrCode } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
-export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = false }) {
+export default function WorkspaceJoinShare({
+  joinCode,
+  workspaceName,
+  workspaceSlug,
+  compact = false,
+}) {
   const qrWrapperRef = useRef(null);
   const [copiedCode, setCopiedCode] = React.useState(false);
   const [copiedLink, setCopiedLink] = React.useState(false);
@@ -18,8 +23,12 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
     );
   }
 
-  const signupUrl = `${window.location.origin}/register?join=${encodeURIComponent(joinCode)}`;
-  const loginUrl = `${window.location.origin}/login?code=${encodeURIComponent(joinCode)}`;
+  const signupUrl = workspaceSlug
+    ? `${window.location.origin}/w/${encodeURIComponent(workspaceSlug)}/register`
+    : `${window.location.origin}/register?join=${encodeURIComponent(joinCode)}`;
+  const loginUrl = workspaceSlug
+    ? `${window.location.origin}/w/${encodeURIComponent(workspaceSlug)}/login`
+    : `${window.location.origin}/login?code=${encodeURIComponent(joinCode)}`;
 
   const handleCopy = async (text, kind) => {
     try {
@@ -104,7 +113,7 @@ export default function WorkspaceJoinShare({ joinCode, workspaceName, compact = 
             }`}
           >
             <QrCode className="h-3.5 w-3.5 text-[#147A6E]" />
-            Workspace Join Code
+            Building Join Code &amp; Permanent Links
           </div>
           {workspaceName && (
             <p className="text-xs text-[#475569]">
