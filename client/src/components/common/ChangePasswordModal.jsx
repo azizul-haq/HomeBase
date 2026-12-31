@@ -74,11 +74,16 @@ export function ChangePasswordModal({ open, onOpenChange }) {
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
+      <DialogContent
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="change-password-modal-title"
+        className="max-w-md p-0 overflow-hidden rounded-[14px]"
+      >
         <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
           <div className="flex items-center gap-2 text-[#0F766E]">
             <KeyRound className="h-5 w-5" />
-            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">Change Password</DialogTitle>
+            <DialogTitle id="change-password-modal-title" className="text-[16px] font-bold text-[#0F172A]">Change Password</DialogTitle>
           </div>
           <DialogDescription className="text-[12px] text-[#475569]">
             Verify your current password and choose a new password for subsequent logins.

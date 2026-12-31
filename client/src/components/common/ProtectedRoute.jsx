@@ -52,7 +52,7 @@ export function ProtectedRoute({ roles, permission, children }) {
           <CardHeader>
             <div className="flex items-center gap-2 text-destructive">
               <ShieldAlert className="h-6 w-6" />
-              <CardTitle>403 Access Denied</CardTitle>
+              <h1 className="text-lg font-semibold leading-none tracking-tight">403 Access Denied</h1>
             </div>
             <CardDescription>
               Your current role (<strong>{getHumanRoleLabel(user)}</strong>) does not have access to this page.
@@ -90,7 +90,7 @@ export function ProtectedRoute({ roles, permission, children }) {
           <CardHeader>
             <div className="flex items-center gap-2 text-destructive">
               <ShieldAlert className="h-6 w-6" />
-              <CardTitle>Permission Required</CardTitle>
+              <h1 className="text-lg font-semibold leading-none tracking-tight">Permission Required</h1>
             </div>
             <CardDescription>
               Missing privilege: <code>{permissionLabel}</code>

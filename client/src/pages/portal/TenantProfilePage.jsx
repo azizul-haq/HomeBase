@@ -310,9 +310,9 @@ export default function TenantProfilePage() {
               </button>
 
               <div>
-                <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">
+                <h2 className="text-[22px] font-bold text-[#0F172A] leading-tight">
                   {displayName}
-                </h1>
+                </h2>
                 <p className="text-[13px] text-[#475569] mt-0.5">
                   {lease
                     ? `Unit ${lease.unit_no} · ${lease.building_name}`

@@ -7,7 +7,8 @@ import { ArrowLeft, LayoutDashboard } from 'lucide-react';
 
 export default function NotFoundPage() {
   const { isAuthenticated, user } = useAuth();
-  const dashboardRoute = getDefaultRouteForUser(user);
+  const showDashboardCta = Boolean(isAuthenticated && user?.role);
+  const dashboardRoute = showDashboardCta ? getDefaultRouteForUser(user) : '/';
 
   return (
     <div className="min-h-screen bg-[#F7F8FA] flex flex-col items-center justify-center p-6 text-[#0F172A]">
@@ -37,7 +38,7 @@ export default function NotFoundPage() {
             <span>Back to Home</span>
           </Link>
 
-          {isAuthenticated && (
+          {showDashboardCta && (
             <Link
               to={dashboardRoute}
               className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-10 px-5 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#0F172A] text-sm font-semibold transition-colors"
