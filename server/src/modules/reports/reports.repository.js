@@ -364,6 +364,7 @@ async function getDashboardOverview(ownerId, { month = null, buildingId = null }
          COALESCE(SUM(CASE WHEN billing_month = $3::DATE AND status != 'CANCELLED' THEN paid_amount ELSE 0 END), 0) AS prev_month_collected,
          COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') THEN (total - paid_amount) ELSE 0 END), 0) AS total_outstanding_dues,
          COUNT(CASE WHEN status IN ('UNPAID', 'PARTIAL') THEN 1 END)::int AS unpaid_invoices_count,
+         COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') AND (CURRENT_DATE - due_date) < 0 THEN (total - paid_amount) ELSE 0 END), 0) AS bucket_not_due,
          COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') AND (CURRENT_DATE - due_date) BETWEEN 0 AND 30 THEN (total - paid_amount) ELSE 0 END), 0) AS bucket_1_30,
          COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') AND (CURRENT_DATE - due_date) BETWEEN 31 AND 60 THEN (total - paid_amount) ELSE 0 END), 0) AS bucket_31_60,
          COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') AND (CURRENT_DATE - due_date) BETWEEN 61 AND 90 THEN (total - paid_amount) ELSE 0 END), 0) AS bucket_61_90,
@@ -533,6 +534,7 @@ async function getDashboardOverview(ownerId, { month = null, buildingId = null }
     }
   });
 
+  const b0 = Number(fRow.bucket_not_due || 0);
   const b1 = Number(fRow.bucket_1_30 || 0);
   const b2 = Number(fRow.bucket_31_60 || 0);
   const b3 = Number(fRow.bucket_61_90 || 0);
@@ -564,11 +566,12 @@ async function getDashboardOverview(ownerId, { month = null, buildingId = null }
     },
     revenue_trend: Object.values(trendMap),
     aging: {
+      bucket_not_due: b0,
       bucket_1_30: b1,
       bucket_31_60: b2,
       bucket_61_90: b3,
       bucket_90_plus: b4,
-      total: b1 + b2 + b3 + b4,
+      total: b0 + b1 + b2 + b3 + b4,
     },
     attention: {
       unpaid_invoices: Number(fRow.unpaid_invoices_count || 0),

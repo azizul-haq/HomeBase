@@ -30,6 +30,7 @@ import {
   RefreshCw,
   ArrowRight,
   ChevronRight,
+  ChevronDown,
   UserPlus,
   CreditCard,
   Receipt,
@@ -332,12 +333,31 @@ export default function DashboardPage() {
 
   const hasChartData = revenueTrendData.some((d) => d.collected > 0 || d.unpaid > 0);
   const chartTotalCollected = revenueTrendData.reduce((s, d) => s + d.collected, 0);
+  const chartRangeLabel = useMemo(() => {
+    const trend = overview?.revenue_trend || [];
+    if (trend.length < 2) return '';
+    const first = trend[0]?.month;
+    const last = trend[trend.length - 1]?.month;
+    if (!first || !last) return '';
+    const lastYear = last.split('-')[0] || '';
+    return `${formatMonthShort(first, isBn)} – ${formatMonthShort(last, isBn)} ${lastYear}`;
+  }, [overview, isBn]);
 
+  const notDueAmount = Number(aging.bucket_not_due || 0);
   const agingBuckets = [
-    { label: isBn ? '১–৩০ দিন' : '1–30 days', amount: Number(aging.bucket_1_30 || 0) },
-    { label: isBn ? '৩১–৬০ দিন' : '31–60 days', amount: Number(aging.bucket_31_60 || 0) },
-    { label: isBn ? '৬১–৯০ দিন' : '61–90 days', amount: Number(aging.bucket_61_90 || 0) },
-    { label: isBn ? '৯০+ দিন' : '90+ days', amount: Number(aging.bucket_90_plus || 0) },
+    ...(notDueAmount > 0
+      ? [
+          {
+            label: isBn ? 'সময় বাকি' : 'Not due yet',
+            amount: notDueAmount,
+            barColor: 'bg-[#64748B]',
+          },
+        ]
+      : []),
+    { label: isBn ? '১–৩০ দিন' : '1–30 days', amount: Number(aging.bucket_1_30 || 0), barColor: 'bg-[#F59E0B]' },
+    { label: isBn ? '৩১–৬০ দিন' : '31–60 days', amount: Number(aging.bucket_31_60 || 0), barColor: 'bg-[#F59E0B]' },
+    { label: isBn ? '৬১–৯০ দিন' : '61–90 days', amount: Number(aging.bucket_61_90 || 0), barColor: 'bg-[#EF4444]' },
+    { label: isBn ? '৯০+ দিন' : '90+ days', amount: Number(aging.bucket_90_plus || 0), barColor: 'bg-[#EF4444]' },
   ];
   const agingTotal = Number(aging.total || 0);
 
@@ -407,7 +427,6 @@ export default function DashboardPage() {
   const quickTasks = [
     {
       label: isBn ? 'ভাড়া আদায়' : 'Collect Rent',
-      hint: isBn ? 'পেমেন্ট ও রসিদ' : 'Record payment & receipt',
       to: '/billing/payments',
       icon: CreditCard,
       tone: 'bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white',
@@ -415,15 +434,13 @@ export default function DashboardPage() {
     },
     {
       label: isBn ? 'মাসিক বিল' : 'Monthly Bills',
-      hint: isBn ? 'বিল তৈরি ও যাচাই' : 'Generate or review bills',
       to: '/billing/invoices',
       icon: Receipt,
       tone: 'bg-teal-50 text-teal-700 group-hover:bg-teal-600 group-hover:text-white',
       perm: 'invoice.manage',
     },
     {
-      label: isBn ? 'মিটার রিডিং' : 'Meter Readings',
-      hint: isBn ? 'বিদ্যুৎ ও গ্যাস এন্ট্রি' : 'Enter electricity & gas',
+      label: isBn ? 'মিটার এন্ট্রি' : 'Meter Entry',
       to: '/billing/meter-readings',
       icon: Gauge,
       tone: 'bg-amber-50 text-amber-700 group-hover:bg-amber-500 group-hover:text-white',
@@ -431,23 +448,20 @@ export default function DashboardPage() {
     },
     {
       label: isBn ? 'নতুন মুভ-ইন' : 'New Move-In',
-      hint: isBn ? 'ফ্ল্যাট ও চুক্তি সেটআপ' : 'Assign flat & lease',
       to: '/move-in',
       icon: UserPlus,
       tone: 'bg-blue-50 text-blue-700 group-hover:bg-blue-600 group-hover:text-white',
       perm: 'agreement.manage',
     },
     {
-      label: isBn ? 'খরচ যোগ করুন' : 'Add Expense',
-      hint: isBn ? 'মেরামত বা স্টাফ খরচ' : 'Log repair or staff cost',
+      label: isBn ? 'খরচ যোগ' : 'Add Expense',
       to: '/expenses',
       icon: Wallet,
       tone: 'bg-violet-50 text-violet-700 group-hover:bg-violet-600 group-hover:text-white',
       perm: 'expense.manage',
     },
     {
-      label: isBn ? 'মেরামত ও ডেস্ক' : 'Repairs',
-      hint: isBn ? 'মিস্ত্রি ও অভিযোগ' : 'Assign plumber or tech',
+      label: isBn ? 'মেরামত' : 'Repairs',
       to: '/operations/maintenance',
       icon: Wrench,
       tone: 'bg-rose-50 text-rose-700 group-hover:bg-rose-600 group-hover:text-white',
@@ -455,32 +469,50 @@ export default function DashboardPage() {
     },
   ].filter((a) => isOwner || hasPermission(a.perm));
 
-  const buildingLabel =
-    selectedBuildingId !== 'ALL' && activeBuilding
-      ? activeBuilding.name
-      : isBn
-        ? `সব ভবন (${totalBuildings})`
-        : `All ${totalBuildings} ${totalBuildings === 1 ? 'Building' : 'Buildings'}`;
-
   const firstName = String(user?.name || (isBn ? 'বাড়িওয়ালা' : 'Owner')).trim();
+  const openRepairsCount = Number(attention.open_repairs || 0);
+  const statusSummaryParts = [];
+  if (unpaidCount > 0) {
+    statusSummaryParts.push(
+      isBn
+        ? `${unpaidCount}টি বকেয়া বিল`
+        : `${unpaidCount} unpaid ${unpaidCount === 1 ? 'bill' : 'bills'}`
+    );
+  }
+  if (vacantUnits > 0) {
+    statusSummaryParts.push(
+      isBn
+        ? `${vacantUnits}টি খালি ফ্ল্যাট`
+        : `${vacantUnits} vacant ${vacantUnits === 1 ? 'flat' : 'flats'}`
+    );
+  }
+  if (openRepairsCount > 0) {
+    statusSummaryParts.push(
+      isBn
+        ? `${openRepairsCount}টি মেরামত বাকি`
+        : `${openRepairsCount} open ${openRepairsCount === 1 ? 'repair' : 'repairs'}`
+    );
+  }
 
   return (
     <div className="space-y-6">
-      {/* Welcome & Month/Scope Header */}
+      {/* Welcome & Month Controls */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <h2 className="text-[22px] sm:text-[24px] font-bold font-display text-[#0F172A] tracking-[-0.02em] leading-snug">
             {getGreeting(isBn)}, {firstName}
           </h2>
-          <div className="flex flex-wrap items-center gap-2 mt-1.5 text-[13px] text-[#475569]">
-            <span className="font-semibold text-[#0F172A]">
-              {formatMonthLong(activeMonthYm, isBn)}
-            </span>
-            <span className="text-[#CBD5E1]">•</span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white border border-[#E2E8F0] px-2.5 py-0.5 text-[12.5px] font-medium text-[#1E293B]">
-              <Building2 className="h-3.5 w-3.5 text-[#0F766E]" />
-              {buildingLabel}
-            </span>
+          <div className="flex flex-wrap items-center gap-2 mt-1 text-[13px] text-[#475569]">
+            {!loading && statusSummaryParts.length > 0 ? (
+              <span className="font-medium text-[#334155]">
+                {statusSummaryParts.join(' · ')}
+              </span>
+            ) : !loading && canViewReports ? (
+              <span className="font-medium text-emerald-700">
+                {isBn ? 'সব বিল ও ফ্ল্যাট হালনাগাদ আছে' : 'All bills and flats are up to date'}
+              </span>
+            ) : null}
+            {!loading && <span className="text-[#CBD5E1]">•</span>}
             <span className="text-[12.5px] text-[#64748B] tabular-nums">
               {isBn ? 'আপডেট' : 'Updated'} {formatLoadedTime(loadedAt)}
             </span>
@@ -496,7 +528,7 @@ export default function DashboardPage() {
                 aria-label={isBn ? 'মাস নির্বাচন করুন' : 'Select month'}
                 value={activeMonthYm}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="h-10 pl-9 pr-8 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13.5px] font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] cursor-pointer"
+                className="appearance-none h-10 pl-9 pr-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13.5px] font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] cursor-pointer"
               >
                 {availableMonths.map((ym) => (
                   <option key={ym} value={ym}>
@@ -504,6 +536,7 @@ export default function DashboardPage() {
                   </option>
                 ))}
               </select>
+              <ChevronDown className="h-4 w-4 text-[#64748B] absolute right-3 pointer-events-none" />
             </div>
           )}
 
@@ -765,21 +798,16 @@ export default function DashboardPage() {
               <Link
                 key={task.to}
                 to={task.to}
-                className="group bg-white rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] hover:shadow-sm px-3.5 py-3 flex items-center gap-3 transition-all"
+                className="group bg-white rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] hover:shadow-sm px-3.5 py-2.5 flex items-center gap-2.5 transition-all"
               >
                 <span
-                  className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 transition-colors ${task.tone}`}
+                  className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${task.tone}`}
                 >
                   <Icon className="h-4 w-4" strokeWidth={2} />
                 </span>
-                <div className="min-w-0">
-                  <div className="text-[13px] font-bold text-[#0F172A] truncate leading-tight">
-                    {task.label}
-                  </div>
-                  <div className="text-[11.5px] text-[#64748B] truncate mt-0.5 leading-tight">
-                    {task.hint}
-                  </div>
-                </div>
+                <span className="text-[13px] font-semibold text-[#0F172A] whitespace-nowrap">
+                  {task.label}
+                </span>
               </Link>
             );
           })}
@@ -790,24 +818,15 @@ export default function DashboardPage() {
       {canViewReports && (
         <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
           <div className="px-5 sm:px-6 py-4 border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-3">
-            <div className="flex items-center gap-3">
-              <div>
-                <div className="flex items-center gap-2.5">
-                  <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
-                    {isBn ? 'কারা এখনো ভাড়া দেয়নি' : "Who Hasn't Paid Yet"}
-                  </h3>
-                  {unpaidCount > 0 && (
-                    <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-amber-100 text-amber-800 tabular-nums">
-                      {unpaidCount} {isBn ? 'টি বিল' : unpaidCount === 1 ? 'bill' : 'bills'}
-                    </span>
-                  )}
-                </div>
-                <p className="text-[12.5px] text-[#64748B] mt-0.5">
-                  {isBn
-                    ? 'সর্বোচ্চ বকেয়া থাকা ৫টি ফ্ল্যাট — সরাসরি ভাড়া আদায় করুন বা হোয়াটসঅ্যাপে রিমাইন্ডার পাঠান'
-                    : 'Top 5 unpaid flats — collect rent in one click or send a polite WhatsApp reminder'}
-                </p>
-              </div>
+            <div className="flex items-center gap-2.5">
+              <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
+                {isBn ? 'কারা এখনো ভাড়া দেয়নি' : "Who Hasn't Paid Yet"}
+              </h3>
+              {unpaidCount > 0 && (
+                <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-amber-100 text-amber-800 tabular-nums">
+                  {unpaidCount} {isBn ? 'টি বিল' : unpaidCount === 1 ? 'bill' : 'bills'}
+                </span>
+              )}
             </div>
 
             {canViewDues && (
@@ -961,15 +980,15 @@ export default function DashboardPage() {
           <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 sm:p-6 flex flex-col justify-between">
             <div>
               <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div>
+                <div className="flex items-center gap-2.5">
                   <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
                     {isBn ? 'মাসিক ভাড়া আদায়' : 'Monthly Rent Collection'}
                   </h3>
-                  <p className="text-[13px] text-[#64748B] mt-0.5">
-                    {isBn
-                      ? 'গত ৬ মাসের আদায়কৃত ভাড়া বনাম বকেয়া'
-                      : 'Collected rent vs unpaid balance over 6 months'}
-                  </p>
+                  {chartRangeLabel && (
+                    <span className="text-[12px] font-medium text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-full px-2.5 py-0.5">
+                      {chartRangeLabel}
+                    </span>
+                  )}
                 </div>
                 <div className="flex items-center gap-4 text-[13px] font-medium text-[#334155]">
                   <span className="inline-flex items-center gap-2">
@@ -1001,7 +1020,6 @@ export default function DashboardPage() {
                   <ResponsiveContainer width="100%" height="100%">
                     <BarChart
                       data={revenueTrendData}
-                      barGap={6}
                       margin={{ top: 8, right: 8, left: -8, bottom: 0 }}
                     >
                       <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
@@ -1020,17 +1038,19 @@ export default function DashboardPage() {
                       <Tooltip content={<CollectionTooltip />} cursor={{ fill: '#F8FAFC' }} />
                       <Bar
                         dataKey="collected"
+                        stackId="rent"
                         name={isBn ? 'আদায়' : 'Collected'}
                         fill="#0D9488"
-                        radius={[6, 6, 0, 0]}
-                        maxBarSize={28}
+                        radius={[4, 4, 0, 0]}
+                        maxBarSize={36}
                       />
                       <Bar
                         dataKey="unpaid"
+                        stackId="rent"
                         name={isBn ? 'বকেয়া' : 'Unpaid'}
                         fill="#F59E0B"
                         radius={[6, 6, 0, 0]}
-                        maxBarSize={28}
+                        maxBarSize={36}
                       />
                     </BarChart>
                   </ResponsiveContainer>
@@ -1066,16 +1086,13 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          {/* Right: Needs Attention + Overdue by Age */}
+          {/* Right: Needs Attention + Due Breakdown */}
           <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 sm:p-6 flex flex-col justify-between gap-6">
             <div>
               <div className="flex items-center justify-between mb-3">
                 <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
                   {isBn ? 'জরুরি কাজ' : 'Needs Attention'}
                 </h3>
-                <span className="text-[12px] font-medium text-[#64748B]">
-                  {isBn ? 'দ্রুত দেখুন' : 'Action items'}
-                </span>
               </div>
               <div className="space-y-2">
                 {attentionItems.map((item) => {
@@ -1113,7 +1130,7 @@ export default function DashboardPage() {
             <div className="pt-5 border-t border-[#F1F5F9] space-y-3">
               <div className="flex items-center justify-between">
                 <h4 className="text-[13.5px] font-bold text-[#0F172A]">
-                  {isBn ? 'বকেয়ার সময়কাল' : 'Overdue by Age'}
+                  {isBn ? 'বকেয়ার বিভাজন' : 'Due Breakdown'}
                 </h4>
                 {agingTotal > 0 && (
                   <span className="text-[12.5px] font-bold text-[#D97706] tabular-nums">
@@ -1122,18 +1139,17 @@ export default function DashboardPage() {
                 )}
               </div>
               <div className="space-y-2.5">
-                {agingBuckets.map((b, idx) => {
+                {agingBuckets.map((b) => {
                   const pct = agingTotal > 0 ? Math.round((b.amount / agingTotal) * 100) : 0;
-                  const barColor = idx < 2 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]';
                   return (
                     <div
                       key={b.label}
-                      className="grid grid-cols-[78px_1fr_82px] items-center gap-2.5 text-[12.5px]"
+                      className="grid grid-cols-[84px_1fr_82px] items-center gap-2.5 text-[12.5px]"
                     >
                       <span className="font-medium text-[#475569]">{b.label}</span>
                       <div className="h-2 rounded-full bg-[#F1F5F9] overflow-hidden">
                         <div
-                          className={`h-full rounded-full ${barColor}`}
+                          className={`h-full rounded-full ${b.barColor}`}
                           style={{ width: `${pct}%` }}
                         />
                       </div>
@@ -1151,20 +1167,13 @@ export default function DashboardPage() {
 
       {/* Lower Split: Your Buildings + Recent Tenants */}
       {canViewReports && (
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
+        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
           {/* Left: Your Buildings Table */}
           <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
             <div className="px-5 sm:px-6 py-4 border-b border-[#F1F5F9] flex items-center justify-between">
-              <div>
-                <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
-                  {isBn ? 'আপনার ভবনসমূহ' : 'Your Buildings'}
-                </h3>
-                <p className="text-[12.5px] text-[#64748B] mt-0.5">
-                  {isBn
-                    ? 'ভবন অনুযায়ী ভাড়া দেওয়া ফ্ল্যাট ও মাসিক ভাড়া'
-                    : 'Occupancy and monthly rent across your properties'}
-                </p>
-              </div>
+              <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
+                {isBn ? 'আপনার ভবনসমূহ' : 'Your Buildings'}
+              </h3>
               {canViewBuildings && (
                 <Link
                   to="/buildings"
@@ -1256,14 +1265,9 @@ export default function DashboardPage() {
           {/* Right: Recent Tenants */}
           <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 sm:p-6 flex flex-col">
             <div className="flex items-center justify-between mb-3">
-              <div>
-                <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
-                  {isBn ? 'সাম্প্রতিক ভাড়াটিয়া' : 'Recent Tenants'}
-                </h3>
-                <p className="text-[12.5px] text-[#64748B] mt-0.5">
-                  {isBn ? 'সর্বশেষ যোগ হওয়া বাসিন্দা' : 'Latest residents added'}
-                </p>
-              </div>
+              <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
+                {isBn ? 'সাম্প্রতিক ভাড়াটিয়া' : 'Recent Tenants'}
+              </h3>
               {canViewTenants && (
                 <Link
                   to="/tenants"
