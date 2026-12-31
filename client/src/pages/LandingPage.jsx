@@ -2,15 +2,38 @@ import React, { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import { getDefaultRouteForUser } from '@/lib/utils';
-import { ArrowRight, Building2, Check, KeyRound, Smartphone } from 'lucide-react';
+import { Icons8Icon } from '@/components/common/Icons8Icon';
+import { BD_APARTMENT_IMAGES } from '@/lib/bangladeshImages';
+import {
+  ArrowRight,
+  Briefcase,
+  Building2,
+  Check,
+  Copy,
+  FileText,
+  KeyRound,
+  MapPin,
+  Receipt,
+  Smartphone,
+  Wrench,
+} from 'lucide-react';
 
-const HERO_SKYLINE_IMAGE = '/images/hero-dhaka-skyline.jpg';
-const OWNER_IMAGE = '/images/hero-apartment-bg.jpg';
-const RESIDENT_IMAGE = '/images/digital-billing-hero.jpg';
+const STEP_ICONS = [
+  { name: 'apartment', fallback: Building2 },
+  { name: 'bill', fallback: FileText },
+  { name: 'receipt', fallback: Receipt },
+];
+
+const ROLE_ICONS = [
+  { name: 'real-estate', fallback: Building2 },
+  { name: 'manager', fallback: Briefcase },
+  { name: 'maintenance', fallback: Wrench },
+  { name: 'key', fallback: KeyRound },
+];
 
 const COPY = {
   en: {
-    heroPill: 'Built for Bangladesh Apartment Owners',
+    heroEyebrow: 'Built for Bangladesh Apartment Owners',
     heroTitle: 'Manage your buildings and rent without paper.',
     heroSub:
       'Monthly rent & electricity meter billing, official PDF receipts, resident self-service, and staff tracking — all in one calm platform.',
@@ -24,16 +47,18 @@ const COPY = {
     ],
     snapshot: {
       title: 'Subash Villa',
+      location: 'Dhanmondi, Dhaka',
       period: 'Dec 2026',
       badge: 'Active',
       rows: [
         { label: 'Flat Occupancy', value: '18 / 20 Flats Occupied' },
         { label: 'Monthly Bills Generated', value: '100%' },
-        { label: 'Maintenance & Alerts', value: '3 Active Work Orders · 0 Overdue' },
+        { label: 'Maintenance & Alerts', value: '3 Active · 0 Overdue' },
       ],
     },
+    howItWorksEyebrow: 'Simple Workflow',
     howItWorksTitle: 'How HomeBase works',
-    howItWorksSub: 'Get your building up and running in three simple steps.',
+    howItWorksSub: 'Get your residential building up and running in three clear steps.',
     steps: [
       {
         num: '01',
@@ -53,6 +78,7 @@ const COPY = {
     ],
     ownerRow: {
       heading: 'For Property Owners',
+      photoTag: 'Gulshan & Banani Residences',
       title: 'Everything about your flats, rent, and expenses at a glance.',
       bullets: [
         'Send clear monthly bills and official PDF receipts in seconds',
@@ -63,6 +89,7 @@ const COPY = {
     },
     residentRow: {
       heading: 'For Residents',
+      photoTag: 'Modern Dhaka Living',
       title: 'A simple portal for tenants to check bills and request repairs.',
       bullets: [
         'View active lease terms, security deposits, and monthly meter units',
@@ -71,13 +98,44 @@ const COPY = {
       ],
       cta: 'Join with Building Code',
     },
+    gallery: {
+      eyebrow: 'Tailored for Local Architecture',
+      title: 'Built for every type of Bangladeshi apartment building',
+      sub: 'From single-owner 6-story walk-ups to multi-tower housing complexes across Dhaka, Chattogram, and Sylhet.',
+      cards: [
+        {
+          key: 'towerOne',
+          image: BD_APARTMENT_IMAGES.towerOne,
+          tag: 'Boutique Residence',
+          title: '6–10 Story Family Buildings',
+          meta: '12–24 Flats · Single Owner',
+        },
+        {
+          key: 'towerTwo',
+          image: BD_APARTMENT_IMAGES.towerTwo,
+          tag: 'High-Rise Tower',
+          title: 'Modern Residential Towers',
+          meta: '30–80 Flats · Caretaker & Manager',
+        },
+        {
+          key: 'dhakaComplex',
+          image: BD_APARTMENT_IMAGES.dhakaComplex,
+          tag: 'Multi-Building Complex',
+          title: 'Housing & Estate Portfolios',
+          meta: 'Multiple Buildings · Role-Based Teams',
+        },
+      ],
+    },
     pricingBannerTitle: 'Simple, transparent setup and maintenance plans',
     pricingBannerSub: 'Half-Yearly and Yearly plans tailored for Dhaka and Bangladesh buildings.',
     pricingBannerBtn: 'View Plans & Pricing',
     demo: {
+      eyebrow: 'Interactive Sandbox',
       title: 'Try the Live Demo',
-      sub: 'Explore all four workspaces with pre-seeded Dhaka flats and bills.',
+      sub: 'Explore all four workspaces with pre-seeded Dhaka flats, meter readings, and monthly bills.',
       joinLabel: 'Resident Join Code:',
+      copied: 'Copied',
+      copyHint: 'Click to copy',
       cta: 'Open Demo Sign-In',
       roles: [
         { role: 'Owner', email: 'owner@homebase.local' },
@@ -88,8 +146,8 @@ const COPY = {
     },
   },
   bn: {
-    heroPill: 'বাংলাদেশের আবাসিক ভবনের জন্য তৈরি',
-    heroTitle: 'কাগজের খাতা ছাড়াই বাড়িভাড়া ও হিসাব সামলান।',
+    heroEyebrow: 'বাংলাদেশের আবাসিক ভবনের জন্য তৈরি',
+    heroTitle: 'কাগজের খাতা ছাড়াই বাড়িভাড়া ও হিসাব সামলান।',
     heroSub:
       'মাসিক ভাড়া ও বিদ্যুৎ মিটারের বিল, অফিসিয়াল PDF রসিদ, ভাড়াটিয়া পোর্টাল এবং স্টাফ পরিচালনা — সব এক জায়গায়।',
     heroPrimary: 'সেটআপ অনুরোধ',
@@ -102,14 +160,16 @@ const COPY = {
     ],
     snapshot: {
       title: 'সুবাস ভিলা',
+      location: 'ধানমন্ডি, ঢাকা',
       period: 'ডিসেম্বর ২০২৬',
       badge: 'সচল',
       rows: [
         { label: 'ফ্ল্যাট অবস্থা', value: '১৮ / ২০টি ফ্ল্যাট ভাড়া' },
         { label: 'মাসিক বিল তৈরি', value: '১০০%' },
-        { label: 'মেরামত ও সতর্কতা', value: '৩টি চলমান কাজ · ০ বকেয়া অ্যালার্ট' },
+        { label: 'মেরামত ও সতর্কতা', value: '৩টি চলমান · ০ বকেয়া' },
       ],
     },
+    howItWorksEyebrow: 'সহজ প্রক্রিয়া',
     howItWorksTitle: 'HomeBase কীভাবে কাজ করে',
     howItWorksSub: 'মাত্র তিনটি সহজ ধাপে আপনার ভবন পরিচালনা শুরু করুন।',
     steps: [
@@ -131,6 +191,7 @@ const COPY = {
     ],
     ownerRow: {
       heading: 'ভবন মালিকদের জন্য',
+      photoTag: 'গুলশান ও বনানী রেসিডেন্স',
       title: 'আপনার সব ফ্ল্যাট, ভাড়া ও খরচের হিসাব এক নজরে।',
       bullets: [
         'কয়েক সেকেন্ডে মাসিক বিল ও অফিসিয়াল PDF রসিদ তৈরি করুন',
@@ -141,6 +202,7 @@ const COPY = {
     },
     residentRow: {
       heading: 'ভাড়াটিয়াদের জন্য',
+      photoTag: 'আধুনিক ঢাকার অ্যাপার্টমেন্ট',
       title: 'বিল দেখা ও মেরামতের অনুরোধ করার সহজ পোর্টাল।',
       bullets: [
         'চুক্তির শর্ত, জামানতের হিসাব ও প্রতি মাসের মিটার ইউনিট দেখুন',
@@ -149,13 +211,44 @@ const COPY = {
       ],
       cta: 'ভবন কোড দিয়ে যুক্ত হন',
     },
+    gallery: {
+      eyebrow: 'বাংলাদেশি ভবনের উপযোগী',
+      title: 'সব ধরনের আবাসিক অ্যাপার্টমেন্ট ভবনের জন্য তৈরি',
+      sub: '৬ তলা পারিবারিক ভবন থেকে শুরু করে ঢাকা, চট্টগ্রাম ও সিলেটের বহুতল অ্যাপার্টমেন্ট কমপ্লেক্স পর্যন্ত।',
+      cards: [
+        {
+          key: 'towerOne',
+          image: BD_APARTMENT_IMAGES.towerOne,
+          tag: 'পারিবারিক ভবন',
+          title: '৬–১০ তলা আবাসিক ভবন',
+          meta: '১২–২৪টি ফ্ল্যাট · একক মালিক',
+        },
+        {
+          key: 'towerTwo',
+          image: BD_APARTMENT_IMAGES.towerTwo,
+          tag: 'বহুতল টাওয়ার',
+          title: 'আধুনিক হাই-রাইজ অ্যাপার্টমেন্ট',
+          meta: '৩০–৮০টি ফ্ল্যাট · ম্যানেজার ও কেয়ারটেকার',
+        },
+        {
+          key: 'dhakaComplex',
+          image: BD_APARTMENT_IMAGES.dhakaComplex,
+          tag: 'একাধিক ভবন',
+          title: 'হাউজিং ও প্রপার্টি পোর্টফোলিও',
+          meta: 'একাধিক ভবন · রোল-ভিত্তিক টিম',
+        },
+      ],
+    },
     pricingBannerTitle: 'সহজ ও স্বচ্ছ সেটআপ ও রক্ষণাবেক্ষণ প্যাকেজ',
     pricingBannerSub: 'ঢাকা ও বাংলাদেশের আবাসিক ভবনের উপযোগী ষাণ্মাসিক ও বাৎসরিক প্যাকেজ।',
     pricingBannerBtn: 'প্যাকেজ ও মূল্য দেখুন',
     demo: {
+      eyebrow: 'লাইভ পরীক্ষা করুন',
       title: 'লাইভ ডেমো দেখুন',
-      sub: 'আগে থেকে তৈরি ঢাকার ফ্ল্যাট ও বিলের ডেমো অ্যাকাউন্টে লগইন করে পরীক্ষা করুন।',
+      sub: 'আগে থেকে তৈরি ঢাকার ফ্ল্যাট, মিটার রিডিং ও বিলের ডেমো অ্যাকাউন্টে লগইন করে পরীক্ষা করুন।',
       joinLabel: 'ভাড়াটিয়া জয়েন কোড:',
+      copied: 'কপি হয়েছে',
+      copyHint: 'কপি করতে ক্লিক করুন',
       cta: 'ডেমো লগইন খুলুন',
       roles: [
         { role: 'মালিক (Owner)', email: 'owner@homebase.local' },
@@ -172,6 +265,7 @@ export default function LandingPage() {
   const lang = outletCtx?.lang === 'bn' ? 'bn' : 'en';
   const { user, isAuthenticated } = useAuth();
   const [failedImages, setFailedImages] = useState({});
+  const [copiedValue, setCopiedValue] = useState('');
 
   const t = COPY[lang];
   const workspaceRoute = getDefaultRouteForUser(user);
@@ -180,44 +274,54 @@ export default function LandingPage() {
     setFailedImages((prev) => ({ ...prev, [key]: true }));
   };
 
+  const handleCopy = (value) => {
+    if (navigator?.clipboard?.writeText) {
+      navigator.clipboard.writeText(value).catch(() => {});
+    }
+    setCopiedValue(value);
+    window.setTimeout(() => {
+      setCopiedValue((curr) => (curr === value ? '' : curr));
+    }, 1800);
+  };
+
   return (
     <>
-      {/* 1. Full-Bleed Architectural Hero */}
-      <section className="relative overflow-hidden bg-[#071813] min-h-[580px] lg:min-h-[650px] flex items-center py-16 lg:py-24">
+      {/* 1. Full-Bleed Architectural Hero (Dhaka Skyline + Executive Forest #123B36 Scrim) */}
+      <section className="relative overflow-hidden bg-[#123B36] min-h-[560px] lg:min-h-[640px] flex items-center py-14 sm:py-16 lg:py-24">
         <img
-          src={HERO_SKYLINE_IMAGE}
-          alt="Dhaka twilight residential apartment skyline"
+          src={BD_APARTMENT_IMAGES.dhakaSkyline.src}
+          alt={BD_APARTMENT_IMAGES.dhakaSkyline.alt}
           className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
         />
-        {/* Stronger layered directional scrim for crisp readability */}
+        {/* Layered Forest scrim for crisp contrast and calm architectural depth */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#061511]/95 via-[#091F19]/86 to-[#091F19]/60"
+          className="absolute inset-0 bg-gradient-to-r from-[#0C2522]/95 via-[#123B36]/85 to-[#123B36]/60"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#061511]/85 via-transparent to-[#061511]/45"
+          className="absolute inset-0 bg-gradient-to-t from-[#0C2522]/85 via-transparent to-[#0C2522]/40"
         />
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Hero Copy */}
           <div className="lg:col-span-7">
-            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#17CF97]">
-              {t.heroPill}
+            <p className="text-[12px] font-semibold uppercase tracking-[0.14em] text-[#A9CDB8]">
+              {t.heroEyebrow}
             </p>
 
             <h1 className="mt-4 text-4xl sm:text-5xl lg:text-[52px] font-extrabold font-display text-white tracking-[-0.03em] leading-[1.08]">
               {t.heroTitle}
             </h1>
 
-            <p className="mt-5 text-[16px] sm:text-[17.5px] text-[#DCECE6] max-w-xl leading-relaxed">
+            <p className="mt-5 text-[16px] sm:text-[17.5px] text-[#E4EEEA] max-w-xl leading-relaxed">
               {t.heroSub}
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 bg-[#17CF97] hover:bg-[#14BA87] text-[#061712] font-bold px-6 py-3.5 rounded-xl shadow-[0_10px_28px_-6px_rgba(23,207,151,0.45)] transition-all active:scale-[0.99] text-[14.5px]"
+                className="inline-flex items-center gap-2 bg-[#A9CDB8] hover:bg-[#BEDBC9] text-[#0C2522] font-bold px-6 py-3.5 rounded-xl shadow-[0_12px_28px_-8px_rgba(12,37,34,0.55)] transition-all active:scale-[0.99] text-[14.5px]"
               >
                 {t.heroPrimary}
                 <ArrowRight className="h-4 w-4" />
@@ -230,10 +334,10 @@ export default function LandingPage() {
               </Link>
             </div>
 
-            <div className="mt-8 pt-6 border-t border-white/15 flex flex-wrap gap-x-6 gap-y-2.5 text-[13.5px] text-[#CBE0D9]">
+            <div className="mt-8 pt-6 border-t border-white/15 flex flex-wrap gap-x-6 gap-y-2.5 text-[13.5px] text-[#D8E7E1]">
               {t.heroChecks.map((item) => (
                 <span key={item} className="inline-flex items-center gap-2">
-                  <span className="h-5 w-5 rounded-full bg-[#17CF97]/20 text-[#17CF97] flex items-center justify-center shrink-0">
+                  <span className="h-5 w-5 rounded-full bg-[#3E8E7E]/30 border border-[#A9CDB8]/40 text-[#A9CDB8] flex items-center justify-center shrink-0">
                     <Check className="h-3 w-3" strokeWidth={2.5} />
                   </span>
                   <span>{item}</span>
@@ -242,23 +346,33 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Right Frosted-Glass Building Snapshot */}
-          <div className="lg:col-span-5 hidden lg:block">
-            <div className="bg-[#091D18]/80 backdrop-blur-xl border border-white/15 rounded-2xl p-6 text-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] space-y-5">
-              <div className="flex items-center justify-between border-b border-white/15 pb-4">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-[#17CF97]/15 border border-[#17CF97]/30 flex items-center justify-center text-[#17CF97]">
-                    <Building2 className="h-5 w-5" />
+          {/* Right Frosted-Glass Building Snapshot Card */}
+          <div className="lg:col-span-5">
+            <div className="bg-[#0C2522]/85 backdrop-blur-xl border border-[#A9CDB8]/25 rounded-2xl p-5 sm:p-6 text-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.55)] space-y-4 sm:space-y-5">
+              <div className="flex items-center justify-between gap-3 border-b border-white/15 pb-4">
+                <div className="flex items-center gap-3 min-w-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#E4EEEA]/10 border border-[#A9CDB8]/30 flex items-center justify-center shrink-0">
+                    <Icons8Icon
+                      name="apartment"
+                      size={28}
+                      fallback={Building2}
+                      fallbackClassName="h-5 w-5 text-[#A9CDB8]"
+                    />
                   </div>
-                  <div>
-                    <div className="text-[16px] font-bold font-display text-white leading-tight">
+                  <div className="min-w-0">
+                    <div className="text-[16px] font-bold font-display text-white leading-tight truncate">
                       {t.snapshot.title}
                     </div>
-                    <div className="text-[12.5px] text-[#A8C6BC] mt-0.5">{t.snapshot.period}</div>
+                    <div className="text-[12px] sm:text-[12.5px] text-[#A9CDB8] mt-0.5 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 leading-snug">
+                      <MapPin className="h-3 w-3 shrink-0" />
+                      <span>{t.snapshot.location}</span>
+                      <span aria-hidden="true">·</span>
+                      <span>{t.snapshot.period}</span>
+                    </div>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#17CF97]/15 border border-[#17CF97]/35 px-2.5 py-1 text-[11.5px] font-semibold text-[#6EE7B7]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#17CF97]" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3E8E7E]/25 border border-[#A9CDB8]/40 px-2.5 py-1 text-[11.5px] font-semibold text-[#E4EEEA] shrink-0">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#A9CDB8]" />
                   {t.snapshot.badge}
                 </span>
               </div>
@@ -270,19 +384,19 @@ export default function LandingPage() {
                     className="rounded-xl bg-white/[0.06] border border-white/10 px-4 py-3.5 space-y-2"
                   >
                     <div className="flex items-center justify-between gap-3">
-                      <span className="text-[12.5px] text-[#B7D0C7]">{row.label}</span>
+                      <span className="text-[12.5px] text-[#C8DFD6]">{row.label}</span>
                       <span className="text-[13.5px] font-semibold text-white tabular-nums text-right">
                         {row.value}
                       </span>
                     </div>
                     {idx === 0 && (
                       <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                        <div className="h-full w-[90%] rounded-full bg-gradient-to-r from-[#17CF97] to-[#6EE7B7]" />
+                        <div className="h-full w-[90%] rounded-full bg-gradient-to-r from-[#3E8E7E] to-[#A9CDB8]" />
                       </div>
                     )}
                     {idx === 1 && (
                       <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
-                        <div className="h-full w-full rounded-full bg-[#17CF97]" />
+                        <div className="h-full w-full rounded-full bg-[#A9CDB8]" />
                       </div>
                     )}
                   </div>
@@ -293,67 +407,91 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 2. 3-Step "How HomeBase Works" Strip */}
-      <section className="bg-[#F8FAFC] border-b border-slate-200/80 py-20">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-          <div className="max-w-xl space-y-2.5">
-            <h2 className="text-[26px] sm:text-[32px] font-bold font-display text-slate-900 tracking-[-0.02em]">
+      {/* 2. 3-Step "How HomeBase Works" with Icons8 Fluency */}
+      <section className="bg-[#F7FAF8] border-b border-[#D8E5DF] py-16 sm:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-11">
+          <div className="max-w-xl space-y-2">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#3E8E7E]">
+              {t.howItWorksEyebrow}
+            </p>
+            <h2 className="text-[26px] sm:text-[32px] font-bold font-display text-[#123B36] tracking-[-0.02em]">
               {t.howItWorksTitle}
             </h2>
-            <p className="text-[15.5px] text-slate-600 leading-relaxed">{t.howItWorksSub}</p>
+            <p className="text-[15.5px] text-[#425B57] leading-relaxed">{t.howItWorksSub}</p>
           </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {t.steps.map((step) => (
-              <div
-                key={step.num}
-                className="group rounded-2xl bg-white border border-slate-200/80 p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_-2px_rgba(15,23,42,0.03)] hover:shadow-[0_10px_28px_-8px_rgba(11,34,28,0.1)] hover:border-emerald-200 transition-all duration-200 space-y-3.5"
-              >
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-50 border border-emerald-200/80 text-[13px] font-bold tracking-wider text-[#0F766E] group-hover:bg-[#0B221C] group-hover:text-[#17CF97] group-hover:border-[#0B221C] transition-colors">
-                  {step.num}
-                </span>
-                <h3 className="text-[17.5px] font-bold font-display text-slate-900 tracking-[-0.01em]">
-                  {step.title}
-                </h3>
-                <p className="text-[14px] text-slate-600 leading-relaxed">{step.desc}</p>
-              </div>
-            ))}
+            {t.steps.map((step, index) => {
+              const iconCfg = STEP_ICONS[index];
+              return (
+                <div
+                  key={step.num}
+                  className="group rounded-2xl bg-white border border-[#D8E5DF] p-7 shadow-card hover:shadow-card-hover hover:border-[#A9CDB8] transition-all duration-200 space-y-4"
+                >
+                  <div className="flex items-center justify-between">
+                    <div className="h-14 w-14 p-2.5 rounded-2xl bg-[#E4EEEA] border border-[#C9DDD3] flex items-center justify-center group-hover:bg-[#DCEAE4] transition-colors">
+                      <Icons8Icon
+                        name={iconCfg.name}
+                        size={32}
+                        fallback={iconCfg.fallback}
+                        fallbackClassName="h-6 w-6 text-[#123B36]"
+                      />
+                    </div>
+                    <span className="inline-flex h-7 px-2.5 items-center justify-center rounded-full bg-[#F7FAF8] border border-[#D8E5DF] text-[12px] font-bold tracking-wider text-[#3E8E7E] group-hover:bg-[#123B36] group-hover:text-[#A9CDB8] group-hover:border-[#123B36] transition-colors">
+                      {step.num}
+                    </span>
+                  </div>
+                  <h3 className="text-[18px] font-bold font-display text-[#123B36] tracking-[-0.01em]">
+                    {step.title}
+                  </h3>
+                  <p className="text-[14px] text-[#425B57] leading-relaxed">{step.desc}</p>
+                </div>
+              );
+            })}
           </div>
         </div>
       </section>
 
-      {/* 3. Alternating Photo Highlights + Pricing CTA Banner */}
-      <section className="bg-white py-20 lg:py-24">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-24">
+      {/* 3. Alternating Authentic Dhaka Apartment Highlights */}
+      <section className="bg-white py-16 sm:py-20 lg:py-24">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-20 lg:space-y-24">
           {/* Row 1: For Property Owners */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden bg-[#0B221C] border border-slate-200/90 shadow-[0_16px_40px_-14px_rgba(11,34,28,0.18)] aspect-[4/3]">
+              <div className="relative rounded-2xl overflow-hidden bg-[#123B36] border border-[#D8E5DF] shadow-[0_18px_42px_-16px_rgba(18,59,54,0.24)] aspect-[4/3]">
                 {failedImages.ownerRow ? (
-                  <div className="w-full h-full flex items-center justify-center text-[#CBE0D9]">
-                    <Building2 className="h-10 w-10 text-[#17CF97]" />
+                  <div className="w-full h-full flex items-center justify-center text-[#E4EEEA]">
+                    <Building2 className="h-10 w-10 text-[#A9CDB8]" />
                   </div>
                 ) : (
                   <img
-                    src={OWNER_IMAGE}
-                    alt="Modern residential apartment building entrance in Dhaka"
+                    src={BD_APARTMENT_IMAGES.modernLobby.src}
+                    alt={BD_APARTMENT_IMAGES.modernLobby.alt}
                     loading="lazy"
                     onError={() => markImageFailed('ownerRow')}
                     className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500"
                   />
                 )}
+                <div className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#123B36]/85 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[12px] font-medium text-white">
+                  <MapPin className="h-3.5 w-3.5 text-[#A9CDB8]" />
+                  <span>{t.ownerRow.photoTag}</span>
+                </div>
               </div>
             </div>
             <div className="lg:col-span-6 space-y-5">
-              <p className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#0F766E]">
+              <p className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#3E8E7E]">
                 {t.ownerRow.heading}
               </p>
-              <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-slate-900 tracking-[-0.02em] leading-[1.18]">
+              <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-[#123B36] tracking-[-0.02em] leading-[1.18]">
                 {t.ownerRow.title}
               </h2>
               <ul className="space-y-3.5 pt-1">
                 {t.ownerRow.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-3 text-[15px] text-slate-700 leading-relaxed">
-                    <span className="h-5 w-5 rounded-full bg-emerald-50 border border-emerald-200 text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+                  <li
+                    key={b}
+                    className="flex items-start gap-3 text-[15px] text-[#2F4844] leading-relaxed"
+                  >
+                    <span className="h-5 w-5 rounded-full bg-[#E4EEEA] border border-[#A9CDB8] text-[#123B36] flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="h-3 w-3" strokeWidth={2.5} />
                     </span>
                     <span>{b}</span>
@@ -363,7 +501,7 @@ export default function LandingPage() {
               <div className="pt-2">
                 <Link
                   to="/features"
-                  className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#0F766E] hover:text-[#0B221C] transition-colors group"
+                  className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#123B36] hover:text-[#3E8E7E] transition-colors group"
                 >
                   {t.ownerRow.cta}
                   <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
@@ -372,36 +510,43 @@ export default function LandingPage() {
             </div>
           </div>
 
-          {/* Row 2: For Residents */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-center">
+          {/* Row 2: For Residents (Authentic Dhaka Brick & Concrete Residential Apartment) */}
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6 lg:order-2">
-              <div className="rounded-2xl overflow-hidden bg-slate-100 border border-slate-200/90 shadow-[0_16px_40px_-14px_rgba(11,34,28,0.16)] aspect-[4/3]">
+              <div className="relative rounded-2xl overflow-hidden bg-[#123B36] border border-[#D8E5DF] shadow-[0_18px_42px_-16px_rgba(18,59,54,0.22)] aspect-[4/3]">
                 {failedImages.residentRow ? (
-                  <div className="w-full h-full flex items-center justify-center bg-[#0B221C] text-[#CBE0D9]">
-                    <Smartphone className="h-10 w-10 text-[#17CF97]" />
+                  <div className="w-full h-full flex items-center justify-center text-[#E4EEEA]">
+                    <Smartphone className="h-10 w-10 text-[#A9CDB8]" />
                   </div>
                 ) : (
                   <img
-                    src={RESIDENT_IMAGE}
-                    alt="Digital billing and resident portal replacing paper registers"
+                    src={BD_APARTMENT_IMAGES.towerThree.src}
+                    alt={BD_APARTMENT_IMAGES.towerThree.alt}
                     loading="lazy"
                     onError={() => markImageFailed('residentRow')}
                     className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500"
                   />
                 )}
+                <div className="absolute bottom-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#123B36]/85 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[12px] font-medium text-white">
+                  <MapPin className="h-3.5 w-3.5 text-[#A9CDB8]" />
+                  <span>{t.residentRow.photoTag}</span>
+                </div>
               </div>
             </div>
             <div className="lg:col-span-6 lg:order-1 space-y-5">
-              <p className="text-[12.5px] font-bold uppercase tracking-[0.1em] text-[#0F766E]">
+              <p className="text-[12.5px] font-bold uppercase tracking-[0.12em] text-[#3E8E7E]">
                 {t.residentRow.heading}
               </p>
-              <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-slate-900 tracking-[-0.02em] leading-[1.18]">
+              <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-[#123B36] tracking-[-0.02em] leading-[1.18]">
                 {t.residentRow.title}
               </h2>
               <ul className="space-y-3.5 pt-1">
                 {t.residentRow.bullets.map((b) => (
-                  <li key={b} className="flex items-start gap-3 text-[15px] text-slate-700 leading-relaxed">
-                    <span className="h-5 w-5 rounded-full bg-emerald-50 border border-emerald-200 text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+                  <li
+                    key={b}
+                    className="flex items-start gap-3 text-[15px] text-[#2F4844] leading-relaxed"
+                  >
+                    <span className="h-5 w-5 rounded-full bg-[#E4EEEA] border border-[#A9CDB8] text-[#123B36] flex items-center justify-center shrink-0 mt-0.5">
                       <Check className="h-3 w-3" strokeWidth={2.5} />
                     </span>
                     <span>{b}</span>
@@ -411,26 +556,75 @@ export default function LandingPage() {
               <div className="pt-2">
                 <Link
                   to="/w/md-azizul-haques-workspace/register"
-                  className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-900 text-[14px] font-semibold shadow-sm transition-all"
+                  className="inline-flex items-center gap-2 h-11 px-5 rounded-xl border border-[#C8DDD3] bg-[#F7FAF8] hover:bg-[#E4EEEA] hover:border-[#A9CDB8] text-[#123B36] text-[14px] font-semibold shadow-sm transition-all"
                 >
-                  <KeyRound className="h-4 w-4 text-[#0F766E]" />
+                  <KeyRound className="h-4 w-4 text-[#3E8E7E]" />
                   {t.residentRow.cta}
                 </Link>
               </div>
             </div>
           </div>
+        </div>
+      </section>
 
-          {/* Executive Forest CTA Banner linking to /pricing */}
-          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#0B221C] via-[#0F2F27] to-[#133D32] text-white p-8 sm:p-11 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-[0_20px_50px_-15px_rgba(11,34,28,0.35)]">
+      {/* 4. Authentic Bangladeshi Apartment Portfolio Showcase */}
+      <section className="bg-[#F7FAF8] border-y border-[#D8E5DF] py-16 sm:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
+          <div className="max-w-2xl space-y-2">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#3E8E7E]">
+              {t.gallery.eyebrow}
+            </p>
+            <h2 className="text-[26px] sm:text-[32px] font-bold font-display text-[#123B36] tracking-[-0.02em]">
+              {t.gallery.title}
+            </h2>
+            <p className="text-[15px] text-[#425B57] leading-relaxed">{t.gallery.sub}</p>
+          </div>
+
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            {t.gallery.cards.map((card) => (
+              <div
+                key={card.key}
+                className="group rounded-2xl overflow-hidden bg-white border border-[#D8E5DF] shadow-card hover:shadow-card-hover hover:border-[#A9CDB8] transition-all duration-200 flex flex-col"
+              >
+                <div className="relative aspect-[16/10] bg-[#123B36] overflow-hidden">
+                  {failedImages[card.key] ? (
+                    <div className="w-full h-full flex items-center justify-center text-[#A9CDB8]">
+                      <Building2 className="h-8 w-8" />
+                    </div>
+                  ) : (
+                    <img
+                      src={card.image.src}
+                      alt={card.image.alt}
+                      loading="lazy"
+                      onError={() => markImageFailed(card.key)}
+                      className="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-500"
+                    />
+                  )}
+                  <span className="absolute top-3 left-3 rounded-full bg-[#123B36]/85 backdrop-blur-md border border-white/15 px-3 py-1 text-[11.5px] font-semibold text-[#E4EEEA]">
+                    {card.tag}
+                  </span>
+                </div>
+                <div className="p-5 space-y-1.5 flex-1">
+                  <h3 className="text-[16.5px] font-bold font-display text-[#123B36]">
+                    {card.title}
+                  </h3>
+                  <p className="text-[13.5px] text-[#425B57]">{card.meta}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          {/* Executive Forest Pricing Banner */}
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#123B36] via-[#174842] to-[#1F5C53] text-white p-8 sm:p-11 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-[0_20px_50px_-15px_rgba(18,59,54,0.35)] border border-[#A9CDB8]/20">
             <div className="space-y-2.5 max-w-xl relative z-10">
               <h2 className="text-[24px] sm:text-[28px] font-bold font-display tracking-[-0.02em] leading-snug">
                 {t.pricingBannerTitle}
               </h2>
-              <p className="text-[15px] text-[#CBE0D9] leading-relaxed">{t.pricingBannerSub}</p>
+              <p className="text-[15px] text-[#D8E7E1] leading-relaxed">{t.pricingBannerSub}</p>
             </div>
             <Link
               to="/pricing"
-              className="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[#17CF97] hover:bg-[#14BA87] text-[#061712] text-[14px] font-bold shadow-md transition-all active:scale-[0.99]"
+              className="relative z-10 shrink-0 inline-flex items-center justify-center gap-2 h-12 px-6 rounded-xl bg-[#A9CDB8] hover:bg-[#BEDBC9] text-[#0C2522] text-[14px] font-bold shadow-md transition-all active:scale-[0.99]"
             >
               {t.pricingBannerBtn}
               <ArrowRight className="h-4 w-4" />
@@ -439,43 +633,88 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 4. Interactive Live Demo Strip */}
-      <section className="bg-[#F8FAFC] border-t border-slate-200/80 py-20">
+      {/* 5. Interactive Live Demo Strip with Icons8 Role Icons + One-Click Copy */}
+      <section className="bg-white py-16 sm:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="rounded-2xl border border-slate-200/80 bg-white p-6 sm:p-9 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_8px_24px_-6px_rgba(15,23,42,0.05)] flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+          <div className="rounded-2xl border border-[#D8E5DF] bg-[#F7FAF8] p-6 sm:p-9 shadow-card flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="space-y-4 flex-1 min-w-0">
               <div className="space-y-1.5">
-                <h2 className="text-[23px] font-bold font-display text-slate-900 tracking-[-0.02em]">
+                <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#3E8E7E]">
+                  {t.demo.eyebrow}
+                </p>
+                <h2 className="text-[23px] sm:text-[26px] font-bold font-display text-[#123B36] tracking-[-0.02em]">
                   {t.demo.title}
                 </h2>
-                <p className="text-[14.5px] text-slate-600">{t.demo.sub}</p>
+                <p className="text-[14.5px] text-[#425B57]">{t.demo.sub}</p>
               </div>
+
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                {t.demo.roles.map((r) => (
-                  <div
-                    key={r.email}
-                    className="rounded-xl bg-slate-50/90 border border-slate-200/80 px-4 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1 sm:gap-4"
-                  >
-                    <span className="text-[13px] font-semibold text-slate-900 shrink-0">
-                      {r.role}
-                    </span>
-                    <span className="font-mono text-[12px] text-slate-600 truncate">
-                      {r.email}
-                    </span>
-                  </div>
-                ))}
+                {t.demo.roles.map((r, idx) => {
+                  const roleIcon = ROLE_ICONS[idx];
+                  const isCopied = copiedValue === r.email;
+                  return (
+                    <button
+                      type="button"
+                      key={r.email}
+                      onClick={() => handleCopy(r.email)}
+                      title={t.demo.copyHint}
+                      className="text-left rounded-xl bg-white hover:bg-[#E4EEEA]/60 border border-[#D8E5DF] hover:border-[#A9CDB8] px-3.5 py-3 flex items-center justify-between gap-3 transition-colors group"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="h-9 w-9 rounded-lg bg-[#E4EEEA] border border-[#C9DDD3] flex items-center justify-center shrink-0">
+                          <Icons8Icon
+                            name={roleIcon.name}
+                            size={22}
+                            fallback={roleIcon.fallback}
+                            fallbackClassName="h-4 w-4 text-[#123B36]"
+                          />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-[13px] font-semibold text-[#123B36] leading-tight">
+                            {r.role}
+                          </div>
+                          <div className="font-mono text-[11.5px] text-[#425B57] truncate mt-0.5">
+                            {r.email}
+                          </div>
+                        </div>
+                      </div>
+                      <span className="shrink-0 text-[11px] font-semibold text-[#3E8E7E]">
+                        {isCopied ? (
+                          <span className="inline-flex items-center gap-1 text-[#123B36]">
+                            <Check className="h-3.5 w-3.5" />
+                            {t.demo.copied}
+                          </span>
+                        ) : (
+                          <Copy className="h-3.5 w-3.5 opacity-60 group-hover:opacity-100" />
+                        )}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
-              <p className="text-[13px] text-slate-600 flex items-center gap-2">
+
+              <div className="text-[13px] text-[#425B57] flex flex-wrap items-center gap-2">
                 <span>{t.demo.joinLabel}</span>
-                <span className="inline-flex items-center rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 font-mono text-[12.5px] font-bold text-[#0F766E]">
-                  HB-AZIZUL
-                </span>
-              </p>
+                <button
+                  type="button"
+                  onClick={() => handleCopy('HB-AZIZUL')}
+                  title={t.demo.copyHint}
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#E4EEEA] hover:bg-[#D5E5DE] border border-[#A9CDB8] px-2.5 py-1 font-mono text-[12.5px] font-bold text-[#123B36] transition-colors"
+                >
+                  <span>HB-AZIZUL</span>
+                  {copiedValue === 'HB-AZIZUL' ? (
+                    <Check className="h-3 w-3 text-[#3E8E7E]" />
+                  ) : (
+                    <Copy className="h-3 w-3 text-[#3E8E7E]" />
+                  )}
+                </button>
+              </div>
             </div>
+
             <div className="shrink-0">
               <Link
                 to="/login"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[14px] font-semibold shadow-sm transition-all active:scale-[0.99]"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 h-12 px-7 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[14px] font-semibold shadow-sm transition-all active:scale-[0.99]"
               >
                 {t.demo.cta}
                 <ArrowRight className="h-4 w-4" />
