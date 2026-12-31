@@ -1,5 +1,14 @@
 const reportsService = require('./reports.service');
 
+async function getOverview(req, res, next) {
+  try {
+    const data = await reportsService.getOverview(req.user.owner_id, req.query);
+    res.json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function getSummary(req, res, next) {
   try {
     const data = await reportsService.getSummary(req.user.owner_id);
@@ -56,6 +65,7 @@ async function getProfitLoss(req, res, next) {
 }
 
 module.exports = {
+  getOverview,
   getSummary,
   getCharts,
   getMonthlyCollection,

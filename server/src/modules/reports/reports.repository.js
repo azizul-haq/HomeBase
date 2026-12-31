@@ -291,7 +291,323 @@ async function getProfitLossReport(ownerId, { from, to } = {}) {
   };
 }
 
+function getMonthBoundsFromYm(ym) {
+  const [yStr, mStr] = ym.split('-');
+  const year = Number(yStr);
+  const month = Number(mStr);
+  const monthStart = `${yStr}-${mStr}-01`;
+  let nextYear = year;
+  let nextMonth = month + 1;
+  if (nextMonth > 12) {
+    nextMonth = 1;
+    nextYear += 1;
+  }
+  const nextMonthStart = `${nextYear}-${String(nextMonth).padStart(2, '0')}-01`;
+
+  let prevYear = year;
+  let prevMonth = month - 1;
+  if (prevMonth < 1) {
+    prevMonth = 12;
+    prevYear -= 1;
+  }
+  const prevYm = `${prevYear}-${String(prevMonth).padStart(2, '0')}`;
+  const prevMonthStart = `${prevYm}-01`;
+
+  return { year, month, ym, monthStart, nextMonthStart, prevYm, prevMonthStart };
+}
+
+function getRecentMonthsEndingAt(ym, count = 6) {
+  const [yStr, mStr] = ym.split('-');
+  const year = Number(yStr);
+  const month = Number(mStr);
+  const months = [];
+  for (let i = count - 1; i >= 0; i--) {
+    const totalMonths = year * 12 + (month - 1) - i;
+    const y = Math.floor(totalMonths / 12);
+    const m = (totalMonths % 12) + 1;
+    months.push(`${y}-${String(m).padStart(2, '0')}`);
+  }
+  return {
+    months,
+    firstMonthStart: `${months[0]}-01`,
+  };
+}
+
+async function getDashboardOverview(ownerId, { month = null, buildingId = null } = {}) {
+  const currentBounds = getDhakaMonthBounds();
+  const selectedYm = month || currentBounds.ym;
+  const bounds = getMonthBoundsFromYm(selectedYm);
+  const { months: trendMonths, firstMonthStart } = getRecentMonthsEndingAt(selectedYm, 6);
+  const { months: availableMonths } = getDhakaRecentMonths(12);
+
+  const bFilterParams = buildingId ? [ownerId, buildingId] : [ownerId];
+
+  // Batch 1 (3 queries): Portfolio/Units, Financials+Expenses+Dues, Attention counts
+  const [unitsRes, finRes, attentionRes] = await Promise.all([
+    query(
+      `SELECT
+         COUNT(DISTINCT b.id)::int AS total_buildings,
+         COUNT(u.id)::int AS total_units,
+         COUNT(CASE WHEN u.status = 'OCCUPIED' THEN 1 END)::int AS occupied_units,
+         COUNT(CASE WHEN u.status = 'VACANT' THEN 1 END)::int AS vacant_units,
+         COUNT(CASE WHEN u.status = 'MAINTENANCE' THEN 1 END)::int AS maintenance_units,
+         COALESCE(SUM(CASE WHEN u.status = 'VACANT' THEN u.base_rent ELSE 0 END), 0) AS monthly_vacant_loss
+       FROM buildings b
+       LEFT JOIN units u ON u.building_id = b.id
+       WHERE b.owner_id = $1 ${buildingId ? 'AND b.id = $2' : ''}`,
+      bFilterParams
+    ),
+    query(
+      `SELECT
+         COALESCE(SUM(CASE WHEN billing_month = $2::DATE AND status != 'CANCELLED' THEN total ELSE 0 END), 0) AS month_billed,
+         COALESCE(SUM(CASE WHEN billing_month = $2::DATE AND status != 'CANCELLED' THEN paid_amount ELSE 0 END), 0) AS month_collected,
+         COALESCE(SUM(CASE WHEN billing_month = $3::DATE AND status != 'CANCELLED' THEN paid_amount ELSE 0 END), 0) AS prev_month_collected,
+         COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') THEN (total - paid_amount) ELSE 0 END), 0) AS total_outstanding_dues,
+         COUNT(CASE WHEN status IN ('UNPAID', 'PARTIAL') THEN 1 END)::int AS unpaid_invoices_count,
+         COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') AND (CURRENT_DATE - due_date) BETWEEN 0 AND 30 THEN (total - paid_amount) ELSE 0 END), 0) AS bucket_1_30,
+         COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') AND (CURRENT_DATE - due_date) BETWEEN 31 AND 60 THEN (total - paid_amount) ELSE 0 END), 0) AS bucket_31_60,
+         COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') AND (CURRENT_DATE - due_date) BETWEEN 61 AND 90 THEN (total - paid_amount) ELSE 0 END), 0) AS bucket_61_90,
+         COALESCE(SUM(CASE WHEN status IN ('UNPAID', 'PARTIAL') AND (CURRENT_DATE - due_date) > 90 THEN (total - paid_amount) ELSE 0 END), 0) AS bucket_90_plus
+       FROM invoices
+       WHERE owner_id = $1 ${buildingId ? 'AND building_id = $4' : ''}`,
+      buildingId
+        ? [ownerId, bounds.monthStart, bounds.prevMonthStart, buildingId]
+        : [ownerId, bounds.monthStart, bounds.prevMonthStart]
+    ),
+    query(
+      `SELECT
+         (SELECT COALESCE(SUM(amount), 0)
+            FROM expenses
+            WHERE owner_id = $1 AND expense_date >= $2::DATE AND expense_date < $3::DATE
+            ${buildingId ? 'AND building_id = $4' : ''}) AS month_expenses,
+         (SELECT COUNT(*)::int
+            FROM maintenance_requests
+            WHERE owner_id = $1 AND status NOT IN ('RESOLVED', 'COMPLETED', 'CANCELLED', 'CLOSED')
+            ${buildingId ? 'AND building_id = $4' : ''}) AS open_repairs,
+         (SELECT COUNT(*)::int
+            FROM maintenance_requests
+            WHERE owner_id = $1 AND status NOT IN ('RESOLVED', 'COMPLETED', 'CANCELLED', 'CLOSED')
+              AND priority IN ('EMERGENCY', 'URGENT')
+            ${buildingId ? 'AND building_id = $4' : ''}) AS urgent_repairs,
+         (SELECT COUNT(*)::int
+            FROM agreements a
+            JOIN units u ON u.id = a.unit_id
+            WHERE a.owner_id = $1 AND a.status = 'ACTIVE'
+              AND a.end_date >= CURRENT_DATE AND a.end_date <= CURRENT_DATE + 60
+            ${buildingId ? 'AND u.building_id = $4' : ''}) AS expiring_agreements,
+         (SELECT COUNT(DISTINCT t.id)::int
+            FROM tenants t
+            LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
+            LEFT JOIN units u ON u.id = a.unit_id
+            WHERE t.owner_id = $1 AND t.status = 'ACTIVE'
+            ${buildingId ? 'AND u.building_id = $4' : ''}) AS active_tenants,
+         (SELECT COUNT(DISTINCT t.id)::int
+            FROM tenants t
+            LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
+            LEFT JOIN units u ON u.id = a.unit_id
+            WHERE t.owner_id = $1 AND (t.status = 'PENDING' OR COALESCE(t.nid_verified, FALSE) = FALSE)
+              AND t.status NOT IN ('REJECTED', 'FORMER')
+            ${buildingId ? 'AND u.building_id = $4' : ''}) AS pending_nid`,
+      buildingId
+        ? [ownerId, bounds.monthStart, bounds.nextMonthStart, buildingId]
+        : [ownerId, bounds.monthStart, bounds.nextMonthStart]
+    ),
+  ]);
+
+  // Batch 2 (3 queries): 6-month trend, Top 5 unpaid invoices, Buildings + Recent tenants
+  const [trendRes, topUnpaidRes, buildingsRes] = await Promise.all([
+    query(
+      `SELECT
+         TO_CHAR(billing_month, 'YYYY-MM') AS month,
+         COALESCE(SUM(total), 0) AS billed,
+         COALESCE(SUM(paid_amount), 0) AS collected
+       FROM invoices
+       WHERE owner_id = $1
+         AND billing_month >= $2::DATE
+         AND billing_month < $3::DATE
+         AND status != 'CANCELLED'
+         ${buildingId ? 'AND building_id = $4' : ''}
+       GROUP BY TO_CHAR(billing_month, 'YYYY-MM')
+       ORDER BY month ASC`,
+      buildingId
+        ? [ownerId, firstMonthStart, bounds.nextMonthStart, buildingId]
+        : [ownerId, firstMonthStart, bounds.nextMonthStart]
+    ),
+    query(
+      `SELECT
+         i.id,
+         i.invoice_no,
+         i.billing_month,
+         i.due_date,
+         i.total,
+         i.paid_amount,
+         (i.total - i.paid_amount) AS due_amount,
+         i.status,
+         GREATEST(0, (CURRENT_DATE - i.due_date))::int AS days_overdue,
+         t.id AS tenant_id,
+         t.full_name AS tenant_name,
+         t.phone AS tenant_phone,
+         u.unit_no,
+         b.name AS building_name
+       FROM invoices i
+       JOIN tenants t ON t.id = i.tenant_id
+       JOIN units u ON u.id = i.unit_id
+       JOIN buildings b ON b.id = i.building_id
+       WHERE i.owner_id = $1
+         AND i.status IN ('UNPAID', 'PARTIAL')
+         AND (i.total - i.paid_amount) > 0
+         ${buildingId ? 'AND i.building_id = $2' : ''}
+       ORDER BY (i.total - i.paid_amount) DESC, i.due_date ASC
+       LIMIT 5`,
+      bFilterParams
+    ),
+    query(
+      `SELECT
+         b.id,
+         b.name,
+         b.district,
+         b.upazila,
+         COUNT(u.id)::int AS total_units,
+         COUNT(CASE WHEN u.status = 'OCCUPIED' THEN 1 END)::int AS occupied_units,
+         COALESCE(SUM(CASE WHEN u.status = 'OCCUPIED' THEN u.base_rent ELSE 0 END), 0) AS monthly_rent_roll
+       FROM buildings b
+       LEFT JOIN units u ON u.building_id = b.id
+       WHERE b.owner_id = $1 ${buildingId ? 'AND b.id = $2' : ''}
+       GROUP BY b.id, b.name, b.district, b.upazila
+       ORDER BY b.name ASC
+       LIMIT 6`,
+      bFilterParams
+    ),
+  ]);
+
+  // Batch 3 (1 query): Recent 5 tenants
+  const recentTenantsRes = await query(
+    `SELECT DISTINCT ON (t.created_at, t.id)
+       t.id,
+       t.full_name,
+       t.phone,
+       t.status,
+       t.nid_verified,
+       t.created_at,
+       u.unit_no
+     FROM tenants t
+     LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
+     LEFT JOIN units u ON u.id = a.unit_id
+     WHERE t.owner_id = $1 ${buildingId ? 'AND u.building_id = $2' : ''}
+     ORDER BY t.created_at DESC, t.id DESC
+     LIMIT 5`,
+    bFilterParams
+  );
+
+  const uRow = unitsRes.rows[0] || {};
+  const fRow = finRes.rows[0] || {};
+  const aRow = attentionRes.rows[0] || {};
+
+  const totalUnits = Number(uRow.total_units || 0);
+  const occupiedUnits = Number(uRow.occupied_units || 0);
+  const vacantUnits = Number(uRow.vacant_units || 0);
+  const maintenanceUnits = Number(uRow.maintenance_units || 0);
+  const occupancyRate = totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0;
+
+  const monthBilled = Number(fRow.month_billed || 0);
+  const monthCollected = Number(fRow.month_collected || 0);
+  const prevMonthCollected = Number(fRow.prev_month_collected || 0);
+  const collectionRate = monthBilled > 0 ? Math.round((monthCollected / monthBilled) * 100) : 0;
+  const monthExpenses = Number(aRow.month_expenses || 0);
+  const netOperatingIncome = monthCollected - monthExpenses;
+
+  const trendMap = {};
+  for (const mStr of trendMonths) {
+    trendMap[mStr] = { month: mStr, billed: 0, collected: 0, unpaid: 0 };
+  }
+  trendRes.rows.forEach((r) => {
+    if (trendMap[r.month]) {
+      const billed = Number(r.billed || 0);
+      const collected = Number(r.collected || 0);
+      trendMap[r.month] = {
+        month: r.month,
+        billed,
+        collected,
+        unpaid: Math.max(0, billed - collected),
+      };
+    }
+  });
+
+  const b1 = Number(fRow.bucket_1_30 || 0);
+  const b2 = Number(fRow.bucket_31_60 || 0);
+  const b3 = Number(fRow.bucket_61_90 || 0);
+  const b4 = Number(fRow.bucket_90_plus || 0);
+
+  return {
+    selected_month: selectedYm,
+    prev_month: bounds.prevYm,
+    available_months: [...availableMonths].reverse(),
+    portfolio: {
+      total_buildings: Number(uRow.total_buildings || 0),
+      total_units: totalUnits,
+      occupied_units: occupiedUnits,
+      vacant_units: vacantUnits,
+      maintenance_units: maintenanceUnits,
+      occupancy_rate: occupancyRate,
+      active_tenants: Number(aRow.active_tenants || 0),
+      monthly_vacant_loss: Number(uRow.monthly_vacant_loss || 0),
+    },
+    financials: {
+      month_billed: monthBilled,
+      month_collected: monthCollected,
+      collection_rate: collectionRate,
+      prev_month_collected: prevMonthCollected,
+      total_outstanding_dues: Number(fRow.total_outstanding_dues || 0),
+      unpaid_invoices_count: Number(fRow.unpaid_invoices_count || 0),
+      month_expenses: monthExpenses,
+      net_operating_income: netOperatingIncome,
+    },
+    revenue_trend: Object.values(trendMap),
+    aging: {
+      bucket_1_30: b1,
+      bucket_31_60: b2,
+      bucket_61_90: b3,
+      bucket_90_plus: b4,
+      total: b1 + b2 + b3 + b4,
+    },
+    attention: {
+      unpaid_invoices: Number(fRow.unpaid_invoices_count || 0),
+      open_repairs: Number(aRow.open_repairs || 0),
+      urgent_repairs: Number(aRow.urgent_repairs || 0),
+      expiring_agreements: Number(aRow.expiring_agreements || 0),
+      pending_nid: Number(aRow.pending_nid || 0),
+    },
+    top_unpaid: topUnpaidRes.rows.map((r) => ({
+      id: r.id,
+      invoice_no: r.invoice_no,
+      billing_month: r.billing_month,
+      due_date: r.due_date,
+      total: Number(r.total || 0),
+      paid_amount: Number(r.paid_amount || 0),
+      due_amount: Number(r.due_amount || 0),
+      status: r.status,
+      days_overdue: Number(r.days_overdue || 0),
+      tenant_id: r.tenant_id,
+      tenant_name: r.tenant_name,
+      tenant_phone: r.tenant_phone,
+      unit_no: r.unit_no,
+      building_name: r.building_name,
+    })),
+    buildings: buildingsRes.rows.map((b) => ({
+      id: b.id,
+      name: b.name,
+      district: b.district,
+      upazila: b.upazila,
+      total_units: Number(b.total_units || 0),
+      occupied_units: Number(b.occupied_units || 0),
+      monthly_rent_roll: Number(b.monthly_rent_roll || 0),
+    })),
+    recent_tenants: recentTenantsRes.rows,
+  };
+}
+
 module.exports = {
+  getDashboardOverview,
   getDashboardKPIs,
   getDashboardCharts,
   getMonthlyCollectionReport,

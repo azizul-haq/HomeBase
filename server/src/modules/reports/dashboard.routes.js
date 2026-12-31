@@ -6,6 +6,7 @@ const { rbac } = require('../../middleware/rbac');
 
 router.use(authenticate);
 
+router.get('/overview', rbac(['report.view']), reportsController.getOverview);
 router.get('/summary', rbac(['report.view']), reportsController.getSummary);
 router.get('/charts', rbac(['report.view']), reportsController.getCharts);
 

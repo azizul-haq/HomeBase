@@ -36,6 +36,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -53,56 +54,69 @@ import { cn, getDefaultRouteForUser, getDocumentUrl } from '@/lib/utils';
 const NAV_SECTIONS = [
   {
     title: 'OVERVIEW',
+    titleBn: 'সারসংক্ষেপ',
     items: [
-      { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
+      { label: 'Dashboard', labelBn: 'ড্যাশবোর্ড', path: '/dashboard', icon: LayoutDashboard },
     ],
   },
   {
     title: 'PROPERTIES',
+    titleBn: 'ভবন ও ভাড়াটিয়া',
     items: [
-      { label: 'Buildings', path: '/buildings', icon: Building2, permission: 'building.manage' },
-      { label: 'Flats & Units', path: '/units', icon: DoorOpen, permission: 'unit.manage' },
+      { label: 'Buildings', labelBn: 'ভবনসমূহ', path: '/buildings', icon: Building2, permission: 'building.manage' },
+      { label: 'Flats', labelBn: 'ফ্ল্যাটসমূহ', path: '/units', icon: DoorOpen, permission: 'unit.manage' },
+      { label: 'Tenants', labelBn: 'ভাড়াটিয়া', path: '/tenants', icon: Users, permission: 'tenant.manage' },
+      {
+        label: 'Agreements',
+        labelBn: 'ভাড়া চুক্তি',
+        path: '/agreements',
+        matchPrefixes: ['/agreements', '/move-in'],
+        icon: FileText,
+        permission: 'agreement.manage',
+      },
     ],
   },
   {
-    title: 'TENANTS',
+    title: 'BILLING & ACCOUNTS',
+    titleBn: 'ভাড়া ও হিসাব',
     items: [
-      { label: 'Tenants', path: '/tenants', icon: Users, permission: 'tenant.manage' },
-      { label: 'Agreements', path: '/agreements', icon: FileText, permission: 'agreement.manage' },
-      { label: 'New Move-In', path: '/move-in', icon: UserPlus, permission: 'agreement.manage' },
+      { label: 'Meter Readings', labelBn: 'মিটার রিডিং', path: '/billing/meter-readings', icon: Gauge, permission: 'meter.enter' },
+      {
+        label: 'Monthly Bills',
+        labelBn: 'মাসিক বিল',
+        path: '/billing/invoices',
+        matchPrefixes: ['/billing/invoices', '/billing/bill-types'],
+        icon: Receipt,
+        permission: 'invoice.manage',
+      },
+      { label: 'Payments', labelBn: 'ভাড়া আদায়', path: '/billing/payments', icon: CreditCard, permission: 'payment.collect' },
+      { label: 'Due List', labelBn: 'বকেয়া তালিকা', path: '/billing/dues', icon: Clock, permission: 'invoice.manage' },
+      { label: 'Expenses', labelBn: 'ভবনের খরচ', path: '/expenses', icon: Wallet, permission: 'expense.manage' },
     ],
   },
   {
-    title: 'BILLING',
+    title: 'DESK & ADMIN',
+    titleBn: 'মেরামত ও পরিচালনা',
     items: [
-      { label: 'Meter Readings', path: '/billing/meter-readings', icon: Gauge, permission: 'meter.enter' },
-      { label: 'Monthly Bills', path: '/billing/invoices', icon: Receipt, permission: 'invoice.manage' },
-      { label: 'Payments', path: '/billing/payments', icon: CreditCard, permission: 'payment.collect' },
-      { label: 'Due List', path: '/billing/dues', icon: Clock, permission: 'invoice.manage' },
-      { label: 'Bill Types', path: '/billing/bill-types', icon: SlidersHorizontal, ownerOnly: true },
-    ],
-  },
-  {
-    title: 'OPERATIONS',
-    items: [
-      { label: 'Repairs', path: '/operations/maintenance', icon: Wrench, permission: 'maintenance.manage' },
-      { label: 'Complaints', path: '/operations/complaints', icon: MessageSquareWarning, permission: 'complaint.manage' },
-      { label: 'Notices', path: '/operations/notices', icon: Megaphone, permission: 'notice.manage' },
-      { label: 'Expenses', path: '/expenses', icon: Wallet, permission: 'expense.manage' },
-    ],
-  },
-  {
-    title: 'REPORTS',
-    items: [
-      { label: 'Reports', path: '/reports', icon: BarChart3, permission: 'report.view' },
-    ],
-  },
-  {
-    title: 'ADMIN',
-    items: [
-      { label: 'Staff & Access', path: '/staff', icon: ShieldCheck, ownerOnly: true },
-      { label: 'Activity Log', path: '/activity-log', icon: History, ownerOnly: true },
-      { label: 'Plan & Billing', path: '/settings/license', icon: BadgeCheck, ownerOnly: true },
+      {
+        label: 'Maintenance & Desk',
+        labelBn: 'মেরামত ও নোটিশ',
+        path: '/operations/maintenance',
+        matchPrefixes: ['/operations'],
+        icon: Wrench,
+        anyPermissions: ['maintenance.manage', 'complaint.manage', 'notice.manage'],
+      },
+      { label: 'Reports', labelBn: 'রিপোর্ট', path: '/reports', icon: BarChart3, permission: 'report.view' },
+      { label: 'Staff & Access', labelBn: 'স্টাফ ও অ্যাক্সেস', path: '/staff', icon: ShieldCheck, ownerOnly: true },
+      {
+        label: 'Activity Log',
+        labelBn: 'কার্যক্রম লগ',
+        path: '/activity-log',
+        matchPrefixes: ['/activity-log', '/activity-logs'],
+        icon: History,
+        ownerOnly: true,
+      },
+      { label: 'Plan & Billing', labelBn: 'প্ল্যান ও লাইসেন্স', path: '/settings/license', icon: BadgeCheck, ownerOnly: true },
     ],
   },
 ];
@@ -111,127 +125,177 @@ const PAGE_META = [
   {
     match: (p) => p === '/profile',
     title: 'My Profile',
+    titleBn: 'আমার প্রোফাইল',
     subtitle: 'Photo, contact details, and password.',
+    subtitleBn: 'ছবি, যোগাযোগের তথ্য এবং পাসওয়ার্ড।',
   },
   {
     match: (p) => p === '/dashboard',
     title: 'Dashboard',
+    titleBn: 'ড্যাশবোর্ড',
     subtitle: 'Rent collection, occupancy, and pending tasks.',
+    subtitleBn: 'ভাড়া আদায়, ফ্ল্যাটের অবস্থা ও জরুরি কাজ এক নজরে।',
   },
   {
     match: (p) => p === '/buildings',
     title: 'Buildings',
+    titleBn: 'ভবনসমূহ',
     subtitle: 'Your buildings, floors, and total flats.',
+    subtitleBn: 'আপনার ভবন, ফ্লোর এবং মোট ফ্ল্যাটের তালিকা।',
   },
   {
     match: (p) => p.startsWith('/buildings/'),
     title: 'Building Details',
+    titleBn: 'ভবনের বিস্তারিত',
     subtitle: 'Floors, flats, tenants, and utility setup.',
+    subtitleBn: 'ফ্লোর, ফ্ল্যাট, ভাড়াটিয়া ও ইউটিলিটি তথ্য।',
   },
   {
     match: (p) => p === '/units',
-    title: 'Flats & Units',
+    title: 'Flats',
+    titleBn: 'ফ্ল্যাটসমূহ',
     subtitle: 'Flat status, room details, and monthly rent.',
+    subtitleBn: 'ফ্ল্যাটের অবস্থা, রুমের বিবরণ ও মাসিক ভাড়া।',
   },
   {
     match: (p) => p === '/tenants/new',
     title: 'Add Tenant',
+    titleBn: 'নতুন ভাড়াটিয়া',
     subtitle: 'Save resident details and NID verification.',
+    subtitleBn: 'ভাড়াটিয়ার তথ্য ও NID যাচাই সংরক্ষণ করুন।',
   },
   {
     match: (p) => p.startsWith('/tenants/'),
     title: 'Tenant Details',
+    titleBn: 'ভাড়াটিয়ার বিবরণ',
     subtitle: 'NID status, lease history, bills, and portal access.',
+    subtitleBn: 'NID স্ট্যাটাস, চুক্তি, বিল ও পোর্টাল অ্যাক্সেস।',
   },
   {
     match: (p) => p === '/tenants',
     title: 'Tenants',
+    titleBn: 'ভাড়াটিয়া তালিকা',
     subtitle: 'Current residents, applicants, and past tenants.',
+    subtitleBn: 'বর্তমান, আবেদনকারী ও পূর্ববর্তী ভাড়াটিয়া।',
   },
   {
     match: (p) => p.startsWith('/agreements/'),
     title: 'Agreement Details',
+    titleBn: 'ভাড়া চুক্তির বিবরণ',
     subtitle: 'Lease terms, security deposit, and move-out settlement.',
+    subtitleBn: 'চুক্তির শর্ত, জামানত ও বাসা ছাড়ার হিসাব।',
   },
   {
     match: (p) => p === '/agreements',
     title: 'Agreements',
+    titleBn: 'ভাড়া চুক্তিসমূহ',
     subtitle: 'Active, notice-given, and closed rental agreements.',
+    subtitleBn: 'চলমান, নোটিশপ্রাপ্ত ও সমাপ্ত ভাড়া চুক্তি।',
   },
   {
     match: (p) => p === '/move-in',
     title: 'New Move-In',
+    titleBn: 'নতুন ফ্ল্যাট হ্যান্ডওভার',
     subtitle: 'Assign a flat, set lease dates, and record deposit.',
+    subtitleBn: 'ফ্ল্যাট বরাদ্দ, চুক্তির তারিখ ও জামানত নির্ধারণ।',
   },
   {
     match: (p) => p === '/billing/meter-readings',
     title: 'Meter Readings',
+    titleBn: 'মিটার রিডিং',
     subtitle: 'Monthly electricity, gas, and water sub-meter entries.',
+    subtitleBn: 'প্রতি মাসের বিদ্যুৎ, গ্যাস ও পানির মিটার এন্ট্রি।',
   },
   {
     match: (p) => p.startsWith('/billing/invoices/'),
     title: 'Bill Details',
+    titleBn: 'বিলের বিস্তারিত',
     subtitle: 'Monthly charges, payments received, and printable copy.',
+    subtitleBn: 'মাসিক চার্জ, জমার হিসাব ও প্রিন্ট কপি।',
   },
   {
     match: (p) => p === '/billing/invoices',
     title: 'Monthly Bills',
+    titleBn: 'মাসিক বিল',
     subtitle: 'Generate and review rent and utility bills.',
+    subtitleBn: 'মাসিক ভাড়া ও ইউটিলিটি বিল তৈরি ও যাচাই।',
   },
   {
     match: (p) => p === '/billing/payments',
     title: 'Payments',
+    titleBn: 'ভাড়া আদায় ও রসিদ',
     subtitle: 'Rent payments received and money receipts.',
+    subtitleBn: 'ভাড়া গ্রহণ ও ডিজিটাল মানি রসিদ।',
   },
   {
     match: (p) => p === '/billing/dues',
     title: 'Due List',
+    titleBn: 'বকেয়া তালিকা',
     subtitle: 'Unpaid balances, overdue bills, and follow-ups.',
+    subtitleBn: 'অপরিশোধিত বিল ও বকেয়া আদায়ের তালিকা।',
   },
   {
     match: (p) => p === '/billing/bill-types',
     title: 'Bill Types',
+    titleBn: 'বিলের ধরন ও রেট',
     subtitle: 'Service charges and utility rates per month.',
+    subtitleBn: 'সার্ভিস চার্জ ও মাসিক ইউটিলিটি রেট।',
   },
   {
     match: (p) => p === '/expenses',
     title: 'Expenses',
+    titleBn: 'ভবনের খরচ',
     subtitle: 'Repairs, bills, and day-to-day building costs.',
+    subtitleBn: 'মেরামত, বিল ও দৈনন্দিন ভবন পরিচালনার খরচ।',
   },
   {
     match: (p) => p.startsWith('/operations/complaints'),
     title: 'Complaints',
+    titleBn: 'অভিযোগসমূহ',
     subtitle: 'Tenant complaints, replies, and resolution status.',
+    subtitleBn: 'ভাড়াটিয়াদের অভিযোগ ও সমাধানের অবস্থা।',
   },
   {
     match: (p) => p.startsWith('/operations/notices'),
     title: 'Notices',
+    titleBn: 'নোটিশ বোর্ড',
     subtitle: 'Building announcements for your residents.',
+    subtitleBn: 'ভবনের সবার জন্য জরুরি ঘোষণা।',
   },
   {
     match: (p) => p.startsWith('/operations'),
-    title: 'Repairs & Maintenance',
-    subtitle: 'Work orders, technicians, and repair costs.',
+    title: 'Maintenance & Desk',
+    titleBn: 'মেরামত ও নোটিশ',
+    subtitle: 'Repairs, technicians, complaints, and notices.',
+    subtitleBn: 'মেরামত, মিস্ত্রি, অভিযোগ ও নোটিশ বোর্ড।',
   },
   {
     match: (p) => p === '/reports',
     title: 'Reports',
+    titleBn: 'রিপোর্ট',
     subtitle: 'Rent collection, dues, occupancy, and expense reports.',
+    subtitleBn: 'ভাড়া আদায়, বকেয়া, ফ্ল্যাট ও খরচের রিপোর্ট।',
   },
   {
     match: (p) => p === '/staff',
     title: 'Staff & Access',
+    titleBn: 'স্টাফ ও অ্যাক্সেস',
     subtitle: 'Managers, caretakers, and what each person can access.',
+    subtitleBn: 'ম্যানেজার, কেয়ারটেকার ও তাদের অনুমতি নিয়ন্ত্রণ।',
   },
   {
     match: (p) => p === '/activity-log' || p === '/activity-logs',
     title: 'Activity Log',
+    titleBn: 'কার্যক্রম লগ',
     subtitle: 'History of bills, payments, edits, and deletions.',
+    subtitleBn: 'বিল, পেমেন্ট, পরিবর্তন ও ডিলিটের ইতিহাস।',
   },
   {
     match: (p) => p === '/settings/license',
     title: 'Plan & Billing',
+    titleBn: 'প্ল্যান ও লাইসেন্স',
     subtitle: 'Subscription status, renewals, and workspace join code.',
+    subtitleBn: 'সাবস্ক্রিপশন, নবায়ন ও জয়েন কোড।',
   },
 ];
 
@@ -239,7 +303,9 @@ function getPageMeta(pathname) {
   const found = PAGE_META.find((entry) => entry.match(pathname));
   return found || {
     title: 'HomeBase',
+    titleBn: 'HomeBase',
     subtitle: 'Apartment Management System',
+    subtitleBn: 'অ্যাপার্টমেন্ট ম্যানেজমেন্ট সিস্টেম',
   };
 }
 
@@ -272,6 +338,7 @@ export default function DashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, hasPermission } = useAuth();
+  const { lang, setLang, isBn } = useWorkspaceLang();
   const {
     buildings,
     selectedBuildingId,
@@ -333,6 +400,9 @@ export default function DashboardLayout() {
         if (user.role === 'OWNER') return true;
         if (item.ownerOnly) return false;
         if (item.path === '/dashboard' && hideDashboardForStaff) return false;
+        if (Array.isArray(item.anyPermissions) && item.anyPermissions.length > 0) {
+          return item.anyPermissions.some((p) => hasPermission(p));
+        }
         if (item.permission) return hasPermission(item.permission);
         return true;
       }),
@@ -341,17 +411,17 @@ export default function DashboardLayout() {
 
   const pageMeta = getPageMeta(location.pathname);
   const roleLabel = useMemo(() => {
-    if (user?.role === 'OWNER') return 'Owner · Administrator';
+    if (user?.role === 'OWNER') return isBn ? 'বাড়িওয়ালা · অ্যাডমিন' : 'Owner · Administrator';
     if (user?.role === 'MANAGER') {
       const perms = Array.isArray(user.permissions) ? user.permissions : [];
       const opsOnly = ['maintenance.manage', 'complaint.manage', 'notice.manage'];
       if (perms.length > 0 && perms.every((p) => opsOnly.includes(p))) {
-        return 'Maintenance Staff';
+        return isBn ? 'মেইনটেন্যান্স স্টাফ' : 'Maintenance Staff';
       }
-      return 'Property Manager';
+      return isBn ? 'প্রপার্টি ম্যানেজার' : 'Property Manager';
     }
-    return user?.role || 'Member';
-  }, [user]);
+    return user?.role || (isBn ? 'সদস্য' : 'Member');
+  }, [user, isBn]);
 
   const handleSidebarToggle = () => {
     if (window.innerWidth < 1024) {
@@ -362,7 +432,12 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-[#F8FAFC]">
+    <div
+      className={cn(
+        'h-screen flex overflow-hidden bg-[#F8FAFC]',
+        isBn && "font-['Hind_Siliguri','Plus_Jakarta_Sans',sans-serif]"
+      )}
+    >
       {/* Mobile / Tablet backdrop */}
       {sidebarOpen && (
         <div
@@ -430,12 +505,14 @@ export default function DashboardLayout() {
                     </span>
                     <div className="min-w-0">
                       <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#64748B] leading-none">
-                        Building
+                        {isBn ? 'ভবন' : 'Building'}
                       </div>
                       <div className="text-[13px] font-semibold text-[#0F172A] truncate mt-1 leading-tight">
                         {activeBuilding
                           ? activeBuilding.name
-                          : `All Buildings (${buildings.length})`}
+                          : isBn
+                            ? `সব ভবন (${buildings.length})`
+                            : `All Buildings (${buildings.length})`}
                       </div>
                     </div>
                   </div>
@@ -444,7 +521,7 @@ export default function DashboardLayout() {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-60 p-0 rounded-xl border-[#E2E8F0] shadow-lg">
                 <DropdownMenuLabel className="px-3 py-2 text-[11px] uppercase tracking-wider text-[#64748B]">
-                  Switch building
+                  {isBn ? 'ভবন নির্বাচন করুন' : 'Switch building'}
                 </DropdownMenuLabel>
                 {buildings.length > 5 && (
                   <div className="px-2.5 pb-2">
@@ -453,7 +530,7 @@ export default function DashboardLayout() {
                       value={buildingSearch}
                       onChange={(e) => setBuildingSearch(e.target.value)}
                       onKeyDown={(e) => e.stopPropagation()}
-                      placeholder="Filter buildings..."
+                      placeholder={isBn ? 'ভবন খুঁজুন...' : 'Filter buildings...'}
                       className="w-full h-8 px-2.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] text-[12.5px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
                     />
                   </div>
@@ -473,9 +550,11 @@ export default function DashboardLayout() {
                       </span>
                       <div className="min-w-0">
                         <div className="text-[13px] font-medium text-[#0F172A]">
-                          All Buildings ({buildings.length})
+                          {isBn ? `সব ভবন (${buildings.length})` : `All Buildings (${buildings.length})`}
                         </div>
-                        <div className="text-[11px] text-[#64748B]">Combined view</div>
+                        <div className="text-[11px] text-[#64748B]">
+                          {isBn ? 'সব ভবনের একত্রিত হিসাব' : 'Combined view'}
+                        </div>
                       </div>
                     </div>
                     {selectedBuildingId === 'ALL' && (
@@ -514,7 +593,7 @@ export default function DashboardLayout() {
                                 {b.name}
                               </div>
                               <div className="text-[11px] text-[#64748B] truncate">
-                                {[areaOrDist, `${unitTotal} flats`].filter(Boolean).join(' · ')}
+                                {[areaOrDist, `${unitTotal} ${isBn ? 'ফ্ল্যাট' : 'flats'}`].filter(Boolean).join(' · ')}
                               </div>
                             </div>
                           </div>
@@ -536,23 +615,24 @@ export default function DashboardLayout() {
             <div key={section.title}>
               {!sidebarCollapsed && (
                 <div className="px-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#94A3B8]">
-                  {section.title}
+                  {isBn ? section.titleBn || section.title : section.title}
                 </div>
               )}
               <div className="space-y-1">
                 {section.items.map((item) => {
                   const Icon = item.icon;
-                  const isActive =
-                    location.pathname === item.path ||
-                    (item.path !== '/dashboard' &&
-                      location.pathname.startsWith(item.path));
+                  const isActive = Array.isArray(item.matchPrefixes)
+                    ? item.matchPrefixes.some((prefix) => location.pathname.startsWith(prefix))
+                    : location.pathname === item.path ||
+                      (item.path !== '/dashboard' && location.pathname.startsWith(item.path));
+                  const labelText = isBn ? item.labelBn || item.label : item.label;
 
                   return (
                     <Link
                       key={item.path}
                       to={item.path}
                       onClick={() => setSidebarOpen(false)}
-                      title={sidebarCollapsed ? item.label : undefined}
+                      title={sidebarCollapsed ? labelText : undefined}
                       className={cn(
                         'relative flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] transition-colors duration-150',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
@@ -563,7 +643,7 @@ export default function DashboardLayout() {
                     >
                       <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" strokeWidth={isActive ? 2.1 : 1.85} />
                       {!sidebarCollapsed && (
-                        <span className="truncate">{item.label}</span>
+                        <span className="truncate">{labelText}</span>
                       )}
                     </Link>
                   );
@@ -584,7 +664,7 @@ export default function DashboardLayout() {
             <Link
               to="/profile"
               onClick={() => setSidebarOpen(false)}
-              title="Open My Profile"
+              title={isBn ? 'আমার প্রোফাইল' : 'Open My Profile'}
               className={cn(
                 'flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity',
                 !sidebarCollapsed && 'flex-1'
@@ -616,8 +696,8 @@ export default function DashboardLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              title="Sign Out"
-              aria-label="Sign Out"
+              title={isBn ? 'সাইন আউট' : 'Sign Out'}
+              aria-label={isBn ? 'সাইন আউট' : 'Sign Out'}
               className="h-8 w-8 rounded-lg flex items-center justify-center text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
             >
               <LogOut className="h-4 w-4" />
@@ -634,7 +714,7 @@ export default function DashboardLayout() {
             <button
               type="button"
               onClick={handleSidebarToggle}
-              title="Toggle sidebar"
+              title={isBn ? 'মেনু ছোট/বড় করুন' : 'Toggle sidebar'}
               className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] shrink-0 transition-colors"
             >
               <Menu className="h-4 w-4" />
@@ -643,13 +723,13 @@ export default function DashboardLayout() {
             <div className="min-w-0">
               <div className="flex items-center gap-2 min-w-0">
                 <h1 className="text-[17px] font-bold font-display text-[#0F172A] tracking-[-0.02em] leading-tight truncate">
-                  {pageMeta.title}
+                  {isBn ? pageMeta.titleBn || pageMeta.title : pageMeta.title}
                 </h1>
                 {canUseBuildingScope && activeBuilding && (
                   <button
                     type="button"
                     onClick={() => setSelectedBuildingId('ALL')}
-                    title="Clear building filter (return to All Buildings)"
+                    title={isBn ? 'ভবন ফিল্টার সরান' : 'Clear building filter (return to All Buildings)'}
                     className="inline-flex lg:hidden items-center gap-1 rounded-md border border-[#CCFBF1] bg-[#F0FDFA] text-[#0F766E] px-2 py-0.5 text-[11px] font-semibold shrink-0 hover:bg-[#CCFBF1]/60 transition-colors"
                   >
                     <span className="truncate max-w-[110px]">{activeBuilding.name}</span>
@@ -658,7 +738,7 @@ export default function DashboardLayout() {
                 )}
               </div>
               <p className="text-[12px] text-[#64748B] leading-tight truncate hidden sm:block mt-0.5">
-                {pageMeta.subtitle}
+                {isBn ? pageMeta.subtitleBn || pageMeta.subtitle : pageMeta.subtitle}
               </p>
             </div>
           </div>
@@ -670,6 +750,38 @@ export default function DashboardLayout() {
             <span className="hidden xl:inline-block text-[12px] font-medium text-[#64748B] tabular-nums mr-1">
               {formatTopbarDate(now)}
             </span>
+
+            {/* EN | বাং Language Toggle Pill */}
+            <div
+              role="group"
+              aria-label="Language switch"
+              className="inline-flex items-center h-9 p-0.5 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[12px] font-semibold"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={cn(
+                  'h-full px-2.5 rounded-[10px] transition-all',
+                  lang === 'en'
+                    ? 'bg-white text-[#0F172A] shadow-sm'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                )}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('bn')}
+                className={cn(
+                  'h-full px-2.5 rounded-[10px] transition-all',
+                  lang === 'bn'
+                    ? 'bg-white text-[#0F766E] shadow-sm'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                )}
+              >
+                বাং
+              </button>
+            </div>
 
             {/* Notifications Dropdown */}
             <div className="rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] transition-colors">
@@ -683,7 +795,7 @@ export default function DashboardLayout() {
             <button
               type="button"
               onClick={() => window.print()}
-              title="Print current view"
+              title={isBn ? 'প্রিন্ট করুন' : 'Print current view'}
               className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
             >
               <Printer className="h-4 w-4" />
@@ -694,7 +806,7 @@ export default function DashboardLayout() {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  title="Account & Profile"
+                  title={isBn ? 'অ্যাকাউন্ট ও প্রোফাইল' : 'Account & Profile'}
                   className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] overflow-hidden transition-colors"
                 >
                   {showAvatarImg ? (
@@ -717,21 +829,21 @@ export default function DashboardLayout() {
                 <DropdownMenuSeparator className="bg-[#E2E8F0]" />
                 <DropdownMenuItem asChild>
                   <Link to="/profile" className="gap-2 cursor-pointer rounded-lg focus:bg-[#F1F5F9] focus:text-[#0F172A]">
-                    <User className="h-4 w-4 text-[#0F766E]" /> My Profile
+                    <User className="h-4 w-4 text-[#0F766E]" /> {isBn ? 'আমার প্রোফাইল' : 'My Profile'}
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setPasswordModalOpen(true)}
                   className="gap-2 cursor-pointer rounded-lg focus:bg-[#F1F5F9] focus:text-[#0F172A]"
                 >
-                  <KeyRound className="h-4 w-4 text-amber-600" /> Change Password
+                  <KeyRound className="h-4 w-4 text-amber-600" /> {isBn ? 'পাসওয়ার্ড পরিবর্তন' : 'Change Password'}
                 </DropdownMenuItem>
                 <DropdownMenuSeparator className="bg-[#E2E8F0]" />
                 <DropdownMenuItem
                   onClick={handleLogout}
                   className="text-rose-600 gap-2 cursor-pointer rounded-lg focus:bg-rose-50 focus:text-rose-700"
                 >
-                  <LogOut className="h-4 w-4" /> Sign Out
+                  <LogOut className="h-4 w-4" /> {isBn ? 'সাইন আউট' : 'Sign Out'}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>

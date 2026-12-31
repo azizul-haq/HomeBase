@@ -31,6 +31,17 @@ function convertToCSV(rows, fallbackHeaders = []) {
   return csvLines.join('\n');
 }
 
+async function getOverview(ownerId, queryParams = {}) {
+  const rawMonth = typeof queryParams.month === 'string' ? queryParams.month.trim() : '';
+  const month = /^\d{4}-\d{2}$/.test(rawMonth) ? rawMonth : null;
+  const parsedBuildingId =
+    queryParams.building_id && queryParams.building_id !== 'ALL'
+      ? parseInt(queryParams.building_id, 10)
+      : null;
+  const buildingId = Number.isInteger(parsedBuildingId) && parsedBuildingId > 0 ? parsedBuildingId : null;
+  return reportsRepo.getDashboardOverview(ownerId, { month, buildingId });
+}
+
 async function getSummary(ownerId) {
   return reportsRepo.getDashboardKPIs(ownerId);
 }
@@ -70,6 +81,7 @@ async function getProfitLoss(ownerId, queryParams) {
 }
 
 module.exports = {
+  getOverview,
   getSummary,
   getCharts,
   getMonthlyCollection,
