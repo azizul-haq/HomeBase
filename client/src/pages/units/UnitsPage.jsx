@@ -333,13 +333,13 @@ export default function UnitsPage() {
   }, [buildingFilter, scopedUnitsForKpi, summaryStats, vacantSummary, meta.total]);
 
   const columns = [
-    { key: 'id', label: 'UNIT ID' },
-    { key: 'unit', label: 'UNIT & SPECS' },
-    { key: 'resident', label: 'CURRENT RESIDENT' },
-    { key: 'base_rent', label: 'BASE RENT' },
-    { key: 'status', label: 'STATUS' },
-    { key: 'vacancy', label: 'VACANT / FLOOR' },
-    { key: 'actions', label: 'ACTIONS', align: 'right' },
+    { key: 'id', label: 'ID' },
+    { key: 'unit', label: 'Flat & Size' },
+    { key: 'resident', label: 'Current Tenant' },
+    { key: 'base_rent', label: 'Monthly Rent' },
+    { key: 'status', label: 'Status' },
+    { key: 'vacancy', label: 'Floor' },
+    { key: 'actions', label: 'Actions', align: 'right' },
   ];
 
   return (
@@ -347,30 +347,31 @@ export default function UnitsPage() {
       {/* 4 Top KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <KpiCard
-          label="OCCUPANCY"
+          label="Occupancy Rate"
           value={`${kpis.occRate}%`}
           subtitle={`${kpis.occupied} of ${kpis.total} flats occupied`}
           icon={Home}
+          accent="teal"
           highlight
         />
         <KpiCard
-          label="VACANT FLATS"
+          label="Vacant Flats"
           value={kpis.vacant}
           subtitle={`Potential loss ${formatMoney(kpis.vacantLoss)} / mo`}
           icon={DoorOpen}
-          accent="teal"
+          accent="amber"
         />
         <KpiCard
-          label="OCCUPIED FLATS"
+          label="Occupied Flats"
           value={kpis.occupied}
           subtitle="Active rental agreements"
           icon={CheckCircle2}
           accent="emerald"
         />
         <KpiCard
-          label="MAINTENANCE"
+          label="Under Repair"
           value={kpis.maintenanceCount}
-          subtitle="Closed for repair"
+          subtitle="Closed for maintenance"
           icon={Wrench}
           accent="purple"
         />
@@ -380,7 +381,7 @@ export default function UnitsPage() {
       {viewMode === 'table' ? (
         <DataTableShell
           primaryAction={{
-            label: 'New Unit',
+            label: 'Add Flat',
             icon: Plus,
             onClick: () => {
               setModalError('');
@@ -389,7 +390,7 @@ export default function UnitsPage() {
           }}
           secondaryActions={[
             {
-              label: 'Bulk Generator',
+              label: 'Add Multiple Flats',
               icon: Wand2,
               onClick: () => {
                 setModalError('');
@@ -409,7 +410,7 @@ export default function UnitsPage() {
             <select
               value={statusFilter}
               onChange={(e) => updateParam('status', e.target.value)}
-              className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
+              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[12.5px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
             >
               <option value="ALL">All statuses</option>
               <option value="VACANT">Vacant</option>
@@ -418,18 +419,18 @@ export default function UnitsPage() {
             </select>
           }
           toolbarRight={
-            <div className="inline-flex rounded-xl border border-[#D8E5DF] bg-[#E4EEEA]/75 p-0.5">
+            <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#123B36] shadow-sm ring-1 ring-[#A9CDB8]/60"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]"
               >
                 <List className="h-3.5 w-3.5" /> Table
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#55706C] hover:text-[#123B36]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
               >
                 <LayoutGrid className="h-3.5 w-3.5" /> Cards
               </button>
@@ -439,8 +440,8 @@ export default function UnitsPage() {
           isEmpty={!loading && units.length === 0}
           emptyState={
             <div className="py-6">
-              <p className="font-semibold text-[#0C2522]">No flats found</p>
-              <p className="text-[11.5px] text-[#55706C] mt-1">
+              <p className="font-semibold text-[#0F172A]">No flats found</p>
+              <p className="text-[12px] text-[#64748B] mt-1">
                 No flats match your search or status filter.
               </p>
             </div>
@@ -456,7 +457,7 @@ export default function UnitsPage() {
         >
           {loading ? (
             <tr>
-              <td colSpan={7} className="px-5 py-8 text-center text-[#55706C]">
+              <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
                 Loading flats...
               </td>
             </tr>
@@ -465,14 +466,14 @@ export default function UnitsPage() {
               const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
               return (
                 <tr key={unit.id} className="transition-colors">
-                  <td className="px-5 py-3.5 font-mono text-[11.5px] font-semibold text-[#3E8E7E] tabular-nums whitespace-nowrap">
+                  <td className="px-5 py-3.5 font-mono text-[11.5px] font-semibold text-[#0F766E] tabular-nums whitespace-nowrap">
                     {unitCode}
                   </td>
                   <td className="px-5 py-3.5">
-                    <div className="font-semibold text-[#0C2522]">
+                    <div className="font-semibold text-[#0F172A]">
                       Flat #{unit.unit_no}
                     </div>
-                    <div className="text-[11.5px] text-[#55706C] mt-0.5 tabular-nums">
+                    <div className="text-[11.5px] text-[#64748B] mt-0.5 tabular-nums">
                       {buildingFilter === 'ALL' && unit.building_name ? `${unit.building_name} · ` : ''}
                       {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
                       {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
@@ -480,13 +481,13 @@ export default function UnitsPage() {
                   </td>
                   <td className="px-5 py-3.5">
                     {unit.status === 'OCCUPIED' ? (
-                      <div className="font-medium text-[#0C2522]">
+                      <div className="font-medium text-[#0F172A]">
                         {unit.tenant_name || 'Active Resident'}
                       </div>
                     ) : (
                       <div>
-                        <div className="text-[#55706C]">—</div>
-                        <div className="text-[11.5px] text-[#55706C]">
+                        <div className="text-[#64748B]">—</div>
+                        <div className="text-[11.5px] text-[#64748B]">
                           {unit.status === 'MAINTENANCE'
                             ? 'Under repair'
                             : `Vacant ${unit.vacant_days ?? 0} days`}
@@ -494,13 +495,13 @@ export default function UnitsPage() {
                       </div>
                     )}
                   </td>
-                  <td className="px-5 py-3.5 font-bold text-[#0C2522] tabular-nums whitespace-nowrap">
+                  <td className="px-5 py-3.5 font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
                     {formatMoney(unit.base_rent)}
                   </td>
                   <td className="px-5 py-3.5">
                     <StatusBadge status={unit.status} />
                   </td>
-                  <td className="px-5 py-3.5 text-[11.5px] text-[#55706C] tabular-nums">
+                  <td className="px-5 py-3.5 text-[11.5px] text-[#64748B] tabular-nums">
                     Floor {unit.floor_no}
                   </td>
                   <td className="px-5 py-3.5 text-right">
@@ -509,7 +510,7 @@ export default function UnitsPage() {
                         type="button"
                         onClick={() => openEditModal(unit)}
                         title="Edit flat details"
-                        className="h-7 w-7 rounded-lg border border-[#D8E5DF] bg-white hover:bg-[#E4EEEA]/60 hover:border-[#A9CDB8] flex items-center justify-center text-[#123B36] transition-colors"
+                        className="h-7 w-7 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
                       >
                         <Pencil className="h-3.5 w-3.5" />
                       </button>
@@ -518,23 +519,23 @@ export default function UnitsPage() {
                           <button
                             type="button"
                             title="More actions"
-                            className="h-7 w-7 rounded-lg border border-[#D8E5DF] bg-white hover:bg-[#E4EEEA]/60 hover:border-[#A9CDB8] flex items-center justify-center text-[#123B36] transition-colors"
+                            className="h-7 w-7 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
                           >
                             <MoreHorizontal className="h-3.5 w-3.5" />
                           </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="rounded-xl border-[#D8E5DF]">
+                        <DropdownMenuContent align="end" className="rounded-xl border-[#E2E8F0]">
                           {unit.status === 'VACANT' && (
                             <DropdownMenuItem
                               onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
-                              className="gap-2 cursor-pointer text-xs font-medium text-[#2E7D6D] focus:bg-[#E4EEEA] focus:text-[#123B36]"
+                              className="gap-2 cursor-pointer text-xs font-medium text-[#0F766E] focus:bg-[#F1F5F9] focus:text-[#0F172A]"
                             >
                               <Home className="h-3.5 w-3.5" /> Move-In Tenant
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuItem
                             onClick={() => openEditModal(unit)}
-                            className="gap-2 cursor-pointer text-xs focus:bg-[#E4EEEA] focus:text-[#123B36]"
+                            className="gap-2 cursor-pointer text-xs focus:bg-[#F1F5F9] focus:text-[#0F172A]"
                           >
                             <Pencil className="h-3.5 w-3.5" /> Edit Details
                           </DropdownMenuItem>
@@ -544,9 +545,9 @@ export default function UnitsPage() {
                                 setDeletingUnit(unit);
                                 setDeleteAlertOpen(true);
                               }}
-                              className="gap-2 cursor-pointer text-xs text-[#D63333] focus:bg-rose-50 focus:text-[#D63333]"
+                              className="gap-2 cursor-pointer text-xs text-rose-600 focus:bg-rose-50 focus:text-rose-700"
                             >
-                              <Trash2 className="h-3.5 w-3.5" /> Delete Unit
+                              <Trash2 className="h-3.5 w-3.5" /> Delete Flat
                             </DropdownMenuItem>
                           )}
                         </DropdownMenuContent>
@@ -561,18 +562,18 @@ export default function UnitsPage() {
       ) : (
         <div className="space-y-4">
           {/* Card View Toolbar */}
-          <div className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <Input
                 value={search}
                 onChange={(e) => updateParam('search', e.target.value)}
                 placeholder="Search flat #, tenant, building..."
-                className="w-full sm:w-60 h-9 rounded-xl"
+                className="w-full sm:w-60 h-9 rounded-lg"
               />
               <select
                 value={statusFilter}
                 onChange={(e) => updateParam('status', e.target.value)}
-                className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
+                className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[12.5px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
               >
                 <option value="ALL">All statuses</option>
                 <option value="VACANT">Vacant</option>
@@ -582,18 +583,18 @@ export default function UnitsPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border border-[#D8E5DF] bg-[#E4EEEA]/75 p-0.5">
+              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#55706C] hover:text-[#123B36]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
                 >
                   <List className="h-3.5 w-3.5" /> Table
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('cards')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#123B36] shadow-sm ring-1 ring-[#A9CDB8]/60"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]"
                 >
                   <LayoutGrid className="h-3.5 w-3.5" /> Cards
                 </button>
@@ -604,9 +605,9 @@ export default function UnitsPage() {
                   setModalError('');
                   setSingleModalOpen(true);
                 }}
-                className="h-9 rounded-xl gap-1.5"
+                className="h-9 rounded-lg gap-1.5"
               >
-                <Plus className="h-3.5 w-3.5" /> New Unit
+                <Plus className="h-3.5 w-3.5" /> Add Flat
               </Button>
             </div>
           </div>
@@ -615,11 +616,11 @@ export default function UnitsPage() {
           {loading ? (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
               {Array.from({ length: 6 }).map((_, i) => (
-                <Skeleton key={i} className="h-44 rounded-2xl" />
+                <Skeleton key={i} className="h-44 rounded-xl" />
               ))}
             </div>
           ) : units.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#D8E5DF] p-10 text-center text-sm text-[#55706C]">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-10 text-center text-sm text-[#64748B]">
               No flats match your search or status filter.
             </div>
           ) : (
@@ -651,10 +652,10 @@ export default function UnitsPage() {
                         >
                           {gStyle.monogram}
                         </span>
-                        <h3 className="text-[13.5px] font-bold font-display text-[#0C2522]">
+                        <h3 className="text-[13.5px] font-bold font-display text-[#0F172A]">
                           {group.building_name}
                         </h3>
-                        <span className="text-[12px] text-[#55706C]">
+                        <span className="text-[12px] text-[#64748B]">
                           — {group.items.length} flats on page
                         </span>
                       </div>
@@ -664,64 +665,64 @@ export default function UnitsPage() {
                         const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
                         const dotClass =
                           unit.status === 'OCCUPIED'
-                            ? 'bg-[#3E8E7E]'
+                            ? 'bg-emerald-500'
                             : unit.status === 'MAINTENANCE'
                               ? 'bg-[#F59E0B]'
-                              : 'bg-[#0284C7]';
+                              : 'bg-sky-500';
                         return (
                           <div
                             key={unit.id}
-                            className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] hover:border-[#A9CDB8] hover:shadow-[0_12px_28px_-6px_rgba(18,59,54,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
+                            className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#CBD5E1] hover:shadow-md p-5 flex flex-col justify-between gap-4 transition-all"
                           >
                             <div className="space-y-3">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <span className={`h-2 w-2 rounded-full ${dotClass}`} />
-                                    <span className="font-mono text-[10.5px] font-bold text-[#3E8E7E]">
+                                    <span className="font-mono text-[10.5px] font-semibold text-[#0F766E]">
                                       {unitCode}
                                     </span>
                                     {buildingFilter === 'ALL' && unit.building_name && (
-                                      <span className="text-[11px] font-medium text-[#55706C]">
+                                      <span className="text-[11px] font-medium text-[#64748B]">
                                         · {unit.building_name}
                                       </span>
                                     )}
                                   </div>
-                                  <h3 className="text-[15.5px] font-bold font-display text-[#0C2522] mt-1 truncate">
+                                  <h3 className="text-[15.5px] font-bold font-display text-[#0F172A] mt-1 truncate">
                                     Flat #{unit.unit_no}
                                   </h3>
                                 </div>
                                 <StatusBadge status={unit.status} />
                               </div>
 
-                              <div className="text-[12px] text-[#55706C]">
+                              <div className="text-[12px] text-[#64748B]">
                                 Floor {unit.floor_no} · {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
                                 {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
                               </div>
 
-                              <div className="rounded-xl bg-[#F7FAF8] border border-[#E4EEEA] px-3 py-2 text-[12px]">
+                              <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-[12px]">
                                 {unit.status === 'OCCUPIED' ? (
-                                  <span className="text-[#0C2522] font-medium">
-                                    Resident: {unit.tenant_name || 'Active Resident'}
+                                  <span className="text-[#0F172A] font-medium">
+                                    Tenant: {unit.tenant_name || 'Active Resident'}
                                   </span>
                                 ) : unit.status === 'MAINTENANCE' ? (
                                   <span className="text-amber-700 font-medium">
                                     Under repair
                                   </span>
                                 ) : (
-                                  <span className="text-[#3E8E7E] font-medium">
+                                  <span className="text-[#0F766E] font-medium">
                                     Vacant {unit.vacant_days ?? 0} day(s)
                                   </span>
                                 )}
                               </div>
                             </div>
 
-                            <div className="pt-3 border-t border-[#E4EEEA] flex items-center justify-between gap-2">
+                            <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
                               <div>
-                                <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#55706C]">
-                                  Base Rent
+                                <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64748B]">
+                                  Monthly Rent
                                 </div>
-                                <div className="text-[15px] font-bold text-[#0C2522] tabular-nums">
+                                <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
                                   {formatMoney(unit.base_rent)}
                                 </div>
                               </div>
@@ -729,7 +730,7 @@ export default function UnitsPage() {
                                 <Button
                                   size="sm"
                                   onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
-                                  className="h-8 rounded-xl text-xs"
+                                  className="h-8 rounded-lg text-xs"
                                 >
                                   Start Move-In
                                 </Button>
@@ -738,7 +739,7 @@ export default function UnitsPage() {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => openEditModal(unit)}
-                                  className="h-8 rounded-xl text-xs"
+                                  className="h-8 rounded-lg text-xs"
                                 >
                                   Edit Details
                                 </Button>
@@ -756,9 +757,9 @@ export default function UnitsPage() {
 
           {/* Pagination */}
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between text-xs text-[#55706C] px-1">
+            <div className="flex items-center justify-between text-xs text-[#64748B] px-1">
               <span>
-                Page {meta.page} of {meta.totalPages} ({meta.total} units)
+                Page {meta.page} of {meta.totalPages} ({meta.total} flats)
               </span>
               <div className="flex gap-2">
                 <Button
@@ -788,29 +789,29 @@ export default function UnitsPage() {
       {/* 1. Add Single Unit Modal */}
       <Dialog open={singleModalOpen} onOpenChange={setSingleModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
-            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add single flat
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#55706C]">
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Add a new flat to an existing building and floor.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateSingle} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
-              FLAT LOCATION &amp; DETAILS
+            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+              Flat Location &amp; Details
             </div>
 
             {modalError && (
-              <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
+              <div className="p-3 text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">
                 {modalError}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="single_b" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="single_b" className="text-[12px] font-semibold text-[#0F172A]">
                   Building *
                 </Label>
                 <Select
@@ -834,7 +835,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="single_f" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="single_f" className="text-[12px] font-semibold text-[#0F172A]">
                   Floor *
                 </Label>
                 <Select
@@ -859,7 +860,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="unit_no" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="unit_no" className="text-[12px] font-semibold text-[#0F172A]">
                   Flat / Unit Number *
                 </Label>
                 <Input
@@ -872,7 +873,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="base_rent" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="base_rent" className="text-[12px] font-semibold text-[#0F172A]">
                   Monthly Base Rent (BDT ৳) *
                 </Label>
                 <Input
@@ -889,7 +890,7 @@ export default function UnitsPage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="bedrooms" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="bedrooms" className="text-[12px] font-semibold text-[#0F172A]">
                   Bedrooms
                 </Label>
                 <Input
@@ -902,7 +903,7 @@ export default function UnitsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bathrooms" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="bathrooms" className="text-[12px] font-semibold text-[#0F172A]">
                   Bathrooms
                 </Label>
                 <Input
@@ -915,7 +916,7 @@ export default function UnitsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="sqft" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="sqft" className="text-[12px] font-semibold text-[#0F172A]">
                   Area (sqft)
                 </Label>
                 <Input
@@ -929,7 +930,7 @@ export default function UnitsPage() {
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E2E8F0] gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -954,28 +955,28 @@ export default function UnitsPage() {
       {/* 2. Bulk Unit Generator Modal */}
       <Dialog open={bulkModalOpen} onOpenChange={setBulkModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
-            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
-              Bulk flat generator
+          <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              Add multiple flats
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#55706C]">
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Create multiple floors and flat numbers together (for example 1A, 1B or 101, 102).
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleBulkGenerate} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
-              FLOOR &amp; FLAT SETTINGS
+            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+              Floor &amp; Flat Settings
             </div>
 
             {modalError && (
-              <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
+              <div className="p-3 text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">
                 {modalError}
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="bulk_b" className="text-[12px] font-semibold text-[#0C2522]">
+              <Label htmlFor="bulk_b" className="text-[12px] font-semibold text-[#0F172A]">
                 Target Building *
               </Label>
               <Select
@@ -998,7 +999,7 @@ export default function UnitsPage() {
 
             <div className="grid grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="start_floor" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="start_floor" className="text-[12px] font-semibold text-[#0F172A]">
                   Starting Floor
                 </Label>
                 <Input
@@ -1015,7 +1016,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="total_floors" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="total_floors" className="text-[12px] font-semibold text-[#0F172A]">
                   Floors to Create
                 </Label>
                 <Input
@@ -1033,7 +1034,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="units_per_f" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="units_per_f" className="text-[12px] font-semibold text-[#0F172A]">
                   Flats per Floor
                 </Label>
                 <Input
@@ -1051,7 +1052,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="naming_p" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="naming_p" className="text-[12px] font-semibold text-[#0F172A]">
                   Flat Numbering Style
                 </Label>
                 <Select
@@ -1069,7 +1070,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="bulk_rent" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="bulk_rent" className="text-[12px] font-semibold text-[#0F172A]">
                   Default Rent (BDT ৳)
                 </Label>
                 <Input
@@ -1086,7 +1087,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="bulk_sqft" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="bulk_sqft" className="text-[12px] font-semibold text-[#0F172A]">
                   Area (sqft)
                 </Label>
                 <Input
@@ -1111,7 +1112,7 @@ export default function UnitsPage() {
               }).`}
             />
 
-            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E2E8F0] gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -1136,29 +1137,29 @@ export default function UnitsPage() {
       {/* 3. Edit Unit Specs Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
-            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit flat {selectedUnit?.unit_no}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#55706C]">
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Update flat size, rooms, status, and monthly rent.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleUpdateUnit} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
-              FLAT DETAILS
+            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+              Flat Details
             </div>
 
             {modalError && (
-              <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
+              <div className="p-3 text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">
                 {modalError}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="edit_u" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_u" className="text-[12px] font-semibold text-[#0F172A]">
                   Flat Number *
                 </Label>
                 <Input
@@ -1170,7 +1171,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_r" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_r" className="text-[12px] font-semibold text-[#0F172A]">
                   Monthly Base Rent (BDT ৳) *
                 </Label>
                 <Input
@@ -1187,7 +1188,7 @@ export default function UnitsPage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="edit_bed" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_bed" className="text-[12px] font-semibold text-[#0F172A]">
                   Bedrooms
                 </Label>
                 <Input
@@ -1200,7 +1201,7 @@ export default function UnitsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="edit_bath" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_bath" className="text-[12px] font-semibold text-[#0F172A]">
                   Bathrooms
                 </Label>
                 <Input
@@ -1213,7 +1214,7 @@ export default function UnitsPage() {
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="edit_sqft" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_sqft" className="text-[12px] font-semibold text-[#0F172A]">
                   Area (sqft)
                 </Label>
                 <Input
@@ -1229,7 +1230,7 @@ export default function UnitsPage() {
 
             {selectedUnit?.status !== 'OCCUPIED' && (
               <div className="space-y-1.5">
-                <Label htmlFor="edit_status" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_status" className="text-[12px] font-semibold text-[#0F172A]">
                   Flat Status
                 </Label>
                 <Select
@@ -1247,7 +1248,7 @@ export default function UnitsPage() {
               </div>
             )}
 
-            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E2E8F0] gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -1272,9 +1273,9 @@ export default function UnitsPage() {
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Flat Record?</AlertDialogTitle>
+            <AlertDialogTitle>Delete flat?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to permanently delete Flat{' '}
+              Are you sure you want to delete Flat{' '}
               <span className="font-semibold text-foreground">{deletingUnit?.unit_no}</span> (
               {deletingUnit?.building_name})? This cannot be undone.
             </AlertDialogDescription>
@@ -1284,7 +1285,7 @@ export default function UnitsPage() {
             <AlertDialogAction
               onClick={handleDeleteUnit}
               disabled={deleting}
-              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+              className="bg-rose-600 text-white hover:bg-rose-700"
             >
               {deleting ? 'Deleting...' : 'Delete Flat'}
             </AlertDialogAction>

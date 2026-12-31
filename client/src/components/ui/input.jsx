@@ -11,7 +11,7 @@ const Input = React.forwardRef(({ className, type, passwordToggleClassName, ...p
         <input
           type={showPassword ? "text" : "password"}
           className={cn(
-            "flex h-10 w-full rounded-xl border border-[#C7D9D1] bg-white px-3.5 py-2 pr-10 text-sm text-[#0C2522] shadow-[0_1px_2px_rgba(18,59,54,0.02)] transition-all file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#55706C]/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3E8E7E]/25 focus-visible:border-[#3E8E7E] disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 pr-10 text-sm text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-all file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]/20 focus-visible:border-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           ref={ref}
@@ -22,7 +22,7 @@ const Input = React.forwardRef(({ className, type, passwordToggleClassName, ...p
           onClick={() => setShowPassword((prev) => !prev)}
           disabled={props.disabled}
           className={cn(
-            "absolute right-0 top-0 h-full px-3 text-[#55706C] hover:text-[#123B36] transition-colors focus:outline-none disabled:pointer-events-none disabled:opacity-50 flex items-center justify-center cursor-pointer select-none",
+            "absolute right-0 top-0 h-full px-3 text-[#64748B] hover:text-[#0F172A] transition-colors focus:outline-none disabled:pointer-events-none disabled:opacity-50 flex items-center justify-center cursor-pointer select-none",
             passwordToggleClassName
           )}
           tabIndex={-1}
@@ -42,7 +42,7 @@ const Input = React.forwardRef(({ className, type, passwordToggleClassName, ...p
     <input
       type={type}
       className={cn(
-        "flex h-10 w-full rounded-xl border border-[#C7D9D1] bg-white px-3.5 py-2 text-sm text-[#0C2522] shadow-[0_1px_2px_rgba(18,59,54,0.02)] transition-all file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#55706C]/65 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#3E8E7E]/25 focus-visible:border-[#3E8E7E] disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full rounded-lg border border-[#CBD5E1] bg-white px-3.5 py-2 text-sm text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-all file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#94A3B8] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]/20 focus-visible:border-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}

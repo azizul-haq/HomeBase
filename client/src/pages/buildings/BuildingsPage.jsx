@@ -46,6 +46,9 @@ import {
   List,
   AlertCircle,
   MapPin,
+  Home,
+  CheckCircle2,
+  Wallet,
 } from 'lucide-react';
 
 const BUILDING_CARD_IMAGES = [
@@ -182,72 +185,51 @@ export default function BuildingsPage() {
 
   const columns = [
     { key: 'id', label: 'ID' },
-    { key: 'building', label: 'BUILDING & ADDRESS' },
-    { key: 'area', label: 'AREA' },
-    { key: 'floors_units', label: 'FLOORS / UNITS' },
-    { key: 'occupancy', label: 'OCCUPANCY' },
-    { key: 'rent_roll', label: 'RENT ROLL' },
-    { key: 'status', label: 'STATUS' },
-    { key: 'actions', label: 'ACTIONS', align: 'right' },
+    { key: 'building', label: 'Building' },
+    { key: 'area', label: 'Area' },
+    { key: 'floors_units', label: 'Floors & Flats' },
+    { key: 'occupancy', label: 'Occupancy' },
+    { key: 'rent_roll', label: 'Monthly Rent' },
+    { key: 'status', label: 'Status' },
+    { key: 'actions', label: 'Actions', align: 'right' },
   ];
 
   return (
     <div className="space-y-5">
-      {/* Architectural Dhaka Portfolio Hero Banner */}
-      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#123B36] via-[#15453F] to-[#1B554D] text-white py-5 px-6 border border-[#25635A] shadow-[0_14px_36px_-12px_rgba(18,59,54,0.38)]">
-        <img
-          src={BD_APARTMENT_IMAGES.dhakaComplex.src}
-          alt={BD_APARTMENT_IMAGES.dhakaComplex.alt}
-          loading="lazy"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-35"
+      {/* Clean 4-Column KPI Row */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <KpiCard
+          label="Buildings"
+          value={stats.totalBuildings}
+          subtitle={`${stats.avgOcc}% average occupancy`}
+          icon={Building2}
+          highlight
         />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#123B36]/92 via-[#123B36]/82 to-[#194E47]/58"
+        <KpiCard
+          label="Total Flats"
+          value={stats.totalUnits}
+          subtitle={`${stats.vacantUnits} vacant right now`}
+          icon={Home}
+          accent="blue"
         />
-        <div className="relative">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            <div className="rounded-xl bg-white/[0.08] border border-[#A9CDB8]/25 px-4 py-3 backdrop-blur-sm">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
-                Buildings
-              </div>
-              <div className="mt-1 text-[22px] font-bold font-display text-white tabular-nums leading-tight">
-                {stats.totalBuildings}
-              </div>
-            </div>
-            <div className="rounded-xl bg-white/[0.08] border border-[#A9CDB8]/25 px-4 py-3 backdrop-blur-sm">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
-                Total Units
-              </div>
-              <div className="mt-1 text-[22px] font-bold font-display text-white tabular-nums leading-tight">
-                {stats.totalUnits}
-              </div>
-            </div>
-            <div className="rounded-xl bg-white/[0.08] border border-[#A9CDB8]/25 px-4 py-3 backdrop-blur-sm">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
-                Occupied Flats
-              </div>
-              <div className="mt-1 text-[22px] font-bold font-display text-[#E4EEEA] tabular-nums leading-tight">
-                {stats.occupiedUnits}
-              </div>
-            </div>
-            <div className="rounded-xl bg-white/[0.08] border border-[#A9CDB8]/25 px-4 py-3 backdrop-blur-sm">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
-                Monthly Rent Roll
-              </div>
-              <div className="mt-1 text-[22px] font-bold font-display text-[#E4EEEA] tabular-nums leading-tight">
-                {formatMoney(stats.rentRoll)}
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
+        <KpiCard
+          label="Occupied Flats"
+          value={stats.occupiedUnits}
+          subtitle="Active rental agreements"
+          icon={CheckCircle2}
+          accent="emerald"
+        />
+        <KpiCard
+          label="Monthly Rent"
+          value={formatMoney(stats.rentRoll)}
+          subtitle="Expected monthly rent roll"
+          icon={Wallet}
+          accent="teal"
+        />
+      </div>
 
       {loadError && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-[13px] text-rose-700">
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span className="truncate">{loadError}</span>
@@ -257,7 +239,7 @@ export default function BuildingsPage() {
             size="sm"
             variant="outline"
             onClick={fetchBuildings}
-            className="h-8 border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] gap-1.5"
+            className="h-8 border-rose-300 bg-white text-rose-700 hover:bg-rose-100 gap-1.5"
           >
             <RefreshCw className="h-3.5 w-3.5" /> Retry
           </Button>
@@ -268,7 +250,7 @@ export default function BuildingsPage() {
       {viewMode === 'table' ? (
         <DataTableShell
           primaryAction={{
-            label: 'New Building',
+            label: 'Add Building',
             icon: Plus,
             onClick: () => setModalOpen(true),
           }}
@@ -292,7 +274,7 @@ export default function BuildingsPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
+              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[12.5px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
             >
               <option value="ALL">All statuses</option>
               <option value="ACTIVE">Active</option>
@@ -300,18 +282,18 @@ export default function BuildingsPage() {
             </select>
           }
           toolbarRight={
-            <div className="inline-flex rounded-xl border border-[#D8E5DF] bg-[#E4EEEA]/75 p-0.5">
+            <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#123B36] shadow-sm ring-1 ring-[#A9CDB8]/60"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]"
               >
                 <List className="h-3.5 w-3.5" /> Table
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#55706C] hover:text-[#123B36]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
               >
                 <LayoutGrid className="h-3.5 w-3.5" /> Cards
               </button>
@@ -321,9 +303,9 @@ export default function BuildingsPage() {
           isEmpty={!loading && pagedBuildings.length === 0}
           emptyState={
             <div className="py-6">
-              <p className="font-semibold text-[#0C2522]">No buildings found</p>
-              <p className="text-[11px] text-[#55706C] mt-1">
-                Add your first residential or commercial building to map floors and units.
+              <p className="font-semibold text-[#0F172A]">No buildings found</p>
+              <p className="text-[12px] text-[#64748B] mt-1">
+                Add your first building to start listing floors and flats.
               </p>
             </div>
           }
@@ -338,7 +320,7 @@ export default function BuildingsPage() {
         >
           {loading && buildings.length === 0 ? (
             <tr>
-              <td colSpan={8} className="px-5 py-8 text-center text-[#55706C]">
+              <td colSpan={8} className="px-5 py-8 text-center text-[#64748B]">
                 Loading buildings...
               </td>
             </tr>
@@ -357,10 +339,10 @@ export default function BuildingsPage() {
                   key={b.id}
                   onClick={() => navigate(`/buildings/${b.id}`)}
                   className={`transition-colors cursor-pointer ${
-                    isSelected ? '!bg-[#E4EEEA]/65' : ''
+                    isSelected ? '!bg-[#F0FDFA]/70' : ''
                   }`}
                 >
-                  <td className="px-5 py-3.5 font-mono text-[11.5px] font-semibold text-[#3E8E7E] tabular-nums whitespace-nowrap">
+                  <td className="px-5 py-3.5 font-mono text-[11.5px] font-semibold text-[#0F766E] tabular-nums whitespace-nowrap">
                     {code}
                   </td>
                   <td className="px-5 py-3.5">
@@ -371,7 +353,7 @@ export default function BuildingsPage() {
                         {bStyle.monogram}
                       </span>
                       <div className="min-w-0">
-                        <div className="font-semibold text-[#0C2522] flex items-center gap-1.5">
+                        <div className="font-semibold text-[#0F172A] flex items-center gap-1.5">
                           <span>{b.name}</span>
                           {isSelected && (
                             <span className="rounded-full bg-[#123B36] text-white text-[9.5px] font-bold px-1.5 py-0.5">
@@ -379,37 +361,37 @@ export default function BuildingsPage() {
                             </span>
                           )}
                         </div>
-                        <div className="text-[11px] text-[#55706C] mt-0.5">
+                        <div className="text-[11.5px] text-[#64748B] mt-0.5">
                           {b.address || 'Address not specified'}
                         </div>
                       </div>
                     </div>
                   </td>
-                  <td className="px-5 py-3.5 text-[#425B57]">
+                  <td className="px-5 py-3.5 text-[#475569]">
                     {b.upazila || b.district || 'Dhaka'}
                   </td>
                   <td className="px-5 py-3.5">
-                    <div className="font-medium text-[#0C2522] tabular-nums">
+                    <div className="font-medium text-[#0F172A] tabular-nums">
                       {b.total_floors} Floors
                     </div>
-                    <div className="text-[11px] text-[#55706C] tabular-nums">
-                      {total} units
+                    <div className="text-[11.5px] text-[#64748B] tabular-nums">
+                      {total} flats
                     </div>
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="flex items-center gap-2.5 min-w-[120px]">
-                      <div className="w-20 h-2 rounded-full bg-[#E4EEEA] overflow-hidden shrink-0">
+                      <div className="w-20 h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden shrink-0">
                         <div
-                          className="h-full rounded-full bg-[#3E8E7E]"
+                          className="h-full rounded-full bg-[#0F766E]"
                           style={{ width: `${occupancyPct}%` }}
                         />
                       </div>
-                      <span className="text-[11px] font-semibold text-[#123B36] tabular-nums">
+                      <span className="text-[11.5px] font-semibold text-[#1E293B] tabular-nums">
                         {occupancyPct}%
                       </span>
                     </div>
                   </td>
-                  <td className="px-5 py-3.5 font-bold text-[#0C2522] tabular-nums whitespace-nowrap">
+                  <td className="px-5 py-3.5 font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
                     {formatMoney(rentRoll)}
                   </td>
                   <td className="px-5 py-3.5">
@@ -431,9 +413,9 @@ export default function BuildingsPage() {
                           setSelectedBuildingId(String(b.id));
                           navigate('/units');
                         }}
-                        className="h-7 px-2.5 text-[11px] border-[#D8E5DF] text-[#3E8E7E] hover:bg-[#E4EEEA]/60 hover:text-[#123B36] hover:border-[#A9CDB8]"
+                        className="h-7 px-2.5 text-[11px] text-[#0F766E] hover:text-[#123B36]"
                       >
-                        View Units
+                        Flats
                       </Button>
                       <Button
                         type="button"
@@ -463,7 +445,7 @@ export default function BuildingsPage() {
       ) : (
         <div className="space-y-4">
           {/* Card View Toolbar */}
-          <div className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <Input
                 value={search}
@@ -472,7 +454,7 @@ export default function BuildingsPage() {
                   setPage(1);
                 }}
                 placeholder="Search by name, ID or address..."
-                className="w-full sm:w-64 h-9 rounded-xl"
+                className="w-full sm:w-64 h-9 rounded-lg"
               />
               <select
                 value={statusFilter}
@@ -480,7 +462,7 @@ export default function BuildingsPage() {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
+                className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[12.5px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
               >
                 <option value="ALL">All statuses</option>
                 <option value="ACTIVE">Active</option>
@@ -488,18 +470,18 @@ export default function BuildingsPage() {
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border border-[#D8E5DF] bg-[#E4EEEA]/75 p-0.5">
+              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#55706C] hover:text-[#123B36]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
                 >
                   <List className="h-3.5 w-3.5" /> Table
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('cards')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#123B36] shadow-sm ring-1 ring-[#A9CDB8]/60"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]"
                 >
                   <LayoutGrid className="h-3.5 w-3.5" /> Cards
                 </button>
@@ -507,16 +489,16 @@ export default function BuildingsPage() {
               <Button
                 size="sm"
                 onClick={() => setModalOpen(true)}
-                className="h-9 rounded-xl gap-1.5"
+                className="h-9 rounded-lg gap-1.5"
               >
-                <Plus className="h-3.5 w-3.5" /> New Building
+                <Plus className="h-3.5 w-3.5" /> Add Building
               </Button>
             </div>
           </div>
 
           {/* 3-Column Building Cards Grid */}
           {pagedBuildings.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#D8E5DF] p-10 text-center text-sm text-[#55706C]">
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-10 text-center text-sm text-[#64748B]">
               No buildings found.
             </div>
           ) : (
@@ -533,12 +515,12 @@ export default function BuildingsPage() {
                 return (
                   <div
                     key={b.id}
-                    className={`group bg-white rounded-2xl border overflow-hidden shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] hover:shadow-[0_12px_28px_-6px_rgba(18,59,54,0.14)] flex flex-col justify-between transition-all ${
-                      isSelected ? 'border-[#3E8E7E] ring-1 ring-[#3E8E7E]/35' : 'border-[#D8E5DF]'
+                    className={`group bg-white rounded-xl border overflow-hidden shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:shadow-md flex flex-col justify-between transition-all ${
+                      isSelected ? 'border-[#0F766E] ring-1 ring-[#0F766E]/30' : 'border-[#E2E8F0]'
                     }`}
                   >
                     {/* Bangladeshi Apartment Photo Cover */}
-                    <div className="relative h-32 w-full overflow-hidden bg-[#123B36]">
+                    <div className="relative h-32 w-full overflow-hidden bg-[#1E293B]">
                       <img
                         src={cardPhoto.src}
                         alt={cardPhoto.alt}
@@ -547,22 +529,22 @@ export default function BuildingsPage() {
                       />
                       <div
                         aria-hidden="true"
-                        className="absolute inset-0 bg-gradient-to-t from-[#123B36]/80 via-[#123B36]/25 to-transparent"
+                        className="absolute inset-0 bg-gradient-to-t from-slate-900/75 via-slate-900/20 to-transparent"
                       />
                       <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
-                        <span className="font-mono text-[10.5px] font-bold bg-white/95 text-[#123B36] border border-[#A9CDB8]/60 px-2 py-0.5 rounded-md shadow-sm">
+                        <span className="font-mono text-[10.5px] font-bold bg-white/95 text-[#0F172A] border border-[#E2E8F0] px-2 py-0.5 rounded-md shadow-sm">
                           {code}
                         </span>
                         <span
                           className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-sm border ${
                             b.is_active
-                              ? 'bg-[#E4EEEA]/95 text-[#123B36] border-[#A9CDB8]'
-                              : 'bg-white/90 text-[#55706C] border-[#D8E5DF]'
+                              ? 'bg-white/95 text-emerald-700 border-emerald-200'
+                              : 'bg-white/90 text-[#64748B] border-[#E2E8F0]'
                           }`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              b.is_active ? 'bg-[#3E8E7E]' : 'bg-[#8BB5A7]'
+                              b.is_active ? 'bg-emerald-500' : 'bg-slate-400'
                             }`}
                           />
                           {b.is_active ? 'Active' : 'Inactive'}
@@ -573,15 +555,15 @@ export default function BuildingsPage() {
                     <div className="p-5 flex-1 flex flex-col justify-between gap-4">
                       <div className="space-y-3">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className={`h-10 w-10 rounded-xl text-[12px] font-bold flex items-center justify-center shrink-0 ${bStyle.avatar}`}>
+                          <div className={`h-10 w-10 rounded-lg text-[12px] font-bold flex items-center justify-center shrink-0 ${bStyle.avatar}`}>
                             {bStyle.monogram}
                           </div>
                           <div className="min-w-0">
-                            <h3 className="text-[15.5px] font-bold font-display text-[#0C2522] truncate">
+                            <h3 className="text-[15.5px] font-bold font-display text-[#0F172A] truncate">
                               {b.name}
                             </h3>
-                            <p className="text-[12px] text-[#55706C] flex items-center gap-1 truncate mt-0.5">
-                              <MapPin className="h-3 w-3 text-[#3E8E7E] shrink-0" />
+                            <p className="text-[12px] text-[#64748B] flex items-center gap-1 truncate mt-0.5">
+                              <MapPin className="h-3 w-3 text-[#0F766E] shrink-0" />
                               <span className="truncate">{b.address || b.district || 'Dhaka'}</span>
                             </p>
                           </div>
@@ -589,35 +571,35 @@ export default function BuildingsPage() {
 
                         <div className="space-y-1.5">
                           <div className="flex items-center justify-between text-[12px]">
-                            <span className="text-[#55706C]">
+                            <span className="text-[#64748B]">
                               {b.total_floors} Floors · {occupied}/{total} Occupied
                             </span>
-                            <span className="font-bold text-[#3E8E7E] tabular-nums">
+                            <span className="font-bold text-[#0F766E] tabular-nums">
                               {occupancyPct}%
                             </span>
                           </div>
-                          <div className="h-2 rounded-full bg-[#E4EEEA] overflow-hidden">
+                          <div className="h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#123B36]"
+                              className="h-full rounded-full bg-[#0F766E]"
                               style={{ width: `${occupancyPct}%` }}
                             />
                           </div>
                         </div>
                       </div>
 
-                      <div className="pt-3 border-t border-[#E4EEEA] flex items-center justify-between gap-2">
+                      <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
                         <div>
-                          <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#55706C]">
-                            Rent Roll
+                          <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64748B]">
+                            Monthly Rent
                           </div>
-                          <div className="text-[15px] font-bold text-[#0C2522] tabular-nums">
+                          <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
                             {formatMoney(rentRoll)}
                           </div>
                         </div>
                         <Button
                           size="sm"
                           onClick={() => navigate(`/buildings/${b.id}`)}
-                          className="h-8 rounded-xl text-xs"
+                          className="h-8 rounded-lg text-xs"
                         >
                           View Details
                         </Button>
@@ -634,29 +616,29 @@ export default function BuildingsPage() {
       {/* Add Building Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
-            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add new building
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#55706C]">
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Enter the building name, address, and floor count to get started.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateBuilding} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
-              BUILDING DETAILS
+            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+              Building Details
             </div>
 
             {formError && (
-              <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
+              <div className="p-3 text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">
                 {formError}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="building_name" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="building_name" className="text-[12px] font-semibold text-[#0F172A]">
                   Building Name *
                 </Label>
                 <Input
@@ -669,7 +651,7 @@ export default function BuildingsPage() {
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="address" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="address" className="text-[12px] font-semibold text-[#0F172A]">
                   Street Address
                 </Label>
                 <Input
@@ -681,7 +663,7 @@ export default function BuildingsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="district" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="district" className="text-[12px] font-semibold text-[#0F172A]">
                   District / City
                 </Label>
                 <Input
@@ -693,7 +675,7 @@ export default function BuildingsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="total_floors" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="total_floors" className="text-[12px] font-semibold text-[#0F172A]">
                   Total Floors *
                 </Label>
                 <Input
@@ -709,7 +691,7 @@ export default function BuildingsPage() {
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E2E8F0] gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -734,11 +716,11 @@ export default function BuildingsPage() {
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Property / Building?</AlertDialogTitle>
+            <AlertDialogTitle>Delete building?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to permanently delete{' '}
+              Are you sure you want to delete{' '}
               <span className="font-semibold text-foreground">{deletingBuilding?.name}</span>?
-              This action cannot be undone. Properties containing units cannot be deleted until all units are removed or reassigned.
+              Buildings that still have flats cannot be deleted until all flats are removed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -746,7 +728,7 @@ export default function BuildingsPage() {
             <AlertDialogAction
               onClick={handleDeleteBuilding}
               disabled={deleting}
-              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+              className="bg-rose-600 text-white hover:bg-rose-700"
             >
               {deleting ? 'Deleting...' : 'Delete Building'}
             </AlertDialogAction>

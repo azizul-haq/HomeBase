@@ -362,27 +362,27 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-[#F6F8F7]">
+    <div className="h-screen flex overflow-hidden bg-[#F8FAFC]">
       {/* Mobile / Tablet backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#0C2522]/55 backdrop-blur-[2px] lg:hidden hb-no-print"
+          className="fixed inset-0 z-40 bg-slate-900/45 backdrop-blur-[2px] lg:hidden hb-no-print"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Left Sidebar */}
+      {/* Left Sidebar — Clean White Figma SaaS Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 bg-[#123B36] text-[#C8DFD6] border-r border-white/10 flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
+          'fixed inset-y-0 left-0 z-50 bg-white text-[#475569] border-r border-[#E2E8F0] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
           sidebarOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none lg:pointer-events-auto',
-          sidebarCollapsed ? 'lg:w-[68px] w-[232px]' : 'w-[232px]'
+          sidebarCollapsed ? 'lg:w-[68px] w-[236px]' : 'w-[236px]'
         )}
       >
         {/* Top Brand Block */}
         <div
           className={cn(
-            'h-[56px] shrink-0 flex items-center justify-between px-4 border-b border-white/10',
+            'h-[56px] shrink-0 flex items-center justify-between px-4 border-b border-[#E2E8F0]',
             sidebarCollapsed && 'lg:justify-center lg:px-2'
           )}
         >
@@ -394,10 +394,10 @@ export default function DashboardLayout() {
             <HomeBaseIcon size={28} />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="text-[15px] font-bold font-display text-white leading-tight tracking-[-0.02em] truncate group-hover:text-[#E4EEEA] transition-colors">
+                <div className="text-[15px] font-bold font-display text-[#0F172A] leading-tight tracking-[-0.02em] truncate group-hover:text-[#0F766E] transition-colors">
                   HomeBase
                 </div>
-                <div className="text-[10.5px] text-[#A9CDB8]/90 leading-tight truncate mt-0.5">
+                <div className="text-[11px] text-[#64748B] leading-tight truncate mt-0.5">
                   {licenseInfo?.workspace_name || user?.workspace_name || 'Property Management'}
                 </div>
               </div>
@@ -407,7 +407,7 @@ export default function DashboardLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-[#C8DFD6] hover:bg-white/10 hover:text-white transition-colors"
+            className="lg:hidden p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
@@ -422,26 +422,26 @@ export default function DashboardLayout() {
                 <button
                   type="button"
                   aria-label="Switch building scope"
-                  className="w-full rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors"
+                  className="w-full rounded-lg bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors"
                 >
                   <div className="flex items-center gap-2 min-w-0">
-                    <Building2 className="h-4 w-4 text-[#A9CDB8] shrink-0" />
+                    <Building2 className="h-4 w-4 text-[#0F766E] shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[9.5px] font-medium uppercase tracking-[0.07em] text-[#8BB5A7] leading-none">
+                      <div className="text-[9.5px] font-medium uppercase tracking-[0.07em] text-[#64748B] leading-none">
                         Building
                       </div>
-                      <div className="text-[12.5px] font-medium text-white truncate mt-1 leading-tight">
+                      <div className="text-[12.5px] font-semibold text-[#0F172A] truncate mt-1 leading-tight">
                         {activeBuilding
                           ? activeBuilding.name
                           : `All Buildings (${buildings.length})`}
                       </div>
                     </div>
                   </div>
-                  <ChevronsUpDown className="h-3.5 w-3.5 text-[#A9CDB8]/80 shrink-0" />
+                  <ChevronsUpDown className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-60 p-0 rounded-xl border-[#DCE5E1] shadow-[0_14px_32px_-8px_rgba(18,59,54,0.18)]">
-                <DropdownMenuLabel className="px-3 py-2 text-[11px] uppercase tracking-wider text-[#55706C]">
+              <DropdownMenuContent align="start" className="w-60 p-0 rounded-xl border-[#E2E8F0] shadow-lg">
+                <DropdownMenuLabel className="px-3 py-2 text-[11px] uppercase tracking-wider text-[#64748B]">
                   Switch building
                 </DropdownMenuLabel>
                 {buildings.length > 5 && (
@@ -452,35 +452,35 @@ export default function DashboardLayout() {
                       onChange={(e) => setBuildingSearch(e.target.value)}
                       onKeyDown={(e) => e.stopPropagation()}
                       placeholder="Filter buildings..."
-                      className="w-full h-8 px-2.5 rounded-lg border border-[#C7D9D1] bg-[#F5F7F6] text-[12px] text-[#0C2522] placeholder:text-[#55706C]/70 focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
+                      className="w-full h-8 px-2.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] text-[12px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
                     />
                   </div>
                 )}
-                <DropdownMenuSeparator className="my-0 bg-[#E4EEEA]" />
+                <DropdownMenuSeparator className="my-0 bg-[#E2E8F0]" />
                 <div className="max-h-64 overflow-y-auto p-1">
                   <DropdownMenuItem
                     onClick={() => {
                       setSelectedBuildingId('ALL');
                       setSidebarOpen(false);
                     }}
-                    className="flex items-center justify-between gap-2 cursor-pointer rounded-lg focus:bg-[#E4EEEA] focus:text-[#123B36]"
+                    className="flex items-center justify-between gap-2 cursor-pointer rounded-lg focus:bg-[#F1F5F9] focus:text-[#0F172A]"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="h-6 w-6 rounded-md bg-[#E4EEEA] text-[#123B36] flex items-center justify-center shrink-0">
+                      <span className="h-6 w-6 rounded-md bg-[#F1F5F9] text-[#0F766E] flex items-center justify-center shrink-0">
                         <Building2 className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[12.5px] font-medium text-[#0C2522]">
+                        <div className="text-[12.5px] font-medium text-[#0F172A]">
                           All Buildings ({buildings.length})
                         </div>
-                        <div className="text-[11px] text-[#55706C]">Combined view</div>
+                        <div className="text-[11px] text-[#64748B]">Combined view</div>
                       </div>
                     </div>
                     {selectedBuildingId === 'ALL' && (
-                      <Check className="h-4 w-4 text-[#3E8E7E] shrink-0" />
+                      <Check className="h-4 w-4 text-[#0F766E] shrink-0" />
                     )}
                   </DropdownMenuItem>
-                  <DropdownMenuSeparator className="bg-[#E4EEEA]" />
+                  <DropdownMenuSeparator className="bg-[#E2E8F0]" />
                   {buildings
                     .filter((b) => {
                       const q = buildingSearch.trim().toLowerCase();
@@ -501,23 +501,23 @@ export default function DashboardLayout() {
                             setSelectedBuildingId(String(b.id));
                             setSidebarOpen(false);
                           }}
-                          className="flex items-center justify-between gap-2 cursor-pointer rounded-lg focus:bg-[#E4EEEA] focus:text-[#123B36]"
+                          className="flex items-center justify-between gap-2 cursor-pointer rounded-lg focus:bg-[#F1F5F9] focus:text-[#0F172A]"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="h-6 w-6 rounded-md bg-[#F2F7F5] text-[#123B36] flex items-center justify-center shrink-0">
+                            <span className="h-6 w-6 rounded-md bg-[#F1F5F9] text-[#0F766E] flex items-center justify-center shrink-0">
                               <Building2 className="h-3.5 w-3.5" />
                             </span>
                             <div className="min-w-0">
-                              <div className="text-[12.5px] font-medium text-[#0C2522] truncate">
+                              <div className="text-[12.5px] font-medium text-[#0F172A] truncate">
                                 {b.name}
                               </div>
-                              <div className="text-[11px] text-[#55706C] truncate">
+                              <div className="text-[11px] text-[#64748B] truncate">
                                 {[areaOrDist, `${unitTotal} flats`].filter(Boolean).join(' · ')}
                               </div>
                             </div>
                           </div>
                           {isSelected && (
-                            <Check className="h-4 w-4 text-[#3E8E7E] shrink-0" />
+                            <Check className="h-4 w-4 text-[#0F766E] shrink-0" />
                           )}
                         </DropdownMenuItem>
                       );
@@ -533,7 +533,7 @@ export default function DashboardLayout() {
           {visibleSections.map((section) => (
             <div key={section.title}>
               {!sidebarCollapsed && (
-                <div className="px-2.5 mb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8BB5A7]/85">
+                <div className="px-2.5 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
                   {section.title}
                 </div>
               )}
@@ -555,8 +555,8 @@ export default function DashboardLayout() {
                         'relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors duration-150',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
-                          ? 'bg-white/[0.13] text-white font-medium [&_svg]:text-[#E4EEEA] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-[#A9CDB8]'
-                          : 'text-[#C8DFD6] font-normal [&_svg]:text-[#8BB5A7] hover:bg-white/[0.07] hover:text-white hover:[&_svg]:text-[#E4EEEA]'
+                          ? 'bg-[#F0FDFA] text-[#0F766E] font-semibold [&_svg]:text-[#0F766E] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-[#0F766E]'
+                          : 'text-[#475569] font-medium [&_svg]:text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] hover:[&_svg]:text-[#0F172A]'
                       )}
                     >
                       <Icon className="h-[15px] w-[15px] shrink-0 transition-colors" />
@@ -572,10 +572,10 @@ export default function DashboardLayout() {
         </nav>
 
         {/* Bottom Pinned User Card */}
-        <div className="p-2.5 border-t border-white/10 shrink-0">
+        <div className="p-2.5 border-t border-[#E2E8F0] shrink-0">
           <div
             className={cn(
-              'rounded-lg bg-white/[0.05] border border-white/10 p-2 flex items-center gap-2',
+              'rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2 flex items-center gap-2',
               sidebarCollapsed && 'lg:flex-col lg:items-center lg:gap-2 lg:p-1.5'
             )}
           >
@@ -593,19 +593,19 @@ export default function DashboardLayout() {
                   src={getDocumentUrl(user.photo_url)}
                   alt={user?.name || 'User'}
                   onError={() => setAvatarFailed(true)}
-                  className="h-7 w-7 rounded-full object-cover ring-1 ring-white/25 shrink-0"
+                  className="h-7 w-7 rounded-full object-cover ring-1 ring-[#E2E8F0] shrink-0"
                 />
               ) : (
-                <div className="h-7 w-7 rounded-full bg-white/15 text-[#E4EEEA] text-[10.5px] font-semibold flex items-center justify-center shrink-0">
+                <div className="h-7 w-7 rounded-full bg-[#123B36] text-white text-[10.5px] font-semibold flex items-center justify-center shrink-0">
                   {getInitials(user?.name)}
                 </div>
               )}
               {!sidebarCollapsed && (
                 <div className="min-w-0 flex-1">
-                  <div className="text-[12.5px] font-medium text-white truncate leading-tight">
+                  <div className="text-[12.5px] font-semibold text-[#0F172A] truncate leading-tight">
                     {user?.name || 'Workspace User'}
                   </div>
-                  <div className="text-[10.5px] text-[#A9CDB8] truncate leading-tight mt-0.5">
+                  <div className="text-[10.5px] text-[#64748B] truncate leading-tight mt-0.5">
                     {roleLabel}
                   </div>
                 </div>
@@ -616,7 +616,7 @@ export default function DashboardLayout() {
               onClick={handleLogout}
               title="Sign Out"
               aria-label="Sign Out"
-              className="h-7 w-7 rounded-md flex items-center justify-center text-[#A9CDB8] hover:text-white hover:bg-rose-500/25 transition-colors shrink-0"
+              className="h-7 w-7 rounded-md flex items-center justify-center text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -627,20 +627,20 @@ export default function DashboardLayout() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* Sticky White Topbar */}
-        <header className="h-[56px] shrink-0 sticky top-0 z-30 bg-white border-b border-[#DCE5E1] px-4 sm:px-6 flex items-center justify-between gap-3 hb-no-print">
+        <header className="h-[56px] shrink-0 sticky top-0 z-30 bg-white border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-3 hb-no-print">
           <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleSidebarToggle}
               title="Toggle sidebar"
-              className="h-8 w-8 rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F5F7F6] flex items-center justify-center text-[#123B36] shrink-0 transition-colors"
+              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] shrink-0 transition-colors"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <div className="min-w-0">
               <div className="flex items-center gap-2 min-w-0">
-                <h1 className="text-[15.5px] font-semibold font-display text-[#0C2522] tracking-[-0.015em] leading-tight truncate">
+                <h1 className="text-[15.5px] font-semibold font-display text-[#0F172A] tracking-[-0.015em] leading-tight truncate">
                   {pageMeta.title}
                 </h1>
                 {canUseBuildingScope && activeBuilding && (
@@ -648,14 +648,14 @@ export default function DashboardLayout() {
                     type="button"
                     onClick={() => setSelectedBuildingId('ALL')}
                     title="Clear building filter (return to All Buildings)"
-                    className="inline-flex lg:hidden items-center gap-1 rounded-md border border-[#A9CDB8] bg-[#E4EEEA] text-[#123B36] px-2 py-0.5 text-[11px] font-medium shrink-0 hover:bg-[#A9CDB8]/45 transition-colors"
+                    className="inline-flex lg:hidden items-center gap-1 rounded-md border border-[#CCFBF1] bg-[#F0FDFA] text-[#0F766E] px-2 py-0.5 text-[11px] font-medium shrink-0 hover:bg-[#CCFBF1]/60 transition-colors"
                   >
                     <span className="truncate max-w-[110px]">{activeBuilding.name}</span>
                     <X className="h-3 w-3 shrink-0" />
                   </button>
                 )}
               </div>
-              <p className="text-[11px] text-[#55706C] leading-tight truncate hidden sm:block">
+              <p className="text-[11px] text-[#64748B] leading-tight truncate hidden sm:block">
                 {pageMeta.subtitle}
               </p>
             </div>
@@ -665,14 +665,14 @@ export default function DashboardLayout() {
           <TopbarSearch mode="workspace" theme="light" />
 
           <div className="flex items-center gap-1.5 shrink-0">
-            <span className="hidden xl:inline-block text-[11.5px] font-medium text-[#55706C] tabular-nums mr-1.5">
+            <span className="hidden xl:inline-block text-[11.5px] font-medium text-[#64748B] tabular-nums mr-1.5">
               {formatTopbarDate(now)}
             </span>
 
             {/* Notifications Dropdown */}
-            <div className="rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F5F7F6] transition-colors">
+            <div className="rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] transition-colors">
               <NotificationsDropdown
-                iconClassName="h-4 w-4 text-[#425B57]"
+                iconClassName="h-4 w-4 text-[#475569]"
                 triggerClassName="h-8 w-8 rounded-lg hover:bg-transparent"
               />
             </div>
@@ -682,7 +682,7 @@ export default function DashboardLayout() {
               type="button"
               onClick={() => window.print()}
               title="Print current view"
-              className="h-8 w-8 rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F5F7F6] flex items-center justify-center text-[#425B57] hover:text-[#123B36] transition-colors"
+              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
             >
               <Printer className="h-3.5 w-3.5" />
             </button>
@@ -693,7 +693,7 @@ export default function DashboardLayout() {
                 <button
                   type="button"
                   title="Account & Profile"
-                  className="h-8 w-8 rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F5F7F6] flex items-center justify-center text-[#123B36] overflow-hidden transition-colors"
+                  className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] overflow-hidden transition-colors"
                 >
                   {showAvatarImg ? (
                     <img
@@ -707,24 +707,24 @@ export default function DashboardLayout() {
                   )}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 rounded-xl border-[#DCE5E1] shadow-[0_14px_32px_-8px_rgba(18,59,54,0.18)]">
+              <DropdownMenuContent align="end" className="w-56 rounded-xl border-[#E2E8F0] shadow-lg">
                 <DropdownMenuLabel>
-                  <p className="text-sm font-semibold text-[#0C2522]">{user?.name}</p>
-                  <p className="text-xs text-[#55706C] truncate">{user?.email}</p>
+                  <p className="text-sm font-semibold text-[#0F172A]">{user?.name}</p>
+                  <p className="text-xs text-[#64748B] truncate">{user?.email}</p>
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator className="bg-[#E4EEEA]" />
+                <DropdownMenuSeparator className="bg-[#E2E8F0]" />
                 <DropdownMenuItem asChild>
-                  <Link to="/profile" className="gap-2 cursor-pointer rounded-lg focus:bg-[#E4EEEA] focus:text-[#123B36]">
-                    <User className="h-4 w-4 text-[#3E8E7E]" /> My Profile
+                  <Link to="/profile" className="gap-2 cursor-pointer rounded-lg focus:bg-[#F1F5F9] focus:text-[#0F172A]">
+                    <User className="h-4 w-4 text-[#0F766E]" /> My Profile
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem
                   onClick={() => setPasswordModalOpen(true)}
-                  className="gap-2 cursor-pointer rounded-lg focus:bg-[#E4EEEA] focus:text-[#123B36]"
+                  className="gap-2 cursor-pointer rounded-lg focus:bg-[#F1F5F9] focus:text-[#0F172A]"
                 >
                   <KeyRound className="h-4 w-4 text-amber-600" /> Change Password
                 </DropdownMenuItem>
-                <DropdownMenuSeparator className="bg-[#E4EEEA]" />
+                <DropdownMenuSeparator className="bg-[#E2E8F0]" />
                 <DropdownMenuItem
                   onClick={handleLogout}
                   className="text-rose-600 gap-2 cursor-pointer rounded-lg focus:bg-rose-50 focus:text-rose-700"
@@ -796,7 +796,7 @@ export default function DashboardLayout() {
           )}
 
         {/* Page Content */}
-        <main className="flex-1 p-4 sm:p-6 overflow-y-auto bg-[#F6F8F7]">
+        <main className="flex-1 p-4 sm:p-6 overflow-y-auto bg-[#F8FAFC]">
           <div className="max-w-[1440px] mx-auto">
             <Outlet />
           </div>

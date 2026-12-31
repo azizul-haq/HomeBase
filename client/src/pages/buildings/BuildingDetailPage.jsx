@@ -219,8 +219,8 @@ export default function BuildingDetailPage() {
 
   if (!building) {
     return (
-      <div className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04)] text-center py-12">
-        <h3 className="text-[14px] font-bold text-[#0C2522]">Building not found</h3>
+      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] text-center py-12">
+        <h3 className="text-[14px] font-bold text-[#0F172A]">Building not found</h3>
         <Button asChild variant="outline" className="mt-4 gap-2">
           <Link to="/buildings">
             <ArrowLeft className="h-4 w-4" /> Back to Buildings
@@ -237,39 +237,35 @@ export default function BuildingDetailPage() {
 
   return (
     <div className="space-y-5">
-      {/* Building Header Card with Bangladeshi Apartment Photo */}
-      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#123B36] via-[#15453F] to-[#1B554D] text-white p-5 sm:p-6 border border-[#25635A] shadow-[0_14px_36px_-12px_rgba(18,59,54,0.38)]">
-        <img
-          src={heroPhoto.src}
-          alt={heroPhoto.alt}
-          loading="lazy"
-          onError={(e) => {
-            e.currentTarget.style.display = 'none';
-          }}
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-28"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#123B36]/94 via-[#123B36]/84 to-[#194E47]/62"
-        />
-        <div className="relative flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      {/* Crisp White Figma Property Header Card */}
+      <section className="bg-white rounded-xl border border-[#E2E8F0] p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             <Button
               asChild
               variant="outline"
               size="icon"
-              className="h-9 w-9 rounded-xl border-[#A9CDB8]/30 bg-white/10 hover:bg-white/20 text-white hover:text-white shrink-0"
+              className="h-9 w-9 rounded-lg border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] shrink-0"
             >
               <Link to="/buildings" aria-label="Back to buildings">
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
+            <img
+              src={heroPhoto.src}
+              alt={heroPhoto.alt}
+              loading="lazy"
+              onError={(e) => {
+                e.currentTarget.style.display = 'none';
+              }}
+              className="h-14 w-20 sm:h-16 sm:w-24 rounded-lg object-cover border border-[#E2E8F0] shrink-0 bg-[#F1F5F9]"
+            />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-md bg-white/15 border border-[#A9CDB8]/35 px-2 py-0.5 font-mono text-[11px] font-bold text-[#E4EEEA]">
+                <span className="inline-flex items-center rounded-md bg-[#F1F5F9] border border-[#E2E8F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F766E]">
                   {formatEntityId('building', building.id)}
                 </span>
-                <h2 className="text-[18px] sm:text-[20px] font-bold font-display text-white truncate">
+                <h2 className="text-[18px] sm:text-[20px] font-bold font-display text-[#0F172A] truncate">
                   {building.name}
                 </h2>
                 <StatusBadge
@@ -277,8 +273,8 @@ export default function BuildingDetailPage() {
                   label={building.is_active ? 'Active' : 'Inactive'}
                 />
               </div>
-              <p className="text-[12px] text-[#C8DFD6] flex items-center gap-1.5 mt-1">
-                <MapPin className="h-3.5 w-3.5 text-[#A9CDB8] shrink-0" />
+              <p className="text-[12.5px] text-[#64748B] flex items-center gap-1.5 mt-1">
+                <MapPin className="h-3.5 w-3.5 text-[#0F766E] shrink-0" />
                 <span className="truncate">
                   {building.address && building.district &&
                   building.address.toLowerCase().includes(building.district.toLowerCase())
@@ -295,7 +291,7 @@ export default function BuildingDetailPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleOpenEditBuilding}
-                className="gap-1.5 border-[#A9CDB8]/35 bg-white/10 hover:bg-white/20 text-white hover:text-white"
+                className="gap-1.5"
               >
                 <Pencil className="h-3.5 w-3.5" /> Edit Building
               </Button>
@@ -303,7 +299,7 @@ export default function BuildingDetailPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setDeleteAlertOpen(true)}
-                className="gap-1.5 border-rose-300/40 bg-rose-500/15 hover:bg-rose-600 text-rose-100 hover:text-white hover:border-rose-500"
+                className="gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300"
               >
                 <Trash2 className="h-3.5 w-3.5" /> Delete
               </Button>
@@ -315,41 +311,41 @@ export default function BuildingDetailPage() {
       {/* Building Overview KPIs */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <KpiCard
-          label="TOTAL FLATS"
+          label="Total Flats"
           value={units.length}
           subtitle={`${floors.length} of ${building.total_floors} floors added`}
           icon={Home}
           highlight
         />
         <KpiCard
-          label="OCCUPIED FLATS"
+          label="Occupied Flats"
           value={occupiedCount}
           subtitle="Active rental agreements"
           icon={CheckCircle2}
-          accent="teal"
+          accent="emerald"
         />
         <KpiCard
-          label="VACANT FLATS"
+          label="Vacant Flats"
           value={vacantCount}
           subtitle="Ready for new tenants"
           icon={AlertCircle}
           accent="amber"
         />
         <KpiCard
-          label="MAINTENANCE"
+          label="Under Repair"
           value={maintenanceCount}
-          subtitle="Closed for repair"
+          subtitle="Closed for maintenance"
           icon={Wrench}
           accent="purple"
         />
       </div>
 
       {/* Floor Plan Management */}
-      <div className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E4EEEA] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <h3 className="text-[15px] font-bold font-display text-[#0C2522]">Floors &amp; Flats</h3>
-            <p className="text-[12px] text-[#55706C] mt-0.5">
+            <h3 className="text-[15px] font-bold font-display text-[#0F172A]">Floors &amp; Flats</h3>
+            <p className="text-[12.5px] text-[#64748B] mt-0.5">
               Open any floor to check flat occupancy, tenant names, and monthly rent.
             </p>
           </div>
@@ -365,11 +361,11 @@ export default function BuildingDetailPage() {
 
         <div className="p-5">
           {floors.length === 0 ? (
-            <div className="text-center py-10 border border-dashed border-[#A9CDB8] bg-[#F7FAF8] rounded-xl">
-              <Layers className="h-8 w-8 text-[#3E8E7E] mx-auto mb-2" />
-              <p className="text-[13px] font-semibold text-[#0C2522]">No floors added yet</p>
-              <p className="text-[11.5px] text-[#55706C] mb-3">
-                Add floors one by one, or use Bulk Generator on the Units page to create floors and flats together.
+            <div className="text-center py-10 border border-dashed border-[#CBD5E1] bg-[#F8FAFC] rounded-xl">
+              <Layers className="h-8 w-8 text-[#0F766E] mx-auto mb-2" />
+              <p className="text-[13px] font-semibold text-[#0F172A]">No floors added yet</p>
+              <p className="text-[12px] text-[#64748B] mb-3">
+                Add floors one by one, or use Add Multiple Flats on the Flats &amp; Units page.
               </p>
               <Button onClick={() => setFloorModalOpen(true)} variant="outline" size="sm">
                 Add Floor 1
@@ -381,20 +377,20 @@ export default function BuildingDetailPage() {
                 const floorUnits = units.filter((u) => u.floor_id === floor.id);
 
                 return (
-                  <AccordionItem key={floor.id} value={`floor-${floor.id}`} className="border-[#E4EEEA]">
+                  <AccordionItem key={floor.id} value={`floor-${floor.id}`} className="border-[#E2E8F0]">
                     <AccordionTrigger className="hover:no-underline py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#E4EEEA] border border-[#A9CDB8]/70 flex items-center justify-center font-bold text-xs text-[#123B36] tabular-nums">
+                        <div className="w-8 h-8 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center font-bold text-xs text-[#0F172A] tabular-nums">
                           {floor.floor_no}
                         </div>
                         <div className="text-left">
-                          <p className="font-semibold text-[13px] text-[#0C2522]">
-                            <span className="font-mono text-[11px] font-semibold text-[#3E8E7E] mr-1.5">
+                          <p className="font-semibold text-[13px] text-[#0F172A]">
+                            <span className="font-mono text-[11px] font-semibold text-[#0F766E] mr-1.5">
                               {formatEntityId('floor', floor.id)}
                             </span>
                             {floor.label || `Floor ${floor.floor_no}`}
                           </p>
-                          <p className="text-[11px] text-[#55706C] tabular-nums">
+                          <p className="text-[11.5px] text-[#64748B] tabular-nums">
                             {floorUnits.length} Flats ·{' '}
                             {floorUnits.filter((u) => u.status === 'OCCUPIED').length} Occupied
                           </p>
@@ -404,7 +400,7 @@ export default function BuildingDetailPage() {
 
                     <AccordionContent>
                       {floorUnits.length === 0 ? (
-                        <div className="p-4 text-[12px] text-[#55706C] bg-[#F7FAF8] rounded-xl border border-[#D8E5DF] flex flex-wrap justify-between items-center gap-2">
+                        <div className="p-4 text-[12px] text-[#64748B] bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] flex flex-wrap justify-between items-center gap-2">
                           <span>No flats added on this floor yet.</span>
                           <div className="flex items-center gap-2">
                             <Button asChild size="sm" variant="outline" className="h-7 text-xs">
@@ -416,7 +412,7 @@ export default function BuildingDetailPage() {
                               <Button
                                 size="sm"
                                 variant="ghost"
-                                className="h-7 text-xs text-[#D63333] hover:bg-[#FEF2F2] hover:text-[#D63333]"
+                                className="h-7 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700"
                                 onClick={() => handleDeleteFloor(floor)}
                               >
                                 <Trash2 className="h-3.5 w-3.5 mr-1" /> Delete Floor
@@ -429,32 +425,32 @@ export default function BuildingDetailPage() {
                           {floorUnits.map((unit) => (
                             <div
                               key={unit.id}
-                              className="p-3.5 border border-[#D8E5DF] rounded-xl bg-white hover:bg-[#F7FAF8] hover:border-[#A9CDB8] transition-colors space-y-2"
+                              className="p-3.5 border border-[#E2E8F0] rounded-xl bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] transition-colors space-y-2"
                             >
                               <div className="flex justify-between items-start gap-2">
                                 <div>
-                                  <span className="block font-mono text-[10px] font-medium text-[#3E8E7E]">
+                                  <span className="block font-mono text-[10.5px] font-medium text-[#0F766E]">
                                     {formatEntityId('unit', unit.id)}
                                   </span>
-                                  <span className="font-bold text-[13.5px] text-[#0C2522]">
+                                  <span className="font-bold text-[13.5px] text-[#0F172A]">
                                     Flat {unit.unit_no}
                                   </span>
                                 </div>
                                 <StatusBadge status={unit.status} />
                               </div>
 
-                              <div className="text-[11.5px] text-[#55706C] space-y-0.5">
+                              <div className="text-[11.5px] text-[#64748B] space-y-0.5">
                                 <p>
                                   {unit.bedrooms || 2} Bed · {unit.bathrooms || 2} Bath ·{' '}
                                   {unit.area_sqft || '—'} sqft
                                 </p>
-                                <p className="font-bold text-[12.5px] text-[#0C2522] pt-1 tabular-nums">
+                                <p className="font-bold text-[12.5px] text-[#0F172A] pt-1 tabular-nums">
                                   {formatMoney(unit.base_rent)} / mo
                                 </p>
                               </div>
 
                               {unit.tenant_name && (
-                                <p className="text-[11px] text-[#2E7D6D] font-semibold truncate pt-1.5 border-t border-[#E4EEEA]">
+                                <p className="text-[11.5px] text-[#0F766E] font-semibold truncate pt-1.5 border-t border-[#F1F5F9]">
                                   Tenant: {unit.tenant_name}
                                 </p>
                               )}
@@ -474,28 +470,28 @@ export default function BuildingDetailPage() {
       {/* Add Floor Modal */}
       <Dialog open={floorModalOpen} onOpenChange={setFloorModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
-            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add floor to {building.name}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#55706C]">
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Enter the floor number and an optional label (for example, 1st Floor or Ground Floor).
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateFloor} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
-              FLOOR DETAILS
+            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
+              Floor Details
             </div>
 
             {floorError && (
-              <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
+              <div className="p-3 text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">
                 {floorError}
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="floor_no" className="text-[12px] font-semibold text-[#0C2522]">
+              <Label htmlFor="floor_no" className="text-[12px] font-semibold text-[#0F172A]">
                 Floor Number *
               </Label>
               <Input
@@ -512,7 +508,7 @@ export default function BuildingDetailPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="floor_label" className="text-[12px] font-semibold text-[#0C2522]">
+              <Label htmlFor="floor_label" className="text-[12px] font-semibold text-[#0F172A]">
                 Display Label (Optional)
               </Label>
               <Input
@@ -523,7 +519,7 @@ export default function BuildingDetailPage() {
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E2E8F0] gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -548,25 +544,25 @@ export default function BuildingDetailPage() {
       {/* Edit Building Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="max-w-lg p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
-            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
+            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit building details
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#55706C]">
+            <DialogDescription className="text-[12px] text-[#64748B]">
               Update the building name, address, floor count, or active status.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleUpdateBuilding} className="px-6 py-4 space-y-4">
             {editError && (
-              <div className="p-3 text-xs bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] rounded-lg">
+              <div className="p-3 text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">
                 {editError}
               </div>
             )}
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="edit_b_name" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_b_name" className="text-[12px] font-semibold text-[#0F172A]">
                   Building Name *
                 </Label>
                 <Input
@@ -580,7 +576,7 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="edit_b_addr" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_b_addr" className="text-[12px] font-semibold text-[#0F172A]">
                   Street Address
                 </Label>
                 <Input
@@ -591,7 +587,7 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_b_div" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_b_div" className="text-[12px] font-semibold text-[#0F172A]">
                   Division
                 </Label>
                 <Input
@@ -602,7 +598,7 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_b_dist" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_b_dist" className="text-[12px] font-semibold text-[#0F172A]">
                   District
                 </Label>
                 <Input
@@ -613,7 +609,7 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_b_upz" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_b_upz" className="text-[12px] font-semibold text-[#0F172A]">
                   Upazila / Area
                 </Label>
                 <Input
@@ -624,7 +620,7 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_b_floors" className="text-[12px] font-semibold text-[#0C2522]">
+                <Label htmlFor="edit_b_floors" className="text-[12px] font-semibold text-[#0F172A]">
                   Planned Total Floors *
                 </Label>
                 <Input
@@ -640,10 +636,10 @@ export default function BuildingDetailPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-3 border border-[#D8E5DF] bg-[#F7FAF8] rounded-xl">
+            <div className="flex items-center justify-between p-3 border border-[#E2E8F0] bg-[#F8FAFC] rounded-xl">
               <div>
-                <p className="text-[12px] font-semibold text-[#0C2522]">Active Building</p>
-                <p className="text-[11px] text-[#55706C]">
+                <p className="text-[12px] font-semibold text-[#0F172A]">Active Building</p>
+                <p className="text-[11px] text-[#64748B]">
                   Include this building in active rent billing and flat lists
                 </p>
               </div>
@@ -653,7 +649,7 @@ export default function BuildingDetailPage() {
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E2E8F0] gap-2">
               <Button
                 type="button"
                 variant="outline"
@@ -678,11 +674,11 @@ export default function BuildingDetailPage() {
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Building?</AlertDialogTitle>
+            <AlertDialogTitle>Delete building?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to permanently delete{' '}
+              Are you sure you want to delete{' '}
               <span className="font-semibold text-foreground">{building.name}</span>?
-              This cannot be undone. Buildings that still have flats cannot be deleted until those flats are removed.
+              Buildings that still have flats cannot be deleted until those flats are removed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -690,7 +686,7 @@ export default function BuildingDetailPage() {
             <AlertDialogAction
               onClick={handleDeleteBuilding}
               disabled={deleting}
-              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+              className="bg-rose-600 text-white hover:bg-rose-700"
             >
               {deleting ? 'Deleting...' : 'Delete Building'}
             </AlertDialogAction>
@@ -704,13 +700,13 @@ export default function BuildingDetailPage() {
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Floor?</AlertDialogTitle>
+            <AlertDialogTitle>Delete floor?</AlertDialogTitle>
             <AlertDialogDescription>
               Are you sure you want to delete{' '}
               <span className="font-semibold text-foreground">
                 {floorToDelete?.label || `Floor ${floorToDelete?.floor_no}`}
               </span>
-              ? Floors containing units cannot be deleted until units are removed.
+              ? Floors that still have flats cannot be deleted until those flats are removed.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -718,7 +714,7 @@ export default function BuildingDetailPage() {
             <AlertDialogAction
               onClick={confirmDeleteFloor}
               disabled={deletingFloor}
-              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+              className="bg-rose-600 text-white hover:bg-rose-700"
             >
               {deletingFloor ? 'Deleting...' : 'Delete Floor'}
             </AlertDialogAction>

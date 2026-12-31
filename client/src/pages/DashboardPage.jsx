@@ -54,18 +54,18 @@ function formatLoadedTime(date) {
 function CollectionTooltip({ active, payload, label }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="bg-white border border-[#DCE5E1] rounded-lg shadow-[0_8px_20px_-6px_rgba(18,59,54,0.16)] px-3 py-2 text-[12px]">
-      <div className="font-semibold text-[#0C2522] mb-1">{label}</div>
+    <div className="bg-white border border-[#E2E8F0] rounded-lg shadow-lg px-3 py-2 text-[12px]">
+      <div className="font-semibold text-[#0F172A] mb-1">{label}</div>
       {payload.map((entry) => (
         <div key={entry.dataKey} className="flex items-center justify-between gap-4 py-0.5">
-          <span className="flex items-center gap-1.5 text-[#425B57]">
+          <span className="flex items-center gap-1.5 text-[#475569]">
             <span
               className="h-2 w-2 rounded-full inline-block"
               style={{ backgroundColor: entry.color }}
             />
             {entry.name}
           </span>
-          <span className="font-semibold text-[#0C2522] tabular-nums">
+          <span className="font-semibold text-[#0F172A] tabular-nums">
             {formatMoney(entry.value)}
           </span>
         </div>
@@ -75,11 +75,11 @@ function CollectionTooltip({ active, payload, label }) {
 }
 
 const AVATAR_TONES = [
-  'bg-[#E4EEEA] text-[#123B36]',
-  'bg-[#EFF6FF] text-[#1D4ED8]',
-  'bg-[#F0FDF4] text-[#15803D]',
-  'bg-amber-50 text-amber-800',
-  'bg-slate-100 text-slate-700',
+  'bg-[#F0FDFA] text-[#0F766E] border border-[#CCFBF1]',
+  'bg-blue-50 text-blue-700 border border-blue-200/70',
+  'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
+  'bg-amber-50 text-amber-800 border border-amber-200/70',
+  'bg-slate-100 text-slate-700 border border-slate-200/70',
 ];
 
 export default function DashboardPage() {
@@ -271,28 +271,28 @@ export default function DashboardPage() {
       count: pendingKycCount,
       label: 'Pending NID checks',
       to: '/tenants?nid_verified=false',
-      badge: pendingKycCount > 0 ? 'bg-sky-50 text-sky-800 border-sky-200/80' : 'bg-[#F2F7F5] text-[#55706C] border-[#DCE5E1]',
+      badge: pendingKycCount > 0 ? 'bg-blue-50 text-blue-700 border-blue-200' : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]',
     },
     canViewDues && {
       key: 'dues',
       count: unpaidCount,
       label: 'Unpaid bills',
       to: '/billing/dues',
-      badge: unpaidCount > 0 ? 'bg-amber-50 text-amber-800 border-amber-200/80' : 'bg-[#F2F7F5] text-[#55706C] border-[#DCE5E1]',
+      badge: unpaidCount > 0 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]',
     },
     canViewMaintenance && {
       key: 'mnt',
       count: workOrderStats.open,
       label: 'Open repair requests',
       to: '/operations/maintenance',
-      badge: workOrderStats.open > 0 ? 'bg-rose-50 text-rose-700 border-rose-200/80' : 'bg-[#F2F7F5] text-[#55706C] border-[#DCE5E1]',
+      badge: workOrderStats.open > 0 ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]',
     },
     canViewAgreements && {
       key: 'exp',
       count: expiringCount,
       label: 'Leases ending in 60 days',
       to: '/agreements',
-      badge: expiringCount > 0 ? 'bg-[#E4EEEA] text-[#123B36] border-[#A9CDB8]' : 'bg-[#F2F7F5] text-[#55706C] border-[#DCE5E1]',
+      badge: expiringCount > 0 ? 'bg-amber-50 text-amber-700 border-amber-200' : 'bg-[#F8FAFC] text-[#64748B] border-[#E2E8F0]',
     },
   ].filter(Boolean);
 
@@ -327,15 +327,15 @@ export default function DashboardPage() {
       {/* Compact Top Action Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2 text-[13px]">
-          <span className="font-semibold text-[#0C2522] font-display text-[15px]">
+          <span className="font-semibold text-[#0F172A] font-display text-[15px]">
             {formatCurrentMonthYear()}
           </span>
-          <span className="text-[#9DB2AA]">·</span>
-          <span className="inline-flex items-center gap-1.5 rounded-md bg-[#E4EEEA] border border-[#A9CDB8]/70 px-2 py-0.5 text-[12px] font-medium text-[#123B36]">
-            <Building2 className="h-3.5 w-3.5 text-[#3E8E7E]" />
+          <span className="text-[#CBD5E1]">·</span>
+          <span className="inline-flex items-center gap-1.5 rounded-md bg-white border border-[#E2E8F0] px-2.5 py-0.5 text-[12px] font-medium text-[#1E293B]">
+            <Building2 className="h-3.5 w-3.5 text-[#0F766E]" />
             {buildingLabel}
           </span>
-          <span className="text-[12px] text-[#55706C] tabular-nums">
+          <span className="text-[12px] text-[#64748B] tabular-nums">
             Updated {formatLoadedTime(loadedAt)}
           </span>
         </div>
@@ -345,9 +345,9 @@ export default function DashboardPage() {
             type="button"
             onClick={() => fetchDashboardData(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F2F7F5] text-[12.5px] font-medium text-[#123B36] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-medium text-[#1E293B] transition-colors disabled:opacity-50"
           >
-            <RefreshCw className={`h-3.5 w-3.5 text-[#55706C] ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#64748B] ${refreshing ? 'animate-spin' : ''}`} />
             Refresh
           </button>
 
@@ -359,11 +359,11 @@ export default function DashboardPage() {
                 to={act.to}
                 className={
                   act.primary
-                    ? 'inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#123B36] hover:bg-[#194D47] text-white text-[12.5px] font-medium whitespace-nowrap transition-colors'
-                    : 'inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F2F7F5] text-[#123B36] text-[12.5px] font-medium whitespace-nowrap transition-colors'
+                    ? 'inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-medium whitespace-nowrap transition-colors'
+                    : 'inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#1E293B] text-[12.5px] font-medium whitespace-nowrap transition-colors'
                 }
               >
-                <Icon className={`h-3.5 w-3.5 ${act.primary ? 'text-[#A9CDB8]' : 'text-[#3E8E7E]'}`} />
+                <Icon className={`h-3.5 w-3.5 ${act.primary ? 'text-white' : 'text-[#475569]'}`} />
                 {act.label}
               </Link>
             );
@@ -373,12 +373,12 @@ export default function DashboardPage() {
 
       {/* Getting Started Checklist (new owner with 0 buildings) */}
       {!loading && canViewReports && totalBuildings === 0 && (
-        <section className="bg-white rounded-xl border border-[#DCE5E1] p-5 space-y-4">
+        <section className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] p-5 space-y-4">
           <div>
-            <h2 className="text-[15px] font-semibold font-display text-[#0C2522]">
+            <h2 className="text-[15px] font-semibold font-display text-[#0F172A]">
               Set up your first building
             </h2>
-            <p className="text-[12.5px] text-[#55706C] mt-0.5">
+            <p className="text-[12.5px] text-[#64748B] mt-0.5">
               Four short steps to start tracking flats, tenants, meter readings, and monthly rent.
             </p>
           </div>
@@ -392,18 +392,18 @@ export default function DashboardPage() {
               <Link
                 key={item.step}
                 to={item.to}
-                className="group rounded-lg border border-[#DCE5E1] bg-[#F6F8F7] hover:bg-[#E4EEEA]/60 hover:border-[#A9CDB8] p-3.5 transition-colors flex flex-col justify-between gap-2"
+                className="group rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] hover:border-[#CBD5E1] p-3.5 transition-colors flex flex-col justify-between gap-2"
               >
                 <div className="flex items-start gap-2.5">
                   <span className="h-5 w-5 rounded-full bg-[#123B36] text-white text-[11px] font-semibold flex items-center justify-center shrink-0 mt-0.5">
                     {item.step}
                   </span>
                   <div>
-                    <div className="text-[13px] font-semibold text-[#0C2522]">{item.title}</div>
-                    <div className="text-[12px] text-[#55706C] mt-0.5">{item.desc}</div>
+                    <div className="text-[13px] font-semibold text-[#0F172A]">{item.title}</div>
+                    <div className="text-[12px] text-[#64748B] mt-0.5">{item.desc}</div>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#3E8E7E] group-hover:text-[#123B36] self-end">
+                <span className="inline-flex items-center gap-1 text-[11.5px] font-medium text-[#0F766E] group-hover:text-[#123B36] self-end">
                   Open <ArrowRight className="h-3 w-3" />
                 </span>
               </Link>
@@ -422,57 +422,57 @@ export default function DashboardPage() {
       ) : (
         <section className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {/* 1. Occupied Flats */}
-          <div className="bg-white rounded-xl border border-[#DCE5E1] px-4 py-3.5 flex flex-col justify-between">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] px-4 py-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-medium text-[#55706C]">Occupied Flats</span>
-              <span className="inline-flex items-center rounded-md bg-[#E4EEEA] px-1.5 py-0.5 text-[11px] font-semibold text-[#123B36] tabular-nums">
+              <span className="text-[12.5px] font-medium text-[#64748B]">Occupied Flats</span>
+              <span className="inline-flex items-center rounded-md bg-[#F0FDFA] border border-[#CCFBF1] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F766E] tabular-nums">
                 {occupancyRate}%
               </span>
             </div>
-            <div className="mt-2 text-[23px] font-bold font-display text-[#0C2522] tabular-nums tracking-[-0.02em] leading-tight">
-              {occupiedUnits} <span className="text-[15px] font-medium text-[#55706C]">/ {totalUnits}</span>
+            <div className="mt-2 text-[23px] font-bold font-display text-[#0F172A] tabular-nums tracking-[-0.02em] leading-tight">
+              {occupiedUnits} <span className="text-[15px] font-medium text-[#64748B]">/ {totalUnits}</span>
             </div>
-            <div className="mt-2.5 h-1 rounded-full bg-[#E4EEEA] overflow-hidden">
+            <div className="mt-2.5 h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#3E8E7E] transition-all"
+                className="h-full rounded-full bg-[#0F766E] transition-all"
                 style={{ width: `${Math.min(100, Math.max(0, occupancyRate))}%` }}
               />
             </div>
-            <p className="mt-1.5 text-[12px] text-[#55706C] tabular-nums">
+            <p className="mt-1.5 text-[12px] text-[#64748B] tabular-nums">
               {vacantUnits} vacant · {totalBuildings} {totalBuildings === 1 ? 'building' : 'buildings'}
             </p>
           </div>
 
           {/* 2. Collected This Month */}
-          <div className="bg-white rounded-xl border border-[#DCE5E1] px-4 py-3.5 flex flex-col justify-between">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] px-4 py-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-medium text-[#55706C]">Collected This Month</span>
-              <span className="inline-flex items-center rounded-md bg-[#E4EEEA] px-1.5 py-0.5 text-[11px] font-semibold text-[#123B36] tabular-nums">
+              <span className="text-[12.5px] font-medium text-[#64748B]">Collected This Month</span>
+              <span className="inline-flex items-center rounded-md bg-[#F0FDFA] border border-[#CCFBF1] px-1.5 py-0.5 text-[11px] font-semibold text-[#0F766E] tabular-nums">
                 {collectionRate}%
               </span>
             </div>
-            <div className="mt-2 text-[23px] font-bold font-display text-[#0C2522] tabular-nums tracking-[-0.02em] leading-tight">
+            <div className="mt-2 text-[23px] font-bold font-display text-[#0F172A] tabular-nums tracking-[-0.02em] leading-tight">
               {formatMoney(monthCollected)}
             </div>
-            <div className="mt-2.5 h-1 rounded-full bg-[#E4EEEA] overflow-hidden">
+            <div className="mt-2.5 h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden">
               <div
-                className="h-full rounded-full bg-[#3E8E7E] transition-all"
+                className="h-full rounded-full bg-[#0F766E] transition-all"
                 style={{ width: `${Math.min(100, Math.max(0, collectionRate))}%` }}
               />
             </div>
-            <p className="mt-1.5 text-[12px] text-[#55706C] tabular-nums">
+            <p className="mt-1.5 text-[12px] text-[#64748B] tabular-nums">
               of {formatMoney(monthBilled)} billed this month
             </p>
           </div>
 
           {/* 3. Total Unpaid Dues */}
-          <div className="bg-white rounded-xl border border-[#DCE5E1] px-4 py-3.5 flex flex-col justify-between">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] px-4 py-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-medium text-[#55706C]">Total Unpaid Dues</span>
+              <span className="text-[12.5px] font-medium text-[#64748B]">Total Unpaid Dues</span>
               {canViewDues && (
                 <Link
                   to="/billing/dues"
-                  className="text-[11.5px] font-medium text-[#3E8E7E] hover:text-[#123B36] hover:underline"
+                  className="text-[11.5px] font-medium text-[#0F766E] hover:text-[#123B36] hover:underline"
                 >
                   View dues
                 </Link>
@@ -480,28 +480,28 @@ export default function DashboardPage() {
             </div>
             <div
               className={`mt-2 text-[23px] font-bold font-display tabular-nums tracking-[-0.02em] leading-tight ${
-                totalDues > 0 ? 'text-amber-700' : 'text-[#0C2522]'
+                totalDues > 0 ? 'text-[#D97706]' : 'text-[#0F172A]'
               }`}
             >
               {formatMoney(totalDues)}
             </div>
-            <p className="mt-3 text-[12px] text-[#55706C] tabular-nums">
+            <p className="mt-3 text-[12px] text-[#64748B] tabular-nums">
               {unpaidCount} unpaid {unpaidCount === 1 ? 'bill' : 'bills'} across all months
             </p>
           </div>
 
           {/* 4. Net Balance (This Month) */}
-          <div className="bg-white rounded-xl border border-[#DCE5E1] px-4 py-3.5 flex flex-col justify-between">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] px-4 py-3.5 flex flex-col justify-between">
             <div className="flex items-center justify-between gap-2">
-              <span className="text-[12px] font-medium text-[#55706C]">Net Balance (This Month)</span>
-              <span className="text-[11.5px] text-[#55706C] tabular-nums">
+              <span className="text-[12.5px] font-medium text-[#64748B]">Net Balance (This Month)</span>
+              <span className="text-[11.5px] text-[#64748B] tabular-nums">
                 {activeTenants} {activeTenants === 1 ? 'tenant' : 'tenants'}
               </span>
             </div>
-            <div className="mt-2 text-[23px] font-bold font-display text-[#0C2522] tabular-nums tracking-[-0.02em] leading-tight">
+            <div className="mt-2 text-[23px] font-bold font-display text-[#0F172A] tabular-nums tracking-[-0.02em] leading-tight">
               {formatMoney(noi)}
             </div>
-            <p className="mt-3 text-[12px] text-[#55706C] tabular-nums">
+            <p className="mt-3 text-[12px] text-[#64748B] tabular-nums">
               After {formatMoney(monthExpenses)} in expenses
             </p>
           </div>
@@ -511,23 +511,23 @@ export default function DashboardPage() {
       {/* Above-the-Fold 8/4 Data Split: Monthly Rent Collection + Needs Attention */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: Monthly Rent Collection Chart */}
-        <div className="lg:col-span-8 bg-white rounded-xl border border-[#DCE5E1] p-5 flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] p-5 flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
               <div>
-                <h2 className="text-[15px] font-semibold font-display text-[#0C2522]">
+                <h2 className="text-[15px] font-semibold font-display text-[#0F172A]">
                   Monthly Rent Collection
                 </h2>
-                <p className="text-[12px] text-[#55706C] mt-0.5">
+                <p className="text-[12px] text-[#64748B] mt-0.5">
                   Collected vs unpaid bills each month (BDT)
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-[12px] text-[#425B57]">
+              <div className="flex items-center gap-4 text-[12px] text-[#475569]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#3E8E7E]" /> Collected
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#0F766E]" /> Collected
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-sm bg-[#F5B7B1]" /> Unpaid
+                  <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" /> Unpaid
                 </span>
               </div>
             </div>
@@ -536,9 +536,9 @@ export default function DashboardPage() {
               {loading ? (
                 <Skeleton className="h-full w-full rounded-lg" />
               ) : !hasChartData ? (
-                <div className="h-full flex flex-col items-center justify-center rounded-lg bg-[#F6F8F7] border border-[#EDF2EF] text-center px-4">
-                  <p className="text-[13px] font-medium text-[#123B36]">No billing history yet</p>
-                  <p className="text-[12px] text-[#55706C] mt-0.5">
+                <div className="h-full flex flex-col items-center justify-center rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-center px-4">
+                  <p className="text-[13px] font-medium text-[#0F172A]">No billing history yet</p>
+                  <p className="text-[12px] text-[#64748B] mt-0.5">
                     Once you create monthly bills, collections will show up here.
                   </p>
                 </div>
@@ -548,25 +548,25 @@ export default function DashboardPage() {
                     data={revenueTrendData}
                     margin={{ top: 8, right: 6, left: -10, bottom: 0 }}
                   >
-                    <CartesianGrid stroke="#EDF2EF" vertical={false} />
+                    <CartesianGrid stroke="#F1F5F9" vertical={false} />
                     <XAxis
                       dataKey="label"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 12, fontWeight: 500, fill: '#55706C' }}
+                      tick={{ fontSize: 12, fontWeight: 500, fill: '#64748B' }}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 12, fontWeight: 500, fill: '#55706C' }}
+                      tick={{ fontSize: 12, fontWeight: 500, fill: '#64748B' }}
                       tickFormatter={formatCompactMoney}
                     />
-                    <Tooltip content={<CollectionTooltip />} cursor={{ fill: '#F2F7F5' }} />
+                    <Tooltip content={<CollectionTooltip />} cursor={{ fill: '#F8FAFC' }} />
                     <Bar
                       dataKey="collected"
                       name="Collected"
                       stackId="rent"
-                      fill="#3E8E7E"
+                      fill="#0F766E"
                       radius={[0, 0, 4, 4]}
                       maxBarSize={38}
                     />
@@ -574,7 +574,7 @@ export default function DashboardPage() {
                       dataKey="unpaid"
                       name="Unpaid"
                       stackId="rent"
-                      fill="#F5B7B1"
+                      fill="#F59E0B"
                       radius={[4, 4, 0, 0]}
                       maxBarSize={38}
                     />
@@ -584,22 +584,22 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-4 pt-4 mt-4 border-t border-[#EDF2EF]">
+          <div className="grid grid-cols-3 gap-4 pt-4 mt-4 border-t border-[#F1F5F9]">
             <div>
-              <div className="text-[11.5px] text-[#55706C]">Total Collected</div>
-              <div className="text-[17px] sm:text-[19px] font-bold font-display text-[#123B36] tabular-nums mt-0.5">
+              <div className="text-[11.5px] text-[#64748B]">Total Collected</div>
+              <div className="text-[17px] sm:text-[19px] font-bold font-display text-[#0F172A] tabular-nums mt-0.5">
                 {formatMoney(chartTotalCollected || monthCollected)}
               </div>
             </div>
             <div>
-              <div className="text-[11.5px] text-[#55706C]">Billed This Month</div>
-              <div className="text-[17px] sm:text-[19px] font-bold font-display text-[#0C2522] tabular-nums mt-0.5">
+              <div className="text-[11.5px] text-[#64748B]">Billed This Month</div>
+              <div className="text-[17px] sm:text-[19px] font-bold font-display text-[#0F172A] tabular-nums mt-0.5">
                 {formatMoney(monthBilled)}
               </div>
             </div>
             <div>
-              <div className="text-[11.5px] text-[#55706C]">Collection Rate</div>
-              <div className="text-[17px] sm:text-[19px] font-bold font-display text-[#3E8E7E] tabular-nums mt-0.5">
+              <div className="text-[11.5px] text-[#64748B]">Collection Rate</div>
+              <div className="text-[17px] sm:text-[19px] font-bold font-display text-[#0F766E] tabular-nums mt-0.5">
                 {collectionRate}%
               </div>
             </div>
@@ -607,17 +607,17 @@ export default function DashboardPage() {
         </div>
 
         {/* Right: Needs Attention + Overdue by Age */}
-        <div className="lg:col-span-4 bg-white rounded-xl border border-[#DCE5E1] p-5 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-4 bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] p-5 flex flex-col justify-between gap-5">
           <div>
-            <h2 className="text-[15px] font-semibold font-display text-[#0C2522] mb-2">
+            <h2 className="text-[15px] font-semibold font-display text-[#0F172A] mb-2">
               Needs Attention
             </h2>
-            <div className="divide-y divide-[#EDF2EF]">
+            <div className="divide-y divide-[#F1F5F9]">
               {attentionItems.map((item) => (
                 <Link
                   key={item.key}
                   to={item.to}
-                  className="py-2.5 flex items-center justify-between gap-3 group hover:bg-[#F6F8F7] -mx-2 px-2 rounded-lg transition-colors"
+                  className="py-2.5 flex items-center justify-between gap-3 group hover:bg-[#F8FAFC] -mx-2 px-2 rounded-lg transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span
@@ -625,43 +625,44 @@ export default function DashboardPage() {
                     >
                       {item.count}
                     </span>
-                    <span className="text-[13px] text-[#0C2522] truncate">
+                    <span className="text-[13px] text-[#1E293B] truncate">
                       {item.label}
                     </span>
                   </div>
-                  <ChevronRight className="h-4 w-4 text-[#8AA098] group-hover:text-[#123B36] shrink-0 transition-colors" />
+                  <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#0F172A] shrink-0 transition-colors" />
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#EDF2EF] space-y-2.5">
+          <div className="pt-4 border-t border-[#F1F5F9] space-y-2.5">
             <div className="flex items-center justify-between">
-              <h3 className="text-[12px] font-semibold text-[#425B57]">
+              <h3 className="text-[12px] font-semibold text-[#475569]">
                 Overdue by Age
               </h3>
               {agingTotal > 0 && (
-                <span className="text-[11.5px] font-medium text-[#55706C] tabular-nums">
+                <span className="text-[11.5px] font-medium text-[#64748B] tabular-nums">
                   {formatMoney(agingTotal)}
                 </span>
               )}
             </div>
             <div className="space-y-2">
-              {agingBuckets.map((b) => {
+              {agingBuckets.map((b, idx) => {
                 const pct = agingTotal > 0 ? Math.round((b.amount / agingTotal) * 100) : 0;
+                const barColor = idx < 2 ? 'bg-[#F59E0B]' : 'bg-[#EF4444]';
                 return (
                   <div
                     key={b.label}
                     className="grid grid-cols-[72px_1fr_76px] items-center gap-2 text-[12px]"
                   >
-                    <span className="text-[#55706C]">{b.label}</span>
-                    <div className="h-1.5 rounded-full bg-[#EDF2EF] overflow-hidden">
+                    <span className="text-[#64748B]">{b.label}</span>
+                    <div className="h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden">
                       <div
-                        className="h-full rounded-full bg-[#E06C75]"
+                        className={`h-full rounded-full ${barColor}`}
                         style={{ width: `${pct}%` }}
                       />
                     </div>
-                    <span className="text-right font-medium text-[#0C2522] tabular-nums">
+                    <span className="text-right font-medium text-[#0F172A] tabular-nums">
                       {formatMoney(b.amount)}
                     </span>
                   </div>
@@ -675,15 +676,15 @@ export default function DashboardPage() {
       {/* Lower 8/4 Operational Split: Your Buildings + Recent Tenants */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Left: Your Buildings Table */}
-        <div className="lg:col-span-8 bg-white rounded-xl border border-[#DCE5E1] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#EDF2EF] flex items-center justify-between">
-            <h2 className="text-[15px] font-semibold font-display text-[#0C2522]">
+        <div className="lg:col-span-8 bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#F1F5F9] flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold font-display text-[#0F172A]">
               Your Buildings
             </h2>
             {canViewBuildings && (
               <Link
                 to="/buildings"
-                className="text-[12.5px] font-medium text-[#3E8E7E] hover:text-[#123B36] hover:underline"
+                className="text-[12.5px] font-medium text-[#0F766E] hover:text-[#123B36] hover:underline"
               >
                 Manage all
               </Link>
@@ -693,7 +694,7 @@ export default function DashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13px]">
               <thead>
-                <tr className="bg-[#F6F8F7] border-b border-[#EDF2EF] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#55706C]">
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#64748B]">
                   <th className="px-5 py-2.5">Building</th>
                   <th className="px-4 py-2.5 text-right">Flats</th>
                   <th className="px-4 py-2.5">Occupancy</th>
@@ -701,10 +702,10 @@ export default function DashboardPage() {
                   <th className="px-5 py-2.5 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EDF2EF]">
+              <tbody className="divide-y divide-[#F1F5F9]">
                 {buildings.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-[13px] text-[#55706C]">
+                    <td colSpan={5} className="px-5 py-10 text-center text-[13px] text-[#64748B]">
                       No buildings added yet.
                     </td>
                   </tr>
@@ -715,36 +716,36 @@ export default function DashboardPage() {
                     const ratio = tot > 0 ? Math.round((occ / tot) * 100) : 0;
                     const roll = Number(b.monthly_rent_roll ?? b.rent_roll ?? 0) || 0;
                     return (
-                      <tr key={b.id} className="hover:bg-[#F6F8F7] transition-colors">
+                      <tr key={b.id} className="hover:bg-[#F8FAFC] transition-colors">
                         <td className="px-5 py-3 whitespace-nowrap">
-                          <div className="font-semibold text-[#0C2522]">{b.name}</div>
-                          <div className="text-[11.5px] font-mono text-[#55706C]">
+                          <div className="font-semibold text-[#0F172A]">{b.name}</div>
+                          <div className="text-[11.5px] font-mono text-[#64748B]">
                             {formatEntityId('building', b.id)}
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-right tabular-nums text-[#425B57] whitespace-nowrap">
+                        <td className="px-4 py-3 text-right tabular-nums text-[#475569] whitespace-nowrap">
                           {occ} / {tot}
                         </td>
                         <td className="px-4 py-3 whitespace-nowrap">
                           <div className="flex items-center gap-2 min-w-[110px]">
-                            <div className="w-16 h-1.5 rounded-full bg-[#E4EEEA] overflow-hidden">
+                            <div className="w-16 h-1.5 rounded-full bg-[#F1F5F9] overflow-hidden">
                               <div
-                                className="h-full rounded-full bg-[#3E8E7E]"
+                                className="h-full rounded-full bg-[#0F766E]"
                                 style={{ width: `${ratio}%` }}
                               />
                             </div>
-                            <span className="text-[12px] font-medium text-[#123B36] tabular-nums">
+                            <span className="text-[12px] font-medium text-[#1E293B] tabular-nums">
                               {ratio}%
                             </span>
                           </div>
                         </td>
-                        <td className="px-4 py-3 text-right font-semibold text-[#0C2522] tabular-nums whitespace-nowrap">
+                        <td className="px-4 py-3 text-right font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
                           {formatMoney(roll)}
                         </td>
                         <td className="px-5 py-3 text-right whitespace-nowrap">
                           <Link
                             to={`/buildings/${b.id}`}
-                            className="text-[12.5px] font-medium text-[#3E8E7E] hover:text-[#123B36] hover:underline"
+                            className="text-[12.5px] font-medium text-[#0F766E] hover:text-[#123B36] hover:underline"
                           >
                             View
                           </Link>
@@ -759,15 +760,15 @@ export default function DashboardPage() {
         </div>
 
         {/* Right: Recent Tenants */}
-        <div className="lg:col-span-4 bg-white rounded-xl border border-[#DCE5E1] p-5 flex flex-col">
+        <div className="lg:col-span-4 bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] p-5 flex flex-col">
           <div className="flex items-center justify-between mb-2">
-            <h2 className="text-[15px] font-semibold font-display text-[#0C2522]">
+            <h2 className="text-[15px] font-semibold font-display text-[#0F172A]">
               Recent Tenants
             </h2>
             {canViewTenants && (
               <Link
                 to="/tenants"
-                className="text-[12.5px] font-medium text-[#3E8E7E] hover:text-[#123B36] hover:underline"
+                className="text-[12.5px] font-medium text-[#0F766E] hover:text-[#123B36] hover:underline"
               >
                 View all
               </Link>
@@ -775,11 +776,11 @@ export default function DashboardPage() {
           </div>
 
           {recentTenants.length === 0 ? (
-            <p className="text-[13px] text-[#55706C] text-center py-8 my-auto">
+            <p className="text-[13px] text-[#64748B] text-center py-8 my-auto">
               No tenants added yet.
             </p>
           ) : (
-            <div className="divide-y divide-[#EDF2EF]">
+            <div className="divide-y divide-[#F1F5F9]">
               {recentTenants.map((t, idx) => {
                 const init = String(t.full_name || 'R')
                   .split(/\s+/)
@@ -791,7 +792,7 @@ export default function DashboardPage() {
                   <Link
                     key={t.id}
                     to={`/tenants/${t.id}`}
-                    className="py-2.5 -mx-2 px-2 rounded-lg hover:bg-[#F6F8F7] flex items-center justify-between gap-2.5 transition-colors"
+                    className="py-2.5 -mx-2 px-2 rounded-lg hover:bg-[#F8FAFC] flex items-center justify-between gap-2.5 transition-colors"
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
@@ -802,10 +803,10 @@ export default function DashboardPage() {
                         {init}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[13px] font-medium text-[#0C2522] truncate">
+                        <div className="text-[13px] font-medium text-[#0F172A] truncate">
                           {t.full_name}
                         </div>
-                        <div className="text-[11.5px] text-[#55706C] truncate">
+                        <div className="text-[11.5px] text-[#64748B] truncate">
                           {t.unit_no ? `Flat ${t.unit_no} · ` : ''}
                           <span className="font-mono">{formatEntityId('tenant', t.id)}</span>
                         </div>

@@ -5,68 +5,68 @@
 @layer base {
   :root,
   .dark {
-    /* HomeBase Executive Forest & Sage — ColorHunt (#123B36 · #3E8E7E · #A9CDB8 · #E4EEEA) */
-    --background: 150 25% 97.5%; /* #F7FAF8 */
-    --foreground: 173 53% 10%; /* #0C2522 */
+    /* HomeBase Figma Neutral Slate + Brand Forest/Teal + Amber */
+    --background: 210 40% 98%; /* #F8FAFC */
+    --foreground: 222 47% 11%; /* #0F172A */
 
     --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 173 53% 10%; /* #0C2522 */
+    --card-foreground: 222 47% 11%; /* #0F172A */
 
     --popover: 0 0% 100%;
-    --popover-foreground: 173 53% 10%;
+    --popover-foreground: 222 47% 11%;
 
     --primary: 173 53% 15%; /* #123B36 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 156 26% 91.5%; /* #E4EEEA */
-    --secondary-foreground: 173 53% 15%; /* #123B36 */
+    --secondary: 210 40% 96.1%; /* #F1F5F9 */
+    --secondary-foreground: 222 47% 11%; /* #0F172A */
 
-    --muted: 156 24% 95%; /* #EFF5F2 */
-    --muted-foreground: 171 14% 39%; /* #55706C */
+    --muted: 210 40% 96.1%; /* #F1F5F9 */
+    --muted-foreground: 215 16% 47%; /* #64748B */
 
-    --accent: 156 26% 91.5%; /* #E4EEEA */
-    --accent-foreground: 173 53% 15%; /* #123B36 */
+    --accent: 210 40% 96.1%; /* #F1F5F9 */
+    --accent-foreground: 222 47% 11%; /* #0F172A */
 
     --destructive: 0 72% 51%; /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 154 21% 87%; /* #D8E5DF */
-    --input: 154 20% 82%; /* #C7D9D1 */
-    --ring: 168 39% 40%; /* #3E8E7E */
+    --border: 214 32% 91%; /* #E2E8F0 */
+    --input: 213 27% 84%; /* #CBD5E1 */
+    --ring: 175 77% 26%; /* #0F766E */
 
     --radius: 0.75rem;
 
     /* HomeBase Semantic Tokens */
-    --hb-canvas-bg: #F7FAF8;
+    --hb-canvas-bg: #F8FAFC;
     --hb-card-surface: #FFFFFF;
-    --hb-tint-surface: #E4EEEA;
-    --hb-sage-accent: #A9CDB8;
-    --hb-border-subtle: #D8E5DF;
-    --hb-input-border: #C7D9D1;
-    --hb-table-header-bg: #F2F7F5;
+    --hb-tint-surface: #F1F5F9;
+    --hb-sage-accent: #CCFBF1;
+    --hb-border-subtle: #E2E8F0;
+    --hb-input-border: #CBD5E1;
+    --hb-table-header-bg: #F8FAFC;
 
-    --hb-sidebar-bg: #123B36;
-    --hb-sidebar-hover: #194D47;
-    --hb-sidebar-active: #3E8E7E;
-    --hb-sidebar-section: #8BB5A7;
-    --hb-sidebar-text: #C8DFD6;
-    --hb-sidebar-user-bg: rgba(255, 255, 255, 0.06);
-    --hb-sidebar-user-border: rgba(169, 205, 184, 0.22);
+    --hb-sidebar-bg: #FFFFFF;
+    --hb-sidebar-hover: #F1F5F9;
+    --hb-sidebar-active: #0F766E;
+    --hb-sidebar-section: #94A3B8;
+    --hb-sidebar-text: #475569;
+    --hb-sidebar-user-bg: #F8FAFC;
+    --hb-sidebar-user-border: #E2E8F0;
 
     --hb-hero-bg: #123B36;
-    --hb-hero-divider: rgba(169, 205, 184, 0.2);
+    --hb-hero-divider: rgba(204, 251, 241, 0.2);
 
     --hb-primary: #123B36;
     --hb-primary-hover: #194E47;
-    --hb-brand-orange: #DF7B22;
+    --hb-brand-orange: #F59E0B;
 
     /* Semantic accents */
-    --hb-teal: #3E8E7E;
-    --hb-emerald: #2E7D6D;
+    --hb-teal: #0F766E;
+    --hb-emerald: #10B981;
     --hb-blue: #2563EB;
     --hb-sky: #0284C7;
     --hb-indigo: #4F46E5;
-    --hb-amber: #D97706;
+    --hb-amber: #F59E0B;
     --hb-orange: #EA580C;
     --hb-red: #DC2626;
     --hb-purple: #7C3AED;
@@ -84,7 +84,7 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-[#A9CDB8]/45 selection:text-[#123B36];
+    @apply bg-background text-foreground antialiased selection:bg-[#CCFBF1] selection:text-[#0F172A];
     font-family: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
@@ -101,7 +101,7 @@
 
   .hb-sidebar-scroll {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+    scrollbar-color: rgba(100, 116, 139, 0.22) transparent;
   }
 
   .hb-sidebar-scroll::-webkit-scrollbar {
@@ -113,12 +113,12 @@
   }
 
   .hb-sidebar-scroll::-webkit-scrollbar-thumb {
-    background-color: rgba(255, 255, 255, 0.16);
+    background-color: rgba(100, 116, 139, 0.22);
     border-radius: 9999px;
   }
 
   .hb-sidebar-scroll::-webkit-scrollbar-thumb:hover {
-    background-color: rgba(255, 255, 255, 0.28);
+    background-color: rgba(100, 116, 139, 0.38);
   }
 }
 
