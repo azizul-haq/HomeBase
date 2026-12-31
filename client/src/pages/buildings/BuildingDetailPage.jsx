@@ -212,7 +212,7 @@ export default function BuildingDetailPage() {
 
   if (!building) {
     return (
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] text-center py-12">
+      <div className="bg-white rounded-[10px] border border-[#E5E7EB] text-center py-12">
         <h3 className="text-[14px] font-bold text-[#0F172A]">Building not found</h3>
         <Button asChild variant="outline" className="mt-4 gap-2">
           <Link to="/buildings">
@@ -236,7 +236,7 @@ export default function BuildingDetailPage() {
             asChild
             variant="outline"
             size="icon"
-            className="h-8 w-8 border-[#E5EAEB] bg-white hover:bg-[#F8FAFB]"
+            className="h-8 w-8 border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
           >
             <Link to="/buildings">
               <ArrowLeft className="h-4 w-4 text-[#334155]" />
@@ -244,7 +244,7 @@ export default function BuildingDetailPage() {
           </Button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+              <span className="inline-flex items-center rounded-md bg-[#F3F4F6] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F172A] border border-[#0F766E]/20">
                 {formatEntityId('building', building.id)}
               </span>
               <h2 className="text-[16px] font-bold text-[#0F172A]">{building.name}</h2>
@@ -270,7 +270,7 @@ export default function BuildingDetailPage() {
                 variant="outline"
                 size="sm"
                 onClick={handleOpenEditBuilding}
-                className="gap-1.5 border-[#D4DCDF] bg-white hover:bg-[#F8FAFB] text-[#0F172A]"
+                className="gap-1.5 border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[#0F172A]"
               >
                 <Pencil className="h-3.5 w-3.5" /> Edit Building
               </Button>
@@ -320,8 +320,8 @@ export default function BuildingDetailPage() {
       </div>
 
       {/* Floor Plan Management */}
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E5EAEB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+      <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+        <div className="px-5 py-4 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             <h3 className="text-[14px] font-bold text-[#0F172A]">Vertical Floor Structure</h3>
             <p className="text-[11px] text-[#475569] mt-0.5">
@@ -331,7 +331,7 @@ export default function BuildingDetailPage() {
           <button
             type="button"
             onClick={() => setFloorModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors self-start sm:self-auto"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors self-start sm:self-auto"
           >
             <Plus className="h-3.5 w-3.5" /> Add Floor
           </button>
@@ -339,7 +339,7 @@ export default function BuildingDetailPage() {
 
         <div className="p-5">
           {floors.length === 0 ? (
-            <div className="text-center py-10 border border-dashed border-[#D4DCDF] rounded-[10px]">
+            <div className="text-center py-10 border border-dashed border-[#E5E7EB] rounded-[10px]">
               <Layers className="h-8 w-8 text-[#94A3B8] mx-auto mb-2" />
               <p className="text-[13px] font-semibold text-[#0F172A]">No floors added yet</p>
               <p className="text-[11px] text-[#475569] mb-3">
@@ -355,15 +355,15 @@ export default function BuildingDetailPage() {
                 const floorUnits = units.filter((u) => u.floor_id === floor.id);
 
                 return (
-                  <AccordionItem key={floor.id} value={`floor-${floor.id}`} className="border-[#E5EAEB]">
+                  <AccordionItem key={floor.id} value={`floor-${floor.id}`} className="border-[#E5E7EB]">
                     <AccordionTrigger className="hover:no-underline py-3">
                       <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#F8FAFB] border border-[#E5EAEB] flex items-center justify-center font-bold text-xs text-[#0F172A] tabular-nums">
+                        <div className="w-8 h-8 rounded-lg bg-[#F9FAFB] border border-[#E5E7EB] flex items-center justify-center font-bold text-xs text-[#0F172A] tabular-nums">
                           {floor.floor_no}
                         </div>
                         <div className="text-left">
                           <p className="font-semibold text-[13px] text-[#0F172A]">
-                            <span className="font-mono text-[11px] font-semibold text-[#0F766E] mr-1.5">
+                            <span className="font-mono text-[11px] font-semibold text-[#0F172A] mr-1.5">
                               {formatEntityId('floor', floor.id)}
                             </span>
                             {floor.label || `Floor ${floor.floor_no}`}
@@ -378,7 +378,7 @@ export default function BuildingDetailPage() {
 
                     <AccordionContent>
                       {floorUnits.length === 0 ? (
-                        <div className="p-4 text-[12px] text-[#475569] bg-[#F8FAFB] rounded-lg border border-[#E5EAEB] flex justify-between items-center">
+                        <div className="p-4 text-[12px] text-[#475569] bg-[#F9FAFB] rounded-lg border border-[#E5E7EB] flex justify-between items-center">
                           <span>No units configured on this floor yet.</span>
                           <div className="flex items-center gap-2">
                             <Button asChild size="sm" variant="outline" className="h-7 text-xs">
@@ -403,7 +403,7 @@ export default function BuildingDetailPage() {
                           {floorUnits.map((unit) => (
                             <div
                               key={unit.id}
-                              className="p-3.5 border border-[#E5EAEB] rounded-[10px] bg-white hover:bg-[#F8FAFB] transition-colors space-y-2"
+                              className="p-3.5 border border-[#E5E7EB] rounded-[10px] bg-white hover:bg-[#F9FAFB] transition-colors space-y-2"
                             >
                               <div className="flex justify-between items-start gap-2">
                                 <div>
@@ -428,7 +428,7 @@ export default function BuildingDetailPage() {
                               </div>
 
                               {unit.tenant_name && (
-                                <p className="text-[11px] text-[#059669] font-medium truncate pt-1.5 border-t border-[#E5EAEB]">
+                                <p className="text-[11px] text-[#059669] font-medium truncate pt-1.5 border-t border-[#E5E7EB]">
                                   Tenant: {unit.tenant_name}
                                 </p>
                               )}
@@ -448,7 +448,7 @@ export default function BuildingDetailPage() {
       {/* Add Floor Modal */}
       <Dialog open={floorModalOpen} onOpenChange={setFloorModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add floor to {building.name}
             </DialogTitle>
@@ -478,7 +478,7 @@ export default function BuildingDetailPage() {
                 min="0"
                 max="200"
                 placeholder="e.g. 1 (Ground is 0)"
-                className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                 value={floorNo}
                 onChange={(e) => setFloorNo(e.target.value)}
                 required
@@ -492,26 +492,26 @@ export default function BuildingDetailPage() {
               <Input
                 id="floor_label"
                 placeholder="e.g. 1st Floor / Level 1"
-                className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                 value={floorLabel}
                 onChange={(e) => setFloorLabel(e.target.value)}
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setFloorModalOpen(false)}
                 disabled={savingFloor}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={savingFloor}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {savingFloor && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Floor
@@ -524,7 +524,7 @@ export default function BuildingDetailPage() {
       {/* Edit Building Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="max-w-lg p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit building details
             </DialogTitle>
@@ -550,7 +550,7 @@ export default function BuildingDetailPage() {
                   required
                   minLength={2}
                   maxLength={120}
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.name}
                   onChange={(e) => setEditForm({ ...editForm, name: e.target.value })}
                 />
@@ -562,7 +562,7 @@ export default function BuildingDetailPage() {
                 </Label>
                 <Input
                   id="edit_b_addr"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.address}
                   onChange={(e) => setEditForm({ ...editForm, address: e.target.value })}
                 />
@@ -574,7 +574,7 @@ export default function BuildingDetailPage() {
                 </Label>
                 <Input
                   id="edit_b_div"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.division}
                   onChange={(e) => setEditForm({ ...editForm, division: e.target.value })}
                 />
@@ -586,7 +586,7 @@ export default function BuildingDetailPage() {
                 </Label>
                 <Input
                   id="edit_b_dist"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.district}
                   onChange={(e) => setEditForm({ ...editForm, district: e.target.value })}
                 />
@@ -598,7 +598,7 @@ export default function BuildingDetailPage() {
                 </Label>
                 <Input
                   id="edit_b_upz"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.upazila}
                   onChange={(e) => setEditForm({ ...editForm, upazila: e.target.value })}
                 />
@@ -614,14 +614,14 @@ export default function BuildingDetailPage() {
                   min={1}
                   max={200}
                   required
-                  className="border-[#D4DCDF] focus:border-[#147A6E] tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] tabular-nums"
                   value={editForm.total_floors}
                   onChange={(e) => setEditForm({ ...editForm, total_floors: e.target.value })}
                 />
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg">
+            <div className="flex items-center justify-between p-3 border border-[#E5E7EB] bg-[#F9FAFB] rounded-lg">
               <div>
                 <p className="text-[12px] font-semibold text-[#0F172A]">Active Property</p>
                 <p className="text-[11px] text-[#475569]">
@@ -634,20 +634,20 @@ export default function BuildingDetailPage() {
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setEditModalOpen(false)}
                 disabled={savingBuilding}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={savingBuilding}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {savingBuilding && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Changes

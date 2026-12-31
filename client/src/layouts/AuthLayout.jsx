@@ -13,7 +13,7 @@ export default function AuthLayout() {
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-white">
       {/* Left Brand Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 bg-[#122D2D] text-white flex-col justify-between p-10 xl:p-12">
+      <aside className="hidden lg:flex lg:col-span-5 bg-[#0E2620] text-white flex-col justify-between p-10 xl:p-12">
         <Link to="/" className="inline-flex items-center gap-3 w-fit">
           <HomeBaseIcon className="h-9 w-9 shrink-0" />
           <div>
@@ -64,7 +64,7 @@ export default function AuthLayout() {
       {/* Right Form Panel */}
       <div className="lg:col-span-7 flex flex-col min-h-screen bg-white">
         {/* Mobile Header */}
-        <header className="lg:hidden flex items-center justify-between px-5 py-3.5 bg-[#122D2D] text-white">
+        <header className="lg:hidden flex items-center justify-between px-5 py-3.5 bg-[#0E2620] text-white">
           <Link to="/" className="flex items-center gap-2.5">
             <HomeBaseIcon className="h-7 w-7 shrink-0" />
             <span className="text-[15px] font-bold tracking-tight text-white">HomeBase</span>
@@ -81,11 +81,11 @@ export default function AuthLayout() {
         </main>
 
         {/* Mobile Footer */}
-        <footer className="lg:hidden px-6 py-4 border-t border-[#EEF2F6] flex items-center justify-between text-[11.5px] text-[#475569]">
+        <footer className="lg:hidden px-6 py-4 border-t border-[#E5E7EB] flex items-center justify-between text-[11.5px] text-[#475569]">
           <span>© 2026 HomeBase</span>
           <Link
             to="/super-admin/login"
-            className="inline-flex items-center gap-1 text-[#475569] hover:text-[#122D2D]"
+            className="inline-flex items-center gap-1 text-[#475569] hover:text-[#0F172A]"
           >
             Platform Super Admin
             <ArrowRight className="h-3 w-3" />

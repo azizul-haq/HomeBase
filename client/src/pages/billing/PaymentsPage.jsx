@@ -399,7 +399,7 @@ export default function PaymentsPage() {
                 setMethodFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
             >
               <option value="">All methods</option>
               <option value="CASH">Cash</option>
@@ -417,7 +417,7 @@ export default function PaymentsPage() {
                 setVoidFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
             >
               <option value="">All statuses</option>
               <option value="false">Cleared</option>
@@ -455,13 +455,13 @@ export default function PaymentsPage() {
             <tr
               key={p.id}
               onClick={() => handleOpenReceipt(p.id)}
-              className={`hover:bg-[#F8FAFB] transition-colors cursor-pointer ${
-                p.is_void ? 'opacity-60 bg-[#F8FAFB]' : ''
+              className={`hover:bg-[#F9FAFB] transition-colors cursor-pointer ${
+                p.is_void ? 'opacity-60 bg-[#F9FAFB]' : ''
               }`}
             >
               <td className="px-5 py-3.5 whitespace-nowrap">
                 <span
-                  className={`font-semibold text-[#0F766E] tabular-nums ${
+                  className={`font-semibold text-[#0F172A] tabular-nums ${
                     p.is_void ? 'line-through' : ''
                   }`}
                 >
@@ -481,7 +481,7 @@ export default function PaymentsPage() {
                 {formatDate(p.paid_on)}
               </td>
               <td className="px-5 py-3.5">
-                <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#E5EAEB] bg-[#F8FAFB] text-[11px] font-medium text-[#334155]">
+                <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-medium text-[#334155]">
                   {formatPaymentMethod(p.method)}
                 </span>
               </td>
@@ -507,7 +507,7 @@ export default function PaymentsPage() {
                     type="button"
                     onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
                     title="Download Receipt PDF"
-                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#ECFDF5] hover:border-[#A7F3D0] inline-flex items-center justify-center text-[#059669] transition-colors"
+                    className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#ECFDF5] hover:border-[#A7F3D0] inline-flex items-center justify-center text-[#059669] transition-colors"
                   >
                     <Download className="h-3.5 w-3.5" />
                   </button>
@@ -515,7 +515,7 @@ export default function PaymentsPage() {
                     type="button"
                     onClick={() => handleOpenReceipt(p.id)}
                     title="View / Print Slip"
-                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] inline-flex items-center justify-center text-[#0284C7] transition-colors"
+                    className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] inline-flex items-center justify-center text-[#0284C7] transition-colors"
                   >
                     <Printer className="h-3.5 w-3.5" />
                   </button>
@@ -543,7 +543,7 @@ export default function PaymentsPage() {
       {/* Modal 1: Record a Payment (Single Invoice) */}
       <Dialog open={collectModalOpen} onOpenChange={setCollectModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Record a payment
             </DialogTitle>
@@ -562,7 +562,7 @@ export default function PaymentsPage() {
                 Invoice / Tenant *
               </Label>
               <select
-                className="w-full flex h-9 rounded-md border border-[#D4DCDF] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                className="w-full flex h-9 rounded-md border border-[#E5E7EB] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                 value={collectForm.invoice_id}
                 onChange={(e) => {
                   const selectedId = e.target.value;
@@ -597,7 +597,7 @@ export default function PaymentsPage() {
                   min="1"
                   step="0.01"
                   placeholder="0.00"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={collectForm.amount}
                   onChange={(e) => setCollectForm({ ...collectForm, amount: e.target.value })}
                   required
@@ -610,7 +610,7 @@ export default function PaymentsPage() {
                 </Label>
                 <Input
                   type="date"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={collectForm.paid_on}
                   onChange={(e) => setCollectForm({ ...collectForm, paid_on: e.target.value })}
                   required
@@ -622,7 +622,7 @@ export default function PaymentsPage() {
                   Payment method
                 </Label>
                 <select
-                  className="w-full flex h-9 rounded-md border border-[#D4DCDF] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="w-full flex h-9 rounded-md border border-[#E5E7EB] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                   value={collectForm.method}
                   onChange={(e) => setCollectForm({ ...collectForm, method: e.target.value })}
                 >
@@ -640,7 +640,7 @@ export default function PaymentsPage() {
                 </Label>
                 <Input
                   placeholder="e.g. BKASH-TRX-88412A"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={collectForm.reference_no}
                   onChange={(e) =>
                     setCollectForm({ ...collectForm, reference_no: e.target.value })
@@ -655,7 +655,7 @@ export default function PaymentsPage() {
               </Label>
               <Input
                 placeholder="e.g. Rent & utility full settlement"
-                className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                 value={collectForm.note}
                 onChange={(e) => setCollectForm({ ...collectForm, note: e.target.value })}
               />
@@ -666,20 +666,20 @@ export default function PaymentsPage() {
               description="Payment pays the oldest open charges first. Money receipt PDF is generated automatically."
             />
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setCollectModalOpen(false)}
                 disabled={collectSubmitting}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={collectSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {collectSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Record payment
@@ -692,7 +692,7 @@ export default function PaymentsPage() {
       {/* Modal 2: FIFO Collect */}
       <Dialog open={fifoModalOpen} onOpenChange={setFifoModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Collect tenant dues (FIFO)
             </DialogTitle>
@@ -711,7 +711,7 @@ export default function PaymentsPage() {
                 Tenant *
               </Label>
               <select
-                className="w-full flex h-9 rounded-md border border-[#D4DCDF] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                className="w-full flex h-9 rounded-md border border-[#E5E7EB] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                 value={fifoForm.tenant_id}
                 onChange={(e) => setFifoForm({ ...fifoForm, tenant_id: e.target.value })}
                 required
@@ -735,7 +735,7 @@ export default function PaymentsPage() {
                   min="1"
                   step="0.01"
                   placeholder="0.00"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={fifoForm.amount}
                   onChange={(e) => setFifoForm({ ...fifoForm, amount: e.target.value })}
                   required
@@ -748,7 +748,7 @@ export default function PaymentsPage() {
                 </Label>
                 <Input
                   type="date"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={fifoForm.paid_on}
                   onChange={(e) => setFifoForm({ ...fifoForm, paid_on: e.target.value })}
                   required
@@ -760,7 +760,7 @@ export default function PaymentsPage() {
                   Payment method
                 </Label>
                 <select
-                  className="w-full flex h-9 rounded-md border border-[#D4DCDF] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="w-full flex h-9 rounded-md border border-[#E5E7EB] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                   value={fifoForm.method}
                   onChange={(e) => setFifoForm({ ...fifoForm, method: e.target.value })}
                 >
@@ -778,7 +778,7 @@ export default function PaymentsPage() {
                 </Label>
                 <Input
                   placeholder="Optional"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={fifoForm.reference_no}
                   onChange={(e) => setFifoForm({ ...fifoForm, reference_no: e.target.value })}
                 />
@@ -791,7 +791,7 @@ export default function PaymentsPage() {
               </Label>
               <Input
                 placeholder="e.g. Lump sum quarterly settlement"
-                className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                 value={fifoForm.note}
                 onChange={(e) => setFifoForm({ ...fifoForm, note: e.target.value })}
               />
@@ -802,20 +802,20 @@ export default function PaymentsPage() {
               description="Payment pays the oldest open charges first. Money receipt PDF is generated automatically."
             />
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setFifoModalOpen(false)}
                 disabled={fifoSubmitting}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={fifoSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {fifoSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Record payment
@@ -844,7 +844,7 @@ export default function PaymentsPage() {
             </Label>
             <Input
               placeholder="e.g. Bounced cheque, erroneous cash entry, double entry"
-              className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+              className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
               value={voidReason}
               onChange={(e) => setVoidReason(e.target.value)}
               required
@@ -869,7 +869,7 @@ export default function PaymentsPage() {
         <DialogContent className="max-w-lg p-0 overflow-hidden">
           {activeReceipt && (
             <div>
-              <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+              <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
                 <div className="flex items-center justify-between pr-6">
                   <div className="flex items-center gap-2.5">
                     <HomeBaseIcon className="h-7 w-7 shrink-0" />
@@ -885,7 +885,7 @@ export default function PaymentsPage() {
               </DialogHeader>
 
               <div className="px-6 py-4 space-y-4 text-xs">
-                <div className="p-4 border border-[#E5EAEB] rounded-[10px] bg-[#F8FAFB] flex justify-between items-center">
+                <div className="p-4 border border-[#E5E7EB] rounded-[10px] bg-[#F9FAFB] flex justify-between items-center">
                   <div>
                     <span className="text-[11px] uppercase font-bold tracking-[0.6px] text-[#334155]">
                       RECEIVED FROM
@@ -903,7 +903,7 @@ export default function PaymentsPage() {
                     <span className="text-[11px] uppercase font-bold tracking-[0.6px] text-[#334155]">
                       AMOUNT PAID
                     </span>
-                    <p className="text-[20px] font-bold text-[#0F766E] tabular-nums mt-0.5">
+                    <p className="text-[20px] font-bold text-[#0F172A] tabular-nums mt-0.5">
                       {formatMoney(activeReceipt.amount)}
                     </p>
                     <p className="text-[#475569] font-medium">
@@ -912,7 +912,7 @@ export default function PaymentsPage() {
                   </div>
                 </div>
 
-                <div className="space-y-2 border-t border-b border-[#E5EAEB] py-3 text-xs">
+                <div className="space-y-2 border-t border-b border-[#E5E7EB] py-3 text-xs">
                   <div className="flex justify-between py-0.5">
                     <span className="text-[#475569]">Linked Invoice</span>
                     <span className="font-semibold text-[#0F172A] tabular-nums">
@@ -955,7 +955,7 @@ export default function PaymentsPage() {
                 )}
               </div>
 
-              <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] flex flex-wrap items-center justify-between gap-2 sm:justify-between">
+              <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2 sm:justify-between">
                 <span className="text-[11px] text-[#475569]">
                   Received by: {activeReceipt.received_by_name || 'Online / Auto-Adjustment'}
                 </span>
@@ -964,14 +964,14 @@ export default function PaymentsPage() {
                     size="sm"
                     variant="outline"
                     onClick={() => handleDownloadReceiptPdf(activeReceipt.id, activeReceipt.receipt_no)}
-                    className="border-[#E5EAEB] text-[#0F766E] gap-1.5"
+                    className="border-[#E5E7EB] text-[#0F172A] gap-1.5"
                   >
                     <Download className="h-4 w-4" /> Download Receipt PDF
                   </Button>
                   <Button
                     size="sm"
                     onClick={() => window.print()}
-                    className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+                    className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5"
                   >
                     <Printer className="h-4 w-4" /> Print Receipt Slip
                   </Button>

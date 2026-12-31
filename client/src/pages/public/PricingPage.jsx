@@ -321,9 +321,9 @@ export default function PricingPage() {
   return (
     <div className="bg-[#F8FAFC]">
       {/* Dark Executive Teal Top Banner + Billing Cycle Toggle */}
-      <section className="bg-[#0E2222] text-white py-16 lg:py-20">
+      <section className="bg-[#0E2620] text-white py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#17CF97]">
+          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#D9F99D]">
             {t.bannerPill}
           </span>
           <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight leading-tight max-w-2xl">
@@ -347,7 +347,7 @@ export default function PricingPage() {
               onClick={() => setBillingCycle('yearly')}
               className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors ${
                 billingCycle === 'yearly'
-                  ? 'bg-[#147A6E] text-white'
+                  ? 'bg-[#0E2620] text-white'
                   : 'text-white/85 hover:text-white'
               }`}
             >
@@ -381,11 +381,11 @@ export default function PricingPage() {
                   className={`rounded-2xl bg-white p-6 flex flex-col justify-between ${
                     tier.featured
                       ? 'border-2 border-[#147A6E] relative shadow-sm'
-                      : 'border border-[#E2E8F0]'
+                      : 'border border-[#E5E7EB]'
                   }`}
                 >
                   {tier.featured && (
-                    <span className="absolute -top-3 right-6 rounded-full bg-[#147A6E] text-white text-[11px] font-semibold px-3 py-0.5">
+                    <span className="absolute -top-3 right-6 rounded-full bg-[#0E2620] text-white text-[11px] font-semibold px-3 py-0.5">
                       {t.popularBadge}
                     </span>
                   )}
@@ -393,21 +393,21 @@ export default function PricingPage() {
                   <div>
                     <div className="flex items-center justify-between gap-2">
                       <h2 className="text-[20px] font-bold text-[#0F172A]">{tier.name}</h2>
-                      <span className="text-[12px] font-medium text-[#147A6E]">{tier.units}</span>
+                      <span className="text-[12px] font-medium text-[#0F766E]">{tier.units}</span>
                     </div>
                     <p className="mt-2 text-[14px] text-[#475569] leading-relaxed">{tier.desc}</p>
 
-                    <div className="my-5 p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] space-y-2">
+                    <div className="my-5 p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-2">
                       <div className="flex items-baseline justify-between gap-2">
                         <span className="text-[13px] text-[#475569]">{t.setupLabel}</span>
                         <span className="text-[18px] font-bold text-[#0F172A] tabular-nums">
                           {tier.setupAmount === null ? t.customLabel : formatMoney(tier.setupAmount)}
                         </span>
                       </div>
-                      <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#E2E8F0]">
+                      <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#E5E7EB]">
                         <span className="text-[13px] text-[#475569]">{t.maintLabel}</span>
                         <div className="text-right">
-                          <span className="text-[20px] font-bold text-[#147A6E] tabular-nums">
+                          <span className="text-[20px] font-bold text-[#0F766E] tabular-nums">
                             {rate}
                           </span>
                           {suffix && (
@@ -420,7 +420,7 @@ export default function PricingPage() {
                     <ul className="space-y-2.5 text-[14px] text-[#334155]">
                       {tier.items.map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
-                          <Check className="h-4 w-4 text-[#147A6E] shrink-0 mt-0.5" />
+                          <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" />
                           <span>{item}</span>
                         </li>
                       ))}
@@ -432,8 +432,8 @@ export default function PricingPage() {
                     onClick={() => openSetupModal(tier.name, tier.id)}
                     className={`mt-6 w-full h-11 rounded-xl text-[14px] font-semibold transition-colors ${
                       tier.featured
-                        ? 'bg-[#147A6E] hover:bg-[#0F5E55] text-white'
-                        : 'bg-[#122D2D] hover:bg-[#1a3f3f] text-white'
+                        ? 'bg-[#0E2620] hover:bg-[#173B32] text-white'
+                        : 'bg-[#0E2620] hover:bg-[#173B32] text-white'
                     }`}
                   >
                     {t.requestSetupBtn}
@@ -446,14 +446,14 @@ export default function PricingPage() {
       </section>
 
       {/* Compact Pricing FAQ */}
-      <section className="bg-white border-t border-[#E2E8F0] py-16">
+      <section className="bg-white border-t border-[#E5E7EB] py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
           <h2 className="text-[24px] font-bold text-[#0F172A] text-center">{t.faqTitle}</h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {t.faqs.map((item) => (
               <div
                 key={item.q}
-                className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 space-y-2"
+                className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 space-y-2"
               >
                 <h3 className="text-[15.5px] font-semibold text-[#0F172A]">{item.q}</h3>
                 <p className="text-[14px] text-[#475569] leading-relaxed">{item.a}</p>
@@ -476,18 +476,18 @@ export default function PricingPage() {
           {inquirySubmitted ? (
             <div className="space-y-4 py-2">
               <div className="rounded-xl border border-[#147A6E]/30 bg-[#F8FAFC] p-4 space-y-2 text-[13.5px] text-[#0F172A]">
-                <div className="flex items-center gap-2 font-semibold text-[#147A6E]">
+                <div className="flex items-center gap-2 font-semibold text-[#0F766E]">
                   <Check className="h-4 w-4" /> {t.modal.recordedTitle}
                 </div>
                 <p className="text-[#334155]">
                   {t.modal.recordedPrefix} {inquiryForm.name}
                   {t.modal.recordedMid} <strong>{selectedTier}</strong> {t.modal.recordedSuffix}
                 </p>
-                <div className="rounded-lg bg-white border border-[#E2E8F0] p-2.5 text-[12.5px] text-[#334155] space-y-0.5">
+                <div className="rounded-lg bg-white border border-[#E5E7EB] p-2.5 text-[12.5px] text-[#334155] space-y-0.5">
                   {inquiryReceipt?.inquiry_code && (
                     <div>
                       <strong>Ref:</strong>{' '}
-                      <span className="font-mono text-[#147A6E]">
+                      <span className="font-mono text-[#0F766E]">
                         {inquiryReceipt.inquiry_code}
                       </span>
                     </div>
@@ -512,7 +512,7 @@ export default function PricingPage() {
                       // ignore clipboard restrictions
                     }
                   }}
-                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl border border-[#CBD5E1] bg-white text-[12.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl border border-[#E5E7EB] bg-white text-[12.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                 >
                   {t.modal.copySummary}
                 </button>
@@ -522,13 +522,13 @@ export default function PricingPage() {
                   )}&body=${encodeURIComponent(
                     `Hello HomeBase Team,\n\nPlan: ${selectedTier}\nName: ${inquiryForm.name}\nPhone: ${inquiryForm.phone}\nPortfolio: ${inquiryForm.units || 'Not specified'}\n`
                   )}`}
-                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#122D2D] hover:bg-[#1a3f3f] text-white text-[12.5px] font-semibold"
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[12.5px] font-semibold"
                 >
                   {t.modal.emailDraft}
                 </a>
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold"
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[12.5px] font-semibold"
                 >
                   {t.modal.openDemo}
                 </Link>
@@ -537,7 +537,7 @@ export default function PricingPage() {
                 <button
                   type="button"
                   onClick={() => setSetupModalOpen(false)}
-                  className="h-9 px-4 rounded-xl border border-[#CBD5E1] text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="h-9 px-4 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                 >
                   {t.modal.close}
                 </button>
@@ -592,14 +592,14 @@ export default function PricingPage() {
                 <button
                   type="button"
                   onClick={() => setSetupModalOpen(false)}
-                  className="h-9 px-4 rounded-xl border border-[#CBD5E1] text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="h-9 px-4 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                 >
                   {t.modal.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={inquirySubmitting}
-                  className="h-9 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-sm font-semibold disabled:opacity-60"
+                  className="h-9 px-4 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-sm font-semibold disabled:opacity-60"
                 >
                   {inquirySubmitting ? 'Submitting...' : t.modal.submit}
                 </button>

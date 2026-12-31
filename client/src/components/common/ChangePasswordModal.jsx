@@ -75,8 +75,8 @@ export function ChangePasswordModal({ open, onOpenChange }) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-        <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
-          <div className="flex items-center gap-2 text-[#147A6E]">
+        <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
+          <div className="flex items-center gap-2 text-[#0F766E]">
             <KeyRound className="h-5 w-5" />
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">Change Password</DialogTitle>
           </div>
@@ -105,7 +105,7 @@ export function ChangePasswordModal({ open, onOpenChange }) {
               id="current_password"
               type="password"
               placeholder="Enter your current password"
-              className="border-[#D4DCDF] focus:border-[#147A6E]"
+              className="border-[#E5E7EB] focus:border-[#0E2620]"
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
               autoComplete="current-password"
@@ -121,7 +121,7 @@ export function ChangePasswordModal({ open, onOpenChange }) {
               id="new_password"
               type="password"
               placeholder="Minimum 8 chars with letter & number"
-              className="border-[#D4DCDF] focus:border-[#147A6E]"
+              className="border-[#E5E7EB] focus:border-[#0E2620]"
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
               autoComplete="new-password"
@@ -137,7 +137,7 @@ export function ChangePasswordModal({ open, onOpenChange }) {
               id="confirm_password"
               type="password"
               placeholder="Re-enter new password"
-              className="border-[#D4DCDF] focus:border-[#147A6E]"
+              className="border-[#E5E7EB] focus:border-[#0E2620]"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               autoComplete="new-password"
@@ -145,17 +145,17 @@ export function ChangePasswordModal({ open, onOpenChange }) {
             />
           </div>
 
-          <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+          <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => onOpenChange(false)}
               disabled={loading}
-              className="border-[#E5EAEB]"
+              className="border-[#E5E7EB]"
             >
               Cancel
             </Button>
-            <Button type="submit" disabled={loading} className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2">
+            <Button type="submit" disabled={loading} className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2">
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               Save New Password
             </Button>

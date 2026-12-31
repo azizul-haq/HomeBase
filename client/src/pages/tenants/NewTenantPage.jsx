@@ -110,7 +110,7 @@ export default function NewTenantPage() {
           asChild
           variant="outline"
           size="icon"
-          className="h-8 w-8 border-[#E5EAEB] bg-white hover:bg-[#F8FAFB]"
+          className="h-8 w-8 border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
         >
           <Link to="/tenants">
             <ArrowLeft className="h-4 w-4 text-[#334155]" />
@@ -133,10 +133,10 @@ export default function NewTenantPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {/* Card 1: Personal Information */}
-        <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+        <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
             <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Users className="h-4 w-4 text-[#147A6E]" /> Personal Information
+              <Users className="h-4 w-4 text-[#0F766E]" /> Personal Information
             </h3>
             <p className="text-[11px] text-[#475569] mt-0.5">
               Primary profile and permanent contact details.
@@ -151,7 +151,7 @@ export default function NewTenantPage() {
                 <Input
                   id="full_name"
                   placeholder="e.g. Tariqul Islam"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={formData.full_name}
                   onChange={(e) => setFormData({ ...formData, full_name: e.target.value })}
                   required
@@ -165,7 +165,7 @@ export default function NewTenantPage() {
                 <Input
                   id="phone"
                   placeholder="017XXXXXXXX"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] font-mono"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                   required
@@ -180,7 +180,7 @@ export default function NewTenantPage() {
                   id="email"
                   type="email"
                   placeholder="tenant@example.com"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                 />
@@ -193,7 +193,7 @@ export default function NewTenantPage() {
                 <Input
                   id="occupation"
                   placeholder="e.g. Banker, Engineer, Business"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={formData.occupation}
                   onChange={(e) => setFormData({ ...formData, occupation: e.target.value })}
                 />
@@ -206,7 +206,7 @@ export default function NewTenantPage() {
                 <Input
                   id="father_name"
                   placeholder="Father's full name"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={formData.father_name}
                   onChange={(e) => setFormData({ ...formData, father_name: e.target.value })}
                 />
@@ -219,7 +219,7 @@ export default function NewTenantPage() {
                 <Input
                   id="photo"
                   type="file"
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   accept="image/jpeg,image/png,image/webp"
                   onChange={(e) => setPhotoFile(e.target.files[0] || null)}
                 />
@@ -233,7 +233,7 @@ export default function NewTenantPage() {
               <Input
                 id="permanent_address"
                 placeholder="Village / Town, Upazila, District"
-                className="border-[#D4DCDF] focus:border-[#147A6E]"
+                className="border-[#E5E7EB] focus:border-[#0E2620]"
                 value={formData.permanent_address}
                 onChange={(e) => setFormData({ ...formData, permanent_address: e.target.value })}
               />
@@ -242,10 +242,10 @@ export default function NewTenantPage() {
         </div>
 
         {/* Card 2: Emergency Contact */}
-        <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+        <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
             <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Phone className="h-4 w-4 text-[#147A6E]" /> Emergency Contact
+              <Phone className="h-4 w-4 text-[#0F766E]" /> Emergency Contact
             </h3>
             <p className="text-[11px] text-[#475569] mt-0.5">
               Primary contact person to reach in case of urgent situations.
@@ -259,7 +259,7 @@ export default function NewTenantPage() {
               <Input
                 id="ec_name"
                 placeholder="e.g. Nadia Sultana"
-                className="border-[#D4DCDF] focus:border-[#147A6E]"
+                className="border-[#E5E7EB] focus:border-[#0E2620]"
                 value={formData.emergency_contact_name}
                 onChange={(e) =>
                   setFormData({ ...formData, emergency_contact_name: e.target.value })
@@ -273,7 +273,7 @@ export default function NewTenantPage() {
               <Input
                 id="ec_phone"
                 placeholder="017XXXXXXXX"
-                className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
+                className="border-[#E5E7EB] focus:border-[#0E2620] font-mono"
                 value={formData.emergency_contact_phone}
                 onChange={(e) =>
                   setFormData({ ...formData, emergency_contact_phone: e.target.value })
@@ -287,7 +287,7 @@ export default function NewTenantPage() {
               <Input
                 id="ec_rel"
                 placeholder="Spouse / Parent / Sibling"
-                className="border-[#D4DCDF] focus:border-[#147A6E]"
+                className="border-[#E5E7EB] focus:border-[#0E2620]"
                 value={formData.emergency_contact_relation}
                 onChange={(e) =>
                   setFormData({ ...formData, emergency_contact_relation: e.target.value })
@@ -298,10 +298,10 @@ export default function NewTenantPage() {
         </div>
 
         {/* Card 3: Identity & National ID */}
-        <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+        <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
             <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#147A6E]" /> National ID (NID) &amp; Documents
+              <ShieldCheck className="h-4 w-4 text-[#0F766E]" /> National ID (NID) &amp; Documents
             </h3>
             <p className="text-[11px] text-[#475569] mt-0.5">
               Government-issued NID number (10, 13, or 17 digits) and document scan.
@@ -315,7 +315,7 @@ export default function NewTenantPage() {
               <Input
                 id="nid_number"
                 placeholder="10, 13, or 17 digits"
-                className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
+                className="border-[#E5E7EB] focus:border-[#0E2620] font-mono"
                 value={formData.nid_number}
                 onChange={(e) => setFormData({ ...formData, nid_number: e.target.value })}
               />
@@ -331,7 +331,7 @@ export default function NewTenantPage() {
               <Input
                 id="nid_file"
                 type="file"
-                className="border-[#D4DCDF]"
+                className="border-[#E5E7EB]"
                 accept="image/jpeg,image/png,image/webp,application/pdf"
                 onChange={(e) => setNidFile(e.target.files[0] || null)}
               />
@@ -343,8 +343,8 @@ export default function NewTenantPage() {
         </div>
 
         {/* Card 4: Family Members */}
-        <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between gap-2">
+        <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between gap-2">
             <div>
               <h3 className="text-[14px] font-bold text-[#0F172A]">Family Members &amp; Dependents</h3>
               <p className="text-[11px] text-[#475569] mt-0.5">
@@ -356,7 +356,7 @@ export default function NewTenantPage() {
               variant="outline"
               size="sm"
               onClick={addFamilyMemberRow}
-              className="gap-1.5 border-[#D4DCDF] text-[#0F766E] hover:bg-[#E6F4F2]"
+              className="gap-1.5 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F3F4F6]"
             >
               <Plus className="h-3.5 w-3.5" /> Add Member
             </Button>
@@ -370,34 +370,34 @@ export default function NewTenantPage() {
               familyMembers.map((member, index) => (
                 <div
                   key={index}
-                  className="flex items-center gap-3 p-3 border border-[#E5EAEB] rounded-lg bg-[#F8FAFB]"
+                  className="flex items-center gap-3 p-3 border border-[#E5E7EB] rounded-lg bg-[#F9FAFB]"
                 >
                   <div className="flex-1 grid grid-cols-1 sm:grid-cols-4 gap-2">
                     <Input
                       placeholder="Name"
                       value={member.name}
                       onChange={(e) => updateFamilyMember(index, 'name', e.target.value)}
-                      className="h-8 text-xs border-[#D4DCDF] bg-white"
+                      className="h-8 text-xs border-[#E5E7EB] bg-white"
                       required
                     />
                     <Input
                       placeholder="Relation (e.g. Spouse)"
                       value={member.relation}
                       onChange={(e) => updateFamilyMember(index, 'relation', e.target.value)}
-                      className="h-8 text-xs border-[#D4DCDF] bg-white"
+                      className="h-8 text-xs border-[#E5E7EB] bg-white"
                     />
                     <Input
                       placeholder="Age"
                       type="number"
                       value={member.age}
                       onChange={(e) => updateFamilyMember(index, 'age', e.target.value)}
-                      className="h-8 text-xs border-[#D4DCDF] bg-white"
+                      className="h-8 text-xs border-[#E5E7EB] bg-white"
                     />
                     <Input
                       placeholder="Phone (optional)"
                       value={member.phone}
                       onChange={(e) => updateFamilyMember(index, 'phone', e.target.value)}
-                      className="h-8 text-xs border-[#D4DCDF] bg-white"
+                      className="h-8 text-xs border-[#E5E7EB] bg-white"
                     />
                   </div>
                   <button
@@ -416,13 +416,13 @@ export default function NewTenantPage() {
 
         {/* Submit Actions */}
         <div className="flex justify-end gap-2.5 pt-1">
-          <Button asChild variant="outline" disabled={saving} className="border-[#E5EAEB] bg-white">
+          <Button asChild variant="outline" disabled={saving} className="border-[#E5E7EB] bg-white">
             <Link to="/tenants">Cancel</Link>
           </Button>
           <Button
             type="submit"
             disabled={saving}
-            className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+            className="gap-2 bg-[#0E2620] hover:bg-[#173B32] text-white"
           >
             {saving && <Loader2 className="h-4 w-4 animate-spin" />}
             Save &amp; Register Tenant

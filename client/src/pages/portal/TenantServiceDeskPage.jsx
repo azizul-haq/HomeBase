@@ -77,9 +77,9 @@ function RepairProgressStepper({ status }) {
                 className={`h-4 w-4 rounded-full flex items-center justify-center text-[9px] font-bold transition-colors ${
                   done
                     ? isCurrent && upper !== 'RESOLVED' && upper !== 'CLOSED'
-                      ? 'bg-[#147A6E] text-white ring-2 ring-[#147A6E]/25'
+                      ? 'bg-[#0E2620] text-white ring-2 ring-[#0F766E]/25'
                       : 'bg-[#10B981] text-white'
-                    : 'bg-[#E5EAEB] text-[#475569]'
+                    : 'bg-[#E5E7EB] text-[#475569]'
                 }`}
               >
                 {done ? <Check className="h-2.5 w-2.5" /> : idx + 1}
@@ -95,7 +95,7 @@ function RepairProgressStepper({ status }) {
             {idx < PROGRESS_STAGES.length - 1 && (
               <div
                 className={`h-0.5 flex-1 rounded-full min-w-[10px] ${
-                  idx < activeIdx ? 'bg-[#10B981]' : 'bg-[#E5EAEB]'
+                  idx < activeIdx ? 'bg-[#10B981]' : 'bg-[#E5E7EB]'
                 }`}
               />
             )}
@@ -332,16 +332,16 @@ export default function TenantServiceDeskPage() {
             {/* Compact Toolbar: Tabs + Search + Filter + Primary Actions */}
             <div className="flex flex-col gap-3">
               <div className="flex flex-wrap items-center justify-between gap-3">
-                <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-xl">
+                <TabsList className="bg-white border border-[#E5E7EB] p-1 rounded-xl">
                   <TabsTrigger
                     value="maintenance"
-                    className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#147A6E] data-[state=active]:text-white"
+                    className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#0E2620] data-[state=active]:text-white"
                   >
                     <Wrench className="h-3.5 w-3.5" /> Maintenance ({maintenanceTickets.length})
                   </TabsTrigger>
                   <TabsTrigger
                     value="complaints"
-                    className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#147A6E] data-[state=active]:text-white"
+                    className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#0E2620] data-[state=active]:text-white"
                   >
                     <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints ({complaints.length})
                   </TabsTrigger>
@@ -351,7 +351,7 @@ export default function TenantServiceDeskPage() {
                   <Button
                     size="sm"
                     onClick={() => setMaintDialogOpen(true)}
-                    className="h-9 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5 text-[12.5px] font-semibold"
+                    className="h-9 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5 text-[12.5px] font-semibold"
                   >
                     <PlusCircle className="h-4 w-4" /> Request Repair
                   </Button>
@@ -359,9 +359,9 @@ export default function TenantServiceDeskPage() {
                     variant="outline"
                     size="sm"
                     onClick={() => setComplaintDialogOpen(true)}
-                    className="h-9 rounded-lg border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F4F7FA] gap-1.5 text-[12.5px] font-semibold"
+                    className="h-9 rounded-lg border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F3F4F6] gap-1.5 text-[12.5px] font-semibold"
                   >
-                    <MessageSquareWarning className="h-4 w-4 text-[#147A6E]" /> Lodge Complaint
+                    <MessageSquareWarning className="h-4 w-4 text-[#0F766E]" /> Lodge Complaint
                   </Button>
                 </div>
               </div>
@@ -374,7 +374,7 @@ export default function TenantServiceDeskPage() {
                     value={searchTerm}
                     onChange={(e) => setSearchTerm(e.target.value)}
                     placeholder="Search MNT- or keyword..."
-                    className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-[12.5px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#147A6E]"
+                    className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-[12.5px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#0E2620]"
                   />
                 </div>
                 <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-white p-0.5 text-[11.5px] font-semibold overflow-x-auto">
@@ -390,7 +390,7 @@ export default function TenantServiceDeskPage() {
                       onClick={() => setStatusFilter(tab.id)}
                       className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
                         statusFilter === tab.id
-                          ? 'bg-[#147A6E] text-white'
+                          ? 'bg-[#0E2620] text-white'
                           : 'text-[#475569] hover:text-[#0F172A]'
                       }`}
                     >
@@ -410,7 +410,7 @@ export default function TenantServiceDeskPage() {
               ))}
             </div>
           ) : filteredMaintenance.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-3">
+            <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-3">
               <Wrench className="h-8 w-8 text-[#94A3B8] mx-auto" />
               <div>
                 <h3 className="text-[14px] font-bold text-[#0F172A]">
@@ -428,7 +428,7 @@ export default function TenantServiceDeskPage() {
                 <Button
                   size="sm"
                   onClick={() => setMaintDialogOpen(true)}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg gap-1.5"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white rounded-lg gap-1.5"
                 >
                   <PlusCircle className="h-3.5 w-3.5" /> Request Repair
                 </Button>
@@ -450,7 +450,7 @@ export default function TenantServiceDeskPage() {
               {filteredMaintenance.map((m) => (
                 <article
                   key={m.id}
-                  className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-4"
+                  className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-4"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                     <div className="flex items-start gap-3.5 min-w-0">
@@ -458,7 +458,7 @@ export default function TenantServiceDeskPage() {
                         <button
                           type="button"
                           onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
-                          className="h-14 w-14 rounded-lg overflow-hidden border border-[#E5EAEB] shrink-0 hover:opacity-90 transition-opacity"
+                          className="h-14 w-14 rounded-lg overflow-hidden border border-[#E5E7EB] shrink-0 hover:opacity-90 transition-opacity"
                           title="View attached photo"
                         >
                           <img
@@ -468,13 +468,13 @@ export default function TenantServiceDeskPage() {
                           />
                         </button>
                       ) : (
-                        <div className="h-10 w-10 rounded-lg bg-[#E6F4F2] text-[#147A6E] flex items-center justify-center shrink-0">
+                        <div className="h-10 w-10 rounded-lg bg-[#F3F4F6] text-[#0F766E] flex items-center justify-center shrink-0">
                           <Wrench className="h-4.5 w-4.5" />
                         </div>
                       )}
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[11px] font-bold text-[#0F766E]">
+                          <span className="font-mono text-[11px] font-bold text-[#0F172A]">
                             {formatEntityId('maintenance', m.id)}
                           </span>
                           <span className="text-[11px] text-[#94A3B8]">·</span>
@@ -502,14 +502,14 @@ export default function TenantServiceDeskPage() {
                   </div>
 
                   {/* 4-Stage Visual Repair Progress Stepper */}
-                  <div className="rounded-lg bg-[#F7F9FA] border border-[#EEF2F6] px-3.5 py-2.5">
+                  <div className="rounded-lg bg-[#F7F9FA] border border-[#E5E7EB] px-3.5 py-2.5">
                     <RepairProgressStepper status={m.status} />
                   </div>
 
                   {/* Footer: Mechanic & Photo link */}
                   <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px]">
                     <div className="flex flex-wrap items-center gap-2 text-[#475569]">
-                      <UserCheck className="h-4 w-4 text-[#147A6E] shrink-0" />
+                      <UserCheck className="h-4 w-4 text-[#0F766E] shrink-0" />
                       {m.mechanic_name ? (
                         <>
                           <span>
@@ -519,7 +519,7 @@ export default function TenantServiceDeskPage() {
                           {m.mechanic_phone && (
                             <a
                               href={`tel:${m.mechanic_phone}`}
-                              className="inline-flex items-center gap-1 rounded-md bg-[#E6F4F2] text-[#0F766E] px-2 py-0.5 font-mono text-[11px] font-semibold hover:bg-[#D0EBE7] transition-colors"
+                              className="inline-flex items-center gap-1 rounded-md bg-[#F3F4F6] text-[#0F172A] px-2 py-0.5 font-mono text-[11px] font-semibold hover:bg-[#D0EBE7] transition-colors"
                             >
                               <Phone className="h-3 w-3" /> {m.mechanic_phone}
                             </a>
@@ -534,7 +534,7 @@ export default function TenantServiceDeskPage() {
                       <button
                         type="button"
                         onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
-                        className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#147A6E] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0F766E] hover:underline"
                       >
                         <ImageIcon className="h-3.5 w-3.5" /> View Issue Photo
                       </button>
@@ -555,7 +555,7 @@ export default function TenantServiceDeskPage() {
               ))}
             </div>
           ) : filteredComplaints.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
+            <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
               <MessageSquareWarning className="h-8 w-8 text-[#94A3B8] mx-auto" />
               <h3 className="text-[14px] font-bold text-[#0F172A]">
                 {complaints.length === 0 ? 'No complaints logged' : 'No complaints match your filter'}
@@ -571,12 +571,12 @@ export default function TenantServiceDeskPage() {
               {filteredComplaints.map((c) => (
                 <article
                   key={c.id}
-                  className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-3"
+                  className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-3"
                 >
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-[#0F766E]">
+                        <span className="font-mono text-[11px] font-bold text-[#0F172A]">
                           {formatEntityId('complaint', c.id)}
                         </span>
                         <span className="text-[11px] text-[#94A3B8]">·</span>
@@ -592,8 +592,8 @@ export default function TenantServiceDeskPage() {
                   <p className="text-[12.5px] text-[#475569] leading-relaxed">{c.description}</p>
 
                   {c.response && (
-                    <div className="rounded-lg border border-[#147A6E]/25 bg-[#E6F4F2]/60 px-3.5 py-2.5 text-[12px] text-[#0F172A]">
-                      <span className="font-semibold text-[#0F766E] block text-[10.5px] uppercase tracking-[0.4px] mb-0.5">
+                    <div className="rounded-lg border border-[#0F766E]/25 bg-[#F9FAFB] px-3.5 py-2.5 text-[12px] text-[#0F172A]">
+                      <span className="font-semibold text-[#0F172A] block text-[10.5px] uppercase tracking-[0.4px] mb-0.5">
                         Management Reply{c.responded_at ? ` · ${formatDate(c.responded_at)}` : ''}
                       </span>
                       <p className="leading-relaxed">{c.response}</p>
@@ -609,9 +609,9 @@ export default function TenantServiceDeskPage() {
 
         {/* Right-Rail Sticky Summary & Repair Guide */}
         <aside className="xl:col-span-4 xl:sticky xl:top-4 space-y-4">
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
             <h3 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#147A6E]" />
+              <ShieldCheck className="h-4 w-4 text-[#0F766E]" />
               Ticket Summary
             </h3>
 
@@ -636,7 +636,7 @@ export default function TenantServiceDeskPage() {
               </div>
             </div>
 
-            <div className="space-y-2.5 pt-2 border-t border-[#EEF2F6] text-[12.5px] text-[#334155]">
+            <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB] text-[12.5px] text-[#334155]">
               <div className="font-bold text-[#0F172A]">Repair &amp; Response Guide</div>
               <ul className="space-y-2">
                 <li className="flex items-start gap-2">
@@ -646,7 +646,7 @@ export default function TenantServiceDeskPage() {
                   </span>
                 </li>
                 <li className="flex items-start gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#147A6E] mt-1.5 shrink-0" />
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#0E2620] mt-1.5 shrink-0" />
                   <span>
                     <strong className="text-[#0F172A]">Attach a photo:</strong> Helps management assign the right plumber or electrician faster.
                   </span>
@@ -665,7 +665,7 @@ export default function TenantServiceDeskPage() {
                 type="button"
                 size="sm"
                 onClick={() => setMaintDialogOpen(true)}
-                className="h-9 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs font-semibold gap-1"
+                className="h-9 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-xs font-semibold gap-1"
               >
                 <PlusCircle className="h-3.5 w-3.5" /> New Repair
               </Button>
@@ -685,11 +685,11 @@ export default function TenantServiceDeskPage() {
 
       {/* NEW MAINTENANCE REQUEST DIALOG */}
       <Dialog open={maintDialogOpen} onOpenChange={setMaintDialogOpen}>
-        <DialogContent className="max-w-md rounded-2xl border-[#EEF2F6]">
+        <DialogContent className="max-w-md rounded-2xl border-[#E5E7EB]">
           <form onSubmit={handleCreateMaintenance}>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-[#0F172A]">
-                <Wrench className="h-5 w-5 text-[#147A6E]" /> New Maintenance Request
+                <Wrench className="h-5 w-5 text-[#0F766E]" /> New Maintenance Request
               </DialogTitle>
               <DialogDescription className="text-[12px]">
                 Describe the repair required in your apartment unit and optionally attach a photo.
@@ -747,7 +747,7 @@ export default function TenantServiceDeskPage() {
                 <textarea
                   id="maint_desc"
                   rows={3}
-                  className="w-full rounded-md border border-[#D4DCDF] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#147A6E]"
+                  className="w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0F766E]"
                   placeholder="Help our technician diagnose and fix the issue..."
                   value={maintDesc}
                   onChange={(e) => setMaintDesc(e.target.value)}
@@ -757,7 +757,7 @@ export default function TenantServiceDeskPage() {
               {/* Optional Issue Photo Upload */}
               <div className="space-y-1.5">
                 <Label className="flex items-center gap-1.5">
-                  <Camera className="h-3.5 w-3.5 text-[#147A6E]" />
+                  <Camera className="h-3.5 w-3.5 text-[#0F766E]" />
                   Issue Photo <span className="text-[#475569] font-normal">(optional, max 2MB)</span>
                 </Label>
                 <input
@@ -768,12 +768,12 @@ export default function TenantServiceDeskPage() {
                   onChange={handleMaintPhotoUpload}
                 />
                 {maintPhotoUrl ? (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#147A6E]/30 bg-[#E6F4F2]/40 p-2.5">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#0F766E]/30 bg-[#F3F4F6]/40 p-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={getDocumentUrl(maintPhotoUrl)}
                         alt="Issue preview"
-                        className="h-12 w-12 rounded-lg object-cover border border-[#E5EAEB]"
+                        className="h-12 w-12 rounded-lg object-cover border border-[#E5E7EB]"
                       />
                       <span className="text-[11.5px] font-medium text-[#0F172A] truncate">
                         {maintPhotoName || 'Photo attached'}
@@ -797,15 +797,15 @@ export default function TenantServiceDeskPage() {
                     type="button"
                     disabled={uploadingPhoto}
                     onClick={() => maintPhotoInputRef.current?.click()}
-                    className="w-full rounded-xl border border-dashed border-[#CBD5E1] hover:border-[#147A6E] hover:bg-[#F7F9FA] px-3 py-3 text-center flex items-center justify-center gap-2 text-[12px] text-[#475569] transition-colors disabled:opacity-60"
+                    className="w-full rounded-xl border border-dashed border-[#CBD5E1] hover:border-[#0F766E] hover:bg-[#F7F9FA] px-3 py-3 text-center flex items-center justify-center gap-2 text-[12px] text-[#475569] transition-colors disabled:opacity-60"
                   >
                     {uploadingPhoto ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin text-[#147A6E]" /> Uploading photo...
+                        <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" /> Uploading photo...
                       </>
                     ) : (
                       <>
-                        <Camera className="h-4 w-4 text-[#147A6E]" /> Attach JPG, PNG, or WEBP photo
+                        <Camera className="h-4 w-4 text-[#0F766E]" /> Attach JPG, PNG, or WEBP photo
                       </>
                     )}
                   </button>
@@ -820,7 +820,7 @@ export default function TenantServiceDeskPage() {
               <Button
                 type="submit"
                 disabled={submittingMaint || uploadingPhoto}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5"
               >
                 {submittingMaint && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {submittingMaint ? 'Submitting...' : 'Submit Request'}
@@ -832,11 +832,11 @@ export default function TenantServiceDeskPage() {
 
       {/* NEW COMPLAINT DIALOG */}
       <Dialog open={complaintDialogOpen} onOpenChange={setComplaintDialogOpen}>
-        <DialogContent className="max-w-md rounded-2xl border-[#EEF2F6]">
+        <DialogContent className="max-w-md rounded-2xl border-[#E5E7EB]">
           <form onSubmit={handleCreateComplaint}>
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2 text-[#0F172A]">
-                <MessageSquareWarning className="h-5 w-5 text-[#147A6E]" /> Lodge Resident Complaint
+                <MessageSquareWarning className="h-5 w-5 text-[#0F766E]" /> Lodge Resident Complaint
               </DialogTitle>
               <DialogDescription className="text-[12px]">
                 Submit an issue or feedback directly to property management for private resolution.
@@ -860,7 +860,7 @@ export default function TenantServiceDeskPage() {
                 <textarea
                   id="complaint_desc"
                   rows={4}
-                  className="w-full rounded-md border border-[#D4DCDF] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#147A6E]"
+                  className="w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0F766E]"
                   placeholder="Describe the complaint in detail..."
                   value={complaintDesc}
                   onChange={(e) => setComplaintDesc(e.target.value)}
@@ -876,7 +876,7 @@ export default function TenantServiceDeskPage() {
               <Button
                 type="submit"
                 disabled={submittingComplaint}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5"
               >
                 {submittingComplaint && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {submittingComplaint ? 'Submitting...' : 'Lodge Complaint'}
@@ -891,14 +891,14 @@ export default function TenantServiceDeskPage() {
         open={Boolean(previewPhotoUrl)}
         onOpenChange={(open) => !open && setPreviewPhotoUrl(null)}
       >
-        <DialogContent className="max-w-xl p-3 rounded-2xl border-[#EEF2F6]">
+        <DialogContent className="max-w-xl p-3 rounded-2xl border-[#E5E7EB]">
           <DialogHeader className="px-2 pt-1 pb-2">
             <DialogTitle className="text-[14px] font-bold text-[#0F172A]">
               Attached Maintenance Photo
             </DialogTitle>
           </DialogHeader>
           {previewPhotoUrl && (
-            <div className="rounded-xl overflow-hidden bg-[#F4F7FA] flex items-center justify-center max-h-[70vh]">
+            <div className="rounded-xl overflow-hidden bg-[#F3F4F6] flex items-center justify-center max-h-[70vh]">
               <img
                 src={previewPhotoUrl}
                 alt="Maintenance issue attachment"

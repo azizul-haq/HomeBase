@@ -119,13 +119,13 @@ export function NotificationsDropdown({ iconClassName = 'text-muted-foreground',
       </DropdownMenuTrigger>
       <DropdownMenuContent
         align="end"
-        className="w-80 p-0 shadow-lg border border-[#E5EAEB] rounded-[12px] overflow-hidden"
+        className="w-80 p-0 shadow-lg border border-[#E5E7EB] rounded-[12px] overflow-hidden"
       >
-        <div className="flex items-center justify-between p-3 border-b border-[#E5EAEB] bg-[#F8FAFB]">
+        <div className="flex items-center justify-between p-3 border-b border-[#E5E7EB] bg-[#F3F4F6]/60">
           <div className="flex items-center gap-2">
             <span className="text-[13px] font-bold text-[#0F172A]">Notifications</span>
             {unreadCount > 0 && (
-              <Badge className="h-5 px-1.5 text-[10px] bg-[#147A6E] hover:bg-[#147A6E] text-white">
+              <Badge className="h-5 px-1.5 text-[10px] bg-[#0F766E] hover:bg-[#0E2620] text-white">
                 {unreadCount} new
               </Badge>
             )}
@@ -135,7 +135,7 @@ export function NotificationsDropdown({ iconClassName = 'text-muted-foreground',
               variant="ghost"
               size="sm"
               onClick={handleMarkAllRead}
-              className="h-7 text-xs text-[#0F766E] hover:bg-[#E6F4F2] gap-1 px-2"
+              className="h-7 text-xs text-[#0F172A] hover:bg-[#F3F4F6] gap-1 px-2"
             >
               <CheckCheck className="h-3.5 w-3.5" /> Mark all read
             </Button>
@@ -154,8 +154,8 @@ export function NotificationsDropdown({ iconClassName = 'text-muted-foreground',
                 <div
                   key={n.id}
                   onClick={() => handleClickNotification(n)}
-                  className={`p-3 text-left transition-colors cursor-pointer hover:bg-[#F8FAFB] ${
-                    !n.is_read ? 'bg-[#E6F4F2]/40 font-medium' : 'opacity-85'
+                  className={`p-3 text-left transition-colors cursor-pointer hover:bg-[#F3F4F6]/60 ${
+                    !n.is_read ? 'bg-[#F3F4F6]/50 font-medium' : 'opacity-85'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -163,7 +163,7 @@ export function NotificationsDropdown({ iconClassName = 'text-muted-foreground',
                       {humanizeNotificationText(n.title)}
                     </h5>
                     {!n.is_read && (
-                      <span className="h-2 w-2 rounded-full bg-[#147A6E] flex-shrink-0 mt-1" />
+                      <span className="h-2 w-2 rounded-full bg-[#0F766E] flex-shrink-0 mt-1" />
                     )}
                   </div>
                   <p className="text-[11px] text-[#475569] mt-0.5 line-clamp-2">

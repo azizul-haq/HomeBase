@@ -226,7 +226,7 @@ export default function MeterReadingsPage() {
         <Button
           onClick={handleSaveAll}
           disabled={saving || gridData.length === 0}
-          className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+          className="gap-2 bg-[#0E2620] hover:bg-[#173B32] text-white"
         >
           {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Save All Readings

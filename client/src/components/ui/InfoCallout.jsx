@@ -15,26 +15,28 @@ export function InfoCallout({
   return (
     <div
       className={cn(
-        'rounded-[10px] bg-[#EEF6FF] border border-[#BFDBFE] px-4 py-3 flex items-start gap-3',
+        'rounded-2xl bg-[#E4FA94] border-0 px-4 py-3.5 flex items-start gap-3',
         className
       )}
     >
       {Icon && (
-        <Icon className="h-4 w-4 text-[#2563EB] shrink-0 mt-0.5" />
+        <div className="h-7 w-7 rounded-lg bg-[#0E2620] text-[#D9F99D] flex items-center justify-center shrink-0 mt-0.5">
+          <Icon className="h-4 w-4" />
+        </div>
       )}
       <div className="min-w-0 flex-1">
         {title && (
-          <p className="text-[12px] font-semibold text-[#1E40AF] leading-snug">
+          <p className="text-[12.5px] font-bold text-[#0B0F19] leading-snug">
             {title}
           </p>
         )}
         {description && (
-          <p className="text-[11.5px] text-[#1E3A8A] mt-0.5 leading-relaxed">
+          <p className="text-[12px] text-[#1F2937] mt-0.5 leading-relaxed">
             {description}
           </p>
         )}
         {children && (
-          <div className="text-[11.5px] text-[#1E3A8A] mt-0.5 leading-relaxed">
+          <div className="text-[12px] text-[#1F2937] mt-0.5 leading-relaxed">
             {children}
           </div>
         )}

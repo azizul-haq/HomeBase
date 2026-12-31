@@ -272,7 +272,7 @@ export default function RegisterPage() {
       }`}
     >
       {/* Left Architectural Photo Panel */}
-      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#0E2222] text-white flex-col justify-between p-10 xl:p-12">
+      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#0E2620] text-white flex-col justify-between p-10 xl:p-12">
         {!bgFailed && (
           <img
             src="/images/hero-dhaka-skyline.jpg"
@@ -296,7 +296,7 @@ export default function RegisterPage() {
         <div className="relative z-10 max-w-md space-y-4">
           {workspace?.workspace_name && (
             <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3.5 py-1.5 text-[13px] font-semibold text-white">
-              <Building2 className="h-4 w-4 text-[#17CF97]" />
+              <Building2 className="h-4 w-4 text-[#D9F99D]" />
               <span>{workspace.workspace_name}</span>
             </div>
           )}
@@ -314,7 +314,7 @@ export default function RegisterPage() {
         <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-end">
 
           <div
-            className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
+            className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
             role="group"
             aria-label="Language switcher"
           >
@@ -323,7 +323,7 @@ export default function RegisterPage() {
               onClick={() => setLang('bn')}
               className={`px-2.5 py-1 rounded-full transition-colors ${
                 lang === 'bn'
-                  ? 'bg-[#147A6E] text-white'
+                  ? 'bg-[#0E2620] text-white'
                   : 'text-[#334155] hover:text-[#0F172A]'
               }`}
             >
@@ -334,7 +334,7 @@ export default function RegisterPage() {
               onClick={() => setLang('en')}
               className={`px-2.5 py-1 rounded-full transition-colors ${
                 lang === 'en'
-                  ? 'bg-[#147A6E] text-white'
+                  ? 'bg-[#0E2620] text-white'
                   : 'text-[#334155] hover:text-[#0F172A]'
               }`}
             >
@@ -354,7 +354,7 @@ export default function RegisterPage() {
               </div>
             ) : routeSlug && slugNotFound ? (
               /* Invalid or Suspended Workspace Card */
-              <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8 space-y-5 text-center">
+              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 sm:p-8 space-y-5 text-center">
                 <div className="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
                   <Building2 className="h-6 w-6" />
                 </div>
@@ -365,7 +365,7 @@ export default function RegisterPage() {
                 <div className="pt-1">
                   <Link
                     to="/login"
-                    className="w-full inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13.5px] font-semibold transition-colors"
+                    className="w-full inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[13.5px] font-semibold transition-colors"
                   >
                     {t.signIn}
                   </Link>
@@ -374,11 +374,11 @@ export default function RegisterPage() {
             ) : routeSlug && workspace ? (
               /* Workspace-Locked Tenant-Only Registration (/w/:slug/register) */
               <>
-                <div className="mb-5 rounded-xl border border-[#147A6E]/25 bg-[#E6F4F1] px-4 py-3 flex items-center justify-between gap-3">
+                <div className="mb-5 rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <CheckCircle2 className="h-5 w-5 text-[#147A6E] shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-[#0F766E] shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#147A6E]">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
                         {t.joiningPrefix}
                       </div>
                       <div className="text-[15px] font-bold text-[#0F172A] truncate">
@@ -386,7 +386,7 @@ export default function RegisterPage() {
                       </div>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-md bg-white border border-[#147A6E]/25 px-2.5 py-1 font-mono text-[11.5px] font-bold text-[#0F766E]">
+                  <span className="shrink-0 rounded-md bg-white border border-[#E5E7EB] px-2.5 py-1 font-mono text-[11.5px] font-bold text-[#0F172A]">
                     {workspace.join_code}
                   </span>
                 </div>
@@ -419,7 +419,7 @@ export default function RegisterPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                      className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
                     />
                   </div>
 
@@ -436,7 +436,7 @@ export default function RegisterPage() {
                         onChange={(e) => setEmail(e.target.value)}
                         required
                         autoComplete="email"
-                        className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                        className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
                       />
                     </div>
 
@@ -451,7 +451,7 @@ export default function RegisterPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         required
-                        className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                        className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
                       />
                     </div>
                   </div>
@@ -469,7 +469,7 @@ export default function RegisterPage() {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         autoComplete="new-password"
-                        className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                        className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
                       />
                     </div>
 
@@ -488,14 +488,14 @@ export default function RegisterPage() {
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required
                         autoComplete="new-password"
-                        className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                        className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
                       />
                     </div>
                   </div>
 
                   <Button
                     type="submit"
-                    className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px]"
+                    className="w-full h-11 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white font-semibold text-[14px]"
                     disabled={loading}
                   >
                     {loading ? (
@@ -509,7 +509,7 @@ export default function RegisterPage() {
                   </Button>
                 </form>
 
-                <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
+                <div className="mt-6 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
                   <span className="text-[#475569]">
                     {lang === 'bn'
                       ? t.alreadyRegisteredPrefix
@@ -517,7 +517,7 @@ export default function RegisterPage() {
                   </span>
                   <Link
                     to={`/w/${encodeURIComponent(workspace.workspace_slug)}/login`}
-                    className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
+                    className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#0E2620] shrink-0"
                   >
                     {t.signIn}
                     <ArrowRight className="h-3.5 w-3.5" />

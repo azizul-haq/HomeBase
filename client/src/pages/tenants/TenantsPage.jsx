@@ -235,7 +235,7 @@ export default function TenantsPage() {
           {
             label: 'Share Join Link / QR',
             icon: QrCode,
-            iconClassName: 'text-[#147A6E]',
+            iconClassName: 'text-[#0F766E]',
             onClick: handleOpenShareJoin,
           },
           {
@@ -252,7 +252,7 @@ export default function TenantsPage() {
             <select
               value={statusFilter}
               onChange={(e) => updateParam('status', e.target.value)}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
             >
               <option value="ALL">All statuses</option>
               <option value="ACTIVE">Active</option>
@@ -264,7 +264,7 @@ export default function TenantsPage() {
             <select
               value={verifiedFilter}
               onChange={(e) => updateParam('nid_verified', e.target.value)}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
             >
               <option value="ALL">All verification</option>
               <option value="true">NID Verified</option>
@@ -311,7 +311,7 @@ export default function TenantsPage() {
               <tr
                 key={t.id}
                 onClick={() => navigate(`/tenants/${t.id}`)}
-                className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+                className="hover:bg-[#F9FAFB] transition-colors cursor-pointer"
               >
                 <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
                   {tenCode}
@@ -347,7 +347,7 @@ export default function TenantsPage() {
                     <button
                       type="button"
                       onClick={() => handleOpenInvite(t)}
-                      className="text-[11px] font-semibold text-[#0F766E] hover:underline"
+                      className="text-[11px] font-semibold text-[#0F172A] hover:underline"
                     >
                       + Invite
                     </button>
@@ -365,7 +365,7 @@ export default function TenantsPage() {
                       type="button"
                       onClick={() => navigate(`/tenants/${t.id}`)}
                       title="View tenant profile"
-                      className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] flex items-center justify-center text-[#0284C7] transition-colors"
+                      className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] flex items-center justify-center text-[#0284C7] transition-colors"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -374,7 +374,7 @@ export default function TenantsPage() {
                         <button
                           type="button"
                           title="More actions"
-                          className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                          className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#475569] transition-colors"
                         >
                           <MoreHorizontal className="h-3.5 w-3.5" />
                         </button>
@@ -395,7 +395,7 @@ export default function TenantsPage() {
                         {!t.user_id && (
                           <DropdownMenuItem
                             onClick={() => handleOpenInvite(t)}
-                            className="gap-2 cursor-pointer text-xs text-[#0F766E] font-medium"
+                            className="gap-2 cursor-pointer text-xs text-[#0F172A] font-medium"
                           >
                             <Mail className="h-3.5 w-3.5" />{' '}
                             {t.invite_token ? 'Resend Portal Link' : 'Invite to Portal'}
@@ -440,7 +440,7 @@ export default function TenantsPage() {
         <DialogContent className="max-w-md rounded-[14px]">
           <DialogHeader>
             <DialogTitle className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
-              <QrCode className="h-4 w-4 text-[#147A6E]" />
+              <QrCode className="h-4 w-4 text-[#0F766E]" />
               Share Resident Join Link / QR
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#475569]">
@@ -449,7 +449,7 @@ export default function TenantsPage() {
           </DialogHeader>
           {loadingJoinInfo ? (
             <div className="py-10 flex items-center justify-center text-xs text-[#475569] gap-2">
-              <Loader2 className="h-4 w-4 animate-spin text-[#147A6E]" />
+              <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
               Loading workspace join code...
             </div>
           ) : (

@@ -81,7 +81,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-xl p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+        <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
           <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
             Review tenant verification
           </DialogTitle>
@@ -109,7 +109,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
               <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5 pt-2">
                 <Button
                   type="button"
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5 w-full sm:w-auto"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5 w-full sm:w-auto"
                   onClick={() => {
                     onOpenChange(false);
                     navigate(moveInHref);
@@ -120,7 +120,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
                 <Button
                   type="button"
                   variant="outline"
-                  className="border-[#E5EAEB] text-[#334155] w-full sm:w-auto"
+                  className="border-[#E5E7EB] text-[#334155] w-full sm:w-auto"
                   onClick={() => onOpenChange(false)}
                 >
                   Done
@@ -137,7 +137,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
               )}
 
               {/* Status Strip */}
-          <div className="flex items-center justify-between p-3 rounded-[10px] bg-[#F8FAFB] border border-[#E5EAEB]">
+          <div className="flex items-center justify-between p-3 rounded-[10px] bg-[#F3F4F6]/60 border border-[#E5E7EB]">
             <div className="flex items-center gap-2">
               <span className="text-[11px] font-semibold text-[#475569]">Status:</span>
               <StatusBadge status={tenant.status || 'PENDING'} />
@@ -154,7 +154,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
             <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               IDENTITY & BACKGROUND
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] p-3.5 rounded-[10px] border border-[#E5EAEB] bg-white">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] p-3.5 rounded-[10px] border border-[#E5E7EB] bg-white">
               <div>
                 <span className="text-[11px] text-[#475569] block">Full Legal Name</span>
                 <span className="font-semibold text-[#0F172A]">{tenant.full_name}</span>
@@ -193,7 +193,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
             <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
               PROPERTY APPLICATION DETAILS
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] p-3.5 rounded-[10px] border border-[#E5EAEB] bg-white">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12px] p-3.5 rounded-[10px] border border-[#E5E7EB] bg-white">
               <div>
                 <span className="text-[11px] text-[#475569] block">Applied Building</span>
                 <span className="font-semibold text-[#0F172A]">
@@ -228,14 +228,14 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
           {(tenant.nid_image_url || tenant.photo_url) && (
             <div className="flex flex-wrap gap-2.5">
               {tenant.nid_image_url && (
-                <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5 border-[#E5EAEB]">
+                <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5 border-[#E5E7EB]">
                   <a href={getDocumentUrl(tenant.nid_image_url)} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-3.5 w-3.5" /> View NID Document
                   </a>
                 </Button>
               )}
               {tenant.photo_url && (
-                <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5 border-[#E5EAEB]">
+                <Button asChild variant="outline" size="sm" className="h-8 text-xs gap-1.5 border-[#E5E7EB]">
                   <a href={getDocumentUrl(tenant.photo_url)} target="_blank" rel="noopener noreferrer">
                     <ExternalLink className="h-3.5 w-3.5" /> View Photo
                   </a>
@@ -263,7 +263,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
         </div>
 
         {!approvedSuccess && (
-        <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           {!rejecting ? (
             <>
               <Button
@@ -282,13 +282,13 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
                   variant="outline"
                   onClick={() => onOpenChange(false)}
                   disabled={loading}
-                  className="border-[#E5EAEB] text-[#334155]"
+                  className="border-[#E5E7EB] text-[#334155]"
                 >
                   Cancel
                 </Button>
                 <Button
                   type="button"
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5 text-xs"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5 text-xs"
                   onClick={handleApprove}
                   disabled={loading}
                 >
@@ -308,7 +308,7 @@ export default function TenantVerificationModal({ tenant, open, onOpenChange, on
                 variant="outline"
                 onClick={() => setRejecting(false)}
                 disabled={loading}
-                className="border-[#E5EAEB]"
+                className="border-[#E5E7EB]"
               >
                 Back
               </Button>

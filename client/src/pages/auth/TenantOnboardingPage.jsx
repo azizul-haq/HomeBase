@@ -106,7 +106,7 @@ export default function TenantOnboardingPage() {
   if (loadingInvite) {
     return (
       <div className="w-full max-w-[400px] mx-auto py-12 text-center space-y-4">
-        <Loader2 className="h-9 w-9 animate-spin mx-auto text-[#147A6E]" />
+        <Loader2 className="h-9 w-9 animate-spin mx-auto text-[#0F766E]" />
         <div className="space-y-1">
           <h2 className="text-[19px] font-bold text-[#0F172A]">Validating invitation</h2>
           <p className="text-[13.5px] text-[#475569]">
@@ -132,7 +132,7 @@ export default function TenantOnboardingPage() {
             This link may have expired or already been used. Ask your landlord or property manager to send a fresh invitation.
           </p>
         </div>
-        <Button asChild className="h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white px-6">
+        <Button asChild className="h-11 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white px-6">
           <Link to="/login">Go to sign in</Link>
         </Button>
       </div>
@@ -153,7 +153,7 @@ export default function TenantOnboardingPage() {
             Redirecting you to your resident portal...
           </p>
         </div>
-        <Loader2 className="h-5 w-5 animate-spin mx-auto text-[#147A6E]" />
+        <Loader2 className="h-5 w-5 animate-spin mx-auto text-[#0F766E]" />
       </div>
     );
   }
@@ -170,20 +170,20 @@ export default function TenantOnboardingPage() {
       </div>
 
       {/* Residence Summary */}
-      <div className="rounded-xl border border-[#E5EAEB] bg-[#F7F9FA] p-3.5 text-[12.5px] space-y-2 mb-5">
+      <div className="rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]/60 p-3.5 text-[12.5px] space-y-2 mb-5">
         <div className="flex items-center justify-between gap-2">
           <span className="flex items-center gap-2 font-semibold text-[#0F172A]">
-            <Building2 className="h-4 w-4 text-[#147A6E] shrink-0" />
+            <Building2 className="h-4 w-4 text-[#0F766E] shrink-0" />
             {inviteData?.building_name || 'Property'}
           </span>
-          <span className="inline-flex items-center rounded-md bg-[#E6F4F2] border border-[#147A6E]/20 px-2 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+          <span className="inline-flex items-center rounded-md bg-[#E4FA94] border-0 px-2 py-0.5 text-[11px] font-semibold text-[#0F172A]">
             Unit {inviteData?.unit_no || 'Assigned'}
           </span>
         </div>
         {inviteData?.building_address && (
           <p className="text-[12px] text-[#475569] leading-snug">{inviteData.building_address}</p>
         )}
-        <div className="flex items-center justify-between pt-2 border-t border-[#E5EAEB] text-[12px]">
+        <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB] text-[12px]">
           <span className="text-[#475569]">
             Manager:{' '}
             <span className="font-medium text-[#0F172A]">
@@ -215,7 +215,7 @@ export default function TenantOnboardingPage() {
             type="email"
             value={inviteData?.email || ''}
             disabled
-            className="h-11 rounded-lg bg-[#F4F7FA] border-[#E5EAEB] text-[#475569] cursor-not-allowed"
+            className="h-11 rounded-lg bg-[#F7F8FA] border-[#E5E7EB] text-[#33544E] cursor-not-allowed"
           />
         </div>
 
@@ -230,7 +230,7 @@ export default function TenantOnboardingPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+            className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
           />
         </div>
 
@@ -245,7 +245,7 @@ export default function TenantOnboardingPage() {
               placeholder="01712345678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
             />
           </div>
 
@@ -259,7 +259,7 @@ export default function TenantOnboardingPage() {
               placeholder="District, City"
               value={permanentAddress}
               onChange={(e) => setPermanentAddress(e.target.value)}
-              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
             />
           </div>
         </div>
@@ -277,7 +277,7 @@ export default function TenantOnboardingPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
             />
           </div>
 
@@ -293,19 +293,19 @@ export default function TenantOnboardingPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
             />
           </div>
         </div>
 
         <div className="flex items-start gap-2 text-[12px] text-[#475569]">
-          <ShieldCheck className="h-4 w-4 text-[#147A6E] shrink-0 mt-0.5" />
+          <ShieldCheck className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" />
           <span>Your account links directly to your assigned lease, bills, and maintenance portal.</span>
         </div>
 
         <Button
           type="submit"
-          className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px]"
+          className="w-full h-11 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white font-semibold text-[14px]"
           disabled={submitting}
         >
           {submitting ? (
@@ -321,7 +321,7 @@ export default function TenantOnboardingPage() {
 
       <p className="text-[13px] text-[#475569] mt-5">
         Already have an active login?{' '}
-        <Link to="/login" className="text-[#147A6E] font-semibold hover:underline">
+        <Link to="/login" className="text-[#0F766E] font-semibold hover:underline">
           Sign in
         </Link>
       </p>

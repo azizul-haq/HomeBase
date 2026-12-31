@@ -185,7 +185,7 @@ export default function TenantProfilePage() {
         id: `lease-${lease.id}`,
         title: `Active lease ${formatEntityId('agreement', lease.id)} · Unit ${lease.unit_no}`,
         meta: `${formatDate(lease.start_date)} to ${formatDate(lease.end_date)}`,
-        dot: 'bg-[#147A6E]',
+        dot: 'bg-[#0E2620]',
       });
     }
     payments.slice(0, 3).forEach((p) => {
@@ -248,10 +248,10 @@ export default function TenantProfilePage() {
       )}
 
       {/* Main Signature 2-Column Rounded-2xl Profile Card */}
-      <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-6 sm:p-8">
+      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-6 sm:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Identity Column */}
-          <div className="lg:col-span-4 space-y-5 lg:border-r lg:border-[#EEF2F6] lg:pr-8">
+          <div className="lg:col-span-4 space-y-5 lg:border-r lg:border-[#E5E7EB] lg:pr-8">
             <div className="flex items-center justify-between gap-2">
               <StatusBadge
                 status={record?.nid_verified ? 'ACTIVE' : 'PENDING'}
@@ -266,10 +266,10 @@ export default function TenantProfilePage() {
                     src={getDocumentUrl(activePhotoUrl)}
                     alt={displayName}
                     onError={() => setPhotoError(true)}
-                    className="h-24 w-24 rounded-2xl object-cover border border-[#EEF2F6] shadow-sm"
+                    className="h-24 w-24 rounded-2xl object-cover border border-[#E5E7EB] shadow-sm"
                   />
                 ) : (
-                  <div className="h-24 w-24 rounded-2xl bg-gradient-to-br from-[#122D2D] to-[#147A6E] text-white text-2xl font-bold flex items-center justify-center shadow-sm">
+                  <div className="h-24 w-24 rounded-2xl bg-gradient-to-br from-[#123B36] to-[#0F766E] text-white text-2xl font-bold flex items-center justify-center shadow-sm">
                     {initials}
                   </div>
                 )}
@@ -286,7 +286,7 @@ export default function TenantProfilePage() {
                   disabled={uploadingPhoto}
                   onClick={() => photoInputRef.current?.click()}
                   title="Upload or change profile photo"
-                  className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-[#147A6E] hover:bg-[#0F5E55] text-white border-2 border-white shadow-sm flex items-center justify-center disabled:opacity-60 transition-colors"
+                  className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-[#0E2620] hover:bg-[#173B32] text-white border-2 border-white shadow-sm flex items-center justify-center disabled:opacity-60 transition-colors"
                 >
                   {uploadingPhoto ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -300,7 +300,7 @@ export default function TenantProfilePage() {
                 type="button"
                 disabled={uploadingPhoto}
                 onClick={() => photoInputRef.current?.click()}
-                className="text-[12px] font-semibold text-[#147A6E] hover:underline block"
+                className="text-[12px] font-semibold text-[#0F766E] hover:underline block"
               >
                 {uploadingPhoto
                   ? 'Uploading photo...'
@@ -326,7 +326,7 @@ export default function TenantProfilePage() {
             {/* Clean Icon List */}
             <div className="space-y-2.5 text-[12.5px] text-[#475569] pt-1">
               <div className="flex items-center gap-2.5">
-                <ShieldCheck className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <ShieldCheck className="h-4 w-4 text-[#0F766E] shrink-0" />
                 <span>
                   ID:{' '}
                   <strong className="font-mono text-[#0F172A]">
@@ -335,21 +335,21 @@ export default function TenantProfilePage() {
                 </span>
               </div>
               <div className="flex items-center gap-2.5 min-w-0">
-                <Mail className="h-4 w-4 text-[#147A6E] shrink-0" />
-                <span className="truncate text-[#0F766E] font-medium">
+                <Mail className="h-4 w-4 text-[#0F766E] shrink-0" />
+                <span className="truncate text-[#0F172A] font-medium">
                   {user?.email || record?.email || '—'}
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Phone className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <Phone className="h-4 w-4 text-[#0F766E] shrink-0" />
                 <span className="font-mono">{record?.phone || user?.phone || '—'}</span>
               </div>
               <div className="flex items-start gap-2.5">
-                <MapPin className="h-4 w-4 text-[#147A6E] shrink-0 mt-0.5" />
+                <MapPin className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" />
                 <span>{record?.permanent_address || 'Address not provided'}</span>
               </div>
               <div className="flex items-center gap-2.5">
-                <FileText className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <FileText className="h-4 w-4 text-[#0F766E] shrink-0" />
                 <span>
                   NID:{' '}
                   <span className="font-mono text-[#0F172A]">
@@ -358,7 +358,7 @@ export default function TenantProfilePage() {
                 </span>
               </div>
               <div className="flex items-center gap-2.5">
-                <Calendar className="h-4 w-4 text-[#147A6E] shrink-0" />
+                <Calendar className="h-4 w-4 text-[#0F766E] shrink-0" />
                 <span>
                   Move-in:{' '}
                   {lease?.start_date ? formatDate(lease.start_date) : 'Pending assignment'}
@@ -369,7 +369,7 @@ export default function TenantProfilePage() {
             <Button
               type="button"
               onClick={() => setEditing((prev) => !prev)}
-              className="w-full h-10 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13px] font-semibold gap-2"
+              className="w-full h-10 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[13px] font-semibold gap-2"
             >
               {editing ? (
                 <>
@@ -392,7 +392,7 @@ export default function TenantProfilePage() {
                   <span className="text-[11px] font-semibold uppercase tracking-wider text-[#334155]">
                     Monthly Rent
                   </span>
-                  <span className="h-7 w-7 rounded-lg bg-[#F0FDFA] text-[#147A6E] flex items-center justify-center shrink-0">
+                  <span className="h-7 w-7 rounded-lg bg-[#F3F4F6] text-[#0F766E] flex items-center justify-center shrink-0">
                     <Receipt className="h-3.5 w-3.5" />
                   </span>
                 </div>
@@ -438,7 +438,7 @@ export default function TenantProfilePage() {
                     <FileText className="h-3.5 w-3.5" />
                   </span>
                 </div>
-                <div className="text-[17px] font-bold text-[#0F766E] font-mono mt-2">
+                <div className="text-[17px] font-bold text-[#0F172A] font-mono mt-2">
                   {lease ? formatEntityId('agreement', lease.id) : '—'}
                 </div>
               </div>
@@ -468,7 +468,7 @@ export default function TenantProfilePage() {
                         {record.emergency_contact_phone && (
                           <a
                             href={`tel:${record.emergency_contact_phone}`}
-                            className="font-mono font-semibold text-[#0F766E] hover:underline"
+                            className="font-mono font-semibold text-[#0F172A] hover:underline"
                           >
                             {record.emergency_contact_phone}
                           </a>
@@ -497,7 +497,7 @@ export default function TenantProfilePage() {
             {editing ? (
               <form
                 onSubmit={handleSave}
-                className="rounded-2xl border border-[#EEF2F6] bg-[#F4F7FA]/60 p-5 space-y-4"
+                className="rounded-2xl border border-[#E5E7EB] bg-[#F9FAFB] p-5 space-y-4"
               >
                 <div>
                   <h2 className="text-[15px] font-bold text-[#0F172A]">
@@ -549,7 +549,7 @@ export default function TenantProfilePage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#EEF2F6]">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-[#E5E7EB]">
                   <div className="space-y-1">
                     <Label htmlFor="tp_ec_name" className="text-xs font-semibold">
                       Emergency Contact
@@ -604,7 +604,7 @@ export default function TenantProfilePage() {
                   <Button
                     type="submit"
                     disabled={saving}
-                    className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl gap-2"
+                    className="bg-[#0E2620] hover:bg-[#173B32] text-white rounded-xl gap-2"
                   >
                     {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                     Save Changes
@@ -614,11 +614,11 @@ export default function TenantProfilePage() {
             ) : (
               <div className="space-y-3">
                 <h2 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-[#147A6E]" />
+                  <FileText className="h-4 w-4 text-[#0F766E]" />
                   Recent Lease &amp; Billing Summary
                 </h2>
                 {summaryFeed.length === 0 ? (
-                  <div className="rounded-xl bg-[#F4F7FA] p-6 text-center text-[12.5px] text-[#475569]">
+                  <div className="rounded-xl bg-[#F3F4F6] p-6 text-center text-[12.5px] text-[#475569]">
                     No lease or payment history recorded yet.
                   </div>
                 ) : (
@@ -626,7 +626,7 @@ export default function TenantProfilePage() {
                     {summaryFeed.map((item) => (
                       <div
                         key={item.id}
-                        className="rounded-xl bg-[#F4F7FA] px-4 py-3 flex items-start gap-3"
+                        className="rounded-xl bg-[#F3F4F6] px-4 py-3 flex items-start gap-3"
                       >
                         <span className={`mt-1.5 h-2 w-2 rounded-full shrink-0 ${item.dot}`} />
                         <div>
@@ -643,31 +643,31 @@ export default function TenantProfilePage() {
             )}
 
             {/* Quick Shortcut Pills */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#EEF2F6]">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#E5E7EB]">
               <Link
                 to="/portal/lease"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#E6F4F2]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#0F766E]/40 hover:bg-[#F3F4F6]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
               >
-                <FileText className="h-3.5 w-3.5 text-[#147A6E]" /> My Lease
+                <FileText className="h-3.5 w-3.5 text-[#0F766E]" /> My Lease
               </Link>
               <Link
                 to="/portal/invoices"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#E6F4F2]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#0F766E]/40 hover:bg-[#F3F4F6]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
               >
-                <Receipt className="h-3.5 w-3.5 text-[#147A6E]" /> Bills &amp; Receipts
+                <Receipt className="h-3.5 w-3.5 text-[#0F766E]" /> Bills &amp; Receipts
               </Link>
               <Link
                 to="/portal/service-desk"
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#E6F4F2]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#0F766E]/40 hover:bg-[#F3F4F6]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
               >
-                <Wrench className="h-3.5 w-3.5 text-[#147A6E]" /> Service Desk
+                <Wrench className="h-3.5 w-3.5 text-[#0F766E]" /> Service Desk
               </Link>
               <button
                 type="button"
                 onClick={() => setPasswordOpen(true)}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#E6F4F2]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#0F766E]/40 hover:bg-[#F3F4F6]/40 text-[12.5px] font-medium text-[#334155] transition-colors"
               >
-                <KeyRound className="h-3.5 w-3.5 text-[#147A6E]" /> Change Password
+                <KeyRound className="h-3.5 w-3.5 text-[#0F766E]" /> Change Password
               </button>
             </div>
           </div>

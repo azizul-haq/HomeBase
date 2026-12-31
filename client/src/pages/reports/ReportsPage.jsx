@@ -244,7 +244,7 @@ export default function ReportsPage() {
   return (
     <div className="space-y-4">
       {/* Top Filter Card */}
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-5 space-y-4">
+      <div className="bg-white rounded-[10px] border border-[#E5E7EB] p-5 space-y-4">
         <div className="flex flex-wrap items-baseline gap-2">
           <h2 className="text-[14px] font-bold text-[#0F172A]">Report library</h2>
           <span className="text-[11px] text-[#475569]">
@@ -260,7 +260,7 @@ export default function ReportsPage() {
                 type="date"
                 value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
-                className="h-9 border-[#D4DCDF] text-[12px] tabular-nums focus:border-[#147A6E]"
+                className="h-9 border-[#E5E7EB] text-[12px] tabular-nums focus:border-[#0E2620]"
               />
             </div>
 
@@ -270,7 +270,7 @@ export default function ReportsPage() {
                 type="date"
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
-                className="h-9 border-[#D4DCDF] text-[12px] tabular-nums focus:border-[#147A6E]"
+                className="h-9 border-[#E5E7EB] text-[12px] tabular-nums focus:border-[#0E2620]"
               />
             </div>
 
@@ -279,7 +279,7 @@ export default function ReportsPage() {
               <select
                 value={buildingId}
                 onChange={(e) => setBuildingId(e.target.value)}
-                className="w-full h-9 rounded-md border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#147A6E]"
+                className="w-full h-9 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0F766E]"
               >
                 <option value="">All buildings</option>
                 {buildings.map((b) => (
@@ -298,7 +298,7 @@ export default function ReportsPage() {
               setToDate('');
               setBuildingId('');
             }}
-            className="h-9 px-3.5 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[12px] font-semibold text-[#0F172A] transition-colors self-start md:self-auto"
+            className="h-9 px-3.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[12px] font-semibold text-[#0F172A] transition-colors self-start md:self-auto"
           >
             Clear filters
           </button>
@@ -312,10 +312,10 @@ export default function ReportsPage() {
         ).map((report) => (
           <div
             key={report.id}
-            className="bg-white rounded-[10px] border border-[#E5EAEB] p-5 flex flex-col justify-between gap-4"
+            className="bg-white rounded-[10px] border border-[#E5E7EB] p-5 flex flex-col justify-between gap-4"
           >
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#0F766E]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#0F172A]">
                 {report.category}
               </div>
               <h3 className="text-[14px] font-bold text-[#0F172A] leading-snug">
@@ -331,7 +331,7 @@ export default function ReportsPage() {
                 type="button"
                 onClick={() => handleRun(report)}
                 disabled={runningId === report.id}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-4 py-1.5 transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[12px] font-semibold px-4 py-1.5 transition-colors disabled:opacity-50"
               >
                 {runningId === report.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Run</span>
@@ -339,7 +339,7 @@ export default function ReportsPage() {
               <button
                 type="button"
                 onClick={() => handleDownloadCsv(report)}
-                className="inline-flex items-center justify-center rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[#0F172A] text-[12px] font-semibold px-3.5 py-1.5 transition-colors"
+                className="inline-flex items-center justify-center rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[#0F172A] text-[12px] font-semibold px-3.5 py-1.5 transition-colors"
               >
                 CSV
               </button>
@@ -351,7 +351,7 @@ export default function ReportsPage() {
       {/* Report Preview Modal */}
       <Dialog open={previewOpen} onOpenChange={setPreviewOpen}>
         <DialogContent className="max-w-2xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               {previewReport?.title}
             </DialogTitle>
@@ -367,10 +367,10 @@ export default function ReportsPage() {
                   No records returned for the selected range.
                 </p>
               ) : (
-                <div className="overflow-x-auto border border-[#E5EAEB] rounded-lg">
+                <div className="overflow-x-auto border border-[#E5E7EB] rounded-lg">
                   <table className="w-full text-left border-collapse text-[11.5px]">
                     <thead>
-                      <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB]">
+                      <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
                         {Object.keys(previewData[0])
                           .slice(0, 6)
                           .map((k) => (
@@ -383,9 +383,9 @@ export default function ReportsPage() {
                           ))}
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E5EAEB]">
+                    <tbody className="divide-y divide-[#E5E7EB]">
                       {previewData.slice(0, 25).map((row, idx) => (
-                        <tr key={idx} className="hover:bg-[#F8FAFB]">
+                        <tr key={idx} className="hover:bg-[#F9FAFB]">
                           {Object.keys(previewData[0])
                             .slice(0, 6)
                             .map((k) => (
@@ -446,7 +446,7 @@ export default function ReportsPage() {
                           {scalars.map(([k, v]) => (
                             <div
                               key={k}
-                              className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3"
+                              className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3"
                             >
                               <div className="text-[11px] font-bold uppercase tracking-[0.5px] text-[#334155]">
                                 {k.replace(/_/g, ' ')}
@@ -461,14 +461,14 @@ export default function ReportsPage() {
 
                       {objects.map(([sectionKey, sectionVal]) => (
                         <div key={sectionKey} className="space-y-2">
-                          <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F766E]">
+                          <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F172A]">
                             {sectionKey.replace(/_/g, ' ')}
                           </h4>
                           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                             {Object.entries(sectionVal).map(([k, v]) => (
                               <div
                                 key={k}
-                                className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3"
+                                className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3"
                               >
                                 <div className="text-[11px] font-bold uppercase tracking-[0.5px] text-[#334155]">
                                   {k.replace(/_/g, ' ')}
@@ -484,16 +484,16 @@ export default function ReportsPage() {
 
                       {arrays.map(([arrKey, arr]) => (
                         <div key={arrKey} className="space-y-2">
-                          <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F766E]">
+                          <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F172A]">
                             {arrKey.replace(/_/g, ' ')} ({arr.length})
                           </h4>
                           {arr.length === 0 ? (
                             <p className="text-xs text-[#475569] italic">No records.</p>
                           ) : (
-                            <div className="overflow-x-auto border border-[#E5EAEB] rounded-lg">
+                            <div className="overflow-x-auto border border-[#E5E7EB] rounded-lg">
                               <table className="w-full text-left border-collapse text-[11.5px]">
                                 <thead>
-                                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB]">
+                                  <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB]">
                                     {Object.keys(arr[0])
                                       .slice(0, 6)
                                       .map((k) => (
@@ -506,9 +506,9 @@ export default function ReportsPage() {
                                       ))}
                                   </tr>
                                 </thead>
-                                <tbody className="divide-y divide-[#E5EAEB]">
+                                <tbody className="divide-y divide-[#E5E7EB]">
                                   {arr.slice(0, 20).map((row, idx) => (
-                                    <tr key={idx} className="hover:bg-[#F8FAFB]">
+                                    <tr key={idx} className="hover:bg-[#F9FAFB]">
                                       {Object.keys(arr[0])
                                         .slice(0, 6)
                                         .map((k) => (
@@ -533,13 +533,13 @@ export default function ReportsPage() {
             )}
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] gap-2">
+          <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB] gap-2">
             {previewReport && (
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => handleDownloadCsv(previewReport)}
-                className="border-[#E5EAEB]"
+                className="border-[#E5E7EB]"
               >
                 Export CSV
               </Button>
@@ -547,7 +547,7 @@ export default function ReportsPage() {
             <Button
               type="button"
               onClick={() => setPreviewOpen(false)}
-              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              className="bg-[#0E2620] hover:bg-[#173B32] text-white"
             >
               Close
             </Button>

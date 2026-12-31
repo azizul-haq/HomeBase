@@ -68,13 +68,13 @@ export default function SuperAdminLoginPage() {
 
       <div className="relative z-10 w-full max-w-[420px] space-y-5">
         {/* Elevated Dark Admin Card */}
-        <div className="bg-[#0E2222]/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-8">
+        <div className="bg-[#0E2620]/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-8">
           <div className="space-y-3 text-center mb-7">
             <div className="mx-auto inline-flex items-center justify-center h-12 w-12 rounded-xl bg-white/5 border border-white/10">
               <HomeBaseIcon size={30} />
             </div>
             <div>
-              <span className="inline-flex items-center rounded-full bg-[#17CF97]/10 text-[#17CF97] border border-[#17CF97]/20 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase">
+              <span className="inline-flex items-center rounded-full bg-[#D9F99D]/10 text-[#D9F99D] border border-[#D9F99D]/20 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase">
                 RESTRICTED · PLATFORM OPS
               </span>
             </div>
@@ -108,7 +108,7 @@ export default function SuperAdminLoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="h-11 pl-10 bg-[#081515]/80 border border-white/15 focus:border-[#17CF97] focus-visible:ring-2 focus-visible:ring-[#17CF97]/20 focus-visible:ring-offset-0 text-white placeholder:text-[#6F8F8D] rounded-xl"
+                  className="h-11 pl-10 bg-[#081515]/80 border border-white/15 focus:border-[#D9F99D] focus-visible:ring-2 focus-visible:ring-[#17CF97]/20 focus-visible:ring-offset-0 text-white placeholder:text-[#6F8F8D] rounded-xl"
                 />
               </div>
             </div>
@@ -128,7 +128,7 @@ export default function SuperAdminLoginPage() {
                   required
                   autoComplete="current-password"
                   passwordToggleClassName="text-[#89AAA8] hover:text-white"
-                  className="h-11 pl-10 pr-10 bg-[#081515]/80 border border-white/15 focus:border-[#17CF97] focus-visible:ring-2 focus-visible:ring-[#17CF97]/20 focus-visible:ring-offset-0 text-white placeholder:text-[#6F8F8D] rounded-xl"
+                  className="h-11 pl-10 pr-10 bg-[#081515]/80 border border-white/15 focus:border-[#D9F99D] focus-visible:ring-2 focus-visible:ring-[#17CF97]/20 focus-visible:ring-offset-0 text-white placeholder:text-[#6F8F8D] rounded-xl"
                 />
               </div>
             </div>
@@ -136,7 +136,7 @@ export default function SuperAdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#17CF97] hover:bg-[#14B885] text-[#081515] font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-60 mt-2"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#D9F99D] hover:bg-[#BEF264] text-[#0E2620] font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-60 mt-2"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Sign In</span>

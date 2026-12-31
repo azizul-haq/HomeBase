@@ -202,7 +202,7 @@ export default function InvoicesPage() {
       </div>
 
       {/* Left-Bordered White CTA Banner (05_Rent_Roll_and_Billing.png) */}
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] border-l-4 border-l-[#147A6E] px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-white rounded-[10px] border border-[#E5E7EB] border-l-4 border-l-[#0F766E] px-5 py-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="space-y-1">
           <h2 className="text-[14px] font-bold text-[#0F172A]">
             Monthly rent & utility invoice run
@@ -223,7 +223,7 @@ export default function InvoicesPage() {
               </span>
               <Link
                 to="/billing/meter-readings"
-                className="underline font-semibold text-[#0F766E] hover:text-[#147A6E]"
+                className="underline font-semibold text-[#0F172A] hover:text-[#0F766E]"
               >
                 Enter meter readings →
               </Link>
@@ -235,13 +235,13 @@ export default function InvoicesPage() {
           <button
             type="button"
             onClick={() => setGenerateModalOpen(true)}
-            className="inline-flex items-center gap-1.5 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-4 py-2 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[12px] font-semibold px-4 py-2 transition-colors"
           >
             Post monthly rent run
           </button>
           <Link
             to="/billing/dues"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[#0F172A] text-[12px] font-semibold px-4 py-2 transition-colors"
+            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[#0F172A] text-[12px] font-semibold px-4 py-2 transition-colors"
           >
             Late fees & aging
           </Link>
@@ -275,7 +275,7 @@ export default function InvoicesPage() {
                 setStatusFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
             >
               <option value="">All statuses</option>
               <option value="UNPAID">Unpaid</option>
@@ -316,7 +316,7 @@ export default function InvoicesPage() {
               <tr
                 key={inv.id}
                 onClick={() => navigate(`/billing/invoices/${inv.id}`)}
-                className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+                className="hover:bg-[#F9FAFB] transition-colors cursor-pointer"
               >
                 <td
                   className="px-5 py-3.5 whitespace-nowrap"
@@ -324,7 +324,7 @@ export default function InvoicesPage() {
                 >
                   <Link
                     to={`/billing/invoices/${inv.id}`}
-                    className="font-semibold text-[#0F766E] hover:underline tabular-nums"
+                    className="font-semibold text-[#0F172A] hover:underline tabular-nums"
                   >
                     {inv.invoice_no}
                   </Link>
@@ -370,7 +370,7 @@ export default function InvoicesPage() {
                     type="button"
                     onClick={() => navigate(`/billing/invoices/${inv.id}`)}
                     title="View invoice"
-                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] inline-flex items-center justify-center text-[#0284C7] transition-colors"
+                    className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] inline-flex items-center justify-center text-[#0284C7] transition-colors"
                   >
                     <Eye className="h-3.5 w-3.5" />
                   </button>
@@ -384,7 +384,7 @@ export default function InvoicesPage() {
       {/* Modal: Generate Monthly Invoices */}
       <Dialog open={generateModalOpen} onOpenChange={setGenerateModalOpen}>
         <DialogContent className="max-w-lg p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Generate monthly invoices
             </DialogTitle>
@@ -405,7 +405,7 @@ export default function InvoicesPage() {
                 </Label>
                 <Input
                   type="month"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={genForm.billing_month}
                   onChange={(e) => setGenForm({ ...genForm, billing_month: e.target.value })}
                   required
@@ -417,7 +417,7 @@ export default function InvoicesPage() {
                   Target Building
                 </Label>
                 <select
-                  className="w-full flex h-9 rounded-md border border-[#D4DCDF] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="w-full flex h-9 rounded-md border border-[#E5E7EB] bg-white px-3 py-1 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                   value={genForm.building_id}
                   onChange={(e) => setGenForm({ ...genForm, building_id: e.target.value })}
                 >
@@ -431,7 +431,7 @@ export default function InvoicesPage() {
               </div>
             </div>
 
-            <div className="flex items-center justify-between p-3.5 border border-[#E5EAEB] rounded-[10px] bg-[#F8FAFB]">
+            <div className="flex items-center justify-between p-3.5 border border-[#E5E7EB] rounded-[10px] bg-[#F9FAFB]">
               <div className="space-y-0.5 pr-4">
                 <Label className="text-[12px] font-semibold text-[#0F172A]">
                   Auto-Adjust Advance Rent
@@ -468,7 +468,7 @@ export default function InvoicesPage() {
                   <Link
                     to="/billing/meter-readings"
                     onClick={() => setGenerateModalOpen(false)}
-                    className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:underline"
+                    className="inline-flex items-center gap-1 font-semibold text-[#0F172A] hover:underline"
                   >
                     Go to Meter Readings →
                   </Link>
@@ -481,20 +481,20 @@ export default function InvoicesPage() {
               description="Running invoice generation skips any agreement already billed for this month. No duplicate invoices will be created."
             />
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setGenerateModalOpen(false)}
                 disabled={generating}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={generating}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {generating && <Loader2 className="h-4 w-4 animate-spin" />}
                 Generate Monthly Bills

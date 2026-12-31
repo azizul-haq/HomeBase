@@ -189,7 +189,7 @@ export default function AgreementsPage() {
           <select
             value={statusFilter}
             onChange={(e) => updateParam('status', e.target.value)}
-            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+            className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
           >
             <option value="ALL">All statuses</option>
             <option value="ACTIVE">Active Leases</option>
@@ -231,7 +231,7 @@ export default function AgreementsPage() {
               <tr
                 key={a.id}
                 onClick={() => navigate(`/agreements/${a.id}`)}
-                className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+                className="hover:bg-[#F9FAFB] transition-colors cursor-pointer"
               >
                 <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
                   {formatEntityId('agreement', a.id)}
@@ -283,7 +283,7 @@ export default function AgreementsPage() {
                       type="button"
                       onClick={() => navigate(`/agreements/${a.id}`)}
                       title="Inspect Agreement"
-                      className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] flex items-center justify-center text-[#0284C7] transition-colors"
+                      className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] flex items-center justify-center text-[#0284C7] transition-colors"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -292,7 +292,7 @@ export default function AgreementsPage() {
                         <button
                           type="button"
                           title="More actions"
-                          className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                          className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#475569] transition-colors"
                         >
                           <MoreHorizontal className="h-3.5 w-3.5" />
                         </button>

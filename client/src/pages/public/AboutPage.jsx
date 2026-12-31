@@ -149,9 +149,9 @@ export default function AboutPage() {
   return (
     <div className="bg-white">
       {/* 1. Dark Top Banner */}
-      <section className="bg-[#0E2222] text-white py-16 lg:py-20">
+      <section className="bg-[#0E2620] text-white py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-4">
-          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#17CF97]">
+          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#D9F99D]">
             {t.bannerPill}
           </span>
           <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight leading-tight max-w-2xl">
@@ -166,7 +166,7 @@ export default function AboutPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column */}
           <div className="lg:col-span-6 space-y-5">
-            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#147A6E]">
+            <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
               {t.splitPill}
             </span>
             <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] leading-tight">
@@ -180,9 +180,9 @@ export default function AboutPage() {
               {t.stats.map((st) => (
                 <div
                   key={st.label}
-                  className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 text-center space-y-1"
+                  className="rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] p-4 text-center space-y-1"
                 >
-                  <div className="text-[22px] font-bold text-[#147A6E] tabular-nums">
+                  <div className="text-[22px] font-bold text-[#0F766E] tabular-nums">
                     {st.value}
                   </div>
                   <div className="text-[12px] text-[#475569] leading-snug">{st.label}</div>
@@ -201,15 +201,15 @@ export default function AboutPage() {
                     key={r.title}
                     className={
                       r.featured
-                        ? 'bg-[#147A6E] text-white rounded-2xl p-5 shadow-md space-y-3'
-                        : 'bg-white border border-[#E2E8F0] rounded-2xl p-5 space-y-3'
+                        ? 'bg-[#E4FA94] text-[#0B0F19] rounded-2xl p-5 border-0 shadow-sm space-y-3'
+                        : 'bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-3'
                     }
                   >
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                         r.featured
                           ? 'bg-white/15 text-white'
-                          : 'bg-[#E6F4F1] text-[#147A6E]'
+                          : 'bg-[#F3F4F6] text-[#0F172A]'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
@@ -233,8 +233,8 @@ export default function AboutPage() {
               })}
             </div>
 
-            <div className="mt-4 rounded-xl border border-dashed border-[#147A6E]/40 bg-[#F8FAFC] px-4 py-3 flex items-center gap-3 text-[13.5px] text-[#334155]">
-              <Lock className="h-4 w-4 text-[#147A6E] shrink-0" />
+            <div className="mt-4 rounded-xl border border-dashed border-[#E5E7EB] bg-[#F3F4F6]/60 px-4 py-3 flex items-center gap-3 text-[13.5px] text-[#0F172A]">
+              <Lock className="h-4 w-4 text-[#0F766E] shrink-0" />
               <span>{t.privacyNote}</span>
             </div>
           </div>
@@ -242,10 +242,10 @@ export default function AboutPage() {
       </section>
 
       {/* 3. Get Started in Three Steps */}
-      <section className="bg-[#F8FAFC] border-t border-[#E2E8F0] py-16 lg:py-20">
+      <section className="bg-[#F8FAFC] border-t border-[#E5E7EB] py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="text-center space-y-3">
-            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#147A6E]">
+            <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
               {t.howPill}
             </span>
             <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] tracking-tight">
@@ -262,8 +262,8 @@ export default function AboutPage() {
                     className="hidden md:block absolute top-11 -right-4 w-5 border-t-2 border-dashed border-[#147A6E]/40 z-10"
                   />
                 )}
-                <div className="flex-1 rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-4">
-                  <div className="w-9 h-9 rounded-lg bg-[#147A6E] text-white font-bold text-[15px] flex items-center justify-center">
+                <div className="flex-1 rounded-2xl bg-white border border-[#E5E7EB] p-6 space-y-4">
+                  <div className="w-9 h-9 rounded-lg bg-[#0E2620] text-white font-bold text-[15px] flex items-center justify-center">
                     {step.num}
                   </div>
                   <h3 className="text-[17px] font-bold text-[#0F172A]">{step.title}</h3>
@@ -276,7 +276,7 @@ export default function AboutPage() {
       </section>
 
       {/* 4. Bottom Brand CTA Banner */}
-      <section className="bg-[#122D2D] text-white py-14">
+      <section className="bg-[#0E2620] text-white py-14">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
             <h2 className="text-[26px] sm:text-[32px] font-bold leading-tight">{t.ctaTitle}</h2>
@@ -285,7 +285,7 @@ export default function AboutPage() {
           <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 min-w-[200px]">
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#122D2D] text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14px] font-semibold transition-colors"
             >
               {t.ctaPrimary}
               <ArrowRight className="h-4 w-4" />

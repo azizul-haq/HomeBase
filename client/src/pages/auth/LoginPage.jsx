@@ -257,7 +257,7 @@ export default function LoginPage() {
       }`}
     >
       {/* Left Architectural Photo Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#0E2222] text-white flex-col justify-between p-10 xl:p-12">
+      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#0E2620] text-white flex-col justify-between p-10 xl:p-12">
         {!bgFailed && (
           <img
             src="/images/hero-dhaka-skyline.jpg"
@@ -289,7 +289,7 @@ export default function LoginPage() {
           {workspace?.workspace_name ? (
             <div className="space-y-3">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3.5 py-1.5 text-[13px] font-semibold text-white">
-                <Building2 className="h-4 w-4 text-[#17CF97]" />
+                <Building2 className="h-4 w-4 text-[#D9F99D]" />
                 <span>{workspace.workspace_name}</span>
               </div>
               <p className="text-[20px] xl:text-[22px] font-semibold leading-snug text-white">
@@ -313,7 +313,7 @@ export default function LoginPage() {
         <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-end">
 
           <div
-            className="inline-flex items-center rounded-full border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
+            className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
             role="group"
             aria-label="Language switcher"
           >
@@ -322,7 +322,7 @@ export default function LoginPage() {
               onClick={() => setLang('bn')}
               className={`px-2.5 py-1 rounded-full transition-colors ${
                 lang === 'bn'
-                  ? 'bg-[#147A6E] text-white'
+                  ? 'bg-[#0E2620] text-white'
                   : 'text-[#334155] hover:text-[#0F172A]'
               }`}
             >
@@ -333,7 +333,7 @@ export default function LoginPage() {
               onClick={() => setLang('en')}
               className={`px-2.5 py-1 rounded-full transition-colors ${
                 lang === 'en'
-                  ? 'bg-[#147A6E] text-white'
+                  ? 'bg-[#0E2620] text-white'
                   : 'text-[#334155] hover:text-[#0F172A]'
               }`}
             >
@@ -351,7 +351,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleClearBuilding}
-                  className="font-semibold text-[#147A6E] hover:underline"
+                  className="font-semibold text-[#0F766E] hover:underline"
                 >
                   {t.useStandardLogin}
                 </button>
@@ -360,7 +360,7 @@ export default function LoginPage() {
 
             {workspace?.join_code && (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E6F4F1] border border-[#147A6E]/25 px-3 py-1 text-[12px] font-semibold text-[#147A6E]">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E4FA94] border-0 px-3 py-1 text-[12px] font-semibold text-[#0F172A]">
                   <Building2 className="h-3.5 w-3.5" />
                   <span>
                     {t.portalBadge} · <span className="font-mono">{workspace.join_code}</span>
@@ -369,7 +369,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleClearBuilding}
-                  className="text-[12px] font-medium text-[#475569] hover:text-[#147A6E] underline"
+                  className="text-[12px] font-medium text-[#475569] hover:text-[#0F766E] underline"
                 >
                   {t.switchBuilding}
                 </button>
@@ -409,7 +409,7 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
                 />
               </div>
 
@@ -425,7 +425,7 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="h-11 rounded-lg border-[#D4DCDF] bg-white text-[#0F172A] focus-visible:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
                 />
               </div>
 
@@ -435,7 +435,7 @@ export default function LoginPage() {
                     type="checkbox"
                     checked={rememberEmail}
                     onChange={(e) => setRememberEmail(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#CBD5E1] text-[#147A6E] focus:ring-[#147A6E]"
+                    className="h-4 w-4 rounded border-[#E5E7EB] text-[#0F766E] focus:ring-[#147A6E]"
                   />
                   <span>{t.rememberEmail}</span>
                 </label>
@@ -443,21 +443,21 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={() => setShowForgotHelp((v) => !v)}
-                  className="font-medium text-[#147A6E] hover:underline"
+                  className="font-medium text-[#0F766E] hover:underline"
                 >
                   {t.forgotLink}
                 </button>
               </div>
 
               {showForgotHelp && (
-                <div className="rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] p-3 text-[12.5px] text-[#334155] leading-relaxed">
+                <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-3 text-[12.5px] text-[#334155] leading-relaxed">
                   {t.forgotHelp}
                 </div>
               )}
 
               <Button
                 type="submit"
-                className="w-full h-11 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white font-semibold text-[14px] mt-1"
+                className="w-full h-11 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white font-semibold text-[14px] mt-1"
                 disabled={loading}
               >
                 {loading ? (
@@ -473,11 +473,11 @@ export default function LoginPage() {
 
             {/* Smart Resident Handoff Box (Workspace-Branded Only) */}
             {workspace?.workspace_slug && (
-              <div className="mt-6 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
+              <div className="mt-6 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
                 <span className="text-[#475569]">{t.residentPrompt}</span>
                 <Link
                   to={registerHref}
-                  className="inline-flex items-center gap-1 font-semibold text-[#147A6E] hover:text-[#0F5E55] shrink-0"
+                  className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#0E2620] shrink-0"
                 >
                   {registerLinkLabel}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -486,11 +486,11 @@ export default function LoginPage() {
             )}
 
             {/* Collapsible Demo Accounts (Collapsed by Default) */}
-            <div className="mt-6 pt-5 border-t border-[#E5EAEB]">
+            <div className="mt-6 pt-5 border-t border-[#E5E7EB]">
               <button
                 type="button"
                 onClick={() => setShowDemos((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#147A6E] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#0F766E] transition-colors"
               >
                 <span>{t.demoToggle}</span>
                 {showDemos ? (
@@ -511,8 +511,8 @@ export default function LoginPage() {
                         onClick={() => handleSelectDemo(acc)}
                         className={`px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
                           isSelected
-                            ? 'border-[#147A6E] bg-[#E6F4F2] text-[#0F766E]'
-                            : 'border-[#D4DCDF] bg-white text-[#334155] hover:border-[#147A6E]/50 hover:text-[#0F172A]'
+                            ? 'border-[#0F766E] bg-[#F3F4F6] text-[#0F172A]'
+                            : 'border-[#E5E7EB] bg-white text-[#0F172A] hover:border-[#0F766E] hover:bg-[#F7F8FA]'
                         }`}
                       >
                         {acc.label}

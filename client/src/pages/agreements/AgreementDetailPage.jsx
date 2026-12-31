@@ -450,7 +450,7 @@ export default function AgreementDetailPage() {
           </Button>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+              <span className="inline-flex items-center rounded-md bg-[#F3F4F6] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F172A] border border-[#0F766E]/20">
                 {formatEntityId('agreement', agreement.id)}
               </span>
               <h2 className="text-2xl font-bold tracking-tight">
@@ -491,7 +491,7 @@ export default function AgreementDetailPage() {
               size="sm"
               disabled={downloadingSettlementPdf}
               onClick={handleDownloadSettlementPdf}
-              className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2]"
+              className="gap-1.5 border-[#0F766E]/30 text-[#0F172A] hover:bg-[#F3F4F6]"
             >
               <Download className="h-4 w-4" />
               {downloadingSettlementPdf ? 'Generating...' : 'Download Settlement PDF'}
@@ -1287,10 +1287,10 @@ export default function AgreementDetailPage() {
               </div>
             </div>
 
-            <label className="flex items-start gap-2.5 p-3 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] cursor-pointer text-xs">
+            <label className="flex items-start gap-2.5 p-3 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] cursor-pointer text-xs">
               <input
                 type="checkbox"
-                className="mt-0.5 h-4 w-4 accent-[#147A6E]"
+                className="mt-0.5 h-4 w-4 accent-[#0F766E]"
                 checked={Boolean(moveOutForm.create_make_ready)}
                 onChange={(e) =>
                   setMoveOutForm({ ...moveOutForm, create_make_ready: e.target.checked })
@@ -1403,7 +1403,7 @@ export default function AgreementDetailPage() {
                 size="sm"
                 disabled={downloadingSettlementPdf}
                 onClick={handleDownloadSettlementPdf}
-                className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2]"
+                className="gap-1.5 border-[#0F766E]/30 text-[#0F172A] hover:bg-[#F3F4F6]"
               >
                 <Download className="h-4 w-4" />
                 {downloadingSettlementPdf ? 'Generating...' : 'Download Settlement PDF'}

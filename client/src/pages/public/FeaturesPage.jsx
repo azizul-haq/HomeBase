@@ -328,9 +328,9 @@ export default function FeaturesPage() {
   return (
     <div className="bg-white">
       {/* 1. Dark Top Banner */}
-      <section className="bg-[#0E2222] text-white py-16 lg:py-20">
+      <section className="bg-[#0E2620] text-white py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#17CF97]">
+          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#D9F99D]">
             {t.bannerPill}
           </span>
           <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight leading-tight max-w-2xl">
@@ -357,7 +357,7 @@ export default function FeaturesPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left 5-Tab Column */}
           <div className="lg:col-span-5 space-y-5">
-            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#147A6E]">
+            <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
               {t.showcasePill}
             </span>
             <h2 className="text-[26px] sm:text-[32px] font-bold text-[#0F172A] leading-snug">
@@ -376,13 +376,13 @@ export default function FeaturesPage() {
                     onClick={() => setActiveTab(tab.id)}
                     className={`w-full flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-[14px] font-semibold transition-all ${
                       isActive
-                        ? 'bg-[#147A6E] border-[#147A6E] text-white shadow-sm'
-                        : 'bg-white border-[#E2E8F0] text-[#334155] hover:border-[#147A6E]/50'
+                        ? 'bg-[#0E2620] border-[#0E2620] text-white shadow-sm'
+                        : 'bg-white border-[#E5E7EB] text-[#0F172A] hover:border-[#0F766E]'
                     }`}
                   >
                     <Icon
                       className={`h-4 w-4 shrink-0 ${
-                        isActive ? 'text-white' : 'text-[#147A6E]'
+                        isActive ? 'text-white' : 'text-[#0F766E]'
                       }`}
                     />
                     <span>{tab.label}</span>
@@ -394,10 +394,10 @@ export default function FeaturesPage() {
 
           {/* Right Live Preview Table Card */}
           <div className="lg:col-span-7 lg:pt-12">
-            <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-md p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E2E8F0]">
+            <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-md p-5">
+              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
                 <h3 className="text-[15.5px] font-bold text-[#0F172A]">{preview.title}</h3>
-                <div className="inline-flex items-center gap-2 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-1.5 text-[12px] text-[#475569]">
+                <div className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-1.5 text-[12px] text-[#475569]">
                   <Search className="h-3.5 w-3.5" />
                   <span>{preview.searchPlaceholder}</span>
                 </div>
@@ -406,7 +406,7 @@ export default function FeaturesPage() {
               <div className="overflow-x-auto mt-3">
                 <table className="w-full text-left border-collapse min-w-[540px]">
                   <thead>
-                    <tr className="border-b border-[#E2E8F0] text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
+                    <tr className="border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
                       {preview.columns.map((col) => (
                         <th key={col} className="py-2.5 pr-3">
                           {col}
@@ -432,7 +432,7 @@ export default function FeaturesPage() {
                                 <span
                                   className={
                                     cIdx === 1
-                                      ? 'font-mono font-medium text-[#147A6E]'
+                                      ? 'font-mono font-medium text-[#0F766E]'
                                       : cIdx === 2
                                       ? 'font-semibold text-[#0F172A]'
                                       : 'tabular-nums'
@@ -457,11 +457,11 @@ export default function FeaturesPage() {
       {/* 3. Operations & Resident Portal Highlights */}
       <section
         id="operations"
-        className="bg-white border-t border-[#E2E8F0] py-16 scroll-mt-16"
+        className="bg-white border-t border-[#E5E7EB] py-16 scroll-mt-16"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8 space-y-4">
-            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#147A6E]">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 sm:p-8 space-y-4">
+            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
               {t.opsCard.pill}
             </span>
             <h3 className="text-[22px] font-bold text-[#0F172A] leading-snug">
@@ -470,7 +470,7 @@ export default function FeaturesPage() {
             <ul className="space-y-2.5 text-[14.5px] text-[#334155]">
               {t.opsCard.bullets.map((b) => (
                 <li key={b} className="flex items-start gap-2.5">
-                  <Check className="h-4 w-4 text-[#147A6E] shrink-0 mt-1" />
+                  <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-1" />
                   <span>{b}</span>
                 </li>
               ))}
@@ -479,9 +479,9 @@ export default function FeaturesPage() {
 
           <div
             id="residents"
-            className="rounded-2xl border border-[#E2E8F0] bg-[#F8FAFC] p-6 sm:p-8 space-y-4 scroll-mt-16"
+            className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 sm:p-8 space-y-4 scroll-mt-16"
           >
-            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#147A6E]">
+            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
               {t.resCard.pill}
             </span>
             <h3 className="text-[22px] font-bold text-[#0F172A] leading-snug">
@@ -490,7 +490,7 @@ export default function FeaturesPage() {
             <ul className="space-y-2.5 text-[14.5px] text-[#334155]">
               {t.resCard.bullets.map((b) => (
                 <li key={b} className="flex items-start gap-2.5">
-                  <Check className="h-4 w-4 text-[#147A6E] shrink-0 mt-1" />
+                  <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-1" />
                   <span>{b}</span>
                 </li>
               ))}
@@ -498,7 +498,7 @@ export default function FeaturesPage() {
             <div className="pt-1">
               <Link
                 to="/w/md-azizul-haques-workspace/register"
-                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#147A6E] hover:text-[#0F5E55]"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0F766E] hover:text-[#0E2620]"
               >
                 {t.resCard.cta}
                 <ArrowRight className="h-4 w-4" />
@@ -511,7 +511,7 @@ export default function FeaturesPage() {
       {/* 4. All Features at a Glance (12-Card 4-Column Grid) */}
       <section
         id="all-features"
-        className="bg-white border-t border-[#E2E8F0] py-16 lg:py-20 scroll-mt-16"
+        className="bg-white border-t border-[#E5E7EB] py-16 lg:py-20 scroll-mt-16"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-2">
@@ -527,9 +527,9 @@ export default function FeaturesPage() {
               return (
                 <div
                   key={card.title}
-                  className="bg-white rounded-2xl border border-[#E2E8F0] p-6 shadow-xs transition-all duration-200 hover:border-[#147A6E]/50 hover:shadow-md group"
+                  className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-[0_2px_10px_-3px_rgba(18,59,54,0.06)] transition-all duration-200 hover:border-[#0F766E] hover:shadow-[0_10px_28px_-6px_rgba(18,59,54,0.12)] group"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-[#E6F4F1] text-[#147A6E] flex items-center justify-center transition-colors group-hover:bg-[#147A6E] group-hover:text-white">
+                  <div className="w-11 h-11 rounded-xl bg-[#F3F4F6] text-[#0F172A] flex items-center justify-center transition-colors group-hover:bg-[#0E2620] group-hover:text-white">
                     <Icon className="h-5 w-5" />
                   </div>
                   <h3 className="text-[16px] font-bold text-[#0F172A] mt-5">{card.title}</h3>
@@ -542,20 +542,20 @@ export default function FeaturesPage() {
       </section>
 
       {/* Bottom CTA Strip */}
-      <section className="bg-[#F8FAFC] border-t border-[#E2E8F0] py-14">
+      <section className="bg-[#F8FAFC] border-t border-[#E5E7EB] py-14">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
           <h2 className="text-[24px] sm:text-[28px] font-bold text-[#0F172A]">{t.ctaTitle}</h2>
           <p className="text-[15px] text-[#475569] max-w-xl mx-auto">{t.ctaSub}</p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <Link
               to="/pricing"
-              className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14px] font-semibold transition-colors"
             >
               {t.pricingBtn}
             </Link>
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[14px] font-semibold transition-colors"
             >
               {t.contactBtn}
               <ArrowRight className="h-4 w-4" />

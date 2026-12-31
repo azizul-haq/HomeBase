@@ -351,7 +351,7 @@ export default function UnitsPage() {
           value={`${kpis.occRate}%`}
           subtitle={`${kpis.occupied} of ${kpis.total} units occupied`}
           icon={Home}
-          accent="emerald"
+          highlight
         />
         <KpiCard
           label="VACANT UNITS"
@@ -409,7 +409,7 @@ export default function UnitsPage() {
           <select
             value={statusFilter}
             onChange={(e) => updateParam('status', e.target.value)}
-            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#3E8E7E] focus:border-[#3E8E7E]"
+            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
           >
             <option value="ALL">All statuses</option>
             <option value="VACANT">Vacant</option>
@@ -418,7 +418,7 @@ export default function UnitsPage() {
           </select>
         }
         toolbarRight={
-          <div className="inline-flex rounded-xl border border-[#A9CDB8] bg-[#E4EEEA] p-0.5">
+          <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('table')}
@@ -464,7 +464,7 @@ export default function UnitsPage() {
           units.map((unit) => {
             const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
             return (
-              <tr key={unit.id} className="hover:bg-[#F8FAFB] transition-colors">
+              <tr key={unit.id} className="hover:bg-[#F9FAFB] transition-colors">
                 <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
                   {unitCode}
                 </td>
@@ -509,7 +509,7 @@ export default function UnitsPage() {
                       type="button"
                       onClick={() => openEditModal(unit)}
                       title="Edit unit specs"
-                      className="h-7 w-7 rounded-md border border-[#A9CDB8] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                      className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#475569] transition-colors"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -518,7 +518,7 @@ export default function UnitsPage() {
                         <button
                           type="button"
                           title="More actions"
-                          className="h-7 w-7 rounded-md border border-[#A9CDB8] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                          className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#475569] transition-colors"
                         >
                           <MoreHorizontal className="h-3.5 w-3.5" />
                         </button>
@@ -561,7 +561,7 @@ export default function UnitsPage() {
       ) : (
         <div className="space-y-4">
           {/* Card View Toolbar */}
-          <div className="bg-white rounded-2xl border border-[#A9CDB8] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <Input
                 value={search}
@@ -582,7 +582,7 @@ export default function UnitsPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border border-[#A9CDB8] bg-[#E4EEEA] p-0.5">
+              <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
@@ -604,7 +604,7 @@ export default function UnitsPage() {
                   setModalError('');
                   setSingleModalOpen(true);
                 }}
-                className="h-9 rounded-xl bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-1.5"
+                className="h-9 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" /> New Unit
               </Button>
@@ -619,7 +619,7 @@ export default function UnitsPage() {
               ))}
             </div>
           ) : units.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#A9CDB8] p-10 text-center text-sm text-[#475569]">
+            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-10 text-center text-sm text-[#475569]">
               No units match your current filter criteria.
             </div>
           ) : (
@@ -672,7 +672,7 @@ export default function UnitsPage() {
                         return (
                           <div
                             key={unit.id}
-                            className="bg-white rounded-2xl border border-[#A9CDB8] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
+                            className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
                           >
                             <div className="space-y-3">
                               <div className="flex items-start justify-between gap-2">
@@ -700,7 +700,7 @@ export default function UnitsPage() {
                                 {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
                               </div>
 
-                              <div className="rounded-xl bg-[#E4EEEA] px-3 py-2 text-[12px]">
+                              <div className="rounded-xl bg-[#F3F4F6] px-3 py-2 text-[12px]">
                                 {unit.status === 'OCCUPIED' ? (
                                   <span className="text-[#0F172A] font-medium">
                                     Resident: {unit.tenant_name || 'Active Resident'}
@@ -717,7 +717,7 @@ export default function UnitsPage() {
                               </div>
                             </div>
 
-                            <div className="pt-3 border-t border-[#A9CDB8] flex items-center justify-between gap-2">
+                            <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
                               <div>
                                 <div className="text-[11px] font-semibold uppercase tracking-wide text-[#334155]">
                                   Base Rent
@@ -730,7 +730,7 @@ export default function UnitsPage() {
                                 <Button
                                   size="sm"
                                   onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
-                                  className="h-8 rounded-xl bg-[#3E8E7E] hover:bg-[#2F7466] text-white text-xs"
+                                  className="h-8 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-xs"
                                 >
                                   Start Move-In
                                 </Button>
@@ -789,7 +789,7 @@ export default function UnitsPage() {
       {/* 1. Add Single Unit Modal */}
       <Dialog open={singleModalOpen} onOpenChange={setSingleModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#A9CDB8]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add single unit
             </DialogTitle>
@@ -866,7 +866,7 @@ export default function UnitsPage() {
                 <Input
                   id="unit_no"
                   placeholder="e.g. 3A or 302"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={singleForm.unit_no}
                   onChange={(e) => setSingleForm({ ...singleForm, unit_no: e.target.value })}
                   required
@@ -881,7 +881,7 @@ export default function UnitsPage() {
                   id="base_rent"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={singleForm.base_rent}
                   onChange={(e) => setSingleForm({ ...singleForm, base_rent: e.target.value })}
                   required
@@ -898,7 +898,7 @@ export default function UnitsPage() {
                   id="bedrooms"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={singleForm.bedrooms}
                   onChange={(e) => setSingleForm({ ...singleForm, bedrooms: e.target.value })}
                 />
@@ -911,7 +911,7 @@ export default function UnitsPage() {
                   id="bathrooms"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={singleForm.bathrooms}
                   onChange={(e) => setSingleForm({ ...singleForm, bathrooms: e.target.value })}
                 />
@@ -924,27 +924,27 @@ export default function UnitsPage() {
                   id="sqft"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={singleForm.area_sqft}
                   onChange={(e) => setSingleForm({ ...singleForm, area_sqft: e.target.value })}
                 />
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#A9CDB8] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setSingleModalOpen(false)}
                 disabled={saving}
-                className="border-[#A9CDB8] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Unit
@@ -957,7 +957,7 @@ export default function UnitsPage() {
       {/* 2. Bulk Unit Generator Modal */}
       <Dialog open={bulkModalOpen} onOpenChange={setBulkModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#A9CDB8]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Bulk unit generator
             </DialogTitle>
@@ -1008,7 +1008,7 @@ export default function UnitsPage() {
                   id="start_floor"
                   type="number"
                   min="1"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={bulkForm.start_floor}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, start_floor: Number(e.target.value) })
@@ -1026,7 +1026,7 @@ export default function UnitsPage() {
                   type="number"
                   min="1"
                   max="50"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={bulkForm.total_floors}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, total_floors: Number(e.target.value) })
@@ -1044,7 +1044,7 @@ export default function UnitsPage() {
                   type="number"
                   min="1"
                   max="12"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={bulkForm.units_per_floor}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, units_per_floor: Number(e.target.value) })
@@ -1079,7 +1079,7 @@ export default function UnitsPage() {
                   id="bulk_rent"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={bulkForm.base_rent}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, base_rent: Number(e.target.value) })
@@ -1096,7 +1096,7 @@ export default function UnitsPage() {
                   id="bulk_sqft"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={bulkForm.area_sqft}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, area_sqft: Number(e.target.value) })
@@ -1114,20 +1114,20 @@ export default function UnitsPage() {
               }).`}
             />
 
-            <DialogFooter className="pt-3 border-t border-[#A9CDB8] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setBulkModalOpen(false)}
                 disabled={saving}
-                className="border-[#A9CDB8] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving || !bulkForm.building_id}
-                className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Generate Units
@@ -1140,7 +1140,7 @@ export default function UnitsPage() {
       {/* 3. Edit Unit Specs Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#A9CDB8]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit unit {selectedUnit?.unit_no}
             </DialogTitle>
@@ -1167,7 +1167,7 @@ export default function UnitsPage() {
                 </Label>
                 <Input
                   id="edit_u"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={editForm.unit_no}
                   onChange={(e) => setEditForm({ ...editForm, unit_no: e.target.value })}
                   required
@@ -1182,7 +1182,7 @@ export default function UnitsPage() {
                   id="edit_r"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={editForm.base_rent}
                   onChange={(e) => setEditForm({ ...editForm, base_rent: e.target.value })}
                   required
@@ -1199,7 +1199,7 @@ export default function UnitsPage() {
                   id="edit_bed"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={editForm.bedrooms}
                   onChange={(e) => setEditForm({ ...editForm, bedrooms: e.target.value })}
                 />
@@ -1212,7 +1212,7 @@ export default function UnitsPage() {
                   id="edit_bath"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={editForm.bathrooms}
                   onChange={(e) => setEditForm({ ...editForm, bathrooms: e.target.value })}
                 />
@@ -1225,7 +1225,7 @@ export default function UnitsPage() {
                   id="edit_sqft"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={editForm.area_sqft}
                   onChange={(e) => setEditForm({ ...editForm, area_sqft: e.target.value })}
                 />
@@ -1252,20 +1252,20 @@ export default function UnitsPage() {
               </div>
             )}
 
-            <DialogFooter className="pt-3 border-t border-[#A9CDB8] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setEditModalOpen(false)}
                 disabled={saving}
-                className="border-[#A9CDB8] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Changes

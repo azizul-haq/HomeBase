@@ -59,7 +59,7 @@ const LicensePage = lazy(() => import('@/pages/settings/LicensePage'));
 function PageLoader() {
   return (
     <div className="min-h-[60vh] flex flex-col items-center justify-center gap-3 bg-transparent">
-      <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#147A6E] border-t-transparent" />
+      <div className="h-8 w-8 animate-spin rounded-full border-[3px] border-[#0F766E] border-t-transparent" />
       <span className="text-[12px] font-medium text-[#475569]">Loading page…</span>
     </div>
   );

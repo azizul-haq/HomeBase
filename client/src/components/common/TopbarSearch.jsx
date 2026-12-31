@@ -344,7 +344,7 @@ export function TopbarSearch({
           title: 'Client Owners & Workspaces',
           subtitle: 'Manage licenses, unit caps & join codes',
           icon: Building2,
-          iconClass: 'text-[#147A6E]',
+          iconClass: 'text-[#0F766E]',
           keywords: 'clients owners workspaces licenses join code',
           onSelect: () => runAction(() => superAdminData?.onSwitchTab?.('clients')),
         },
@@ -419,7 +419,7 @@ export function TopbarSearch({
           title: 'Download Agreement PDF',
           subtitle: `${agrCode} · Official tenancy copy`,
           icon: Download,
-          iconClass: 'text-[#147A6E]',
+          iconClass: 'text-[#0F766E]',
           keywords: 'agreement lease pdf download contract',
           onSelect: () =>
             downloadPdf(
@@ -436,7 +436,7 @@ export function TopbarSearch({
           title: 'Dashboard',
           subtitle: 'Rent status, bills & building notices',
           icon: Home,
-          iconClass: 'text-[#147A6E]',
+          iconClass: 'text-[#0F766E]',
           keywords: 'dashboard home overview',
           onSelect: () => runAction(() => navigate('/portal/dashboard')),
         },
@@ -488,7 +488,7 @@ export function TopbarSearch({
         title: 'Dashboard',
         subtitle: 'Occupancy, collections & alerts',
         icon: LayoutDashboard,
-        iconClass: 'text-[#147A6E]',
+        iconClass: 'text-[#0F766E]',
         keywords: 'dashboard home overview',
         onSelect: () => runAction(() => navigate('/dashboard')),
       });
@@ -499,7 +499,7 @@ export function TopbarSearch({
         title: 'Buildings',
         subtitle: 'Properties, floors & rent roll',
         icon: Building2,
-        iconClass: 'text-[#147A6E]',
+        iconClass: 'text-[#0F766E]',
         keywords: 'buildings properties bld',
         onSelect: () => runAction(() => navigate('/buildings')),
       });
@@ -510,7 +510,7 @@ export function TopbarSearch({
         title: 'Units & Occupancy',
         subtitle: 'Vacant & occupied flats',
         icon: DoorOpen,
-        iconClass: 'text-[#147A6E]',
+        iconClass: 'text-[#0F766E]',
         keywords: 'units flats unt vacant occupied',
         onSelect: () => runAction(() => navigate('/units')),
       });
@@ -553,7 +553,7 @@ export function TopbarSearch({
           title: 'Move-In Wizard',
           subtitle: 'Create lease & collect deposit',
           icon: UserPlus,
-          iconClass: 'text-[#147A6E]',
+          iconClass: 'text-[#0F766E]',
           keywords: 'move in wizard lease',
           onSelect: () => runAction(() => navigate('/move-in')),
         }
@@ -769,7 +769,7 @@ export function TopbarSearch({
               subtitle: `${o.name}${o.join_code ? ` · ${o.join_code}` : ''}`,
               status: o.effective_status || o.license_status,
               icon: Building2,
-              iconClass: 'text-[#147A6E]',
+              iconClass: 'text-[#0F766E]',
               onSelect: () => runAction(() => superAdminData?.onSelectOwner?.(o)),
             })),
           });
@@ -808,7 +808,7 @@ export function TopbarSearch({
           subtitle: `${o.name} · ${o.email}${o.join_code ? ` · ${o.join_code}` : ''}`,
           status: o.effective_status || o.license_status,
           icon: Building2,
-          iconClass: 'text-[#147A6E]',
+          iconClass: 'text-[#0F766E]',
           onSelect: () => runAction(() => superAdminData?.onSelectOwner?.(o)),
         }));
       if (matchedOwners.length > 0) {
@@ -1080,7 +1080,7 @@ export function TopbarSearch({
           title: b.name || 'Building',
           subtitle: b.address || `${b.total_floors || 0} floors`,
           icon: Building2,
-          iconClass: 'text-[#147A6E]',
+          iconClass: 'text-[#0F766E]',
           onSelect: () => runAction(() => navigate(`/buildings/${b.id}`)),
         }));
       if (matchedBuildings.length > 0) {
@@ -1109,7 +1109,7 @@ export function TopbarSearch({
           subtitle: `${u.building_name || ''}${u.tenant_name ? ` · ${u.tenant_name}` : ''} · ${formatMoney(u.base_rent || 0)}`,
           status: u.status,
           icon: DoorOpen,
-          iconClass: 'text-[#147A6E]',
+          iconClass: 'text-[#0F766E]',
           onSelect: () => runAction(() => navigate('/units')),
         }));
       if (matchedUnits.length > 0) {
@@ -1480,7 +1480,7 @@ export function TopbarSearch({
     if (loading && trimmed && flatItems.length === 0) {
       return (
         <div className="px-4 py-6 flex items-center justify-center gap-2 text-[13px] font-medium text-[#334155]">
-          <Loader2 className="h-4 w-4 animate-spin text-[#147A6E]" />
+          <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
           Searching records…
         </div>
       );
@@ -1497,7 +1497,7 @@ export function TopbarSearch({
             <button
               type="button"
               onClick={() => loadIndex(true)}
-              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#147A6E] hover:underline"
+              className="inline-flex items-center gap-1.5 text-[12px] font-semibold text-[#0F766E] hover:underline"
             >
               <RefreshCw className="h-3.5 w-3.5" /> Retry loading records
             </button>
@@ -1510,7 +1510,7 @@ export function TopbarSearch({
       <>
         {loading && (
           <div className="px-3.5 py-2 bg-[#F8FAFC] border-b border-[#E2E8F0] flex items-center gap-2 text-[11.5px] font-medium text-[#334155]">
-            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#147A6E]" />
+            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
             Loading records…
           </div>
         )}
@@ -1528,7 +1528,7 @@ export function TopbarSearch({
           </div>
         )}
 
-        <div className="divide-y divide-[#EEF2F6]">
+        <div className="divide-y divide-[#F1F5F9]">
           {sections.map((section) => (
             <div key={section.label} className="p-2 space-y-0.5">
               <div className="px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-wider text-[#334155]">
@@ -1588,7 +1588,7 @@ export function TopbarSearch({
                               className={cn(
                                 'h-7 px-2 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 transition-colors',
                                 act.primary
-                                  ? 'bg-[#147A6E] hover:bg-[#0F5E55] text-white'
+                                  ? 'bg-[#0E2620] hover:bg-[#173B32] text-white'
                                   : 'border border-[#CBD5E1] bg-white hover:bg-[#ECFDF5] text-[#059669]'
                               )}
                             >
@@ -1605,7 +1605,7 @@ export function TopbarSearch({
                         <ChevronRight
                           className={cn(
                             'h-3.5 w-3.5 shrink-0',
-                            isActive ? 'text-[#147A6E]' : 'text-[#475569]'
+                            isActive ? 'text-[#0F766E]' : 'text-[#475569]'
                           )}
                         />
                       )}
@@ -1628,8 +1628,8 @@ export function TopbarSearch({
           className={cn(
             'flex items-center gap-2 h-9 px-3 rounded-xl border transition-colors',
             isDark
-              ? 'bg-[#183939] border-[#2A5353] focus-within:border-[#17CF97]'
-              : 'bg-[#F8FAFC] border-[#CBD5E1] focus-within:bg-white focus-within:border-[#147A6E] focus-within:ring-2 focus-within:ring-[#147A6E]/15'
+              ? 'bg-[#184741] border-[#265E56] focus-within:border-[#17CF97]'
+              : 'bg-[#F7F8FA] border-[#E5E7EB] focus-within:bg-white focus-within:border-[#0F766E] focus-within:ring-2 focus-within:ring-[#0F766E]/15'
           )}
         >
           <Search
@@ -1662,7 +1662,7 @@ export function TopbarSearch({
             <Loader2
               className={cn(
                 'h-3.5 w-3.5 animate-spin shrink-0',
-                isDark ? 'text-[#17CF97]' : 'text-[#147A6E]'
+                isDark ? 'text-[#17CF97]' : 'text-[#0F766E]'
               )}
             />
           ) : (
@@ -1712,8 +1712,8 @@ export function TopbarSearch({
         className={cn(
           'md:hidden h-9 w-9 rounded-lg border flex items-center justify-center transition-colors',
           isDark
-            ? 'bg-[#183939] border-[#2A5353] text-[#17CF97]'
-            : 'bg-white border-[#E5EAEB] text-[#475569] hover:text-[#147A6E]'
+            ? 'bg-[#184741] border-[#265E56] text-[#17CF97]'
+            : 'bg-white border-[#E5E7EB] text-[#475569] hover:text-[#0F766E]'
         )}
       >
         <Search className="h-4 w-4" />
@@ -1726,8 +1726,8 @@ export function TopbarSearch({
             className={cn(
               'md:hidden fixed top-0 inset-x-0 h-[58px] z-50 px-3 flex items-center gap-2 border-b shadow-sm',
               isDark
-                ? 'bg-[#122D2D] border-[#234949]'
-                : 'bg-white border-[#E5EAEB]'
+                ? 'bg-[#0E2620] border-[#265E56]'
+                : 'bg-white border-[#E5E7EB]'
             )}
           >
             <Search
@@ -1759,7 +1759,7 @@ export function TopbarSearch({
               <Loader2
                 className={cn(
                   'h-4 w-4 animate-spin shrink-0',
-                  isDark ? 'text-[#17CF97]' : 'text-[#147A6E]'
+                  isDark ? 'text-[#17CF97]' : 'text-[#0F766E]'
                 )}
               />
             )}

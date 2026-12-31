@@ -352,7 +352,7 @@ export default function ExpensesPage() {
                 setSelectedCategory(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
             >
               <option value="ALL">All categories</option>
               {categories.map((c) => (
@@ -368,7 +368,7 @@ export default function ExpensesPage() {
                 setSelectedBuilding(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
             >
               <option value="ALL">All properties</option>
               <option value="corporate">Corporate / General</option>
@@ -387,7 +387,7 @@ export default function ExpensesPage() {
                 setPage(1);
               }}
               title="From date"
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-2.5 text-[12px] text-[#334155] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-[12px] text-[#334155] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#0F766E]"
             />
             <input
               type="date"
@@ -397,7 +397,7 @@ export default function ExpensesPage() {
                 setPage(1);
               }}
               title="To date"
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-2.5 text-[12px] text-[#334155] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-2.5 text-[12px] text-[#334155] tabular-nums focus:outline-none focus:ring-1 focus:ring-[#0F766E]"
             />
           </>
         }
@@ -428,7 +428,7 @@ export default function ExpensesPage() {
           </tr>
         ) : (
           expenses.map((exp) => (
-            <tr key={exp.id} className="hover:bg-[#F8FAFB] transition-colors">
+            <tr key={exp.id} className="hover:bg-[#F9FAFB] transition-colors">
               <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
                 {formatEntityId('expense', exp.id)}
               </td>
@@ -466,7 +466,7 @@ export default function ExpensesPage() {
                     type="button"
                     onClick={() => handleOpenEditModal(exp)}
                     title="Edit expense"
-                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                    className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
@@ -490,7 +490,7 @@ export default function ExpensesPage() {
       {/* RECORD / EDIT EXPENSE MODAL */}
       <Dialog open={expenseModalOpen} onOpenChange={setExpenseModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               {editingExpenseId ? 'Edit operational expense' : 'Record operational expense'}
             </DialogTitle>
@@ -514,7 +514,7 @@ export default function ExpensesPage() {
                   onValueChange={(val) => setExpenseForm({ ...expenseForm, category_id: val })}
                   required
                 >
-                  <SelectTrigger id="category_id" className="border-[#D4DCDF]">
+                  <SelectTrigger id="category_id" className="border-[#E5E7EB]">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -535,7 +535,7 @@ export default function ExpensesPage() {
                   value={expenseForm.building_id}
                   onValueChange={(val) => setExpenseForm({ ...expenseForm, building_id: val })}
                 >
-                  <SelectTrigger id="building_id" className="border-[#D4DCDF]">
+                  <SelectTrigger id="building_id" className="border-[#E5E7EB]">
                     <SelectValue placeholder="Select property" />
                   </SelectTrigger>
                   <SelectContent>
@@ -560,7 +560,7 @@ export default function ExpensesPage() {
                   min="0.01"
                   placeholder="0.00"
                   required
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={expenseForm.amount}
                   onChange={(e) => setExpenseForm({ ...expenseForm, amount: e.target.value })}
                 />
@@ -575,7 +575,7 @@ export default function ExpensesPage() {
                   type="date"
                   max={getTodayDhaka()}
                   required
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={expenseForm.expense_date}
                   onChange={(e) => setExpenseForm({ ...expenseForm, expense_date: e.target.value })}
                 />
@@ -588,7 +588,7 @@ export default function ExpensesPage() {
                 <Input
                   id="paid_to"
                   placeholder="e.g. DESCO, Karim Plumber"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={expenseForm.paid_to}
                   onChange={(e) => setExpenseForm({ ...expenseForm, paid_to: e.target.value })}
                 />
@@ -601,27 +601,27 @@ export default function ExpensesPage() {
                 <Input
                   id="description"
                   placeholder="Details of item or repair"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={expenseForm.description}
                   onChange={(e) => setExpenseForm({ ...expenseForm, description: e.target.value })}
                 />
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setExpenseModalOpen(false)}
                 disabled={expenseSubmitting}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={expenseSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {expenseSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 {editingExpenseId ? 'Update Expense' : 'Save Expense'}
@@ -634,7 +634,7 @@ export default function ExpensesPage() {
       {/* CATEGORY MANAGER MODAL */}
       <Dialog open={catModalOpen} onOpenChange={setCatModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Manage expense categories
             </DialogTitle>
@@ -649,19 +649,19 @@ export default function ExpensesPage() {
                 placeholder="New category name..."
                 value={newCatName}
                 onChange={(e) => setNewCatName(e.target.value)}
-                className="text-xs border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                className="text-xs border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
               />
               <Button
                 type="submit"
                 size="sm"
                 disabled={catSubmitting || !newCatName.trim()}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white"
               >
                 Add
               </Button>
             </form>
 
-            <div className="space-y-1 max-h-60 overflow-y-auto divide-y divide-[#E5EAEB] border border-[#E5EAEB] rounded-[10px] px-3">
+            <div className="space-y-1 max-h-60 overflow-y-auto divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-[10px] px-3">
               {categories.map((c) => (
                 <div key={c.id} className="flex items-center justify-between py-2.5 text-xs">
                   <span className="font-medium text-[#0F172A]">{c.name}</span>
@@ -678,12 +678,12 @@ export default function ExpensesPage() {
             </div>
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB]">
+          <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB]">
             <Button
               size="sm"
               variant="outline"
               onClick={() => setCatModalOpen(false)}
-              className="border-[#E5EAEB]"
+              className="border-[#E5E7EB]"
             >
               Close
             </Button>

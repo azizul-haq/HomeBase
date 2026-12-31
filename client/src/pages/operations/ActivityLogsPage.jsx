@@ -306,14 +306,14 @@ export default function ActivityLogsPage() {
     <div className="space-y-4">
       {/* Executive Teal Segmented Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-xl border border-[#E5EAEB] bg-white p-1 shadow-sm">
+        <div className="inline-flex items-center rounded-xl border border-[#E5E7EB] bg-white p-1 shadow-sm">
           <button
             type="button"
             onClick={() => handleTabChange('all')}
             className={`h-9 px-4 rounded-lg inline-flex items-center gap-2 text-[12.5px] font-semibold transition-colors ${
               activeTab === 'all'
-                ? 'bg-[#147A6E] text-white shadow-sm'
-                : 'text-[#334155] hover:bg-[#F4F7FA]'
+                ? 'bg-[#D9F99D] text-[#0E2620] font-semibold shadow-sm'
+                : 'text-[#334155] hover:bg-[#F3F4F6]'
             }`}
           >
             <History className="h-4 w-4" />
@@ -324,8 +324,8 @@ export default function ActivityLogsPage() {
             onClick={() => handleTabChange('deletions')}
             className={`h-9 px-4 rounded-lg inline-flex items-center gap-2 text-[12.5px] font-semibold transition-colors ${
               activeTab === 'deletions'
-                ? 'bg-[#147A6E] text-white shadow-sm'
-                : 'text-[#334155] hover:bg-[#F4F7FA]'
+                ? 'bg-[#D9F99D] text-[#0E2620] font-semibold shadow-sm'
+                : 'text-[#334155] hover:bg-[#F3F4F6]'
             }`}
           >
             <Trash2 className="h-4 w-4" />
@@ -370,7 +370,7 @@ export default function ActivityLogsPage() {
                 setEntityFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
             >
               <option value="ALL">All entities</option>
               {knownEntities.map((ent) => (
@@ -407,7 +407,7 @@ export default function ActivityLogsPage() {
             </tr>
           ) : (
             logs.map((log) => (
-              <tr key={log.id} className="hover:bg-[#F8FAFB] transition-colors">
+              <tr key={log.id} className="hover:bg-[#F9FAFB] transition-colors">
                 <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
                   {formatEntityId('log', log.id)}
                 </td>
@@ -424,7 +424,7 @@ export default function ActivityLogsPage() {
                 <td className="px-5 py-3.5 font-medium text-[#334155] tabular-nums">
                   {formatHumanLabel(log.entity)}{' '}
                   {log.entity_id ? (
-                    <span className="font-mono text-[11.5px] text-[#0F766E]">
+                    <span className="font-mono text-[11.5px] text-[#0F172A]">
                       {formatActivityEntityId(log.entity, log.entity_id)}
                     </span>
                   ) : (
@@ -438,7 +438,7 @@ export default function ActivityLogsPage() {
                       setSelectedLog(log);
                       setDetailsModalOpen(true);
                     }}
-                    className="h-7 px-2.5 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center gap-1.5 text-[11px] font-medium text-[#334155] transition-colors"
+                    className="h-7 px-2.5 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] inline-flex items-center gap-1.5 text-[11px] font-medium text-[#334155] transition-colors"
                   >
                     <Eye className="h-3.5 w-3.5 text-[#475569]" />
                     <span>Details</span>
@@ -510,7 +510,7 @@ export default function ActivityLogsPage() {
                     setDeletionsEntityFilter(e.target.value);
                     setDeletionsPage(1);
                   }}
-                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                 >
                   {DELETION_ENTITY_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -525,7 +525,7 @@ export default function ActivityLogsPage() {
                     setDeletionsActionFilter(e.target.value);
                     setDeletionsPage(1);
                   }}
-                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                 >
                   <option value="ALL">All actions</option>
                   <option value="DELETE">Deleted</option>
@@ -541,7 +541,7 @@ export default function ActivityLogsPage() {
                   className={`h-9 px-3 rounded-lg border text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                     staffOnly
                       ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
-                      : 'bg-white text-[#334155] border-[#D4DCDF] hover:bg-rose-50 hover:text-rose-800 hover:border-rose-200'
+                      : 'bg-white text-[#334155] border-[#E5E7EB] hover:bg-rose-50 hover:text-rose-800 hover:border-rose-200'
                   }`}
                 >
                   <UserCheck className="h-3.5 w-3.5" />
@@ -581,7 +581,7 @@ export default function ActivityLogsPage() {
                 const roleMeta = getRoleBadgeMeta(row.actor_role);
                 const isVoid = String(row.action_type).toUpperCase() === 'VOID';
                 return (
-                  <tr key={row.id} className="hover:bg-[#F8FAFB] transition-colors">
+                  <tr key={row.id} className="hover:bg-[#F9FAFB] transition-colors">
                     <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap text-[12px]">
                       {formatDateTimeDhaka(row.created_at)}
                     </td>
@@ -612,7 +612,7 @@ export default function ActivityLogsPage() {
                           {formatHumanLabel(row.entity_type)}
                         </span>
                         {row.entity_code && (
-                          <span className="font-mono text-[11.5px] font-semibold text-[#0F766E]">
+                          <span className="font-mono text-[11.5px] font-semibold text-[#0F172A]">
                             {row.entity_code}
                           </span>
                         )}
@@ -628,7 +628,7 @@ export default function ActivityLogsPage() {
                           setSelectedDeletion(row);
                           setSnapshotModalOpen(true);
                         }}
-                        className="h-8 px-3 rounded-lg border border-[#D4DCDF] bg-white hover:bg-[#F0FDFA] hover:border-[#147A6E]/40 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#334155] hover:text-[#147A6E] transition-colors"
+                        className="h-8 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] hover:border-[#0F766E]/40 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#334155] hover:text-[#0F766E] transition-colors"
                       >
                         <Eye className="h-3.5 w-3.5" />
                         <span>View Snapshot</span>
@@ -645,7 +645,7 @@ export default function ActivityLogsPage() {
       {/* All Activity Payload Modal */}
       <Dialog open={detailsModalOpen} onOpenChange={setDetailsModalOpen}>
         <DialogContent className="max-w-lg p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               {selectedLog ? formatEntityId('log', selectedLog.id) : 'Audit record'}
             </DialogTitle>
@@ -659,11 +659,11 @@ export default function ActivityLogsPage() {
 
           <div className="px-6 py-4 max-h-[65vh] overflow-y-auto">
             {selectedLog?.details && Object.keys(selectedLog.details).length > 0 ? (
-              <div className="border border-[#E5EAEB] rounded-[10px] divide-y divide-[#E5EAEB] overflow-hidden">
+              <div className="border border-[#E5E7EB] rounded-[10px] divide-y divide-[#E5E7EB] overflow-hidden">
                 {Object.entries(selectedLog.details).map(([k, v]) => (
                   <div
                     key={k}
-                    className="px-4 py-2.5 flex items-start justify-between gap-4 text-[12px] bg-white even:bg-[#F8FAFB]"
+                    className="px-4 py-2.5 flex items-start justify-between gap-4 text-[12px] bg-white even:bg-[#F9FAFB]"
                   >
                     <span className="font-semibold text-[#334155] capitalize shrink-0">
                       {k.replace(/_/g, ' ')}
@@ -681,11 +681,11 @@ export default function ActivityLogsPage() {
             )}
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB]">
+          <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB]">
             <Button
               size="sm"
               onClick={() => setDetailsModalOpen(false)}
-              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              className="bg-[#0E2620] hover:bg-[#173B32] text-white"
             >
               Close
             </Button>
@@ -696,7 +696,7 @@ export default function ActivityLogsPage() {
       {/* Deleted / Voided Record Snapshot Modal */}
       <Dialog open={snapshotModalOpen} onOpenChange={setSnapshotModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden rounded-2xl">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB] bg-[#F8FAFB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB] bg-[#F9FAFB]">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -719,7 +719,7 @@ export default function ActivityLogsPage() {
           {selectedDeletion && (
             <div className="px-6 py-4 space-y-4 max-h-[65vh] overflow-y-auto">
               {/* Who / When / IP Metadata */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#E5EAEB] bg-[#F8FAFB] p-3.5 text-[12px]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 text-[12px]">
                 <div>
                   <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#475569] block">
                     Action By
@@ -757,11 +757,11 @@ export default function ActivityLogsPage() {
                   Saved Pre-Deletion Snapshot
                 </h4>
                 {selectedDeletion.snapshot && Object.keys(selectedDeletion.snapshot).length > 0 ? (
-                  <div className="border border-[#E5EAEB] rounded-xl divide-y divide-[#E5EAEB] overflow-hidden">
+                  <div className="border border-[#E5E7EB] rounded-xl divide-y divide-[#E5E7EB] overflow-hidden">
                     {Object.entries(selectedDeletion.snapshot).map(([k, v]) => (
                       <div
                         key={k}
-                        className="px-4 py-2.5 grid grid-cols-12 gap-3 text-[12px] bg-white even:bg-[#F8FAFB]"
+                        className="px-4 py-2.5 grid grid-cols-12 gap-3 text-[12px] bg-white even:bg-[#F9FAFB]"
                       >
                         <span className="col-span-5 font-semibold text-[#334155] capitalize">
                           {k.replace(/_/g, ' ')}
@@ -773,7 +773,7 @@ export default function ActivityLogsPage() {
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[12px] text-[#475569] text-center py-4 rounded-xl bg-[#F8FAFB] border border-[#E5EAEB]">
+                  <p className="text-[12px] text-[#475569] text-center py-4 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB]">
                     No field snapshot captured for this entry.
                   </p>
                 )}
@@ -781,11 +781,11 @@ export default function ActivityLogsPage() {
             </div>
           )}
 
-          <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB]">
+          <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB]">
             <Button
               size="sm"
               onClick={() => setSnapshotModalOpen(false)}
-              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              className="bg-[#0E2620] hover:bg-[#173B32] text-white"
             >
               Close Snapshot
             </Button>

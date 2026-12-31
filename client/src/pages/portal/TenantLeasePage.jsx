@@ -135,9 +135,9 @@ export default function TenantLeasePage() {
 
       {/* Slim Single-Row Active Lease Bar */}
       {lease && (
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] px-5 py-3 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5 min-w-0 text-[13px]">
-            <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+            <span className="inline-flex items-center rounded-md bg-[#F3F4F6] px-2.5 py-0.5 font-mono text-[11.5px] font-bold text-[#0F172A] border border-[#0F766E]/20">
               {formatEntityId('agreement', lease.id)}
             </span>
             <span className="font-bold text-[#0F172A]">
@@ -153,7 +153,7 @@ export default function TenantLeasePage() {
             size="sm"
             disabled={downloadingPdf}
             onClick={handleDownloadAgreementPdf}
-            className="gap-1.5 h-8 rounded-lg border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2] shrink-0"
+            className="gap-1.5 h-8 rounded-lg border-[#0F766E]/30 text-[#0F172A] hover:bg-[#F3F4F6] shrink-0"
           >
             <Download className="h-3.5 w-3.5" />
             {downloadingPdf ? 'Generating...' : 'Download Agreement PDF'}
@@ -162,7 +162,7 @@ export default function TenantLeasePage() {
       )}
 
       {!lease ? (
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
           <Home className="h-8 w-8 text-[#94A3B8] mx-auto" />
           <h3 className="text-[14px] font-bold text-[#0F172A]">No Active Lease</h3>
           <p className="text-[12px] text-[#475569] max-w-md mx-auto">
@@ -205,53 +205,53 @@ export default function TenantLeasePage() {
 
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
             {/* Active Lease Terms */}
-            <div className="lg:col-span-2 bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+            <div className="lg:col-span-2 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
                 <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-                  <FileText className="h-4 w-4 text-[#147A6E]" /> Agreement Terms
+                  <FileText className="h-4 w-4 text-[#0F766E]" /> Agreement Terms
                 </h3>
               </div>
               <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-[12.5px]">
-                <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                   <span className="text-[#475569]">Agreement ID</span>
-                  <span className="font-mono font-semibold text-[#0F766E]">
+                  <span className="font-mono font-semibold text-[#0F172A]">
                     {formatEntityId('agreement', lease.id)}
                   </span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                   <span className="text-[#475569]">Apartment Unit</span>
                   <span className="font-semibold text-[#0F172A]">
                     {formatEntityId('unit', lease.unit_id)} · Unit {lease.unit_no}
                   </span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                   <span className="text-[#475569]">Building &amp; Floor</span>
                   <span className="text-[#0F172A] text-right">
                     {lease.building_name} · {lease.floor_label || `Floor ${lease.floor_no}`}
                   </span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                   <span className="text-[#475569]">Unit Specs</span>
                   <span className="text-[#0F172A]">
                     {lease.bedrooms || 2} bed · {lease.bathrooms || 2} bath
                     {lease.area_sqft ? ` · ${lease.area_sqft} sqft` : ''}
                   </span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                   <span className="text-[#475569]">Lease Period</span>
                   <span className="text-[#0F172A]">
                     {formatDate(lease.start_date)} → {formatDate(lease.end_date)}
                   </span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                   <span className="text-[#475569]">Grace Period</span>
                   <span className="text-[#0F172A]">{lease.grace_days || 0} days after due day</span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                   <span className="text-[#475569]">Annual Rent Increment</span>
                   <span className="text-[#0F172A]">{Number(lease.annual_increment_percent || 0)}%</span>
                 </div>
-                <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                   <span className="text-[#475569]">Late Fee Policy</span>
                   <span className="text-[#0F172A]">
                     {lease.late_fee_type === 'NONE'
@@ -270,10 +270,10 @@ export default function TenantLeasePage() {
             </div>
 
             {/* Assigned Utility Tariffs */}
-            <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-              <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+            <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
                 <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-                  <Zap className="h-4 w-4 text-[#147A6E]" /> Assigned Utilities
+                  <Zap className="h-4 w-4 text-[#0F766E]" /> Assigned Utilities
                 </h3>
               </div>
               <div className="p-4 space-y-2.5">
@@ -285,7 +285,7 @@ export default function TenantLeasePage() {
                   utilityBills.map((u) => (
                     <div
                       key={u.bill_type_id}
-                      className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3 flex items-center justify-between gap-2"
+                      className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3 flex items-center justify-between gap-2"
                     >
                       <div>
                         <p className="text-[12.5px] font-semibold text-[#0F172A]">{u.name}</p>
@@ -296,7 +296,7 @@ export default function TenantLeasePage() {
                             : ''}
                         </p>
                       </div>
-                      <span className="font-bold text-[12.5px] text-[#0F766E] tabular-nums whitespace-nowrap">
+                      <span className="font-bold text-[12.5px] text-[#0F172A] tabular-nums whitespace-nowrap">
                         {formatMoney(u.rate)}
                         {u.calc === 'METERED' ? '/unit' : '/mo'}
                       </span>
@@ -308,16 +308,16 @@ export default function TenantLeasePage() {
           </div>
 
           {/* Deposit Ledger */}
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
               <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#147A6E]" /> Deposit Ledger
+                <ShieldCheck className="h-4 w-4 text-[#0F766E]" /> Deposit Ledger
               </h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
+                  <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     <th className="px-5 py-2.5">Date</th>
                     <th className="px-5 py-2.5">Type</th>
                     <th className="px-5 py-2.5">Transaction</th>
@@ -325,7 +325,7 @@ export default function TenantLeasePage() {
                     <th className="px-5 py-2.5 text-right">Amount</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5EAEB]">
+                <tbody className="divide-y divide-[#E5E7EB]">
                   {deposits.transactions.length === 0 ? (
                     <tr>
                       <td colSpan={5} className="px-5 py-8 text-center text-[#475569]">
@@ -334,7 +334,7 @@ export default function TenantLeasePage() {
                     </tr>
                   ) : (
                     deposits.transactions.map((tx) => (
-                      <tr key={tx.id} className="hover:bg-[#F8FAFB]">
+                      <tr key={tx.id} className="hover:bg-[#F9FAFB]">
                         <td className="px-5 py-3 text-[#475569] tabular-nums">
                           {formatDate(tx.txn_date)}
                         </td>
@@ -360,11 +360,11 @@ export default function TenantLeasePage() {
           </div>
 
           {/* Monthly Meter Consumption History */}
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
               <div>
                 <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-                  <Gauge className="h-4 w-4 text-[#147A6E]" /> Monthly Meter Reading History
+                  <Gauge className="h-4 w-4 text-[#0F766E]" /> Monthly Meter Reading History
                 </h3>
                 <p className="text-[11px] text-[#475569] mt-0.5">
                   Transparent breakdown of your unit&apos;s metered utility consumption and calculated charges.
@@ -377,7 +377,7 @@ export default function TenantLeasePage() {
                   value={meterSearch}
                   onChange={(e) => setMeterSearch(e.target.value)}
                   placeholder="Search MTR- or month..."
-                  className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#147A6E]"
+                  className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#0E2620]"
                 />
               </div>
             </div>
@@ -386,7 +386,7 @@ export default function TenantLeasePage() {
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
+                  <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     <th className="px-5 py-2.5">Reading ID</th>
                     <th className="px-5 py-2.5">Billing Month</th>
                     <th className="px-5 py-2.5">Utility</th>
@@ -397,7 +397,7 @@ export default function TenantLeasePage() {
                     <th className="px-5 py-2.5 text-right">Est. Cost</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5EAEB]">
+                <tbody className="divide-y divide-[#E5E7EB]">
                   {filteredMeters.length === 0 ? (
                     <tr>
                       <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
@@ -408,7 +408,7 @@ export default function TenantLeasePage() {
                     </tr>
                   ) : (
                     filteredMeters.map((mr) => (
-                      <tr key={mr.id} className="hover:bg-[#F8FAFB]">
+                      <tr key={mr.id} className="hover:bg-[#F9FAFB]">
                         <td className="px-5 py-3 font-mono text-[11.5px] font-medium text-slate-700">
                           {formatEntityId('meter', mr.id)}
                         </td>
@@ -422,7 +422,7 @@ export default function TenantLeasePage() {
                         <td className="px-5 py-3 text-right font-mono text-[#0F172A] tabular-nums">
                           {Number(mr.current_reading || 0).toFixed(2)}
                         </td>
-                        <td className="px-5 py-3 text-right font-semibold text-[#0F766E] tabular-nums">
+                        <td className="px-5 py-3 text-right font-semibold text-[#0F172A] tabular-nums">
                           {Number(mr.units_consumed || 0).toFixed(2)}
                         </td>
                         <td className="px-5 py-3 text-right text-[#334155] tabular-nums">
@@ -457,11 +457,11 @@ export default function TenantLeasePage() {
                 filteredMeters.map((mr) => (
                   <div
                     key={mr.id}
-                    className="rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-3.5 space-y-2 text-[12px]"
+                    className="rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 space-y-2 text-[12px]"
                   >
                     <div className="flex items-center justify-between gap-2">
                       <div>
-                        <span className="font-mono text-[10px] text-[#0F766E] font-semibold">
+                        <span className="font-mono text-[10px] text-[#0F172A] font-semibold">
                           {formatEntityId('meter', mr.id)}
                         </span>
                         <h4 className="font-bold text-[#0F172A]">
@@ -472,11 +472,11 @@ export default function TenantLeasePage() {
                         {formatMoney(mr.calculated_cost)}
                       </span>
                     </div>
-                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569] border-t border-[#E5EAEB] pt-2">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569] border-t border-[#E5E7EB] pt-2">
                       <span>
                         {Number(mr.previous_reading || 0).toFixed(1)} → {Number(mr.current_reading || 0).toFixed(1)}
                       </span>
-                      <span className="font-semibold text-[#0F766E]">
+                      <span className="font-semibold text-[#0F172A]">
                         {Number(mr.units_consumed || 0).toFixed(1)} units × {formatMoney(mr.rate)}
                         {Number(mr.fixed_service_charge || 0) > 0
                           ? ` + ${formatMoney(mr.fixed_service_charge)} fixed`

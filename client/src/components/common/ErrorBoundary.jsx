@@ -32,8 +32,8 @@ export class ErrorBoundary extends React.Component {
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-[#F4F6F8] flex items-center justify-center p-4">
-          <div className="max-w-md w-full bg-white rounded-xl border border-[#E5EAEB] shadow-lg overflow-hidden">
-            <div className="bg-[#122D2D] px-6 py-5 border-b-4 border-[#147A6E]">
+          <div className="max-w-md w-full bg-white rounded-xl border border-[#E5E7EB] shadow-lg overflow-hidden">
+            <div className="bg-[#0E2620] px-6 py-5 border-b-4 border-[#0F766E]">
               <div className="flex items-center gap-3">
                 <HomeBaseIcon className="h-9 w-9 shrink-0" />
                 <div>
@@ -53,7 +53,7 @@ export class ErrorBoundary extends React.Component {
               </p>
 
               {this.state.errorMessage && (
-                <div className="rounded-lg bg-[#F8FAFB] border border-[#E5EAEB] px-3 py-2 text-[11px] text-[#475569] font-mono break-words">
+                <div className="rounded-lg bg-[#F3F4F6]/60 border border-[#E5E7EB] px-3 py-2 text-[11px] text-[#475569] font-mono break-words">
                   {this.state.errorMessage}
                 </div>
               )}
@@ -62,7 +62,7 @@ export class ErrorBoundary extends React.Component {
                 <Button
                   type="button"
                   onClick={this.handleReload}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5 flex-1"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5 flex-1"
                 >
                   <RefreshCw className="h-4 w-4" /> Reload Page
                 </Button>
@@ -70,7 +70,7 @@ export class ErrorBoundary extends React.Component {
                   type="button"
                   variant="outline"
                   onClick={this.handleGoHome}
-                  className="border-[#E5EAEB] text-[#334155] gap-1.5"
+                  className="border-[#E5E7EB] text-[#334155] gap-1.5"
                 >
                   <Home className="h-4 w-4" /> Home
                 </Button>

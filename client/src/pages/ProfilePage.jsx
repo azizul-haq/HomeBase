@@ -43,8 +43,8 @@ import {
 const BD_PHONE_REGEX = /^01[3-9]\d{8}$/;
 
 const PERMISSION_META = {
-  'building.manage': { label: 'Buildings', cls: 'bg-[#F0FDFA] text-[#147A6E] border-[#99F6E4]' },
-  'unit.manage': { label: 'Units & Occupancy', cls: 'bg-[#F0FDFA] text-[#147A6E] border-[#99F6E4]' },
+  'building.manage': { label: 'Buildings', cls: 'bg-[#F3F4F6] text-[#0F766E] border-[#99F6E4]' },
+  'unit.manage': { label: 'Units & Occupancy', cls: 'bg-[#F3F4F6] text-[#0F766E] border-[#99F6E4]' },
   'tenant.manage': { label: 'Tenants & KYC', cls: 'bg-[#F0F9FF] text-[#0284C7] border-[#BAE6FD]' },
   'agreement.manage': { label: 'Lease Agreements', cls: 'bg-[#F0F9FF] text-[#0284C7] border-[#BAE6FD]' },
   'meter.enter': { label: 'Meter Readings', cls: 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]' },
@@ -61,7 +61,7 @@ const PERMISSION_META = {
 const ROLE_BADGE_MAP = {
   OWNER: {
     label: 'Owner · Administrator',
-    cls: 'bg-[#F0FDFA] text-[#147A6E] border-[#99F6E4]',
+    cls: 'bg-[#F3F4F6] text-[#0F766E] border-[#99F6E4]',
   },
   MANAGER: {
     label: 'Property Manager',
@@ -224,13 +224,13 @@ export default function ProfilePage() {
             label: 'Buildings',
             value: stats.total_buildings ?? 0,
             icon: Building2,
-            chip: 'bg-[#F0FDFA] text-[#147A6E]',
+            chip: 'bg-[#F3F4F6] text-[#0F766E]',
           },
           {
             label: 'Total Units',
             value: stats.total_units ?? 0,
             icon: DoorOpen,
-            chip: 'bg-[#F0FDFA] text-[#147A6E]',
+            chip: 'bg-[#F3F4F6] text-[#0F766E]',
           },
           {
             label: 'Active Tenants',
@@ -277,13 +277,13 @@ export default function ProfilePage() {
               label: 'Buildings',
               value: stats.total_buildings ?? 0,
               icon: Building2,
-              chip: 'bg-[#F0FDFA] text-[#147A6E]',
+              chip: 'bg-[#F3F4F6] text-[#0F766E]',
             },
             {
               label: 'Total Units',
               value: stats.total_units ?? 0,
               icon: DoorOpen,
-              chip: 'bg-[#F0FDFA] text-[#147A6E]',
+              chip: 'bg-[#F3F4F6] text-[#0F766E]',
             },
             {
               label: 'Active Tenants',
@@ -300,7 +300,7 @@ export default function ProfilePage() {
           ];
 
   const shortcutLinks = [
-    { to: '/buildings', label: 'Buildings', icon: Building2, color: 'text-[#147A6E]', perm: 'building.manage' },
+    { to: '/buildings', label: 'Buildings', icon: Building2, color: 'text-[#0F766E]', perm: 'building.manage' },
     { to: '/tenants', label: 'Tenants', icon: Users, color: 'text-[#0284C7]', perm: 'tenant.manage' },
     { to: '/billing/invoices', label: 'Invoices', icon: FileText, color: 'text-[#059669]', perm: 'invoice.manage' },
     { to: '/operations/maintenance', label: 'Maintenance', icon: Wrench, color: 'text-[#D97706]', perm: 'maintenance.manage' },
@@ -336,10 +336,10 @@ export default function ProfilePage() {
         </div>
       )}
 
-      <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-6 sm:p-8">
+      <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-6 sm:p-8">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           {/* Left Identity Column */}
-          <div className="lg:col-span-4 space-y-5 lg:border-r lg:border-[#EEF2F6] lg:pr-8">
+          <div className="lg:col-span-4 space-y-5 lg:border-r lg:border-[#E5E7EB] lg:pr-8">
             <div className="flex items-center justify-between gap-2">
               <span
                 className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${roleMeta.cls}`}
@@ -358,10 +358,10 @@ export default function ProfilePage() {
                     src={getDocumentUrl(activePhoto)}
                     alt={displayName}
                     onError={() => setPhotoError(true)}
-                    className="h-24 w-24 rounded-2xl object-cover border border-[#EEF2F6] shadow-sm"
+                    className="h-24 w-24 rounded-2xl object-cover border border-[#E5E7EB] shadow-sm"
                   />
                 ) : (
-                  <div className="h-24 w-24 rounded-2xl bg-gradient-to-br from-[#122D2D] to-[#147A6E] text-white text-2xl font-bold flex items-center justify-center shadow-sm">
+                  <div className="h-24 w-24 rounded-2xl bg-gradient-to-br from-[#123B36] to-[#0F766E] text-white text-2xl font-bold flex items-center justify-center shadow-sm">
                     {getInitials(displayName)}
                   </div>
                 )}
@@ -378,7 +378,7 @@ export default function ProfilePage() {
                   disabled={uploadingPhoto}
                   onClick={() => photoInputRef.current?.click()}
                   title="Change profile photo"
-                  className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-[#147A6E] hover:bg-[#0F5E55] text-white border-2 border-white shadow-sm flex items-center justify-center disabled:opacity-60 transition-colors"
+                  className="absolute -bottom-1.5 -right-1.5 h-8 w-8 rounded-full bg-[#0E2620] hover:bg-[#173B32] text-white border-2 border-white shadow-sm flex items-center justify-center disabled:opacity-60 transition-colors"
                 >
                   {uploadingPhoto ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -421,7 +421,7 @@ export default function ProfilePage() {
               <Button
                 type="button"
                 onClick={() => setEditing((prev) => !prev)}
-                className="w-full h-10 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[13px] font-semibold gap-2"
+                className="w-full h-10 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[13px] font-semibold gap-2"
               >
                 {editing ? (
                   <>
@@ -437,7 +437,7 @@ export default function ProfilePage() {
                 type="button"
                 variant="outline"
                 onClick={() => setPasswordOpen(true)}
-                className="w-full h-10 rounded-xl border-[#E2E8F0] text-[#334155] hover:bg-[#F8FAFB] text-[13px] font-semibold gap-2"
+                className="w-full h-10 rounded-xl border-[#E2E8F0] text-[#334155] hover:bg-[#F9FAFB] text-[13px] font-semibold gap-2"
               >
                 <KeyRound className="h-4 w-4 text-[#D97706]" /> Change Password
               </Button>
@@ -453,7 +453,7 @@ export default function ProfilePage() {
                 return (
                   <div
                     key={tile.label}
-                    className="rounded-xl bg-[#F4F7FA] border border-[#EEF2F6] p-4 flex flex-col gap-2"
+                    className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-4 flex flex-col gap-2"
                   >
                     <div
                       className={`h-8 w-8 rounded-lg flex items-center justify-center ${tile.chip}`}
@@ -477,7 +477,7 @@ export default function ProfilePage() {
             {editing && (
               <form
                 onSubmit={handleSaveProfile}
-                className="rounded-2xl border border-[#EEF2F6] bg-[#F4F7FA]/70 p-5 space-y-4"
+                className="rounded-2xl border border-[#E5E7EB] bg-[#F3F4F6] p-5 space-y-4"
               >
                 <div>
                   <h2 className="text-[15px] font-bold text-[#0F172A]">Edit Profile Details</h2>
@@ -527,7 +527,7 @@ export default function ProfilePage() {
                   <Button
                     type="submit"
                     disabled={saving}
-                    className="rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                    className="rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
                   >
                     {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                     Save Changes
@@ -537,7 +537,7 @@ export default function ProfilePage() {
             )}
 
             {/* Workspace & Access Scope */}
-            <div className="rounded-xl border border-[#EEF2F6] bg-[#F8FAFB] p-4 sm:p-5 space-y-3">
+            <div className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 sm:p-5 space-y-3">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <h2 className="text-[14.5px] font-bold text-[#0F172A] flex items-center gap-2">
                   <ShieldCheck className="h-4 w-4 text-[#7C3AED]" />
@@ -546,7 +546,7 @@ export default function ProfilePage() {
                 {roleVariant === 'OWNER' && (
                   <Link
                     to="/settings/license"
-                    className="text-[12px] font-semibold text-[#147A6E] hover:underline"
+                    className="text-[12px] font-semibold text-[#0F766E] hover:underline"
                   >
                     Manage License
                   </Link>
@@ -555,7 +555,7 @@ export default function ProfilePage() {
 
               {roleVariant === 'OWNER' ? (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-[12.5px]">
-                  <div className="rounded-xl bg-white border border-[#E5EAEB] p-3.5">
+                  <div className="rounded-xl bg-white border border-[#E5E7EB] p-3.5">
                     <span className="text-[11px] font-medium text-[#475569] block">
                       Workspace Name
                     </span>
@@ -563,12 +563,12 @@ export default function ProfilePage() {
                       {profile?.workspace_name || '—'}
                     </span>
                   </div>
-                  <div className="rounded-xl bg-white border border-[#E5EAEB] p-3.5 flex items-center justify-between gap-2">
+                  <div className="rounded-xl bg-white border border-[#E5E7EB] p-3.5 flex items-center justify-between gap-2">
                     <div>
                       <span className="text-[11px] font-medium text-[#475569] block">
                         Workspace Join Code
                       </span>
-                      <span className="font-mono font-bold text-[#147A6E] tracking-wider mt-0.5 block">
+                      <span className="font-mono font-bold text-[#0F766E] tracking-wider mt-0.5 block">
                         {profile?.join_code || '—'}
                       </span>
                     </div>
@@ -576,7 +576,7 @@ export default function ProfilePage() {
                       <button
                         type="button"
                         onClick={handleCopyJoinCode}
-                        className="h-8 px-2.5 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] hover:bg-[#E6F4F2] text-[#147A6E] inline-flex items-center gap-1 text-[11.5px] font-semibold transition-colors"
+                        className="h-8 px-2.5 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-[#F3F4F6] text-[#0F766E] inline-flex items-center gap-1 text-[11.5px] font-semibold transition-colors"
                       >
                         {copiedJoin ? (
                           <>
@@ -596,7 +596,7 @@ export default function ProfilePage() {
                   {permissions.map((code) => {
                     const meta = PERMISSION_META[code] || {
                       label: formatHumanLabel(code.replace('.', ' ')),
-                      cls: 'bg-white text-[#334155] border-[#E5EAEB]',
+                      cls: 'bg-white text-[#334155] border-[#E5E7EB]',
                     };
                     return (
                       <span
@@ -622,7 +622,7 @@ export default function ProfilePage() {
                 Recent Activity
               </h2>
               {recentActivity.length === 0 ? (
-                <div className="rounded-xl bg-[#F4F7FA] p-6 text-center text-[12.5px] text-[#475569]">
+                <div className="rounded-xl bg-[#F3F4F6] p-6 text-center text-[12.5px] text-[#475569]">
                   No recent actions recorded yet.
                 </div>
               ) : (
@@ -632,15 +632,15 @@ export default function ProfilePage() {
                     return (
                       <div
                         key={log.id}
-                        className="rounded-xl bg-[#F4F7FA] px-4 py-3 flex items-center justify-between gap-3"
+                        className="rounded-xl bg-[#F3F4F6] px-4 py-3 flex items-center justify-between gap-3"
                       >
                         <div className="flex items-start gap-2.5 min-w-0">
-                          <span className="mt-1.5 h-2 w-2 rounded-full bg-[#147A6E] shrink-0" />
+                          <span className="mt-1.5 h-2 w-2 rounded-full bg-[#0E2620] shrink-0" />
                           <div className="min-w-0">
                             <p className="text-[12.5px] font-semibold text-[#0F172A] truncate">
                               {formatHumanLabel(log.action)}
                               {entityCode ? (
-                                <span className="ml-1.5 font-mono text-[11px] font-semibold text-[#147A6E]">
+                                <span className="ml-1.5 font-mono text-[11px] font-semibold text-[#0F766E]">
                                   {entityCode}
                                 </span>
                               ) : null}
@@ -661,14 +661,14 @@ export default function ProfilePage() {
             </div>
 
             {/* Quick Shortcuts */}
-            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#EEF2F6]">
+            <div className="flex flex-wrap items-center gap-2.5 pt-2 border-t border-[#E5E7EB]">
               {shortcutLinks.map((item) => {
                 const Icon = item.icon;
                 return (
                   <Link
                     key={item.to}
                     to={item.to}
-                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#147A6E]/40 hover:bg-[#F8FAFB] text-[12.5px] font-medium text-[#334155] transition-colors"
+                    className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:border-[#0F766E]/40 hover:bg-[#F9FAFB] text-[12.5px] font-medium text-[#334155] transition-colors"
                   >
                     <Icon className={`h-3.5 w-3.5 ${item.color}`} /> {item.label}
                   </Link>

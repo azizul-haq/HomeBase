@@ -277,10 +277,10 @@ export default function MoveInWizardPage() {
             onClick={() => s.num < step && setStep(s.num)}
             className={`p-2.5 rounded-lg border transition-colors ${
               step === s.num
-                ? 'bg-[#147A6E] text-white border-[#147A6E] shadow-sm'
+                ? 'bg-[#0E2620] text-white border-[#0F766E] shadow-sm'
                 : step > s.num
-                ? 'bg-[#E6F4F2]/60 text-[#0F766E] border-[#147A6E]/25 cursor-pointer hover:bg-[#E6F4F2]'
-                : 'bg-white text-[#475569] border-[#E5EAEB]'
+                ? 'bg-[#F9FAFB] text-[#0F172A] border-[#0F766E]/25 cursor-pointer hover:bg-[#F3F4F6]'
+                : 'bg-white text-[#475569] border-[#E5E7EB]'
             }`}
           >
             <div className="text-[10px] uppercase font-mono">Step {s.num}</div>

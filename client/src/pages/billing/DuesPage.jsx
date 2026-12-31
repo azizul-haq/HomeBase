@@ -260,7 +260,7 @@ export default function DuesPage() {
             <tr
               key={inv.id}
               onClick={() => navigate(`/billing/invoices/${inv.id}`)}
-              className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+              className="hover:bg-[#F9FAFB] transition-colors cursor-pointer"
             >
               <td
                 className="px-5 py-3.5 whitespace-nowrap"
@@ -268,7 +268,7 @@ export default function DuesPage() {
               >
                 <Link
                   to={`/billing/invoices/${inv.id}`}
-                  className="font-semibold text-[#0F766E] hover:underline tabular-nums"
+                  className="font-semibold text-[#0F172A] hover:underline tabular-nums"
                 >
                   {inv.invoice_no}
                 </Link>
@@ -319,7 +319,7 @@ export default function DuesPage() {
                         setWaiveReason('');
                         setWaiveModalOpen(true);
                       }}
-                      className="px-2.5 py-1 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[11px] font-medium text-[#334155]"
+                      className="px-2.5 py-1 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[11px] font-medium text-[#334155]"
                     >
                       Waive
                     </button>
@@ -328,7 +328,7 @@ export default function DuesPage() {
                     type="button"
                     onClick={() => navigate(`/billing/invoices/${inv.id}`)}
                     title="View invoice"
-                    className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                    className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
                   >
                     <Eye className="h-3.5 w-3.5" />
                   </button>
@@ -342,7 +342,7 @@ export default function DuesPage() {
       {/* Modal: Waive Late Fee */}
       <Dialog open={waiveModalOpen} onOpenChange={setWaiveModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Waive late payment fee
             </DialogTitle>
@@ -363,26 +363,26 @@ export default function DuesPage() {
               </Label>
               <Input
                 placeholder="e.g. Bank technical delay, first-time courtesy"
-                className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                 value={waiveReason}
                 onChange={(e) => setWaiveReason(e.target.value)}
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setWaiveModalOpen(false)}
                 disabled={waiving}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={waiving}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {waiving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Confirm Fee Waiver

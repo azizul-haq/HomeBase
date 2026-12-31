@@ -99,7 +99,7 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
   return (
     <Dialog open={isOpen} onOpenChange={onClose}>
       <DialogContent className="max-w-lg p-0 overflow-hidden">
-        <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+        <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
           <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
             Resident portal invitation
           </DialogTitle>
@@ -117,7 +117,7 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
           )}
 
           {tenant.user_id ? (
-            <div className="rounded-[10px] border border-[#E5EAEB] bg-[#F8FAFB] p-4 space-y-2 text-center">
+            <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F3F4F6]/60 p-4 space-y-2 text-center">
               <div className="inline-flex p-2 rounded-full bg-[#ECFDF5] text-[#059669]">
                 <ShieldCheck className="h-5 w-5" />
               </div>
@@ -144,14 +144,14 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     disabled={loading}
-                    className="h-9 border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                    className="h-9 border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   />
                   <Button
                     type="button"
                     onClick={handleGenerateInvite}
                     disabled={loading}
                     size="sm"
-                    className="gap-1.5 shrink-0 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                    className="gap-1.5 shrink-0 bg-[#0E2620] hover:bg-[#173B32] text-white"
                   >
                     {loading ? (
                       <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -164,7 +164,7 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
               </div>
 
               {inviteResult && (
-                <div className="rounded-[10px] border border-[#E5EAEB] bg-[#F8FAFB] p-3.5 space-y-3">
+                <div className="rounded-[10px] border border-[#E5E7EB] bg-[#F3F4F6]/60 p-3.5 space-y-3">
                   <div className="flex items-center justify-between">
                     <span className="text-[12px] font-semibold text-[#0F172A]">
                       Active Onboarding Link
@@ -185,7 +185,7 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
                       size="sm"
                       onClick={handleCopyLink}
                       className={`gap-1.5 shrink-0 ${
-                        copied ? 'bg-[#147A6E] text-white' : 'border-[#E5EAEB]'
+                        copied ? 'bg-[#0E2620] text-white' : 'border-[#E5E7EB]'
                       }`}
                     >
                       {copied ? (
@@ -212,9 +212,9 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
           )}
         </div>
 
-        <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] flex sm:justify-between items-center gap-2">
+        <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB] flex sm:justify-between items-center gap-2">
           {inviteResult?.invite_url && !tenant.user_id ? (
-            <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs border-[#E5EAEB]">
+            <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs border-[#E5E7EB]">
               <a href={inviteResult.invite_url} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-3.5 w-3.5" /> Test Link
               </a>
@@ -222,7 +222,7 @@ export default function TenantInviteModal({ isOpen, onClose, tenant, onInviteSuc
           ) : (
             <div />
           )}
-          <Button variant="outline" onClick={onClose} size="sm" className="border-[#E5EAEB]">
+          <Button variant="outline" onClick={onClose} size="sm" className="border-[#E5E7EB]">
             Close
           </Button>
         </DialogFooter>

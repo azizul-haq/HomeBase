@@ -10,7 +10,7 @@ const STATUS_VARIANTS = {
   rose: 'bg-[#FFF1F2] text-[#9F1239]',
   purple: 'bg-[#F5F3FF] text-[#5B21B6]',
   violet: 'bg-[#F5F3FF] text-[#5B21B6]',
-  teal: 'bg-[#F0FDFA] text-[#115E59]',
+  teal: 'bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4]',
   slate: 'bg-[#F1F5F9] text-[#1E293B]',
 };
 

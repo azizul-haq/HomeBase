@@ -17,7 +17,7 @@ export default function WorkspaceJoinShare({
 
   if (!joinCode) {
     return (
-      <div className="rounded-lg border border-dashed border-[#D4DCDF] bg-[#F8FAFB] p-6 text-center text-xs text-[#475569]">
+      <div className="rounded-lg border border-dashed border-[#D4DCDF] bg-[#F7F8FA] p-6 text-center text-xs text-[#475569]">
         No Workspace Join Code assigned yet. Please regenerate or contact support.
       </div>
     );
@@ -81,12 +81,12 @@ export default function WorkspaceJoinShare({
       <div className="flex flex-col items-center gap-2 shrink-0">
         <div
           ref={qrWrapperRef}
-          className="rounded-xl border border-[#E5EAEB] bg-white p-3 shadow-sm"
+          className="rounded-xl border border-[#E5E7EB] bg-white p-3 shadow-sm"
         >
           <QRCodeSVG
             value={signupUrl}
             size={compact ? 168 : 148}
-            fgColor="#122D2D"
+            fgColor="#123B36"
             bgColor="#FFFFFF"
             level="M"
             includeMargin
@@ -97,7 +97,7 @@ export default function WorkspaceJoinShare({
           variant="outline"
           size="sm"
           onClick={handleDownloadQr}
-          className="h-8 text-xs gap-1.5 border-[#E5EAEB]"
+          className="h-8 text-xs gap-1.5 border-[#E5E7EB]"
         >
           <Download className="h-3.5 w-3.5" />
           Download QR SVG
@@ -112,7 +112,7 @@ export default function WorkspaceJoinShare({
               compact ? 'justify-center' : ''
             }`}
           >
-            <QrCode className="h-3.5 w-3.5 text-[#147A6E]" />
+            <QrCode className="h-3.5 w-3.5 text-[#0F766E]" />
             Building Join Code &amp; Permanent Links
           </div>
           {workspaceName && (
@@ -128,7 +128,7 @@ export default function WorkspaceJoinShare({
             compact ? 'justify-center' : ''
           }`}
         >
-          <span className="inline-flex items-center rounded-lg bg-[#E6F4F2] border border-[#147A6E]/25 px-3.5 py-2 font-mono text-base font-bold tracking-wider text-[#0F766E]">
+          <span className="inline-flex items-center rounded-lg bg-[#F3F4F6] border border-[#E5E7EB] px-3.5 py-2 font-mono text-base font-bold tracking-wider text-[#0F172A]">
             {joinCode}
           </span>
           <Button
@@ -136,7 +136,7 @@ export default function WorkspaceJoinShare({
             variant="outline"
             size="sm"
             onClick={() => handleCopy(joinCode, 'code')}
-            className="gap-1.5 border-[#E5EAEB]"
+            className="gap-1.5 border-[#E5E7EB]"
           >
             {copiedCode ? (
               <Check className="h-3.5 w-3.5 text-emerald-600" />
@@ -150,14 +150,14 @@ export default function WorkspaceJoinShare({
         {/* Signup Link Preview & Copy Button */}
         <div className="space-y-1.5">
           <div className="flex flex-col sm:flex-row gap-2">
-            <div className="flex-1 min-w-0 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] px-3 py-2 font-mono text-[11px] text-[#475569] truncate text-left">
+            <div className="flex-1 min-w-0 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 font-mono text-[11px] text-[#475569] truncate text-left">
               {signupUrl}
             </div>
             <Button
               type="button"
               size="sm"
               onClick={() => handleCopy(signupUrl, 'link')}
-              className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white shrink-0"
+              className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white shrink-0"
             >
               {copiedLink ? (
                 <Check className="h-3.5 w-3.5" />
@@ -173,12 +173,12 @@ export default function WorkspaceJoinShare({
         </div>
 
         {/* Branded Workspace Login Link */}
-        <div className="space-y-1.5 pt-2 border-t border-[#E5EAEB]">
+        <div className="space-y-1.5 pt-2 border-t border-[#E5E7EB]">
           <div className="text-[11px] font-semibold text-[#334155]">
             Branded Workspace Login Link
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
-            <div className="flex-1 min-w-0 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] px-3 py-2 font-mono text-[11px] text-[#475569] truncate text-left">
+            <div className="flex-1 min-w-0 rounded-lg border border-[#E5E7EB] bg-[#F7F8FA] px-3 py-2 font-mono text-[11px] text-[#475569] truncate text-left">
               {loginUrl}
             </div>
             <Button
@@ -186,7 +186,7 @@ export default function WorkspaceJoinShare({
               variant="outline"
               size="sm"
               onClick={() => handleCopy(loginUrl, 'login')}
-              className="gap-1.5 border-[#147A6E]/35 text-[#147A6E] hover:bg-[#E6F4F1] shrink-0"
+              className="gap-1.5 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F3F4F6] shrink-0"
             >
               {copiedLoginLink ? (
                 <Check className="h-3.5 w-3.5" />

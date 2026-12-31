@@ -291,7 +291,7 @@ export default function ContactPage() {
       {/* 1. Clean White Header */}
       <section className="bg-white pt-14 pb-10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-3">
-          <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#147A6E]">
+          <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
             {t.pill}
           </span>
           <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-[#0F172A] leading-tight">
@@ -311,7 +311,7 @@ export default function ContactPage() {
               const inner = (
                 <>
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#E6F4F1] text-[#147A6E] flex items-center justify-center shrink-0">
+                    <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] text-[#0F172A] flex items-center justify-center shrink-0">
                       <Icon className="h-4.5 w-4.5" />
                     </div>
                     <div className="min-w-0">
@@ -331,7 +331,7 @@ export default function ContactPage() {
                 return (
                   <div
                     key={card.label}
-                    className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 flex items-center justify-between gap-3"
+                    className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 flex items-center justify-between gap-3"
                   >
                     {inner}
                   </div>
@@ -342,7 +342,7 @@ export default function ContactPage() {
                   <a
                     key={card.label}
                     href={card.href}
-                    className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[#147A6E]/50 transition-colors"
+                    className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[#0F766E] transition-colors"
                   >
                     {inner}
                   </a>
@@ -352,7 +352,7 @@ export default function ContactPage() {
                 <Link
                   key={card.label}
                   to={card.href}
-                  className="rounded-xl border border-[#E2E8F0] bg-white px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[#147A6E]/50 transition-colors"
+                  className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[#0F766E] transition-colors"
                 >
                   {inner}
                 </Link>
@@ -360,12 +360,12 @@ export default function ContactPage() {
             })}
 
             {/* Tinted "What happens next" Card */}
-            <div className="rounded-2xl bg-[#E6F4F1]/60 border border-[#147A6E]/20 p-5 mt-4 space-y-4">
+            <div className="rounded-2xl bg-[#E4FA94] border-0 p-5 mt-4 space-y-4 text-[#0B0F19]">
               <h2 className="text-[15.5px] font-bold text-[#0F172A]">{t.nextTitle}</h2>
               <div className="space-y-3.5">
                 {t.nextSteps.map((st) => (
                   <div key={st.num} className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-[#147A6E] text-white text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-6 h-6 rounded-full bg-[#0E2620] text-[#D9F99D] text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {st.num}
                     </div>
                     <div>
@@ -380,18 +380,18 @@ export default function ContactPage() {
 
           {/* Right Column: Elevated "Send a message" Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-sm p-6 sm:p-8">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm p-6 sm:p-8">
               {msgReceipt ? (
                 <div className="space-y-4 py-4">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#E6F4F1] text-[#147A6E]">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6] text-[#0F172A]">
                     <Check className="h-5 w-5" />
                   </div>
                   <h2 className="text-[22px] font-bold text-[#0F172A]">{t.msgSuccessTitle}</h2>
                   <p className="text-[14.5px] text-[#475569]">{t.msgSuccessSub}</p>
                   {msgReceipt.inquiry_code && (
-                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-[13.5px] text-[#334155]">
+                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] p-3.5 text-[13.5px] text-[#334155]">
                       {t.refLabel}{' '}
-                      <span className="font-mono font-bold text-[#147A6E]">
+                      <span className="font-mono font-bold text-[#0F766E]">
                         {msgReceipt.inquiry_code}
                       </span>
                     </div>
@@ -408,7 +408,7 @@ export default function ContactPage() {
                         notes: '',
                       });
                     }}
-                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-[#CBD5E1] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-[#E5E7EB] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                   >
                     {t.sendAnother}
                   </button>
@@ -501,7 +501,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={msgSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[14.5px] font-semibold transition-colors disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[14.5px] font-semibold transition-colors disabled:opacity-60"
                   >
                     {msgSubmitting ? t.sendingBtn : t.sendBtn}
                     {!msgSubmitting && <ArrowRight className="h-4 w-4" />}
@@ -519,10 +519,10 @@ export default function ContactPage() {
       </section>
 
       {/* 3. Bottom Split "Request Building Setup" Section */}
-      <section className="bg-[#F8FAFC] border-t border-[#E2E8F0] py-16 lg:py-20">
+      <section className="bg-[#F8FAFC] border-t border-[#E5E7EB] py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-5">
-            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#147A6E]">
+            <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
               {t.setupPill}
             </span>
             <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] leading-tight">
@@ -532,7 +532,7 @@ export default function ContactPage() {
             <ul className="space-y-2.5 pt-1 text-[14.5px] text-[#334155]">
               {t.setupChecks.map((item) => (
                 <li key={item} className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#147A6E] shrink-0" />
+                  <Check className="h-4 w-4 text-[#0F766E] shrink-0" />
                   <span>{item}</span>
                 </li>
               ))}
@@ -540,18 +540,18 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#E2E8F0] bg-white shadow-sm p-6 sm:p-8">
+            <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm p-6 sm:p-8">
               {setupReceipt ? (
                 <div className="space-y-4 py-4">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#E6F4F1] text-[#147A6E]">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6] text-[#0F172A]">
                     <Check className="h-5 w-5" />
                   </div>
                   <h3 className="text-[22px] font-bold text-[#0F172A]">{t.setupSuccessTitle}</h3>
                   <p className="text-[14.5px] text-[#475569]">{t.setupSuccessSub}</p>
                   {setupReceipt.inquiry_code && (
-                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-3.5 text-[13.5px] text-[#334155]">
+                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] p-3.5 text-[13.5px] text-[#334155]">
                       {t.refLabel}{' '}
-                      <span className="font-mono font-bold text-[#147A6E]">
+                      <span className="font-mono font-bold text-[#0F766E]">
                         {setupReceipt.inquiry_code}
                       </span>
                     </div>
@@ -570,7 +570,7 @@ export default function ContactPage() {
                         billing_cycle: 'YEARLY',
                       });
                     }}
-                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-[#CBD5E1] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-[#E5E7EB] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
                   >
                     {t.sendAnother}
                   </button>
@@ -698,7 +698,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={setupSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[14.5px] font-semibold transition-colors disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[14.5px] font-semibold transition-colors disabled:opacity-60"
                   >
                     {setupSubmitting ? t.sendingBtn : t.setupBtn}
                     {!setupSubmitting && <ArrowRight className="h-4 w-4" />}

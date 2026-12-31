@@ -319,9 +319,9 @@ export default function TenantDetailPage() {
 
   if (!tenant) {
     return (
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] text-center py-12">
+      <div className="bg-white rounded-[10px] border border-[#E5E7EB] text-center py-12">
         <h3 className="text-[15px] font-bold text-[#0F172A]">Tenant not found</h3>
-        <Button asChild variant="outline" className="mt-4 gap-2 border-[#E5EAEB]">
+        <Button asChild variant="outline" className="mt-4 gap-2 border-[#E5E7EB]">
           <Link to="/tenants">
             <ArrowLeft className="h-4 w-4" /> Back to Tenants
           </Link>
@@ -335,13 +335,13 @@ export default function TenantDetailPage() {
   return (
     <div className="space-y-4">
       {/* Top Executive Teal Header */}
-      <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div className="bg-white rounded-[10px] border border-[#E5E7EB] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
         <div className="flex items-center gap-3 min-w-0">
           <Button
             asChild
             variant="outline"
             size="icon"
-            className="h-8 w-8 shrink-0 border-[#E5EAEB] bg-white hover:bg-[#F8FAFB]"
+            className="h-8 w-8 shrink-0 border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
           >
             <Link to="/tenants">
               <ArrowLeft className="h-4 w-4 text-[#334155]" />
@@ -351,16 +351,16 @@ export default function TenantDetailPage() {
             <img
               src={getDocumentUrl(tenant.photo_url)}
               alt={tenant.full_name}
-              className="w-12 h-12 rounded-full object-cover border border-[#E5EAEB] shrink-0"
+              className="w-12 h-12 rounded-full object-cover border border-[#E5E7EB] shrink-0"
             />
           ) : (
-            <div className="w-12 h-12 rounded-full bg-[#E6F4F2] text-[#0F766E] font-bold flex items-center justify-center text-lg shrink-0 border border-[#147A6E]/20">
+            <div className="w-12 h-12 rounded-full bg-[#F3F4F6] text-[#0F172A] font-bold flex items-center justify-center text-lg shrink-0 border border-[#0F766E]/20">
               {tenant.full_name?.charAt(0)?.toUpperCase() || 'T'}
             </div>
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+              <span className="inline-flex items-center rounded-md bg-[#F3F4F6] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F172A] border border-[#0F766E]/20">
                 {formatEntityId('tenant', tenant.id)}
               </span>
               <h2 className="text-[18px] font-bold text-[#0F172A] truncate">{tenant.full_name}</h2>
@@ -371,7 +371,7 @@ export default function TenantDetailPage() {
               {tenant.unit_no && (
                 <>
                   <span>·</span>
-                  <span className="font-medium text-[#0F766E]">
+                  <span className="font-medium text-[#0F172A]">
                     {tenant.unit_id ? `${formatEntityId('unit', tenant.unit_id)} · ` : ''}Unit {tenant.unit_no} ({tenant.building_name})
                   </span>
                 </>
@@ -387,7 +387,7 @@ export default function TenantDetailPage() {
               asChild
               variant="outline"
               size="sm"
-              className="gap-1.5 border-[#D4DCDF] text-[#0F766E] hover:bg-[#E6F4F2]"
+              className="gap-1.5 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F3F4F6]"
             >
               <a href={`tel:${tenant.phone}`}>
                 <Phone className="h-3.5 w-3.5" /> Call
@@ -399,7 +399,7 @@ export default function TenantDetailPage() {
             variant="outline"
             size="sm"
             onClick={openEditModal}
-            className="gap-1.5 border-[#D4DCDF] text-[#0F172A] hover:bg-[#F8FAFB]"
+            className="gap-1.5 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F9FAFB]"
           >
             <Pencil className="h-3.5 w-3.5" /> Edit Profile
           </Button>
@@ -408,7 +408,7 @@ export default function TenantDetailPage() {
             <Button
               asChild
               size="sm"
-              className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white"
             >
               <Link to={`/billing/payments?tenant_id=${tenant.id}`}>
                 <CreditCard className="h-3.5 w-3.5" /> Collect Payment
@@ -421,7 +421,7 @@ export default function TenantDetailPage() {
               variant="outline"
               size="sm"
               onClick={() => setInviteModalOpen(true)}
-              className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] hover:bg-[#E6F4F2]"
+              className="gap-1.5 border-[#0F766E]/30 text-[#0F172A] hover:bg-[#F3F4F6]"
             >
               <Mail className="h-3.5 w-3.5" /> {tenant.invite_token ? 'Resend Invite' : 'Invite to Portal'}
             </Button>
@@ -434,7 +434,7 @@ export default function TenantDetailPage() {
               setUploadType('photo');
               setUploadModalOpen(true);
             }}
-            className="gap-1.5 border-[#E5EAEB] text-[#334155]"
+            className="gap-1.5 border-[#E5E7EB] text-[#334155]"
           >
             <Upload className="h-3.5 w-3.5" /> Photo
           </Button>
@@ -443,7 +443,7 @@ export default function TenantDetailPage() {
             <Button
               asChild
               size="sm"
-              className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white"
             >
               <Link to={`/move-in?tenant_id=${tenant.id}`}>
                 <Home className="h-3.5 w-3.5" /> Start Move-In
@@ -491,8 +491,8 @@ export default function TenantDetailPage() {
       <div
         className={`rounded-[10px] border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-l-4 ${
           tenant.nid_verified
-            ? 'border-[#E5EAEB] border-l-[#059669] bg-white'
-            : 'border-[#E5EAEB] border-l-amber-500 bg-white'
+            ? 'border-[#E5E7EB] border-l-[#059669] bg-white'
+            : 'border-[#E5E7EB] border-l-amber-500 bg-white'
         }`}
       >
         <div className="flex items-start gap-3">
@@ -522,7 +522,7 @@ export default function TenantDetailPage() {
 
         <div className="flex items-center flex-wrap gap-2">
           {tenant.nid_image_url ? (
-            <Button asChild variant="outline" size="sm" className="gap-1.5 border-[#E5EAEB]">
+            <Button asChild variant="outline" size="sm" className="gap-1.5 border-[#E5E7EB]">
               <a href={getDocumentUrl(tenant.nid_image_url)} target="_blank" rel="noopener noreferrer">
                 <ExternalLink className="h-3.5 w-3.5" /> View NID Scan
               </a>
@@ -535,7 +535,7 @@ export default function TenantDetailPage() {
                 setUploadType('nid');
                 setUploadModalOpen(true);
               }}
-              className="gap-1.5 border-[#E5EAEB]"
+              className="gap-1.5 border-[#E5E7EB]"
             >
               <Upload className="h-3.5 w-3.5" /> Upload NID
             </Button>
@@ -547,8 +547,8 @@ export default function TenantDetailPage() {
             onClick={() => setVerifyDialogOpen(true)}
             className={
               tenant.nid_verified
-                ? 'gap-1.5 border-[#E5EAEB] text-[#334155]'
-                : 'gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white'
+                ? 'gap-1.5 border-[#E5E7EB] text-[#334155]'
+                : 'gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white'
             }
           >
             <ShieldCheck className="h-3.5 w-3.5" />
@@ -559,16 +559,16 @@ export default function TenantDetailPage() {
 
       {/* Main Executive Teal Tabs */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-[10px]">
+        <TabsList className="bg-white border border-[#E5E7EB] p-1 rounded-[10px]">
           <TabsTrigger
             value="overview"
-            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+            className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
           >
             <Users className="h-3.5 w-3.5" /> Overview &amp; Family
           </TabsTrigger>
           <TabsTrigger
             value="ledger"
-            className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+            className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
           >
             <Receipt className="h-3.5 w-3.5" /> Invoices &amp; Payments ({invoices.length})
           </TabsTrigger>
@@ -580,15 +580,15 @@ export default function TenantDetailPage() {
             {/* Left 2 Columns */}
             <div className="md:col-span-2 space-y-4">
               {/* Profile Details Card */}
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between">
+              <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between">
                   <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-                    <Users className="h-4 w-4 text-[#147A6E]" /> Tenant Profile
+                    <Users className="h-4 w-4 text-[#0F766E]" /> Tenant Profile
                   </h3>
                   <button
                     type="button"
                     onClick={openEditModal}
-                    className="text-[11.5px] font-semibold text-[#0F766E] hover:underline inline-flex items-center gap-1"
+                    className="text-[11.5px] font-semibold text-[#0F172A] hover:underline inline-flex items-center gap-1"
                   >
                     <Pencil className="h-3 w-3" /> Edit
                   </button>
@@ -600,7 +600,7 @@ export default function TenantDetailPage() {
                     </span>
                     <a
                       href={`tel:${tenant.phone}`}
-                      className="font-mono font-medium text-[#0F766E] hover:underline inline-flex items-center gap-1.5 mt-0.5"
+                      className="font-mono font-medium text-[#0F172A] hover:underline inline-flex items-center gap-1.5 mt-0.5"
                     >
                       <Phone className="h-3.5 w-3.5" /> {tenant.phone}
                     </a>
@@ -654,7 +654,7 @@ export default function TenantDetailPage() {
                       <span className="font-medium text-[#0F172A] mt-0.5 block">
                         {tenant.emergency_contact_name} ({tenant.emergency_contact_relation || 'Family'}) ·{' '}
                         {tenant.emergency_contact_phone ? (
-                          <a href={`tel:${tenant.emergency_contact_phone}`} className="font-mono text-[#0F766E] hover:underline">
+                          <a href={`tel:${tenant.emergency_contact_phone}`} className="font-mono text-[#0F172A] hover:underline">
                             {tenant.emergency_contact_phone}
                           </a>
                         ) : '—'}
@@ -676,7 +676,7 @@ export default function TenantDetailPage() {
                           <button
                             type="button"
                             onClick={() => setInviteModalOpen(true)}
-                            className="text-xs text-[#0F766E] hover:underline font-medium"
+                            className="text-xs text-[#0F172A] hover:underline font-medium"
                           >
                             View Link
                           </button>
@@ -685,7 +685,7 @@ export default function TenantDetailPage() {
                         <button
                           type="button"
                           onClick={() => setInviteModalOpen(true)}
-                          className="text-xs text-[#0F766E] hover:underline font-medium inline-flex items-center gap-1"
+                          className="text-xs text-[#0F172A] hover:underline font-medium inline-flex items-center gap-1"
                         >
                           <Mail className="h-3 w-3" /> Send Invite Link
                         </button>
@@ -707,8 +707,8 @@ export default function TenantDetailPage() {
               </div>
 
               {/* Family Members Card */}
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between gap-2">
+              <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between gap-2">
                   <div>
                     <h3 className="text-[14px] font-bold text-[#0F172A]">Family Members &amp; Dependents</h3>
                     <p className="text-[11px] text-[#475569]">Residents living alongside the primary tenant.</p>
@@ -717,7 +717,7 @@ export default function TenantDetailPage() {
                     onClick={() => setFamilyModalOpen(true)}
                     size="sm"
                     variant="outline"
-                    className="gap-1.5 border-[#D4DCDF] text-[#0F766E] hover:bg-[#E6F4F2]"
+                    className="gap-1.5 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F3F4F6]"
                   >
                     <Plus className="h-3.5 w-3.5" /> Add Member
                   </Button>
@@ -728,7 +728,7 @@ export default function TenantDetailPage() {
                       No family members recorded for this tenant.
                     </p>
                   ) : (
-                    <div className="divide-y divide-[#E5EAEB] border border-[#E5EAEB] rounded-lg">
+                    <div className="divide-y divide-[#E5E7EB] border border-[#E5E7EB] rounded-lg">
                       {tenant.family_members.map((m) => (
                         <div key={m.id} className="p-3 flex items-center justify-between gap-2 text-xs">
                           <div>
@@ -756,17 +756,17 @@ export default function TenantDetailPage() {
 
             {/* Right 1 Column: Active Lease + Past Leases */}
             <div className="space-y-4">
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-                <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+              <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+                <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
                   <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
-                    <Home className="h-4 w-4 text-[#147A6E]" /> Active Lease
+                    <Home className="h-4 w-4 text-[#0F766E]" /> Active Lease
                   </h3>
                 </div>
                 <div className="p-5 space-y-4">
                   {tenant.unit_no && tenant.active_agreement_id ? (
                     <div className="space-y-3">
-                      <div className="p-3.5 bg-[#E6F4F2]/60 border border-[#147A6E]/20 rounded-lg">
-                        <span className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F766E] block">
+                      <div className="p-3.5 bg-[#F9FAFB] border border-[#0F766E]/20 rounded-lg">
+                        <span className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#0F172A] block">
                           {formatEntityId('agreement', tenant.active_agreement_id)}
                         </span>
                         <p className="font-bold text-[16px] text-[#0F172A] mt-0.5">
@@ -776,17 +776,17 @@ export default function TenantDetailPage() {
                       </div>
 
                       <div className="space-y-2 text-[12px]">
-                        <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                        <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                           <span className="text-[#475569]">Monthly Rent</span>
                           <span className="font-bold text-[#0F172A] tabular-nums">
                             {formatMoney(tenant.monthly_rent)}
                           </span>
                         </div>
-                        <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                        <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                           <span className="text-[#475569]">Lease Start</span>
                           <span className="text-[#0F172A]">{formatDate(tenant.lease_start)}</span>
                         </div>
-                        <div className="flex justify-between py-1.5 border-b border-[#E5EAEB]">
+                        <div className="flex justify-between py-1.5 border-b border-[#E5E7EB]">
                           <span className="text-[#475569]">Lease End</span>
                           <span className="text-[#0F172A]">{formatDate(tenant.lease_end)}</span>
                         </div>
@@ -795,7 +795,7 @@ export default function TenantDetailPage() {
                       <Button
                         asChild
                         variant="outline"
-                        className="w-full text-xs border-[#D4DCDF] text-[#0F766E] hover:bg-[#E6F4F2]"
+                        className="w-full text-xs border-[#E5E7EB] text-[#0F172A] hover:bg-[#F3F4F6]"
                         size="sm"
                       >
                         <Link to={`/agreements/${tenant.active_agreement_id}`}>
@@ -813,7 +813,7 @@ export default function TenantDetailPage() {
                       <Button
                         asChild
                         size="sm"
-                        className="w-full text-xs bg-[#147A6E] hover:bg-[#0F5E55] text-white mt-1"
+                        className="w-full text-xs bg-[#0E2620] hover:bg-[#173B32] text-white mt-1"
                       >
                         <Link to={`/move-in?tenant_id=${tenant.id}`}>Start Move-In</Link>
                       </Button>
@@ -824,21 +824,21 @@ export default function TenantDetailPage() {
 
               {/* Past Leases History */}
               {pastAgreements.length > 0 && (
-                <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+                <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+                  <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
                     <h3 className="text-[14px] font-bold text-[#0F172A] flex items-center gap-2">
                       <History className="h-4 w-4 text-[#475569]" /> Past Leases ({pastAgreements.length})
                     </h3>
                   </div>
-                  <div className="divide-y divide-[#E5EAEB]">
+                  <div className="divide-y divide-[#E5E7EB]">
                     {pastAgreements.map((pa) => (
                       <Link
                         key={pa.id}
                         to={`/agreements/${pa.id}`}
-                        className="block p-4 hover:bg-[#F8FAFB] transition-colors space-y-1"
+                        className="block p-4 hover:bg-[#F9FAFB] transition-colors space-y-1"
                       >
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-semibold text-[#0F766E]">
+                          <span className="font-mono text-[11px] font-semibold text-[#0F172A]">
                             {formatEntityId('agreement', pa.id)}
                           </span>
                           <StatusBadge status={pa.status} />
@@ -885,13 +885,13 @@ export default function TenantDetailPage() {
           </div>
 
           {/* Invoices Table */}
-          <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E5EAEB] flex items-center justify-between">
+          <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between">
               <h3 className="text-[14px] font-bold text-[#0F172A]">Recent Invoices</h3>
               <Button
                 asChild
                 size="sm"
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs gap-1.5"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white text-xs gap-1.5"
               >
                 <Link to={`/billing/payments?tenant_id=${tenant.id}`}>
                   <CreditCard className="h-3.5 w-3.5" /> Collect Payment
@@ -901,7 +901,7 @@ export default function TenantDetailPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
+                  <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     <th className="px-5 py-2.5">Invoice No</th>
                     <th className="px-5 py-2.5">Month</th>
                     <th className="px-5 py-2.5 text-right">Total</th>
@@ -911,7 +911,7 @@ export default function TenantDetailPage() {
                     <th className="px-5 py-2.5 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5EAEB]">
+                <tbody className="divide-y divide-[#E5E7EB]">
                   {loadingLedger ? (
                     <tr>
                       <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
@@ -928,8 +928,8 @@ export default function TenantDetailPage() {
                     invoices.map((inv) => {
                       const due = Math.max(0, Number(inv.total || 0) - Number(inv.paid_amount || 0));
                       return (
-                        <tr key={inv.id} className="hover:bg-[#F8FAFB]">
-                          <td className="px-5 py-3 font-mono font-semibold text-[#0F766E]">
+                        <tr key={inv.id} className="hover:bg-[#F9FAFB]">
+                          <td className="px-5 py-3 font-mono font-semibold text-[#0F172A]">
                             <Link to={`/billing/invoices/${inv.id}`} className="hover:underline">
                               {inv.invoice_no}
                             </Link>
@@ -952,7 +952,7 @@ export default function TenantDetailPage() {
                           <td className="px-5 py-3 text-right">
                             <Link
                               to={`/billing/invoices/${inv.id}`}
-                              className="text-xs font-semibold text-[#0F766E] hover:underline"
+                              className="text-xs font-semibold text-[#0F172A] hover:underline"
                             >
                               View →
                             </Link>
@@ -967,14 +967,14 @@ export default function TenantDetailPage() {
           </div>
 
           {/* Payment Receipts Table */}
-          <div className="bg-white rounded-[10px] border border-[#E5EAEB] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E5EAEB]">
+          <div className="bg-white rounded-[10px] border border-[#E5E7EB] overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E5E7EB]">
               <h3 className="text-[14px] font-bold text-[#0F172A]">Payment History &amp; Receipts</h3>
             </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-[12px]">
                 <thead>
-                  <tr className="bg-[#F8FAFB] border-b border-[#E5EAEB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
+                  <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
                     <th className="px-5 py-2.5">Receipt No</th>
                     <th className="px-5 py-2.5">Paid Date</th>
                     <th className="px-5 py-2.5">Method</th>
@@ -984,7 +984,7 @@ export default function TenantDetailPage() {
                     <th className="px-5 py-2.5 text-right">PDF</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5EAEB]">
+                <tbody className="divide-y divide-[#E5E7EB]">
                   {loadingLedger ? (
                     <tr>
                       <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
@@ -999,8 +999,8 @@ export default function TenantDetailPage() {
                     </tr>
                   ) : (
                     payments.map((p) => (
-                      <tr key={p.id} className="hover:bg-[#F8FAFB]">
-                        <td className="px-5 py-3 font-mono font-semibold text-[#0F766E]">
+                      <tr key={p.id} className="hover:bg-[#F9FAFB]">
+                        <td className="px-5 py-3 font-mono font-semibold text-[#0F172A]">
                           {p.receipt_no}
                         </td>
                         <td className="px-5 py-3 text-[#475569] tabular-nums">
@@ -1022,7 +1022,7 @@ export default function TenantDetailPage() {
                             variant="outline"
                             size="sm"
                             onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
-                            className="h-7 px-2.5 text-[11px] gap-1 border-[#E5EAEB] text-[#0F766E]"
+                            className="h-7 px-2.5 text-[11px] gap-1 border-[#E5E7EB] text-[#0F172A]"
                           >
                             <Download className="h-3 w-3" /> Receipt
                           </Button>
@@ -1040,7 +1040,7 @@ export default function TenantDetailPage() {
       {/* Edit Tenant Profile Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Edit Tenant Profile
             </DialogTitle>
@@ -1055,7 +1055,7 @@ export default function TenantDetailPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Full Legal Name *</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.full_name}
                   onChange={(e) => setEditForm({ ...editForm, full_name: e.target.value })}
                 />
@@ -1064,7 +1064,7 @@ export default function TenantDetailPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Mobile Phone *</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.phone}
                   onChange={(e) => setEditForm({ ...editForm, phone: e.target.value })}
                 />
@@ -1073,7 +1073,7 @@ export default function TenantDetailPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Email</Label>
                 <Input
                   type="email"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.email}
                   onChange={(e) => setEditForm({ ...editForm, email: e.target.value })}
                 />
@@ -1081,7 +1081,7 @@ export default function TenantDetailPage() {
               <div className="space-y-1.5">
                 <Label className="text-[12px] font-semibold text-[#0F172A]">National ID (NID)</Label>
                 <Input
-                  className="border-[#D4DCDF] focus:border-[#147A6E] font-mono"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] font-mono"
                   value={editForm.nid_number}
                   onChange={(e) => setEditForm({ ...editForm, nid_number: e.target.value })}
                 />
@@ -1089,7 +1089,7 @@ export default function TenantDetailPage() {
               <div className="space-y-1.5">
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Occupation</Label>
                 <Input
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.occupation}
                   onChange={(e) => setEditForm({ ...editForm, occupation: e.target.value })}
                 />
@@ -1097,7 +1097,7 @@ export default function TenantDetailPage() {
               <div className="space-y-1.5">
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Father&apos;s Name</Label>
                 <Input
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={editForm.father_name}
                   onChange={(e) => setEditForm({ ...editForm, father_name: e.target.value })}
                 />
@@ -1108,13 +1108,13 @@ export default function TenantDetailPage() {
               <Label className="text-[12px] font-semibold text-[#0F172A]">Permanent Address</Label>
               <Textarea
                 rows={2}
-                className="border-[#D4DCDF] focus:border-[#147A6E]"
+                className="border-[#E5E7EB] focus:border-[#0E2620]"
                 value={editForm.permanent_address}
                 onChange={(e) => setEditForm({ ...editForm, permanent_address: e.target.value })}
               />
             </div>
 
-            <div className="pt-2 border-t border-[#E5EAEB] space-y-3">
+            <div className="pt-2 border-t border-[#E5E7EB] space-y-3">
               <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
                 EMERGENCY CONTACT
               </div>
@@ -1122,7 +1122,7 @@ export default function TenantDetailPage() {
                 <div className="space-y-1.5">
                   <Label className="text-[12px] font-semibold text-[#0F172A]">Contact Name</Label>
                   <Input
-                    className="border-[#D4DCDF] focus:border-[#147A6E]"
+                    className="border-[#E5E7EB] focus:border-[#0E2620]"
                     value={editForm.emergency_contact_name}
                     onChange={(e) => setEditForm({ ...editForm, emergency_contact_name: e.target.value })}
                   />
@@ -1130,7 +1130,7 @@ export default function TenantDetailPage() {
                 <div className="space-y-1.5">
                   <Label className="text-[12px] font-semibold text-[#0F172A]">Phone</Label>
                   <Input
-                    className="border-[#D4DCDF] focus:border-[#147A6E]"
+                    className="border-[#E5E7EB] focus:border-[#0E2620]"
                     value={editForm.emergency_contact_phone}
                     onChange={(e) => setEditForm({ ...editForm, emergency_contact_phone: e.target.value })}
                   />
@@ -1138,7 +1138,7 @@ export default function TenantDetailPage() {
                 <div className="space-y-1.5">
                   <Label className="text-[12px] font-semibold text-[#0F172A]">Relation</Label>
                   <Input
-                    className="border-[#D4DCDF] focus:border-[#147A6E]"
+                    className="border-[#E5E7EB] focus:border-[#0E2620]"
                     placeholder="Spouse / Parent"
                     value={editForm.emergency_contact_relation}
                     onChange={(e) => setEditForm({ ...editForm, emergency_contact_relation: e.target.value })}
@@ -1147,20 +1147,20 @@ export default function TenantDetailPage() {
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setEditModalOpen(false)}
                 disabled={savingEdit}
-                className="border-[#E5EAEB]"
+                className="border-[#E5E7EB]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={savingEdit}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {savingEdit && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Changes
@@ -1188,7 +1188,7 @@ export default function TenantDetailPage() {
             <AlertDialogAction
               onClick={handleToggleVerification}
               disabled={verifying}
-              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              className="bg-[#0E2620] hover:bg-[#173B32] text-white"
             >
               {verifying && <Loader2 className="h-4 w-4 animate-spin mr-1" />}
               Confirm {tenant.nid_verified ? 'Revocation' : 'Approval'}
@@ -1200,7 +1200,7 @@ export default function TenantDetailPage() {
       {/* Add Family Member Dialog */}
       <Dialog open={familyModalOpen} onOpenChange={setFamilyModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add Family Member
             </DialogTitle>
@@ -1214,7 +1214,7 @@ export default function TenantDetailPage() {
               <Label htmlFor="fam_name" className="text-[12px] font-semibold">Full Name *</Label>
               <Input
                 id="fam_name"
-                className="border-[#D4DCDF] focus:border-[#147A6E]"
+                className="border-[#E5E7EB] focus:border-[#0E2620]"
                 value={familyForm.name}
                 onChange={(e) => setFamilyForm({ ...familyForm, name: e.target.value })}
                 required
@@ -1227,7 +1227,7 @@ export default function TenantDetailPage() {
                 <Input
                   id="fam_rel"
                   placeholder="Spouse / Child / Parent"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={familyForm.relation}
                   onChange={(e) => setFamilyForm({ ...familyForm, relation: e.target.value })}
                   required
@@ -1240,7 +1240,7 @@ export default function TenantDetailPage() {
                   type="number"
                   min="0"
                   max="120"
-                  className="border-[#D4DCDF] focus:border-[#147A6E]"
+                  className="border-[#E5E7EB] focus:border-[#0E2620]"
                   value={familyForm.age}
                   onChange={(e) => setFamilyForm({ ...familyForm, age: e.target.value })}
                 />
@@ -1251,17 +1251,17 @@ export default function TenantDetailPage() {
               <Label htmlFor="fam_phone" className="text-[12px] font-semibold">Phone (Optional)</Label>
               <Input
                 id="fam_phone"
-                className="border-[#D4DCDF] focus:border-[#147A6E]"
+                className="border-[#E5E7EB] focus:border-[#0E2620]"
                 value={familyForm.phone}
                 onChange={(e) => setFamilyForm({ ...familyForm, phone: e.target.value })}
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
-              <Button type="button" variant="outline" onClick={() => setFamilyModalOpen(false)} className="border-[#E5EAEB]">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
+              <Button type="button" variant="outline" onClick={() => setFamilyModalOpen(false)} className="border-[#E5E7EB]">
                 Cancel
               </Button>
-              <Button type="submit" disabled={savingFamily} className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2">
+              <Button type="submit" disabled={savingFamily} className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2">
                 {savingFamily && <Loader2 className="h-4 w-4 animate-spin" />}
                 Add Member
               </Button>
@@ -1273,7 +1273,7 @@ export default function TenantDetailPage() {
       {/* Upload Document / Photo Modal */}
       <Dialog open={uploadModalOpen} onOpenChange={setUploadModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Upload {uploadType === 'photo' ? 'Profile Photo' : 'NID Document'}
             </DialogTitle>
@@ -1288,21 +1288,21 @@ export default function TenantDetailPage() {
               <Input
                 id="doc_file"
                 type="file"
-                className="border-[#D4DCDF]"
+                className="border-[#E5E7EB]"
                 accept={uploadType === 'photo' ? 'image/jpeg,image/png,image/webp' : 'image/jpeg,image/png,application/pdf'}
                 onChange={(e) => setSelectedFile(e.target.files[0] || null)}
                 required
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
-              <Button type="button" variant="outline" onClick={() => setUploadModalOpen(false)} className="border-[#E5EAEB]">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
+              <Button type="button" variant="outline" onClick={() => setUploadModalOpen(false)} className="border-[#E5E7EB]">
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={uploading || !selectedFile}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {uploading && <Loader2 className="h-4 w-4 animate-spin" />}
                 Upload Document

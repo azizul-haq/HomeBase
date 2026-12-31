@@ -481,10 +481,10 @@ export default function TenantSelfOnboardingPage() {
 
       {/* State Banner 1: APPROVED */}
       {isApproved && (
-        <Card className="rounded-xl border-[#147A6E]/25 bg-[#E6F4F2]/50">
+        <Card className="rounded-xl border-[#0F766E]/25 bg-[#F3F4F6]/50">
           <CardHeader className="pb-3">
             <div className="flex items-center gap-3">
-              <div className="p-2 rounded-full bg-[#147A6E] text-white">
+              <div className="p-2 rounded-full bg-[#0E2620] text-white">
                 <CheckCircle2 className="h-6 w-6" />
               </div>
               <div>
@@ -502,12 +502,12 @@ export default function TenantSelfOnboardingPage() {
               Your resident portal is unlocked. To update your profile photo, contact phone, or emergency details, use your Resident Profile page.
             </p>
             <div className="flex flex-wrap gap-2.5">
-              <Button asChild className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg">
+              <Button asChild className="gap-2 bg-[#0E2620] hover:bg-[#173B32] text-white rounded-lg">
                 <Link to="/portal/dashboard">
                   Open Resident Dashboard <ArrowRight className="h-4 w-4" />
                 </Link>
               </Button>
-              <Button asChild variant="outline" className="gap-2 border-[#147A6E]/30 bg-white text-[#0F766E] hover:bg-[#E6F4F2] rounded-lg">
+              <Button asChild variant="outline" className="gap-2 border-[#0F766E]/30 bg-white text-[#0F172A] hover:bg-[#F3F4F6] rounded-lg">
                 <Link to="/portal/profile">
                   Edit Contact &amp; Photo in Profile
                 </Link>
@@ -775,13 +775,13 @@ export default function TenantSelfOnboardingPage() {
             </CardHeader>
             <CardContent className="space-y-4">
               {/* Workspace Join Code Verification Box */}
-              <div className="rounded-xl border border-[#147A6E]/25 bg-[#F8FAFB] p-4 space-y-2.5">
+              <div className="rounded-xl border border-[#0F766E]/25 bg-[#F9FAFB] p-4 space-y-2.5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <Label
                     htmlFor="workspace_join_code"
                     className="text-xs font-semibold text-[#0F172A] flex items-center gap-1.5"
                   >
-                    <KeyRound className="h-3.5 w-3.5 text-[#147A6E]" />
+                    <KeyRound className="h-3.5 w-3.5 text-[#0F766E]" />
                     Workspace Join Code *
                   </Label>
                   <button
@@ -790,7 +790,7 @@ export default function TenantSelfOnboardingPage() {
                       setJoinCodeInput('HB-AZIZUL');
                       verifyJoinCode('HB-AZIZUL');
                     }}
-                    className="text-[11px] font-medium text-[#0F766E] hover:underline"
+                    className="text-[11px] font-medium text-[#0F172A] hover:underline"
                   >
                     Demo Join Code: <span className="font-mono font-bold">HB-AZIZUL</span>
                   </button>
@@ -812,7 +812,7 @@ export default function TenantSelfOnboardingPage() {
                     type="button"
                     onClick={() => verifyJoinCode(joinCodeInput)}
                     disabled={verifyingJoinCode || !joinCodeInput.trim()}
-                    className="bg-[#147A6E] hover:bg-[#0F5E55] text-white shrink-0"
+                    className="bg-[#0E2620] hover:bg-[#173B32] text-white shrink-0"
                   >
                     {verifyingJoinCode ? (
                       <>
@@ -998,8 +998,8 @@ export default function TenantSelfOnboardingPage() {
                         uploadingNid
                           ? 'bg-muted/40 border-muted-foreground/30 pointer-events-none'
                           : draggingNid
-                            ? 'border-[#147A6E] bg-[#E6F4F2]/60'
-                            : 'border-muted-foreground/25 hover:border-[#147A6E]/60 hover:bg-muted/30'
+                            ? 'border-[#0F766E] bg-[#F9FAFB]'
+                            : 'border-muted-foreground/25 hover:border-[#0F766E]/60 hover:bg-muted/30'
                       }`}
                     >
                       {uploadingNid ? (
@@ -1133,8 +1133,8 @@ export default function TenantSelfOnboardingPage() {
                         uploadingPhoto
                           ? 'bg-muted/40 border-muted-foreground/30 pointer-events-none'
                           : draggingPhoto
-                            ? 'border-[#147A6E] bg-[#E6F4F2]/60'
-                            : 'border-muted-foreground/25 hover:border-[#147A6E]/60 hover:bg-muted/30'
+                            ? 'border-[#0F766E] bg-[#F9FAFB]'
+                            : 'border-muted-foreground/25 hover:border-[#0F766E]/60 hover:bg-muted/30'
                       }`}
                     >
                       {uploadingPhoto ? (
@@ -1235,7 +1235,7 @@ export default function TenantSelfOnboardingPage() {
               )}
               <Button
                 type="submit"
-                className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white ml-auto"
+                className="gap-2 bg-[#0E2620] hover:bg-[#173B32] text-white ml-auto"
                 disabled={submitting}
               >
                 {submitting ? (

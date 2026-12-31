@@ -501,10 +501,10 @@ export default function TenantInvoicesPage() {
       {/* 2. Asymmetric 8/4 Split */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Left: Monthly Invoices & Dues */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#EEF2F6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2 shrink-0">
-              <Receipt className="h-4 w-4 text-[#147A6E]" />
+              <Receipt className="h-4 w-4 text-[#0F766E]" />
               Monthly Invoices &amp; Dues
             </h2>
             <div className="flex flex-wrap items-center gap-2">
@@ -515,10 +515,10 @@ export default function TenantInvoicesPage() {
                   value={invoiceSearch}
                   onChange={(e) => setInvoiceSearch(e.target.value)}
                   placeholder="Search INV- or month..."
-                  className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#147A6E]"
+                  className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#0E2620]"
                 />
               </div>
-              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F4F7FA] p-0.5 text-[11.5px] font-semibold">
+              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F3F4F6] p-0.5 text-[11.5px] font-semibold">
                 {[
                   { id: 'ALL', label: 'All' },
                   { id: 'UNPAID', label: 'Unpaid' },
@@ -545,7 +545,7 @@ export default function TenantInvoicesPage() {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[12.5px]">
               <thead>
-                <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[11px] font-bold uppercase tracking-[0.06em] text-[#334155]">
+                <tr className="bg-[#F3F4F6] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-[0.06em] text-[#334155]">
                   <th className="px-5 py-3">Invoice</th>
                   <th className="px-4 py-3">Billing Month</th>
                   <th className="px-4 py-3 text-right">Amount</th>
@@ -553,7 +553,7 @@ export default function TenantInvoicesPage() {
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF2F6]">
+              <tbody className="divide-y divide-[#E5E7EB]">
                 {loading ? (
                   [...Array(4)].map((_, i) => (
                     <tr key={i}>
@@ -574,9 +574,9 @@ export default function TenantInvoicesPage() {
                   filteredInvoices.map((inv) => {
                     const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
                     return (
-                      <tr key={inv.id} className="hover:bg-[#F4F7FA]/60 transition-colors">
+                      <tr key={inv.id} className="hover:bg-[#F9FAFB] transition-colors">
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="font-mono text-[12px] font-bold text-[#0F766E]">
+                          <div className="font-mono text-[12px] font-bold text-[#0F172A]">
                             {inv.invoice_no}
                           </div>
                           <div className="text-[11px] text-[#475569]">
@@ -605,7 +605,7 @@ export default function TenantInvoicesPage() {
                               type="button"
                               onClick={() => setBreakdownInvoice(inv)}
                               title="View itemized breakdown"
-                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] inline-flex items-center justify-center text-[#475569]"
+                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F3F4F6] inline-flex items-center justify-center text-[#475569]"
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>
@@ -614,7 +614,7 @@ export default function TenantInvoicesPage() {
                               onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
                               disabled={downloadingInvoiceId === inv.id}
                               title="Download Invoice PDF"
-                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F4F7FA] inline-flex items-center justify-center text-[#0F766E] disabled:opacity-50"
+                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F3F4F6] inline-flex items-center justify-center text-[#0F172A] disabled:opacity-50"
                             >
                               {downloadingInvoiceId === inv.id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -626,7 +626,7 @@ export default function TenantInvoicesPage() {
                               <button
                                 type="button"
                                 onClick={() => handleOpenPayModal(inv)}
-                                className="h-8 px-3 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[11.5px] font-semibold inline-flex items-center"
+                                className="h-8 px-3 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[11.5px] font-semibold inline-flex items-center"
                               >
                                 Pay Now
                               </button>
@@ -657,11 +657,11 @@ export default function TenantInvoicesPage() {
                 return (
                   <div
                     key={inv.id}
-                    className="rounded-xl border border-[#EEF2F6] bg-[#F4F7FA]/60 p-4 space-y-3"
+                    className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="font-mono text-[13px] font-bold text-[#0F766E]">
+                        <div className="font-mono text-[13px] font-bold text-[#0F172A]">
                           {inv.invoice_no}
                         </div>
                         <div className="text-[11px] text-[#475569]">
@@ -670,7 +670,7 @@ export default function TenantInvoicesPage() {
                       </div>
                       <StatusBadge status={inv.status} />
                     </div>
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#EEF2F6] text-center text-[11.5px]">
+                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E5E7EB] text-center text-[11.5px]">
                       <div>
                         <div className="text-[10px] uppercase text-[#334155]">Total</div>
                         <div className="font-semibold text-[#0F172A] tabular-nums">
@@ -694,7 +694,7 @@ export default function TenantInvoicesPage() {
                       {due > 0 && inv.status !== 'CANCELLED' && (
                         <Button
                           size="sm"
-                          className="w-full h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs font-semibold gap-1.5"
+                          className="w-full h-9 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-xs font-semibold gap-1.5"
                           onClick={() => handleOpenPayModal(inv)}
                         >
                           <CreditCard className="h-3.5 w-3.5" /> Pay Now (Sandbox)
@@ -713,7 +713,7 @@ export default function TenantInvoicesPage() {
                           variant="outline"
                           size="sm"
                           disabled={downloadingInvoiceId === inv.id}
-                          className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] bg-white text-[#0F766E]"
+                          className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] bg-white text-[#0F172A]"
                           onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
                         >
                           {downloadingInvoiceId === inv.id ? (
@@ -731,7 +731,7 @@ export default function TenantInvoicesPage() {
             )}
           </div>
 
-          <div className="px-5 py-3 bg-[#F4F7FA] border-t border-[#EEF2F6] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+          <div className="px-5 py-3 bg-[#F3F4F6] border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
             <span className="text-[#475569]">
               Showing <strong className="text-[#0F172A]">{filteredInvoices.length}</strong> of{' '}
               <strong className="text-[#0F172A]">{invoices.length}</strong> invoice(s)
@@ -747,22 +747,22 @@ export default function TenantInvoicesPage() {
 
         {/* Right: Merged Quick Pay Sandbox + 2x2 Payment Method Pills */}
         <div className="lg:col-span-4 space-y-5">
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <h3 className="text-[14.5px] font-bold text-[#0F172A] flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#147A6E]" />
+                <ShieldCheck className="h-4 w-4 text-[#0F766E]" />
                 Quick Pay Sandbox
               </h3>
-              <Badge className="bg-[#E6F4F2] text-[#0F766E] border border-[#147A6E]/25 hover:bg-[#E6F4F2] text-[10px]">
+              <Badge className="bg-[#F3F4F6] text-[#0F172A] border border-[#0F766E]/25 hover:bg-[#F3F4F6] text-[10px]">
                 TEST MODE
               </Badge>
             </div>
 
             {summary.nextUnpaid ? (
-              <div className="rounded-xl bg-[#F4F7FA] border border-[#EEF2F6] p-4 space-y-2.5">
+              <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-4 space-y-2.5">
                 <div className="flex items-center justify-between text-[12px]">
                   <span className="text-[#475569]">Earliest Unpaid</span>
-                  <span className="font-mono font-bold text-[#0F766E]">
+                  <span className="font-mono font-bold text-[#0F172A]">
                     {summary.nextUnpaid.invoice_no}
                   </span>
                 </div>
@@ -772,7 +772,7 @@ export default function TenantInvoicesPage() {
                     {formatBillingMonth(summary.nextUnpaid.billing_month)}
                   </span>
                 </div>
-                <div className="flex items-center justify-between text-[13px] pt-2 border-t border-[#E5EAEB]">
+                <div className="flex items-center justify-between text-[13px] pt-2 border-t border-[#E5E7EB]">
                   <span className="font-medium text-[#334155]">Amount Due</span>
                   <span className="font-bold text-[#E11D48] tabular-nums">
                     {formatMoney(
@@ -781,7 +781,7 @@ export default function TenantInvoicesPage() {
                   </span>
                 </div>
                 <Button
-                  className="w-full h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5 mt-1"
+                  className="w-full h-9 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[12.5px] font-semibold gap-1.5 mt-1"
                   onClick={() => handleOpenPayModal(summary.nextUnpaid)}
                 >
                   <CreditCard className="h-3.5 w-3.5" /> Pay Now (Sandbox)
@@ -810,10 +810,10 @@ export default function TenantInvoicesPage() {
                       type="button"
                       disabled={!summary.nextUnpaid}
                       onClick={() => summary.nextUnpaid && handleOpenPayModal(summary.nextUnpaid, m.id)}
-                      className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-teal-50 hover:border-[#147A6E]/40 px-3 py-2 flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#0F172A] transition-colors disabled:opacity-60 disabled:hover:bg-[#F8FAFC]"
+                      className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-teal-50 hover:border-[#0F766E]/40 px-3 py-2 flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#0F172A] transition-colors disabled:opacity-60 disabled:hover:bg-[#F8FAFC]"
                     >
                       <span className="inline-flex items-center gap-1.5 truncate">
-                        <Icon className="h-3.5 w-3.5 text-[#147A6E] shrink-0" />
+                        <Icon className="h-3.5 w-3.5 text-[#0F766E] shrink-0" />
                         {m.label}
                       </span>
                       <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981] shrink-0" />
@@ -833,15 +833,15 @@ export default function TenantInvoicesPage() {
       {/* 3. Bottom 2-Column Split: Recharts Payment Analytics + Searchable Payment Receipts History */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
         {/* Payment Analytics (Recharts BarChart) */}
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-[#147A6E]" />
+              <TrendingUp className="h-4 w-4 text-[#0F766E]" />
               Payment Analytics
             </h3>
             <div className="flex items-center gap-4 text-[12px] font-medium text-[#334155]">
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#147A6E]" /> Paid
+                <span className="h-2.5 w-2.5 rounded-sm bg-[#0E2620]" /> Paid
               </span>
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" /> Pending
@@ -852,7 +852,7 @@ export default function TenantInvoicesPage() {
           {loading ? (
             <Skeleton className="h-[220px] w-full rounded-xl" />
           ) : analyticsBars.length === 0 ? (
-            <div className="rounded-xl bg-[#F4F7FA] py-12 text-center text-[12.5px] text-[#475569]">
+            <div className="rounded-xl bg-[#F3F4F6] py-12 text-center text-[12.5px] text-[#475569]">
               Analytics appear once monthly invoices are generated.
             </div>
           ) : (
@@ -881,7 +881,7 @@ export default function TenantInvoicesPage() {
                     dataKey="paid"
                     name="Paid"
                     stackId="a"
-                    fill="#147A6E"
+                    fill="#0F766E"
                     maxBarSize={38}
                     radius={[0, 0, 4, 4]}
                   />
@@ -900,10 +900,10 @@ export default function TenantInvoicesPage() {
         </div>
 
         {/* Payment Receipts History */}
-        <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
+        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
             <h3 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#147A6E]" />
+              <Clock className="h-4 w-4 text-[#0F766E]" />
               Payment Receipts History
             </h3>
             <div className="relative sm:w-[190px]">
@@ -913,7 +913,7 @@ export default function TenantInvoicesPage() {
                 value={receiptSearch}
                 onChange={(e) => setReceiptSearch(e.target.value)}
                 placeholder="Search REC- or method..."
-                className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#147A6E]"
+                className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#0E2620]"
               />
             </div>
           </div>
@@ -935,7 +935,7 @@ export default function TenantInvoicesPage() {
               {filteredPayments.map((p) => (
                 <div
                   key={p.id}
-                  className="rounded-xl bg-[#F4F7FA] p-3.5 flex items-center justify-between gap-3"
+                  className="rounded-xl bg-[#F3F4F6] p-3.5 flex items-center justify-between gap-3"
                 >
                   <div className="flex items-center gap-3 min-w-0">
                     <div className="h-9 w-9 rounded-full bg-[#ECFDF5] text-[#10B981] flex items-center justify-center shrink-0">
@@ -960,7 +960,7 @@ export default function TenantInvoicesPage() {
                       disabled={downloadingReceiptId === p.id}
                       onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
                       title="Download Receipt PDF"
-                      className="h-8 w-8 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#147A6E]/40 inline-flex items-center justify-center text-[#0F766E] disabled:opacity-50"
+                      className="h-8 w-8 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#0F766E]/40 inline-flex items-center justify-center text-[#0F172A] disabled:opacity-50"
                     >
                       {downloadingReceiptId === p.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -983,11 +983,11 @@ export default function TenantInvoicesPage() {
           if (!processing) setPayModalOpen(open);
         }}
       >
-        <DialogContent className="max-w-md rounded-2xl border-[#EEF2F6]">
+        <DialogContent className="max-w-md rounded-2xl border-[#E5E7EB]">
           <DialogHeader>
             <div className="flex items-center gap-2 flex-wrap pr-6">
               <DialogTitle className="flex items-center gap-2 text-[17px]">
-                <Wallet className="h-5 w-5 text-[#147A6E]" /> Online Payment Sandbox
+                <Wallet className="h-5 w-5 text-[#0F766E]" /> Online Payment Sandbox
               </DialogTitle>
               <Badge className="bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] hover:bg-[#FFFBEB] text-[9.5px] font-bold tracking-wide">
                 SANDBOX TEST MODE
@@ -1008,7 +1008,7 @@ export default function TenantInvoicesPage() {
 
           {simStep === 1 && (
             <div className="space-y-4 text-xs">
-              <div className="p-3.5 bg-[#F4F7FA] rounded-xl space-y-1.5">
+              <div className="p-3.5 bg-[#F3F4F6] rounded-xl space-y-1.5">
                 <div className="flex justify-between">
                   <span className="text-[#475569]">Invoice Total</span>
                   <span className="font-mono font-semibold text-[#0F172A]">
@@ -1034,7 +1034,7 @@ export default function TenantInvoicesPage() {
                         ? 'border-pink-500 bg-pink-50 text-pink-700 ring-1 ring-pink-500/30'
                         : g.id === 'NAGAD'
                           ? 'border-orange-500 bg-orange-50 text-orange-700 ring-1 ring-orange-500/30'
-                          : 'border-[#147A6E] bg-[#E6F4F2] text-[#0F766E] ring-1 ring-[#147A6E]/30';
+                          : 'border-[#0F766E] bg-[#F3F4F6] text-[#0F172A] ring-1 ring-[#0F766E]/30';
                     return (
                       <button
                         key={g.id}
@@ -1044,7 +1044,7 @@ export default function TenantInvoicesPage() {
                           setStepError('');
                         }}
                         className={`p-2.5 rounded-xl border text-center transition-all text-[11.5px] font-semibold ${
-                          active ? activeStyles : 'border-[#E5EAEB] bg-white text-[#475569] hover:bg-[#F4F7FA]'
+                          active ? activeStyles : 'border-[#E5E7EB] bg-white text-[#475569] hover:bg-[#F3F4F6]'
                         }`}
                       >
                         <Icon className="h-4 w-4 mx-auto mb-1" />
@@ -1072,8 +1072,8 @@ export default function TenantInvoicesPage() {
                         onClick={() => handleSelectAmountPreset(preset.id)}
                         className={`px-2 py-0.5 rounded-md text-[10.5px] font-semibold border transition-colors ${
                           amountMode === preset.id
-                            ? 'bg-[#147A6E] text-white border-[#147A6E]'
-                            : 'bg-white text-[#475569] border-[#D4DCDF] hover:border-[#147A6E]/50'
+                            ? 'bg-[#0E2620] text-white border-[#0F766E]'
+                            : 'bg-white text-[#475569] border-[#E5E7EB] hover:border-[#0F766E]/50'
                         }`}
                       >
                         {preset.label}
@@ -1113,7 +1113,7 @@ export default function TenantInvoicesPage() {
                 <Button
                   type="button"
                   onClick={handleContinueToCredentials}
-                  className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white"
                 >
                   Continue <ArrowRight className="h-4 w-4" />
                 </Button>
@@ -1123,7 +1123,7 @@ export default function TenantInvoicesPage() {
 
           {simStep === 2 && (
             <div className="space-y-4 text-xs">
-              <div className="p-3.5 bg-[#F4F7FA] rounded-xl flex items-center justify-between gap-2">
+              <div className="p-3.5 bg-[#F3F4F6] rounded-xl flex items-center justify-between gap-2">
                 <div>
                   <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#334155] block">
                     {getGatewayLabel(gateway)}
@@ -1135,7 +1135,7 @@ export default function TenantInvoicesPage() {
                 <button
                   type="button"
                   onClick={handleFillTestDetails}
-                  className="px-2.5 py-1.5 rounded-lg border border-[#147A6E]/30 bg-white text-[#0F766E] font-semibold text-[11px] hover:bg-[#E6F4F2]"
+                  className="px-2.5 py-1.5 rounded-lg border border-[#0F766E]/30 bg-white text-[#0F172A] font-semibold text-[11px] hover:bg-[#F3F4F6]"
                 >
                   {gateway === 'CARD' ? 'Fill test card' : 'Auto-fill demo'}
                 </button>
@@ -1214,7 +1214,7 @@ export default function TenantInvoicesPage() {
                     <button
                       type="button"
                       onClick={() => setOtpCode('123456')}
-                      className="font-mono font-bold text-[#147A6E] hover:underline"
+                      className="font-mono font-bold text-[#0F766E] hover:underline"
                     >
                       123456
                     </button>
@@ -1231,12 +1231,12 @@ export default function TenantInvoicesPage() {
                 />
               </div>
 
-              <label className="flex items-center gap-2 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] px-3 py-2 cursor-pointer text-[11.5px] text-[#475569]">
+              <label className="flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] px-3 py-2 cursor-pointer text-[11.5px] text-[#475569]">
                 <input
                   type="checkbox"
                   checked={simulateFailure}
                   onChange={(e) => setSimulateFailure(e.target.checked)}
-                  className="rounded border-[#CBD5E1] text-[#147A6E] focus:ring-[#147A6E]"
+                  className="rounded border-[#CBD5E1] text-[#0F766E] focus:ring-[#0F766E]"
                 />
                 <span>Simulate declined / failed transaction (QA test)</span>
               </label>
@@ -1257,7 +1257,7 @@ export default function TenantInvoicesPage() {
                   type="button"
                   onClick={handleProcessPayment}
                   disabled={processing}
-                  className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white"
                 >
                   {processing ? (
                     <>
@@ -1282,7 +1282,7 @@ export default function TenantInvoicesPage() {
                   Receipt <span className="font-mono font-semibold">{paymentReceipt?.receipt_no}</span> has been recorded in your ledger.
                 </p>
               </div>
-              <div className="p-3.5 bg-[#F4F7FA] rounded-xl text-left space-y-1.5 font-mono text-xs">
+              <div className="p-3.5 bg-[#F3F4F6] rounded-xl text-left space-y-1.5 font-mono text-xs">
                 <div className="flex justify-between">
                   <span className="text-[#475569]">Amount Paid</span>
                   <span className="font-bold text-[#10B981]">{formatMoney(payAmount)}</span>
@@ -1310,7 +1310,7 @@ export default function TenantInvoicesPage() {
                       paymentReceipt?.receipt_no
                     )
                   }
-                  className="gap-1.5 border-[#147A6E]/30 text-[#0F766E] rounded-xl"
+                  className="gap-1.5 border-[#0F766E]/30 text-[#0F172A] rounded-xl"
                 >
                   {downloadingReceiptId === paymentReceipt?.payment?.id ? (
                     <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -1322,7 +1322,7 @@ export default function TenantInvoicesPage() {
                 <Button
                   type="button"
                   onClick={() => setPayModalOpen(false)}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white rounded-xl"
                 >
                   Done
                 </Button>
@@ -1352,7 +1352,7 @@ export default function TenantInvoicesPage() {
                     setSimulateFailure(false);
                     setSimStep(2);
                   }}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white rounded-xl"
                 >
                   Try Again
                 </Button>
@@ -1367,8 +1367,8 @@ export default function TenantInvoicesPage() {
         open={Boolean(breakdownInvoice)}
         onOpenChange={(open) => !open && setBreakdownInvoice(null)}
       >
-        <DialogContent className="max-w-lg p-0 overflow-hidden rounded-2xl border-[#EEF2F6]">
-          <DialogHeader className="px-6 py-4 border-b border-[#EEF2F6]">
+        <DialogContent className="max-w-lg p-0 overflow-hidden rounded-2xl border-[#E5E7EB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <div className="flex items-center justify-between gap-2 pr-6">
               <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
                 {breakdownInvoice?.invoice_no} Breakdown
@@ -1383,17 +1383,17 @@ export default function TenantInvoicesPage() {
 
           <div className="px-6 py-4 space-y-4 max-h-[60vh] overflow-y-auto text-[12px]">
             {Array.isArray(breakdownInvoice?.items) && breakdownInvoice.items.length > 0 ? (
-              <div className="border border-[#EEF2F6] rounded-xl overflow-x-auto">
+              <div className="border border-[#E5E7EB] rounded-xl overflow-x-auto">
                 <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="bg-[#F4F7FA] border-b border-[#EEF2F6] text-[10px] font-bold uppercase text-[#334155]">
+                    <tr className="bg-[#F3F4F6] border-b border-[#E5E7EB] text-[10px] font-bold uppercase text-[#334155]">
                       <th className="px-3 py-2">Charge</th>
                       <th className="px-3 py-2 text-right">Qty</th>
                       <th className="px-3 py-2 text-right">Rate</th>
                       <th className="px-3 py-2 text-right">Amount</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#EEF2F6]">
+                  <tbody className="divide-y divide-[#E5E7EB]">
                     {breakdownInvoice.items.map((item) => (
                       <tr key={item.id}>
                         <td className="px-3 py-2">
@@ -1422,7 +1422,7 @@ export default function TenantInvoicesPage() {
               </p>
             )}
 
-            <div className="rounded-xl bg-[#F4F7FA] border border-[#EEF2F6] p-3.5 space-y-1.5">
+            <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-3.5 space-y-1.5">
               <div className="flex justify-between">
                 <span className="text-[#475569]">Total Invoiced</span>
                 <span className="font-semibold text-[#0F172A] tabular-nums">
@@ -1445,9 +1445,9 @@ export default function TenantInvoicesPage() {
                 <span>Amount Paid</span>
                 <span className="tabular-nums">{formatMoney(breakdownInvoice?.paid_amount)}</span>
               </div>
-              <div className="flex justify-between pt-1.5 border-t border-[#EEF2F6] text-[13px] font-bold text-[#0F172A]">
+              <div className="flex justify-between pt-1.5 border-t border-[#E5E7EB] text-[13px] font-bold text-[#0F172A]">
                 <span>Balance Due</span>
-                <span className="tabular-nums text-[#0F766E]">
+                <span className="tabular-nums text-[#0F172A]">
                   {formatMoney(
                     Math.max(
                       0,
@@ -1460,7 +1460,7 @@ export default function TenantInvoicesPage() {
             </div>
           </div>
 
-          <DialogFooter className="px-6 py-3.5 border-t border-[#EEF2F6] gap-2">
+          <DialogFooter className="px-6 py-3.5 border-t border-[#E5E7EB] gap-2">
             <Button
               type="button"
               variant="outline"
@@ -1483,7 +1483,7 @@ export default function TenantInvoicesPage() {
               breakdownInvoice.status !== 'CANCELLED' && (
                 <Button
                   type="button"
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-xl"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white rounded-xl"
                   onClick={() => {
                     const inv = breakdownInvoice;
                     setBreakdownInvoice(null);

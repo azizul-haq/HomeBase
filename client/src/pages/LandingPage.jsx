@@ -201,7 +201,7 @@ export default function LandingPage() {
         <div className="relative z-10 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
           {/* Left Hero Copy */}
           <div className="lg:col-span-7">
-            <span className="inline-flex items-center rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-[12px] font-semibold text-[#17CF97]">
+            <span className="inline-flex items-center rounded-full bg-white/10 border border-white/15 px-3.5 py-1 text-[12px] font-semibold text-[#D9F99D]">
               {t.heroPill}
             </span>
 
@@ -216,7 +216,7 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 bg-[#17CF97] hover:bg-[#14B885] text-[#091818] font-bold px-6 py-3.5 rounded-xl shadow-lg transition-colors text-[14.5px]"
+                className="inline-flex items-center gap-2 bg-[#D9F99D] hover:bg-[#BEF264] text-[#0E2620] font-bold px-6 py-3.5 rounded-xl shadow-lg transition-colors text-[14.5px]"
               >
                 {t.heroPrimary}
                 <ArrowRight className="h-4 w-4" />
@@ -232,7 +232,7 @@ export default function LandingPage() {
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-sm text-[#D1E5E4]">
               {t.heroChecks.map((item) => (
                 <span key={item} className="inline-flex items-center gap-1.5">
-                  <Check className="h-4 w-4 text-[#17CF97] shrink-0" />
+                  <Check className="h-4 w-4 text-[#D9F99D] shrink-0" />
                   <span>{item}</span>
                 </span>
               ))}
@@ -241,10 +241,10 @@ export default function LandingPage() {
 
           {/* Right Sleek Dark Frosted-Glass Building Snapshot */}
           <div className="lg:col-span-5 hidden lg:block">
-            <div className="bg-[#0E2222]/65 backdrop-blur-md border border-white/15 rounded-2xl p-6 text-white shadow-2xl space-y-5">
+            <div className="bg-[#0E2620]/65 backdrop-blur-md border border-white/15 rounded-2xl p-6 text-white shadow-2xl space-y-5">
               <div className="flex items-center justify-between border-b border-white/15 pb-4">
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#17CF97]">
+                  <div className="w-10 h-10 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#D9F99D]">
                     <Building2 className="h-5 w-5" />
                   </div>
                   <div>
@@ -252,7 +252,7 @@ export default function LandingPage() {
                     <div className="text-[12.5px] text-[#D1E5E4]">{t.snapshot.period}</div>
                   </div>
                 </div>
-                <span className="rounded-full bg-[#17CF97]/20 border border-[#17CF97]/40 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#17CF97]">
+                <span className="rounded-full bg-[#17CF97]/20 border border-[#17CF97]/40 px-2.5 py-0.5 text-[11.5px] font-semibold text-[#D9F99D]">
                   {t.snapshot.badge}
                 </span>
               </div>
@@ -276,7 +276,7 @@ export default function LandingPage() {
       </section>
 
       {/* 2. Simple 3-Step "How HomeBase Works" Strip */}
-      <section className="bg-[#F8FAFC] border-y border-[#E2E8F0] py-16">
+      <section className="bg-[#F8FAFC] border-y border-[#E5E7EB] py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-10">
           <div className="max-w-xl space-y-2">
             <h2 className="text-[24px] sm:text-[28px] font-bold text-[#0F172A] tracking-tight">
@@ -288,9 +288,9 @@ export default function LandingPage() {
             {t.steps.map((step) => (
               <div
                 key={step.num}
-                className="rounded-2xl bg-white border border-[#E2E8F0] p-6 space-y-2.5"
+                className="rounded-2xl bg-white border border-[#E5E7EB] p-6 space-y-2.5"
               >
-                <span className="inline-block text-[12px] font-bold tracking-wider text-[#147A6E]">
+                <span className="inline-block text-[12px] font-bold tracking-wider text-[#0F766E]">
                   {step.num}
                 </span>
                 <h3 className="text-[17px] font-semibold text-[#0F172A]">{step.title}</h3>
@@ -307,10 +307,10 @@ export default function LandingPage() {
           {/* Row 1: For Property Owners */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6">
-              <div className="rounded-2xl overflow-hidden bg-[#122D2D] border border-[#E2E8F0] aspect-[4/3]">
+              <div className="rounded-2xl overflow-hidden bg-[#0E2620] border border-[#E5E7EB] aspect-[4/3]">
                 {failedImages.ownerRow ? (
                   <div className="w-full h-full flex items-center justify-center text-[#D1E5E4]">
-                    <Building2 className="h-10 w-10 text-[#17CF97]" />
+                    <Building2 className="h-10 w-10 text-[#D9F99D]" />
                   </div>
                 ) : (
                   <img
@@ -324,14 +324,14 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="lg:col-span-6 space-y-5">
-              <p className="text-[13px] font-semibold text-[#147A6E]">{t.ownerRow.heading}</p>
+              <p className="text-[13px] font-semibold text-[#0F766E]">{t.ownerRow.heading}</p>
               <h2 className="text-[26px] sm:text-[32px] font-bold text-[#0F172A] leading-snug">
                 {t.ownerRow.title}
               </h2>
               <ul className="space-y-3 pt-1">
                 {t.ownerRow.bullets.map((b) => (
                   <li key={b} className="flex items-start gap-3 text-[15px] text-[#334155]">
-                    <Check className="h-5 w-5 text-[#147A6E] shrink-0 mt-0.5" />
+                    <Check className="h-5 w-5 text-[#0F766E] shrink-0 mt-0.5" />
                     <span>{b}</span>
                   </li>
                 ))}
@@ -339,7 +339,7 @@ export default function LandingPage() {
               <div className="pt-2">
                 <Link
                   to="/features"
-                  className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#147A6E] hover:text-[#0F5E55] transition-colors"
+                  className="inline-flex items-center gap-2 text-[14.5px] font-semibold text-[#0F766E] hover:text-[#0E2620] transition-colors"
                 >
                   {t.ownerRow.cta}
                   <ArrowRight className="h-4 w-4" />
@@ -351,10 +351,10 @@ export default function LandingPage() {
           {/* Row 2: For Residents */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
             <div className="lg:col-span-6 lg:order-2">
-              <div className="rounded-2xl overflow-hidden bg-white border border-[#E2E8F0] aspect-[4/3]">
+              <div className="rounded-2xl overflow-hidden bg-white border border-[#E5E7EB] aspect-[4/3]">
                 {failedImages.residentRow ? (
-                  <div className="w-full h-full flex items-center justify-center bg-[#122D2D] text-[#D1E5E4]">
-                    <Smartphone className="h-10 w-10 text-[#17CF97]" />
+                  <div className="w-full h-full flex items-center justify-center bg-[#0E2620] text-[#D1E5E4]">
+                    <Smartphone className="h-10 w-10 text-[#D9F99D]" />
                   </div>
                 ) : (
                   <img
@@ -368,14 +368,14 @@ export default function LandingPage() {
               </div>
             </div>
             <div className="lg:col-span-6 lg:order-1 space-y-5">
-              <p className="text-[13px] font-semibold text-[#147A6E]">{t.residentRow.heading}</p>
+              <p className="text-[13px] font-semibold text-[#0F766E]">{t.residentRow.heading}</p>
               <h2 className="text-[26px] sm:text-[32px] font-bold text-[#0F172A] leading-snug">
                 {t.residentRow.title}
               </h2>
               <ul className="space-y-3 pt-1">
                 {t.residentRow.bullets.map((b) => (
                   <li key={b} className="flex items-start gap-3 text-[15px] text-[#334155]">
-                    <Check className="h-5 w-5 text-[#147A6E] shrink-0 mt-0.5" />
+                    <Check className="h-5 w-5 text-[#0F766E] shrink-0 mt-0.5" />
                     <span>{b}</span>
                   </li>
                 ))}
@@ -383,9 +383,9 @@ export default function LandingPage() {
               <div className="pt-2">
                 <Link
                   to="/w/md-azizul-haques-workspace/register"
-                  className="inline-flex items-center gap-2 h-10 px-5 rounded-xl border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[13.5px] font-semibold transition-colors"
+                  className="inline-flex items-center gap-2 h-10 px-5 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[13.5px] font-semibold transition-colors"
                 >
-                  <KeyRound className="h-4 w-4 text-[#147A6E]" />
+                  <KeyRound className="h-4 w-4 text-[#0F766E]" />
                   {t.residentRow.cta}
                 </Link>
               </div>
@@ -393,7 +393,7 @@ export default function LandingPage() {
           </div>
 
           {/* Dark Executive Teal CTA Banner linking to /pricing */}
-          <div className="rounded-2xl bg-[#122D2D] text-white p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+          <div className="rounded-2xl bg-[#0E2620] text-white p-6 sm:p-10 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
             <div className="space-y-2 max-w-xl">
               <h2 className="text-[22px] sm:text-[26px] font-bold leading-snug">
                 {t.pricingBannerTitle}
@@ -402,7 +402,7 @@ export default function LandingPage() {
             </div>
             <Link
               to="/pricing"
-              className="shrink-0 inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#122D2D] text-[14px] font-semibold transition-colors"
+              className="shrink-0 inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14px] font-semibold transition-colors"
             >
               {t.pricingBannerBtn}
               <ArrowRight className="h-4 w-4" />
@@ -412,9 +412,9 @@ export default function LandingPage() {
       </section>
 
       {/* 4. Compact Live Demo Strip */}
-      <section className="bg-[#F8FAFC] border-t border-[#E2E8F0] py-16">
+      <section className="bg-[#F8FAFC] border-t border-[#E5E7EB] py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6">
-          <div className="rounded-2xl border border-[#E2E8F0] bg-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div className="rounded-2xl border border-[#E5E7EB] bg-white p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
             <div className="space-y-3 max-w-2xl">
               <h2 className="text-[22px] font-bold text-[#0F172A]">{t.demo.title}</h2>
               <p className="text-[14.5px] text-[#475569]">{t.demo.sub}</p>
@@ -422,7 +422,7 @@ export default function LandingPage() {
                 {t.demo.roles.map((r) => (
                   <div
                     key={r.email}
-                    className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 flex items-center justify-between gap-2"
+                    className="rounded-lg bg-[#F8FAFC] border border-[#E5E7EB] px-3 py-2 flex items-center justify-between gap-2"
                   >
                     <span className="font-semibold text-[#0F172A]">{r.role}</span>
                     <span className="font-mono text-[12px] text-[#334155] truncate">{r.email}</span>
@@ -431,13 +431,13 @@ export default function LandingPage() {
               </div>
               <p className="text-[13px] text-[#334155]">
                 {t.demo.joinLabel}{' '}
-                <span className="font-mono font-semibold text-[#147A6E]">HB-AZIZUL</span>
+                <span className="font-mono font-semibold text-[#0F766E]">HB-AZIZUL</span>
               </p>
             </div>
             <div className="shrink-0">
               <Link
                 to="/login"
-                className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[14px] font-semibold transition-colors"
+                className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[14px] font-semibold transition-colors"
               >
                 {t.demo.cta}
                 <ArrowRight className="h-4 w-4" />

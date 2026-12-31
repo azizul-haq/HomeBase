@@ -378,7 +378,7 @@ export default function StaffPage() {
           <select
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+            className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
           >
             <option value="ALL">All statuses</option>
             <option value="ACTIVE">Active</option>
@@ -414,7 +414,7 @@ export default function StaffPage() {
           filteredStaff.map((staff) => {
             const roleKey = String(staff.role || 'MANAGER').toUpperCase();
             return (
-              <tr key={staff.id} className="hover:bg-[#F8FAFB] transition-colors">
+              <tr key={staff.id} className="hover:bg-[#F9FAFB] transition-colors">
                 <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
                   {formatEntityId('staff', staff.id)}
                 </td>
@@ -451,7 +451,7 @@ export default function StaffPage() {
                       type="button"
                       onClick={() => openEditPermissions(staff)}
                       title="Edit permissions"
-                      className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                      className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
                     >
                       <Pencil className="h-3.5 w-3.5" />
                     </button>
@@ -460,7 +460,7 @@ export default function StaffPage() {
                         <button
                           type="button"
                           title="More actions"
-                          className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                          className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
                         >
                           <MoreHorizontal className="h-3.5 w-3.5" />
                         </button>
@@ -507,7 +507,7 @@ export default function StaffPage() {
       {/* 1. Add Staff Modal */}
       <Dialog open={createModalOpen} onOpenChange={setCreateModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Add manager account
             </DialogTitle>
@@ -535,7 +535,7 @@ export default function StaffPage() {
                 <Input
                   id="staff_name"
                   placeholder="e.g. Tariqul Islam"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
@@ -550,7 +550,7 @@ export default function StaffPage() {
                   id="staff_email"
                   type="email"
                   placeholder="manager@homebase.com"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={formData.email}
                   onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                   required
@@ -564,7 +564,7 @@ export default function StaffPage() {
                 <Input
                   id="staff_phone"
                   placeholder="017XXXXXXXX"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
                   value={formData.phone}
                   onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                 />
@@ -578,7 +578,7 @@ export default function StaffPage() {
                   id="staff_password"
                   type="password"
                   placeholder="Min 8 chars, letter & number"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#E5E7EB] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={formData.password}
                   onChange={(e) => setFormData({ ...formData, password: e.target.value })}
                   required
@@ -591,7 +591,7 @@ export default function StaffPage() {
                 <span className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
                   OPERATIONAL PERMISSIONS
                 </span>
-                <span className="text-[11px] font-semibold text-[#0F766E] tabular-nums">
+                <span className="text-[11px] font-semibold text-[#0F172A] tabular-nums">
                   {formData.permission_codes.length} of {TOTAL_PERMISSION_CODES} selected
                 </span>
               </div>
@@ -612,8 +612,8 @@ export default function StaffPage() {
                       title={preset.desc}
                       className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
                         active
-                          ? 'bg-[#147A6E] text-white border-[#147A6E]'
-                          : 'bg-white text-[#334155] border-[#D4DCDF] hover:border-[#147A6E] hover:text-[#0F766E]'
+                          ? 'bg-[#0E2620] text-white border-[#0F766E]'
+                          : 'bg-white text-[#334155] border-[#E5E7EB] hover:border-[#0F766E] hover:text-[#0F172A]'
                       }`}
                     >
                       {preset.label}
@@ -622,7 +622,7 @@ export default function StaffPage() {
                 })}
               </div>
 
-              <div className="space-y-3 border border-[#E5EAEB] rounded-[10px] p-3.5 bg-[#F8FAFB] max-h-60 overflow-y-auto">
+              <div className="space-y-3 border border-[#E5E7EB] rounded-[10px] p-3.5 bg-[#F9FAFB] max-h-60 overflow-y-auto">
                 {PERMISSION_GROUPS.map((group) => (
                   <div key={group.category} className="space-y-1.5">
                     <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
@@ -637,8 +637,8 @@ export default function StaffPage() {
                             onClick={() => togglePermission(p.code, true)}
                             className={`flex items-start gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
                               checked
-                                ? 'bg-[#F0FDFA] border-[#147A6E]/40'
-                                : 'bg-white border-[#E5EAEB] hover:bg-[#F8FAFB]'
+                                ? 'bg-[#F3F4F6] border-[#0F766E]/40'
+                                : 'bg-white border-[#E5E7EB] hover:bg-[#F9FAFB]'
                             }`}
                           >
                             <Checkbox
@@ -660,20 +660,20 @@ export default function StaffPage() {
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setCreateModalOpen(false)}
                 disabled={saving}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Create Manager
@@ -686,7 +686,7 @@ export default function StaffPage() {
       {/* 2. Edit Permissions Modal */}
       <Dialog open={editPermsModalOpen} onOpenChange={setEditPermsModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Manage permissions: {selectedStaff?.name}
             </DialogTitle>
@@ -697,7 +697,7 @@ export default function StaffPage() {
 
           <div className="px-6 py-4 space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-              <span className="font-semibold text-[#0F766E] tabular-nums">
+              <span className="font-semibold text-[#0F172A] tabular-nums">
                 {currentPerms.length} of {TOTAL_PERMISSION_CODES} privileges active
               </span>
               <div className="flex gap-2">
@@ -737,8 +737,8 @@ export default function StaffPage() {
                     title={preset.desc}
                     className={`px-2.5 py-1 rounded-full text-[11px] font-semibold border transition-colors ${
                       active
-                        ? 'bg-[#147A6E] text-white border-[#147A6E]'
-                        : 'bg-white text-[#334155] border-[#D4DCDF] hover:border-[#147A6E] hover:text-[#0F766E]'
+                        ? 'bg-[#0E2620] text-white border-[#0F766E]'
+                        : 'bg-white text-[#334155] border-[#E5E7EB] hover:border-[#0F766E] hover:text-[#0F172A]'
                     }`}
                   >
                     {preset.label}
@@ -747,7 +747,7 @@ export default function StaffPage() {
               })}
             </div>
 
-            <div className="space-y-3 border border-[#E5EAEB] rounded-[10px] p-3.5 bg-[#F8FAFB] max-h-80 overflow-y-auto">
+            <div className="space-y-3 border border-[#E5E7EB] rounded-[10px] p-3.5 bg-[#F9FAFB] max-h-80 overflow-y-auto">
               {PERMISSION_GROUPS.map((group) => (
                 <div key={group.category} className="space-y-1.5">
                   <h4 className="text-[11px] font-bold uppercase tracking-[0.6px] text-[#334155]">
@@ -762,8 +762,8 @@ export default function StaffPage() {
                           onClick={() => togglePermission(p.code, false)}
                           className={`flex items-start gap-2 p-2 rounded-lg border text-xs cursor-pointer transition-colors ${
                             checked
-                              ? 'bg-[#F0FDFA] border-[#147A6E]/40'
-                              : 'bg-white border-[#E5EAEB] hover:bg-[#F8FAFB]'
+                              ? 'bg-[#F3F4F6] border-[#0F766E]/40'
+                              : 'bg-white border-[#E5E7EB] hover:bg-[#F9FAFB]'
                           }`}
                         >
                           <Checkbox
@@ -785,20 +785,20 @@ export default function StaffPage() {
             </div>
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-[#E5EAEB] gap-2">
+          <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB] gap-2">
             <Button
               type="button"
               variant="outline"
               onClick={() => setEditPermsModalOpen(false)}
               disabled={saving}
-              className="border-[#E5EAEB] text-[#334155]"
+              className="border-[#E5E7EB] text-[#334155]"
             >
               Cancel
             </Button>
             <Button
               onClick={handleSavePermissions}
               disabled={saving}
-              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+              className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               Save Privileges
@@ -830,7 +830,7 @@ export default function StaffPage() {
               className={
                 statusDialogTarget?.is_active
                   ? 'bg-[#D63333] text-white hover:bg-[#B91C1C]'
-                  : 'bg-[#147A6E] text-white hover:bg-[#0F5E55]'
+                  : 'bg-[#0E2620] text-white hover:bg-[#2F7466]'
               }
             >
               Confirm {statusDialogTarget?.is_active ? 'Deactivation' : 'Activation'}

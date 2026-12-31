@@ -229,7 +229,7 @@ export default function LicensePage() {
           <h1 className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2 flex-wrap">
             Workspace License &amp; Maintenance
             {license.id && (
-              <span className="inline-flex items-center rounded-md bg-[#E6F4F2] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F766E] border border-[#147A6E]/20">
+              <span className="inline-flex items-center rounded-md bg-[#F3F4F6] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F172A] border border-[#0F766E]/20">
                 {formatEntityId('license', license.id)}
               </span>
             )}
@@ -246,7 +246,7 @@ export default function LicensePage() {
         {isOwner && (
           <Button
             onClick={() => setRenewOpen(true)}
-            className="gap-2 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+            className="gap-2 bg-[#0E2620] hover:bg-[#173B32] text-white"
           >
             <CreditCard className="h-4 w-4" />
             Renew Maintenance
@@ -289,7 +289,7 @@ export default function LicensePage() {
       <Card>
         <CardHeader>
           <CardTitle className="text-lg flex items-center gap-2">
-            <QrCode className="h-5 w-5 text-[#147A6E]" />
+            <QrCode className="h-5 w-5 text-[#0F766E]" />
             Workspace Join Code &amp; Resident Onboarding QR
           </CardTitle>
           <CardDescription>
@@ -306,7 +306,7 @@ export default function LicensePage() {
           {isOwner && (
             <form
               onSubmit={handleSaveJoinCode}
-              className="pt-4 border-t border-[#E5EAEB] flex flex-col sm:flex-row sm:items-end gap-3"
+              className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-end gap-3"
             >
               <div className="space-y-1.5 flex-1 max-w-xs">
                 <Label htmlFor="custom_join_code">Customize Join Code (4–20 chars)</Label>
@@ -325,7 +325,7 @@ export default function LicensePage() {
                 <Button
                   type="submit"
                   disabled={savingJoinCode || !joinCodeInput.trim()}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white"
                 >
                   {savingJoinCode && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   Save Code
@@ -335,7 +335,7 @@ export default function LicensePage() {
                   variant="outline"
                   disabled={regeneratingCode}
                   onClick={handleRegenerateJoinCode}
-                  className="gap-1.5 border-[#E5EAEB]"
+                  className="gap-1.5 border-[#E5E7EB]"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${regeneratingCode ? 'animate-spin' : ''}`} />
                   Regenerate
@@ -355,8 +355,8 @@ export default function LicensePage() {
             {license.workspace_slug && (
               <>
                 {' '}
-                Your permanent URLs (<span className="font-mono text-[#147A6E]">/w/{license.workspace_slug}/register</span> and{' '}
-                <span className="font-mono text-[#147A6E]">/w/{license.workspace_slug}/login</span>) and printed QR codes never break when you rename your workspace.
+                Your permanent URLs (<span className="font-mono text-[#0F766E]">/w/{license.workspace_slug}/register</span> and{' '}
+                <span className="font-mono text-[#0F766E]">/w/{license.workspace_slug}/login</span>) and printed QR codes never break when you rename your workspace.
               </>
             )}
           </CardDescription>
@@ -389,7 +389,7 @@ export default function LicensePage() {
                 <Button
                   type="submit"
                   disabled={savingBranding}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  className="bg-[#0E2620] hover:bg-[#173B32] text-white"
                 >
                   {savingBranding && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                   Save Branding
@@ -464,7 +464,7 @@ export default function LicensePage() {
       {/* Renew Maintenance Modal */}
       <Dialog open={renewOpen} onOpenChange={setRenewOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Renew Maintenance License
             </DialogTitle>
@@ -556,11 +556,11 @@ export default function LicensePage() {
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
-              <Button type="button" variant="outline" onClick={() => setRenewOpen(false)} className="border-[#E5EAEB]">
+            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
+              <Button type="button" variant="outline" onClick={() => setRenewOpen(false)} className="border-[#E5E7EB]">
                 Cancel
               </Button>
-              <Button type="submit" disabled={renewSubmitting} className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
+              <Button type="submit" disabled={renewSubmitting} className="bg-[#0E2620] hover:bg-[#173B32] text-white">
                 {renewSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 Submit {formatMoney(selectedAmount)} Renewal
               </Button>

@@ -476,9 +476,9 @@ export default function OperationsPage() {
                 setActiveTab('maintenance');
                 setMaintStatusFilter('OPEN');
               }}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/35"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#0F766E]/35"
             >
-              <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
+              <Bell className="h-3.5 w-3.5 text-[#0F766E]" />
               {openMaintCount} Open Tickets
             </button>
           </div>
@@ -518,11 +518,11 @@ export default function OperationsPage() {
       )}
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-[10px] flex flex-wrap sm:inline-flex w-full sm:w-auto gap-1 h-auto">
+        <TabsList className="bg-white border border-[#E5E7EB] p-1 rounded-[10px] flex flex-wrap sm:inline-flex w-full sm:w-auto gap-1 h-auto">
           {canMaint && (
             <TabsTrigger
               value="maintenance"
-              className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+              className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
             >
               <Wrench className="h-3.5 w-3.5" /> Maintenance
             </TabsTrigger>
@@ -530,7 +530,7 @@ export default function OperationsPage() {
           {canComplaint && (
             <TabsTrigger
               value="complaints"
-              className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+              className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
             >
               <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints
             </TabsTrigger>
@@ -538,7 +538,7 @@ export default function OperationsPage() {
           {canNotice && (
             <TabsTrigger
               value="notices"
-              className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+              className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
             >
               <Bell className="h-3.5 w-3.5" /> Notices
             </TabsTrigger>
@@ -546,7 +546,7 @@ export default function OperationsPage() {
           {canMechanics && (
             <TabsTrigger
               value="mechanics"
-              className="gap-1.5 text-xs data-[state=active]:bg-[#147A6E] data-[state=active]:text-white rounded-lg"
+              className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
             >
               <Users className="h-3.5 w-3.5" /> Mechanics
             </TabsTrigger>
@@ -588,7 +588,7 @@ export default function OperationsPage() {
                   <select
                     value={maintStatusFilter}
                     onChange={(e) => setMaintStatusFilter(e.target.value)}
-                    className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                    className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                   >
                     <option value="ALL">All statuses</option>
                     <option value="OPEN">Open</option>
@@ -602,7 +602,7 @@ export default function OperationsPage() {
                     <select
                       value={maintBuildingFilter}
                       onChange={(e) => setMaintBuildingFilter(e.target.value)}
-                      className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F6E64] focus:border-[#0F6E64]"
+                      className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                     >
                       <option value="ALL">All buildings</option>
                       {buildings.map((b) => (
@@ -666,7 +666,7 @@ export default function OperationsPage() {
                         : 'Normal';
 
                   return (
-                    <tr key={ticket.id} className="hover:bg-[#F8FAFB] transition-colors">
+                    <tr key={ticket.id} className="hover:bg-[#F9FAFB] transition-colors">
                       <td className="px-5 py-3.5 whitespace-nowrap">
                         <div
                           className={`inline-flex flex-col items-start rounded-xl px-2.5 py-1.5 border ${
@@ -693,7 +693,7 @@ export default function OperationsPage() {
                               target="_blank"
                               rel="noopener noreferrer"
                               title="Open tenant-uploaded repair photo"
-                              className="h-9 w-9 rounded-lg overflow-hidden border border-[#E5EAEB] shrink-0 hover:opacity-90 transition-opacity"
+                              className="h-9 w-9 rounded-lg overflow-hidden border border-[#E5E7EB] shrink-0 hover:opacity-90 transition-opacity"
                             >
                               <img
                                 src={getDocumentUrl(ticket.photo_url)}
@@ -714,7 +714,7 @@ export default function OperationsPage() {
                                   href={getDocumentUrl(ticket.photo_url)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#147A6E] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#0F766E] hover:underline"
                                 >
                                   <ImageIcon className="h-3 w-3" /> View Photo
                                 </a>
@@ -773,7 +773,7 @@ export default function OperationsPage() {
                                 });
                                 setStatusModalOpen(true);
                               }}
-                              className="h-7 px-3 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-[11px] font-semibold text-white inline-flex items-center justify-center transition-colors"
+                              className="h-7 px-3 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-[11px] font-semibold text-white inline-flex items-center justify-center transition-colors"
                             >
                               Update Status
                             </button>
@@ -789,7 +789,7 @@ export default function OperationsPage() {
 
           {/* Mobile Work-Order Cards */}
           <div className="md:hidden space-y-3">
-            <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-3.5 space-y-2.5">
+            <div className="bg-white rounded-[10px] border border-[#E5E7EB] p-3.5 space-y-2.5">
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[13px] font-bold text-[#0F172A]">Work orders</span>
                 <Button
@@ -805,7 +805,7 @@ export default function OperationsPage() {
                     });
                     setMaintModalOpen(true);
                   }}
-                  className="h-8 text-xs gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  className="h-8 text-xs gap-1 bg-[#0E2620] hover:bg-[#173B32] text-white"
                 >
                   <PlusCircle className="h-3.5 w-3.5" /> New
                 </Button>
@@ -814,16 +814,16 @@ export default function OperationsPage() {
                 value={maintSearch}
                 onChange={(e) => setMaintSearch(e.target.value)}
                 placeholder="Search tickets, building, mechanic..."
-                className="h-9 text-xs border-[#D4DCDF]"
+                className="h-9 text-xs border-[#E5E7EB]"
               />
             </div>
 
             {loadingMaint ? (
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#475569]">
+              <div className="bg-white rounded-[10px] border border-[#E5E7EB] p-6 text-center text-xs text-[#475569]">
                 Loading work orders...
               </div>
             ) : filteredMaintenance.length === 0 ? (
-              <div className="bg-white rounded-[10px] border border-[#E5EAEB] p-6 text-center text-xs text-[#475569]">
+              <div className="bg-white rounded-[10px] border border-[#E5E7EB] p-6 text-center text-xs text-[#475569]">
                 No work orders found.
               </div>
             ) : (
@@ -849,7 +849,7 @@ export default function OperationsPage() {
                 return (
                   <div
                     key={ticket.id}
-                    className="bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-3"
+                    className="bg-white rounded-[10px] border border-[#E5E7EB] p-4 space-y-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
@@ -879,20 +879,20 @@ export default function OperationsPage() {
                         href={getDocumentUrl(ticket.photo_url)}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="flex items-center gap-2.5 rounded-lg border border-[#E5EAEB] bg-[#F8FAFB] p-2 hover:bg-[#E6F4F2]/40 transition-colors"
+                        className="flex items-center gap-2.5 rounded-lg border border-[#E5E7EB] bg-[#F9FAFB] p-2 hover:bg-[#F3F4F6]/40 transition-colors"
                       >
                         <img
                           src={getDocumentUrl(ticket.photo_url)}
                           alt={ticket.title}
-                          className="h-10 w-10 rounded-md object-cover border border-[#E5EAEB] shrink-0"
+                          className="h-10 w-10 rounded-md object-cover border border-[#E5E7EB] shrink-0"
                         />
-                        <span className="text-[11.5px] font-semibold text-[#147A6E] inline-flex items-center gap-1">
+                        <span className="text-[11.5px] font-semibold text-[#0F766E] inline-flex items-center gap-1">
                           <ImageIcon className="h-3.5 w-3.5" /> View Uploaded Repair Photo
                         </span>
                       </a>
                     )}
 
-                    <div className="flex items-center justify-between text-[11.5px] pt-2 border-t border-[#E5EAEB]">
+                    <div className="flex items-center justify-between text-[11.5px] pt-2 border-t border-[#E5E7EB]">
                       <span className="text-[#475569]">
                         Mechanic:{' '}
                         <strong className="text-[#0F172A]">
@@ -902,7 +902,7 @@ export default function OperationsPage() {
                       {mechPhone && (
                         <a
                           href={`tel:${mechPhone}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-[#E6F4F2] text-[#0F766E] px-2.5 py-1 font-semibold text-[11px]"
+                          className="inline-flex items-center gap-1 rounded-md bg-[#F3F4F6] text-[#0F172A] px-2.5 py-1 font-semibold text-[11px]"
                         >
                           <Phone className="h-3 w-3" /> Call
                         </a>
@@ -914,7 +914,7 @@ export default function OperationsPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="flex-1 h-9 text-xs border-[#E5EAEB] text-[#334155]"
+                          className="flex-1 h-9 text-xs border-[#E5E7EB] text-[#334155]"
                           onClick={() => {
                             setSelectedTicket(ticket);
                             setAssignMechanicId(mechanics[0]?.id ? String(mechanics[0].id) : '');
@@ -927,7 +927,7 @@ export default function OperationsPage() {
                       {ticket.status !== 'CLOSED' && ticket.status !== 'CANCELLED' && (
                         <Button
                           size="sm"
-                          className="flex-1 h-9 text-xs bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                          className="flex-1 h-9 text-xs bg-[#0E2620] hover:bg-[#173B32] text-white"
                           onClick={() => {
                             setSelectedTicket(ticket);
                             const nextStatus =
@@ -1001,7 +1001,7 @@ export default function OperationsPage() {
                   <select
                     value={complaintStatusFilter}
                     onChange={(e) => setComplaintStatusFilter(e.target.value)}
-                    className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                    className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
                   >
                     <option value="ALL">All statuses</option>
                     <option value="OPEN">Open</option>
@@ -1044,7 +1044,7 @@ export default function OperationsPage() {
                   </tr>
                 ) : (
                   filteredComplaints.map((c) => (
-                    <tr key={c.id} className="hover:bg-[#F8FAFB] transition-colors">
+                    <tr key={c.id} className="hover:bg-[#F9FAFB] transition-colors">
                       <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
                         CMP-{String(c.id).padStart(4, '0')}
                       </td>
@@ -1074,7 +1074,7 @@ export default function OperationsPage() {
                           <Button
                             size="sm"
                             variant="outline"
-                            className="h-7 px-2.5 text-[11px] gap-1 border-[#E5EAEB] text-[#0F766E] hover:bg-[#E6F4F2]"
+                            className="h-7 px-2.5 text-[11px] gap-1 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F3F4F6]"
                             onClick={() => {
                               setSelectedComplaint(c);
                               setResponseForm({ status: 'RESOLVED', response: '' });
@@ -1097,7 +1097,7 @@ export default function OperationsPage() {
 
         {/* TAB 3: NOTICES */}
         <TabsContent value="notices" className="space-y-4">
-          <div className="bg-white rounded-[10px] border border-[#E5EAEB] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div className="bg-white rounded-[10px] border border-[#E5E7EB] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
             <div>
               <h3 className="text-[14px] font-bold text-[#0F172A]">Notice Board &amp; Announcements</h3>
               <p className="text-[11px] text-[#475569] mt-0.5">
@@ -1109,7 +1109,7 @@ export default function OperationsPage() {
                 variant="outline"
                 size="sm"
                 onClick={fetchNotices}
-                className="gap-1.5 border-[#E5EAEB] text-[#334155]"
+                className="gap-1.5 border-[#E5E7EB] text-[#334155]"
               >
                 <RefreshCw className="h-3.5 w-3.5" /> Refresh
               </Button>
@@ -1126,7 +1126,7 @@ export default function OperationsPage() {
                   });
                   setNoticeModalOpen(true);
                 }}
-                className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white"
               >
                 <PlusCircle className="h-3.5 w-3.5" /> Post Notice
               </Button>
@@ -1135,25 +1135,25 @@ export default function OperationsPage() {
 
           <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
             {loadingNotices ? (
-              <div className="col-span-full bg-white rounded-[10px] border border-[#E5EAEB] text-center py-10 text-xs text-[#475569]">
+              <div className="col-span-full bg-white rounded-[10px] border border-[#E5E7EB] text-center py-10 text-xs text-[#475569]">
                 Loading notices...
               </div>
             ) : notices.length === 0 ? (
-              <div className="col-span-full bg-white rounded-[10px] border border-[#E5EAEB] text-center py-12 text-xs text-[#475569]">
+              <div className="col-span-full bg-white rounded-[10px] border border-[#E5E7EB] text-center py-12 text-xs text-[#475569]">
                 No active announcements published.
               </div>
             ) : (
               notices.map((n) => (
                 <div
                   key={n.id}
-                  className={`bg-white rounded-[10px] border border-[#E5EAEB] p-4 space-y-2.5 ${
-                    n.is_pinned ? 'border-l-4 border-l-[#147A6E]' : ''
+                  className={`bg-white rounded-[10px] border border-[#E5E7EB] p-4 space-y-2.5 ${
+                    n.is_pinned ? 'border-l-4 border-l-[#0F766E]' : ''
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
                       <div className="space-y-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-mono text-[10.5px] font-semibold text-[#0F766E]">
+                          <span className="font-mono text-[10.5px] font-semibold text-[#0F172A]">
                             {formatEntityId('notice', n.id)}
                           </span>
                           {n.is_pinned && (
@@ -1164,7 +1164,7 @@ export default function OperationsPage() {
                       </div>
                     <button
                       type="button"
-                      className="h-7 w-7 rounded-md border border-[#E5EAEB] hover:bg-[#FEF2F2] hover:border-[#FECACA] flex items-center justify-center text-[#475569] hover:text-[#D63333] shrink-0 transition-colors"
+                      className="h-7 w-7 rounded-md border border-[#E5E7EB] hover:bg-[#FEF2F2] hover:border-[#FECACA] flex items-center justify-center text-[#475569] hover:text-[#D63333] shrink-0 transition-colors"
                       onClick={() => handleDeleteNotice(n.id)}
                       title="Delete notice"
                     >
@@ -1178,7 +1178,7 @@ export default function OperationsPage() {
                     {n.body}
                   </p>
                   {n.expires_on && (
-                    <p className="text-[10.5px] text-[#475569] flex items-center gap-1 pt-1 border-t border-[#E5EAEB]">
+                    <p className="text-[10.5px] text-[#475569] flex items-center gap-1 pt-1 border-t border-[#E5E7EB]">
                       <Clock className="h-3 w-3" /> Expires: {formatDate(n.expires_on)}
                     </p>
                   )}
@@ -1254,20 +1254,20 @@ export default function OperationsPage() {
                 }}
               >
                 {filteredMechs.map((m) => (
-                  <tr key={m.id} className="hover:bg-[#F8FAFB] transition-colors">
+                  <tr key={m.id} className="hover:bg-[#F9FAFB] transition-colors">
                     <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
                       {formatEntityId('mechanic', m.id)}
                     </td>
                     <td className="px-5 py-3.5 font-semibold text-[#0F172A]">{m.name}</td>
                     <td className="px-5 py-3.5">
-                      <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#E5EAEB] bg-[#F8FAFB] text-[11px] font-medium text-[#334155]">
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md border border-[#E5E7EB] bg-[#F9FAFB] text-[11px] font-medium text-[#334155]">
                         {m.skill}
                       </span>
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <a
                         href={`tel:${m.phone}`}
-                        className="inline-flex items-center gap-1 text-[#0F766E] font-medium tabular-nums hover:underline"
+                        className="inline-flex items-center gap-1 text-[#0F172A] font-medium tabular-nums hover:underline"
                       >
                         <Phone className="h-3 w-3" /> {m.phone}
                       </a>
@@ -1300,9 +1300,9 @@ export default function OperationsPage() {
       {/* NEW MAINTENANCE MODAL */}
       <Dialog open={maintModalOpen} onOpenChange={setMaintModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
-              <Wrench className="h-4 w-4 text-[#147A6E]" /> Open Maintenance Request
+              <Wrench className="h-4 w-4 text-[#0F766E]" /> Open Maintenance Request
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#475569]">
               Log a repair request for a building common area or apartment unit.
@@ -1317,7 +1317,7 @@ export default function OperationsPage() {
                   onValueChange={(val) => setMaintForm({ ...maintForm, building_id: val })}
                   required
                 >
-                  <SelectTrigger className="border-[#D4DCDF]">
+                  <SelectTrigger className="border-[#E5E7EB]">
                     <SelectValue placeholder="Select building" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1334,7 +1334,7 @@ export default function OperationsPage() {
                 <div className="space-y-1">
                   <Label className="text-[12px] font-semibold text-[#0F172A]">Category</Label>
                   <Input
-                    className="border-[#D4DCDF]"
+                    className="border-[#E5E7EB]"
                     value={maintForm.category}
                     placeholder="e.g. Plumbing, Electrical"
                     onChange={(e) => setMaintForm({ ...maintForm, category: e.target.value })}
@@ -1346,7 +1346,7 @@ export default function OperationsPage() {
                     value={maintForm.priority}
                     onValueChange={(val) => setMaintForm({ ...maintForm, priority: val })}
                   >
-                    <SelectTrigger className="border-[#D4DCDF]">
+                    <SelectTrigger className="border-[#E5E7EB]">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -1363,7 +1363,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Ticket Title</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="Brief summary of issue"
                   value={maintForm.title}
                   onChange={(e) => setMaintForm({ ...maintForm, title: e.target.value })}
@@ -1373,7 +1373,7 @@ export default function OperationsPage() {
               <div className="space-y-1">
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Detailed Description</Label>
                 <Input
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="Describe fault, location, or symptoms"
                   value={maintForm.description}
                   onChange={(e) => setMaintForm({ ...maintForm, description: e.target.value })}
@@ -1381,11 +1381,11 @@ export default function OperationsPage() {
               </div>
             </div>
 
-            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
                 onClick={() => setMaintModalOpen(false)}
               >
                 Cancel
@@ -1393,7 +1393,7 @@ export default function OperationsPage() {
               <Button
                 type="submit"
                 disabled={maintSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white"
               >
                 {maintSubmitting ? 'Submitting...' : 'Create Ticket'}
               </Button>
@@ -1405,7 +1405,7 @@ export default function OperationsPage() {
       {/* ASSIGN MECHANIC MODAL */}
       <Dialog open={assignModalOpen} onOpenChange={setAssignModalOpen}>
         <DialogContent className="max-w-sm p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Assign Technician
             </DialogTitle>
@@ -1418,7 +1418,7 @@ export default function OperationsPage() {
               <div className="space-y-1.5">
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Select Mechanic</Label>
                 <Select value={assignMechanicId} onValueChange={setAssignMechanicId} required>
-                  <SelectTrigger className="border-[#D4DCDF]">
+                  <SelectTrigger className="border-[#E5E7EB]">
                     <SelectValue placeholder="Choose mechanic" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1431,16 +1431,16 @@ export default function OperationsPage() {
                 </Select>
               </div>
             </div>
-            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
                 onClick={() => setAssignModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
+              <Button type="submit" className="bg-[#0E2620] hover:bg-[#173B32] text-white">
                 Assign
               </Button>
             </DialogFooter>
@@ -1451,7 +1451,7 @@ export default function OperationsPage() {
       {/* UPDATE STATUS MODAL */}
       <Dialog open={statusModalOpen} onOpenChange={setStatusModalOpen}>
         <DialogContent className="max-w-sm p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Update Repair Status
             </DialogTitle>
@@ -1467,7 +1467,7 @@ export default function OperationsPage() {
                   value={statusForm.status}
                   onValueChange={(val) => setStatusForm({ ...statusForm, status: val })}
                 >
-                  <SelectTrigger className="border-[#D4DCDF]">
+                  <SelectTrigger className="border-[#E5E7EB]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1486,14 +1486,14 @@ export default function OperationsPage() {
                   min="0"
                   step="0.01"
                   placeholder="0.00"
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   value={statusForm.cost}
                   onChange={(e) => setStatusForm({ ...statusForm, cost: e.target.value })}
                 />
               </div>
 
               {statusForm.status === 'RESOLVED' && Number(statusForm.cost) > 0 && (
-                <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg text-xs">
+                <div className="flex items-center justify-between p-3 border border-[#E5E7EB] bg-[#F9FAFB] rounded-lg text-xs">
                   <div>
                     <p className="font-semibold text-[#0F172A]">Auto-Record Expense</p>
                     <p className="text-[11px] text-[#475569]">Add repair cost to property expenses</p>
@@ -1506,16 +1506,16 @@ export default function OperationsPage() {
               )}
             </div>
 
-            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
                 onClick={() => setStatusModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
+              <Button type="submit" className="bg-[#0E2620] hover:bg-[#173B32] text-white">
                 Confirm Update
               </Button>
             </DialogFooter>
@@ -1526,7 +1526,7 @@ export default function OperationsPage() {
       {/* CREATE COMPLAINT MODAL */}
       <Dialog open={complaintModalOpen} onOpenChange={setComplaintModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
               <MessageSquareWarning className="h-4 w-4 text-[#D97706]" /> Log Resident Complaint
             </DialogTitle>
@@ -1543,7 +1543,7 @@ export default function OperationsPage() {
                   onValueChange={(val) => setComplaintForm({ ...complaintForm, tenant_id: val })}
                   required
                 >
-                  <SelectTrigger className="border-[#D4DCDF]">
+                  <SelectTrigger className="border-[#E5E7EB]">
                     <SelectValue placeholder="Select tenant" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1563,7 +1563,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Subject</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="Brief summary of grievance"
                   value={complaintForm.subject}
                   onChange={(e) => setComplaintForm({ ...complaintForm, subject: e.target.value })}
@@ -1574,7 +1574,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Description</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="Full details of complaint"
                   value={complaintForm.description}
                   onChange={(e) => setComplaintForm({ ...complaintForm, description: e.target.value })}
@@ -1582,11 +1582,11 @@ export default function OperationsPage() {
               </div>
             </div>
 
-            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
                 onClick={() => setComplaintModalOpen(false)}
               >
                 Cancel
@@ -1594,7 +1594,7 @@ export default function OperationsPage() {
               <Button
                 type="submit"
                 disabled={complaintSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white"
               >
                 Log Complaint
               </Button>
@@ -1606,7 +1606,7 @@ export default function OperationsPage() {
       {/* RESPOND COMPLAINT MODAL */}
       <Dialog open={respondModalOpen} onOpenChange={setRespondModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Respond to Complaint
             </DialogTitle>
@@ -1622,7 +1622,7 @@ export default function OperationsPage() {
                   value={responseForm.status}
                   onValueChange={(val) => setResponseForm({ ...responseForm, status: val })}
                 >
-                  <SelectTrigger className="border-[#D4DCDF]">
+                  <SelectTrigger className="border-[#E5E7EB]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1637,7 +1637,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Official Response</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="Enter resolution notes or explanation"
                   value={responseForm.response}
                   onChange={(e) => setResponseForm({ ...responseForm, response: e.target.value })}
@@ -1645,16 +1645,16 @@ export default function OperationsPage() {
               </div>
             </div>
 
-            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
                 onClick={() => setRespondModalOpen(false)}
               >
                 Cancel
               </Button>
-              <Button type="submit" className="bg-[#147A6E] hover:bg-[#0F5E55] text-white">
+              <Button type="submit" className="bg-[#0E2620] hover:bg-[#173B32] text-white">
                 Submit Response
               </Button>
             </DialogFooter>
@@ -1665,9 +1665,9 @@ export default function OperationsPage() {
       {/* POST NOTICE MODAL */}
       <Dialog open={noticeModalOpen} onOpenChange={setNoticeModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
-              <Bell className="h-4 w-4 text-[#147A6E]" /> Broadcast Notice
+              <Bell className="h-4 w-4 text-[#0F766E]" /> Broadcast Notice
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#475569]">
               Publish an announcement to one or all buildings.
@@ -1681,7 +1681,7 @@ export default function OperationsPage() {
                   value={noticeForm.building_id}
                   onValueChange={(val) => setNoticeForm({ ...noticeForm, building_id: val })}
                 >
-                  <SelectTrigger className="border-[#D4DCDF]">
+                  <SelectTrigger className="border-[#E5E7EB]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1699,7 +1699,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Notice Title</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="e.g. Water Tank Maintenance, Rent Reminder"
                   value={noticeForm.title}
                   onChange={(e) => setNoticeForm({ ...noticeForm, title: e.target.value })}
@@ -1710,7 +1710,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Notice Message</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="Full announcement body"
                   value={noticeForm.body}
                   onChange={(e) => setNoticeForm({ ...noticeForm, body: e.target.value })}
@@ -1722,7 +1722,7 @@ export default function OperationsPage() {
                   <Label className="text-[12px] font-semibold text-[#0F172A]">Publish Date</Label>
                   <Input
                     type="date"
-                    className="border-[#D4DCDF]"
+                    className="border-[#E5E7EB]"
                     value={noticeForm.publish_on}
                     onChange={(e) => setNoticeForm({ ...noticeForm, publish_on: e.target.value })}
                   />
@@ -1731,14 +1731,14 @@ export default function OperationsPage() {
                   <Label className="text-[12px] font-semibold text-[#0F172A]">Expiration Date</Label>
                   <Input
                     type="date"
-                    className="border-[#D4DCDF]"
+                    className="border-[#E5E7EB]"
                     value={noticeForm.expires_on}
                     onChange={(e) => setNoticeForm({ ...noticeForm, expires_on: e.target.value })}
                   />
                 </div>
               </div>
 
-              <div className="flex items-center justify-between p-3 border border-[#E5EAEB] bg-[#F8FAFB] rounded-lg">
+              <div className="flex items-center justify-between p-3 border border-[#E5E7EB] bg-[#F9FAFB] rounded-lg">
                 <div>
                   <p className="font-semibold text-[#0F172A]">Pin Notice</p>
                   <p className="text-[11px] text-[#475569]">Keep at the top of notice boards</p>
@@ -1750,11 +1750,11 @@ export default function OperationsPage() {
               </div>
             </div>
 
-            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
                 onClick={() => setNoticeModalOpen(false)}
               >
                 Cancel
@@ -1762,7 +1762,7 @@ export default function OperationsPage() {
               <Button
                 type="submit"
                 disabled={noticeSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white"
               >
                 Publish
               </Button>
@@ -1774,9 +1774,9 @@ export default function OperationsPage() {
       {/* ADD MECHANIC MODAL */}
       <Dialog open={mechModalOpen} onOpenChange={setMechModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
             <DialogTitle className="flex items-center gap-2 text-[16px] font-bold text-[#0F172A]">
-              <Users className="h-4 w-4 text-[#147A6E]" /> Register Technician
+              <Users className="h-4 w-4 text-[#0F766E]" /> Register Technician
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#475569]">
               Add a mechanic or vendor for quick maintenance assignment.
@@ -1788,7 +1788,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Full Name</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="e.g. Md. Sumon"
                   value={mechForm.name}
                   onChange={(e) => setMechForm({ ...mechForm, name: e.target.value })}
@@ -1799,7 +1799,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Skill / Trade</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="e.g. Electrician, Lift Technician, Painter"
                   value={mechForm.skill}
                   onChange={(e) => setMechForm({ ...mechForm, skill: e.target.value })}
@@ -1810,7 +1810,7 @@ export default function OperationsPage() {
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Phone Number</Label>
                 <Input
                   required
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="01XXXXXXXXX"
                   value={mechForm.phone}
                   onChange={(e) => setMechForm({ ...mechForm, phone: e.target.value })}
@@ -1820,7 +1820,7 @@ export default function OperationsPage() {
               <div className="space-y-1.5">
                 <Label className="text-[12px] font-semibold text-[#0F172A]">Workshop Address / Notes</Label>
                 <Input
-                  className="border-[#D4DCDF]"
+                  className="border-[#E5E7EB]"
                   placeholder="Address or workshop location"
                   value={mechForm.address}
                   onChange={(e) => setMechForm({ ...mechForm, address: e.target.value })}
@@ -1828,11 +1828,11 @@ export default function OperationsPage() {
               </div>
             </div>
 
-            <DialogFooter className="px-6 py-3.5 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="px-6 py-3.5 border-t border-[#E5E7EB] gap-2">
               <Button
                 type="button"
                 variant="outline"
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#E5E7EB] text-[#334155]"
                 onClick={() => setMechModalOpen(false)}
               >
                 Cancel
@@ -1840,7 +1840,7 @@ export default function OperationsPage() {
               <Button
                 type="submit"
                 disabled={mechSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                className="bg-[#0E2620] hover:bg-[#173B32] text-white"
               >
                 Save Mechanic
               </Button>
