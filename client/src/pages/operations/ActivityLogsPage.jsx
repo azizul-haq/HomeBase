@@ -304,31 +304,31 @@ export default function ActivityLogsPage() {
 
   return (
     <div className="space-y-4">
-      {/* Executive Teal Segmented Tabs */}
+      {/* Executive Segmented Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-xl border border-[#E5E7EB] bg-white p-1 shadow-sm">
+        <div className="inline-flex items-center rounded-xl border border-slate-200/90 bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
           <button
             type="button"
             onClick={() => handleTabChange('all')}
-            className={`h-9 px-4 rounded-lg inline-flex items-center gap-2 text-[12.5px] font-semibold transition-colors ${
+            className={`h-9 px-4 rounded-lg inline-flex items-center gap-2 text-[12.5px] font-semibold transition-all ${
               activeTab === 'all'
-                ? 'bg-[#D9F99D] text-[#0E2620] font-semibold shadow-sm'
-                : 'text-[#334155] hover:bg-[#F3F4F6]'
+                ? 'bg-[#0B221C] text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <History className="h-4 w-4" />
+            <History className={`h-4 w-4 ${activeTab === 'all' ? 'text-[#17CF97]' : ''}`} />
             All Activity
           </button>
           <button
             type="button"
             onClick={() => handleTabChange('deletions')}
-            className={`h-9 px-4 rounded-lg inline-flex items-center gap-2 text-[12.5px] font-semibold transition-colors ${
+            className={`h-9 px-4 rounded-lg inline-flex items-center gap-2 text-[12.5px] font-semibold transition-all ${
               activeTab === 'deletions'
-                ? 'bg-[#D9F99D] text-[#0E2620] font-semibold shadow-sm'
-                : 'text-[#334155] hover:bg-[#F3F4F6]'
+                ? 'bg-[#0B221C] text-white shadow-sm'
+                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
             }`}
           >
-            <Trash2 className="h-4 w-4" />
+            <Trash2 className={`h-4 w-4 ${activeTab === 'deletions' ? 'text-rose-400' : ''}`} />
             Deletions &amp; Voids
             {deletionsSummary.staff_deletions > 0 && (
               <span

@@ -176,7 +176,7 @@ export default function TenantOnboardingPage() {
             <Building2 className="h-4 w-4 text-[#0F766E] shrink-0" />
             {inviteData?.building_name || 'Property'}
           </span>
-          <span className="inline-flex items-center rounded-md bg-[#E4FA94] border-0 px-2 py-0.5 text-[11px] font-semibold text-[#0F172A]">
+          <span className="inline-flex items-center rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
             Unit {inviteData?.unit_no || 'Assigned'}
           </span>
         </div>

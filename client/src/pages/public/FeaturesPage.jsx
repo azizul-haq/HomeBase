@@ -58,35 +58,35 @@ const TAB_PREVIEWS = {
   invoices: {
     title: 'Monthly Invoices',
     searchPlaceholder: 'Search invoice or flat',
-    columns: ['#', 'INVOICE NO', 'FLAT', 'PERIOD', 'ITEMS', 'TOTAL', 'PAID', 'DUE', 'STATUS'],
+    columns: ['INVOICE NO', 'FLAT', 'PERIOD', 'TOTAL', 'DUE', 'STATUS'],
     rows: [
-      ['1', 'INV-202612-0181', 'A-101', 'Dec 2026', '4 items', '৳32,680', '৳32,680', '৳0', 'Paid'],
-      ['2', 'INV-202612-0182', 'A-102', 'Dec 2026', '4 items', '৳28,450', '৳15,000', '৳13,450', 'Partial'],
-      ['3', 'INV-202612-0183', 'B-201', 'Dec 2026', '4 items', '৳34,120', '৳0', '৳34,120', 'Unpaid'],
-      ['4', 'INV-202612-0184', 'B-202', 'Dec 2026', '4 items', '৳26,900', '৳26,900', '৳0', 'Paid'],
-      ['5', 'INV-202611-0144', 'C-301', 'Nov 2026', '4 items', '৳25,500', '৳0', '৳25,500', 'Overdue'],
+      ['INV-202612-0181', 'A-101', 'Dec 2026', '৳32,680', '৳0', 'Paid'],
+      ['INV-202612-0182', 'A-102', 'Dec 2026', '৳28,450', '৳13,450', 'Partial'],
+      ['INV-202612-0183', 'B-201', 'Dec 2026', '৳34,120', '৳34,120', 'Unpaid'],
+      ['INV-202612-0184', 'B-202', 'Dec 2026', '৳26,900', '৳0', 'Paid'],
+      ['INV-202611-0144', 'C-301', 'Nov 2026', '৳25,500', '৳25,500', 'Overdue'],
     ],
   },
   due_list: {
     title: 'Due List',
     searchPlaceholder: 'Search pending flat',
-    columns: ['#', 'FLAT', 'TENANT', 'OLDEST DUE', 'TOTAL DUE', 'STATUS'],
+    columns: ['FLAT', 'TENANT', 'OLDEST DUE', 'TOTAL DUE', 'STATUS'],
     rows: [
-      ['1', 'B-201', 'Tariqul Islam', 'Dec 2026', '৳34,120', 'Unpaid'],
-      ['2', 'C-301', 'Farhana Yasmin', 'Nov 2026', '৳25,500', 'Overdue'],
-      ['3', 'A-102', 'Mahmudul Hasan', 'Dec 2026', '৳13,450', 'Partial'],
-      ['4', 'D-402', 'Kamrul Ahsan', 'Dec 2026', '৳22,800', 'Unpaid'],
+      ['B-201', 'Tariqul Islam', 'Dec 2026', '৳34,120', 'Unpaid'],
+      ['C-301', 'Farhana Yasmin', 'Nov 2026', '৳25,500', 'Overdue'],
+      ['A-102', 'Mahmudul Hasan', 'Dec 2026', '৳13,450', 'Partial'],
+      ['D-402', 'Kamrul Ahsan', 'Dec 2026', '৳22,800', 'Unpaid'],
     ],
   },
   payments: {
     title: 'Payment Entry',
     searchPlaceholder: 'Search receipt or flat',
-    columns: ['#', 'RECEIPT NO', 'FLAT', 'METHOD', 'AMOUNT', 'STATUS'],
+    columns: ['RECEIPT NO', 'FLAT', 'METHOD', 'AMOUNT', 'STATUS'],
     rows: [
-      ['1', 'REC-202612-0041', 'A-101', 'bKash', '৳32,680', 'Paid'],
-      ['2', 'REC-202612-0042', 'B-202', 'Bank', '৳26,900', 'Paid'],
-      ['3', 'REC-202612-0043', 'A-102', 'Cash', '৳15,000', 'Partial'],
-      ['4', 'REC-202612-0044', 'D-401', 'Nagad', '৳29,500', 'Paid'],
+      ['REC-202612-0041', 'A-101', 'bKash', '৳32,680', 'Paid'],
+      ['REC-202612-0042', 'B-202', 'Bank', '৳26,900', 'Paid'],
+      ['REC-202612-0043', 'A-102', 'Cash', '৳15,000', 'Partial'],
+      ['REC-202612-0044', 'D-401', 'Nagad', '৳29,500', 'Paid'],
     ],
   },
 };
@@ -317,8 +317,14 @@ export default function FeaturesPage() {
   const lang = outletCtx?.lang === 'bn' ? 'bn' : 'en';
   const t = FEATURES_COPY[lang];
   const [activeTab, setActiveTab] = useState('invoices');
+  const [previewQuery, setPreviewQuery] = useState('');
 
   const preview = TAB_PREVIEWS[activeTab] || TAB_PREVIEWS.invoices;
+  const filteredRows = preview.rows.filter((row) => {
+    const q = previewQuery.trim().toLowerCase();
+    if (!q) return true;
+    return row.some((cell) => String(cell).toLowerCase().includes(q));
+  });
 
   const scrollToSection = (id) => {
     const el = document.getElementById(id);
@@ -327,23 +333,23 @@ export default function FeaturesPage() {
 
   return (
     <div className="bg-white">
-      {/* 1. Dark Top Banner */}
-      <section className="bg-[#0E2620] text-white py-16 lg:py-20">
+      {/* 1. Dark Architectural Banner */}
+      <section className="bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#11332A] text-white py-16 lg:py-20 border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#D9F99D]">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#17CF97]">
             {t.bannerPill}
-          </span>
-          <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight leading-tight max-w-2xl">
+          </p>
+          <h1 className="text-[34px] sm:text-[44px] lg:text-[48px] font-extrabold font-display tracking-[-0.03em] leading-[1.1] max-w-2xl">
             {t.bannerTitle}
           </h1>
-          <p className="text-[16px] text-[#D1E5E4] max-w-xl leading-relaxed">{t.bannerSub}</p>
+          <p className="text-[16px] text-[#CBE0D9] max-w-xl leading-relaxed">{t.bannerSub}</p>
           <div className="flex flex-wrap items-center gap-2.5 pt-2">
             {t.anchors.map((a) => (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => scrollToSection(a.id)}
-                className="rounded-full border border-white/25 px-4 py-1.5 text-[13px] font-medium text-white/90 hover:bg-white/10 transition-colors"
+                className="rounded-xl border border-white/20 bg-white/[0.06] px-4 py-2 text-[13px] font-medium text-white/95 hover:bg-white/15 hover:border-white/35 transition-all"
               >
                 {a.label}
               </button>
@@ -357,15 +363,15 @@ export default function FeaturesPage() {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left 5-Tab Column */}
           <div className="lg:col-span-5 space-y-5">
-            <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
               {t.showcasePill}
-            </span>
-            <h2 className="text-[26px] sm:text-[32px] font-bold text-[#0F172A] leading-snug">
+            </p>
+            <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-slate-900 tracking-[-0.02em] leading-[1.18]">
               {t.showcaseTitle}
             </h2>
-            <p className="text-[14.5px] text-[#475569] leading-relaxed">{t.showcaseDesc}</p>
+            <p className="text-[15px] text-slate-600 leading-relaxed">{t.showcaseDesc}</p>
 
-            <div className="space-y-2.5 pt-2">
+            <div className="space-y-2 pt-2">
               {t.tabs.map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -373,19 +379,29 @@ export default function FeaturesPage() {
                   <button
                     key={tab.id}
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
-                    className={`w-full flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-[14px] font-semibold transition-all ${
+                    onClick={() => {
+                      setActiveTab(tab.id);
+                      setPreviewQuery('');
+                    }}
+                    className={`w-full flex items-center justify-between gap-3 rounded-xl border px-4 py-3 text-left text-[14px] font-semibold transition-all ${
                       isActive
-                        ? 'bg-[#0E2620] border-[#0E2620] text-white shadow-sm'
-                        : 'bg-white border-[#E5E7EB] text-[#0F172A] hover:border-[#0F766E]'
+                        ? 'bg-[#0B221C] border-[#0B221C] text-white shadow-sm'
+                        : 'bg-white border-slate-200/90 text-slate-800 hover:border-emerald-300 hover:bg-emerald-50/40'
                     }`}
                   >
-                    <Icon
-                      className={`h-4 w-4 shrink-0 ${
-                        isActive ? 'text-white' : 'text-[#0F766E]'
+                    <span className="flex items-center gap-3">
+                      <Icon
+                        className={`h-4 w-4 shrink-0 ${
+                          isActive ? 'text-[#17CF97]' : 'text-[#0F766E]'
+                        }`}
+                      />
+                      <span>{tab.label}</span>
+                    </span>
+                    <ArrowRight
+                      className={`h-3.5 w-3.5 transition-opacity ${
+                        isActive ? 'opacity-100 text-[#17CF97]' : 'opacity-0'
                       }`}
                     />
-                    <span>{tab.label}</span>
                   </button>
                 );
               })}
@@ -393,59 +409,91 @@ export default function FeaturesPage() {
           </div>
 
           {/* Right Live Preview Table Card */}
-          <div className="lg:col-span-7 lg:pt-12">
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-md p-5">
-              <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5E7EB]">
-                <h3 className="text-[15.5px] font-bold text-[#0F172A]">{preview.title}</h3>
-                <div className="inline-flex items-center gap-2 rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-1.5 text-[12px] text-[#475569]">
-                  <Search className="h-3.5 w-3.5" />
-                  <span>{preview.searchPlaceholder}</span>
+          <div className="lg:col-span-7 lg:pt-10">
+            <div className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_8px_30px_-8px_rgba(11,34,28,0.1)] overflow-hidden">
+              <div className="px-5 py-4 border-b border-slate-100 flex flex-wrap items-center justify-between gap-3 bg-slate-50/50">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-[#17CF97]" />
+                  <h3 className="text-[15px] font-bold font-display text-slate-900">
+                    {preview.title}
+                  </h3>
+                </div>
+                <div className="relative w-full sm:w-56">
+                  <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={previewQuery}
+                    onChange={(e) => setPreviewQuery(e.target.value)}
+                    placeholder={preview.searchPlaceholder}
+                    className="w-full h-9 pl-9 pr-3 rounded-lg border border-slate-200 bg-white text-[12px] text-slate-800 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
+                  />
                 </div>
               </div>
 
-              <div className="overflow-x-auto mt-3">
-                <table className="w-full text-left border-collapse min-w-[540px]">
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
                   <thead>
-                    <tr className="border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-                      {preview.columns.map((col) => (
-                        <th key={col} className="py-2.5 pr-3">
+                    <tr className="bg-slate-50/80 border-b border-slate-200/80 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500">
+                      {preview.columns.map((col, idx) => (
+                        <th
+                          key={col}
+                          className={`py-3 px-3.5 whitespace-nowrap first:pl-5 last:pr-5 ${
+                            idx === preview.columns.length - 1 ? 'text-right' : ''
+                          }`}
+                        >
                           {col}
                         </th>
                       ))}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-[#E2E8F0] text-[12.5px] text-[#334155]">
-                    {preview.rows.map((row, idx) => (
-                      <tr key={idx} className="hover:bg-[#F8FAFC]/70">
-                        {row.map((cell, cIdx) => {
-                          const isStatus = cIdx === row.length - 1;
-                          const badgeClass = STATUS_BADGE[cell];
-                          return (
-                            <td key={cIdx} className="py-3 pr-3 whitespace-nowrap">
-                              {isStatus && badgeClass ? (
-                                <span
-                                  className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}
-                                >
-                                  {cell}
-                                </span>
-                              ) : (
-                                <span
-                                  className={
-                                    cIdx === 1
-                                      ? 'font-mono font-medium text-[#0F766E]'
-                                      : cIdx === 2
-                                      ? 'font-semibold text-[#0F172A]'
-                                      : 'tabular-nums'
-                                  }
-                                >
-                                  {cell}
-                                </span>
-                              )}
-                            </td>
-                          );
-                        })}
+                  <tbody className="divide-y divide-slate-100 text-[12.5px] text-slate-700">
+                    {filteredRows.length === 0 ? (
+                      <tr>
+                        <td
+                          colSpan={preview.columns.length}
+                          className="py-8 px-5 text-center text-slate-500"
+                        >
+                          No matching rows for &ldquo;{previewQuery}&rdquo;.
+                        </td>
                       </tr>
-                    ))}
+                    ) : (
+                      filteredRows.map((row, idx) => (
+                        <tr key={idx} className="hover:bg-slate-50/80 transition-colors">
+                          {row.map((cell, cIdx) => {
+                            const isStatus = cIdx === row.length - 1;
+                            const badgeClass = STATUS_BADGE[cell];
+                            return (
+                              <td
+                                key={cIdx}
+                                className={`py-3 px-3.5 whitespace-nowrap first:pl-5 last:pr-5 ${
+                                  isStatus ? 'text-right' : ''
+                                }`}
+                              >
+                                {isStatus && badgeClass ? (
+                                  <span
+                                    className={`inline-block rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${badgeClass}`}
+                                  >
+                                    {cell}
+                                  </span>
+                                ) : (
+                                  <span
+                                    className={
+                                      cIdx === 0
+                                        ? 'font-mono font-semibold text-[#0F766E]'
+                                        : cIdx === 1
+                                        ? 'font-semibold text-slate-900'
+                                        : 'tabular-nums'
+                                    }
+                                  >
+                                    {cell}
+                                  </span>
+                                )}
+                              </td>
+                            );
+                          })}
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -457,20 +505,22 @@ export default function FeaturesPage() {
       {/* 3. Operations & Resident Portal Highlights */}
       <section
         id="operations"
-        className="bg-white border-t border-[#E5E7EB] py-16 scroll-mt-16"
+        className="bg-white border-t border-slate-200/80 py-16 scroll-mt-16"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 sm:p-8 space-y-4">
-            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+          <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-7 sm:p-8 space-y-4">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
               {t.opsCard.pill}
-            </span>
-            <h3 className="text-[22px] font-bold text-[#0F172A] leading-snug">
+            </p>
+            <h3 className="text-[22px] font-bold font-display text-slate-900 tracking-[-0.015em] leading-snug">
               {t.opsCard.title}
             </h3>
-            <ul className="space-y-2.5 text-[14.5px] text-[#334155]">
+            <ul className="space-y-3 text-[14.5px] text-slate-700">
               {t.opsCard.bullets.map((b) => (
-                <li key={b} className="flex items-start gap-2.5">
-                  <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-1" />
+                <li key={b} className="flex items-start gap-3">
+                  <span className="h-5 w-5 rounded-full bg-emerald-50 border border-emerald-200 text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                  </span>
                   <span>{b}</span>
                 </li>
               ))}
@@ -479,29 +529,31 @@ export default function FeaturesPage() {
 
           <div
             id="residents"
-            className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 sm:p-8 space-y-4 scroll-mt-16"
+            className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-7 sm:p-8 space-y-4 scroll-mt-16"
           >
-            <span className="inline-block rounded-full bg-[#E6F4F1] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+            <p className="text-[11.5px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
               {t.resCard.pill}
-            </span>
-            <h3 className="text-[22px] font-bold text-[#0F172A] leading-snug">
+            </p>
+            <h3 className="text-[22px] font-bold font-display text-slate-900 tracking-[-0.015em] leading-snug">
               {t.resCard.title}
             </h3>
-            <ul className="space-y-2.5 text-[14.5px] text-[#334155]">
+            <ul className="space-y-3 text-[14.5px] text-slate-700">
               {t.resCard.bullets.map((b) => (
-                <li key={b} className="flex items-start gap-2.5">
-                  <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-1" />
+                <li key={b} className="flex items-start gap-3">
+                  <span className="h-5 w-5 rounded-full bg-emerald-50 border border-emerald-200 text-[#0F766E] flex items-center justify-center shrink-0 mt-0.5">
+                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                  </span>
                   <span>{b}</span>
                 </li>
               ))}
             </ul>
-            <div className="pt-1">
+            <div className="pt-2">
               <Link
                 to="/w/md-azizul-haques-workspace/register"
-                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0F766E] hover:text-[#0E2620]"
+                className="inline-flex items-center gap-1.5 text-[14px] font-semibold text-[#0F766E] hover:text-[#0B221C] group"
               >
                 {t.resCard.cta}
-                <ArrowRight className="h-4 w-4" />
+                <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
               </Link>
             </div>
           </div>
@@ -511,14 +563,14 @@ export default function FeaturesPage() {
       {/* 4. All Features at a Glance (12-Card 4-Column Grid) */}
       <section
         id="all-features"
-        className="bg-white border-t border-[#E5E7EB] py-16 lg:py-20 scroll-mt-16"
+        className="bg-white border-t border-slate-200/80 py-16 lg:py-20 scroll-mt-16"
       >
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-          <div className="text-center max-w-2xl mx-auto space-y-2">
-            <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] tracking-tight">
+          <div className="text-center max-w-2xl mx-auto space-y-2.5">
+            <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-slate-900 tracking-[-0.02em]">
               {t.gridTitle}
             </h2>
-            <p className="text-[15px] text-[#475569]">{t.gridSub}</p>
+            <p className="text-[15.5px] text-slate-600">{t.gridSub}</p>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -527,13 +579,15 @@ export default function FeaturesPage() {
               return (
                 <div
                   key={card.title}
-                  className="bg-white rounded-2xl border border-[#E5E7EB] p-6 shadow-[0_2px_10px_-3px_rgba(18,59,54,0.06)] transition-all duration-200 hover:border-[#0F766E] hover:shadow-[0_10px_28px_-6px_rgba(18,59,54,0.12)] group"
+                  className="bg-white rounded-2xl border border-slate-200/80 p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-emerald-200 hover:shadow-[0_12px_28px_-8px_rgba(11,34,28,0.1)] group"
                 >
-                  <div className="w-11 h-11 rounded-xl bg-[#F3F4F6] text-[#0F172A] flex items-center justify-center transition-colors group-hover:bg-[#0E2620] group-hover:text-white">
+                  <div className="w-11 h-11 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#0F766E] flex items-center justify-center transition-colors group-hover:bg-[#0B221C] group-hover:border-[#0B221C] group-hover:text-[#17CF97]">
                     <Icon className="h-5 w-5" />
                   </div>
-                  <h3 className="text-[16px] font-bold text-[#0F172A] mt-5">{card.title}</h3>
-                  <p className="text-[14px] text-[#475569] leading-relaxed mt-2">{card.desc}</p>
+                  <h3 className="text-[16px] font-bold font-display text-slate-900 mt-5">
+                    {card.title}
+                  </h3>
+                  <p className="text-[13.5px] text-slate-600 leading-relaxed mt-2">{card.desc}</p>
                 </div>
               );
             })}
@@ -542,20 +596,22 @@ export default function FeaturesPage() {
       </section>
 
       {/* Bottom CTA Strip */}
-      <section className="bg-[#F8FAFC] border-t border-[#E5E7EB] py-14">
+      <section className="bg-[#F8FAFC] border-t border-slate-200/80 py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 text-center space-y-5">
-          <h2 className="text-[24px] sm:text-[28px] font-bold text-[#0F172A]">{t.ctaTitle}</h2>
-          <p className="text-[15px] text-[#475569] max-w-xl mx-auto">{t.ctaSub}</p>
+          <h2 className="text-[26px] sm:text-[30px] font-bold font-display text-slate-900 tracking-[-0.02em]">
+            {t.ctaTitle}
+          </h2>
+          <p className="text-[15px] text-slate-600 max-w-xl mx-auto">{t.ctaSub}</p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-1">
             <Link
               to="/pricing"
-              className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-[#E5E7EB] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-900 text-[14px] font-semibold shadow-sm transition-colors"
             >
               {t.pricingBtn}
             </Link>
             <Link
               to="/contact"
-              className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center gap-2 h-11 px-6 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[14px] font-semibold shadow-sm transition-all"
             >
               {t.contactBtn}
               <ArrowRight className="h-4 w-4" />

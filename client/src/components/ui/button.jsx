@@ -4,29 +4,29 @@ import { cva } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-xl text-sm font-semibold transition-all duration-150 active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]/30 focus-visible:ring-offset-1 disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:shrink-0",
   {
     variants: {
       variant: {
         default:
-          "bg-[#0E2620] text-white shadow hover:bg-[#193B32] hover:text-white",
+          "bg-[#0B221C] text-white shadow-sm hover:bg-[#13382E] hover:text-white",
         destructive:
           "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
         outline:
-          "border border-[#E5E7EB] bg-white text-[#0F172A] shadow-sm hover:bg-[#F3F4F6] hover:text-[#0F172A]",
+          "border border-slate-200 bg-white text-slate-800 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:bg-slate-50 hover:border-slate-300 hover:text-slate-900",
         secondary:
-          "bg-[#F3F4F6] text-[#0F172A] shadow-sm hover:bg-[#E5E7EB]",
-        ghost: "hover:bg-[#F3F4F6] hover:text-[#0F172A]",
+          "bg-slate-100 text-slate-900 hover:bg-slate-200/80",
+        ghost: "text-slate-700 hover:bg-slate-100 hover:text-slate-900",
         link: "text-[#0F766E] underline-offset-4 hover:underline",
       },
       size: {
         default: "h-9 px-4 py-2",
-        xs: "h-7 rounded-md px-2.5 text-xs [&_svg]:size-3",
-        sm: "h-8 rounded-md px-3 text-xs [&_svg]:size-3.5",
-        lg: "h-10 rounded-md px-8",
+        xs: "h-7 rounded-lg px-2.5 text-xs [&_svg]:size-3",
+        sm: "h-8 rounded-lg px-3 text-xs [&_svg]:size-3.5",
+        lg: "h-11 rounded-xl px-6",
         icon: "h-9 w-9",
-        "icon-sm": "h-8 w-8",
-        "icon-xs": "h-7 w-7",
+        "icon-sm": "h-8 w-8 rounded-lg",
+        "icon-xs": "h-7 w-7 rounded-lg",
       },
     },
     defaultVariants: {

@@ -3,10 +3,12 @@ import React from 'react';
 /**
  * HomeBaseIcon: The standalone 4-leaf geometric logogram (#17CF97)
  */
-export function HomeBaseIcon({ className = 'h-7 w-7' }) {
+export function HomeBaseIcon({ className = 'h-7 w-7', size }) {
+  const sizeStyle = size ? { width: size, height: size } : undefined;
   return (
     <svg
-      className={className}
+      className={size ? 'shrink-0' : className}
+      style={sizeStyle}
       viewBox="0 0 41 41"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"

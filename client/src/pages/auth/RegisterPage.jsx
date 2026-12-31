@@ -272,7 +272,7 @@ export default function RegisterPage() {
       }`}
     >
       {/* Left Architectural Photo Panel */}
-      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#0E2620] text-white flex-col justify-between p-10 xl:p-12">
+      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#081A15] text-white flex-col justify-between p-10 xl:p-12">
         {!bgFailed && (
           <img
             src="/images/hero-dhaka-skyline.jpg"
@@ -283,27 +283,29 @@ export default function RegisterPage() {
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#091818]/92 via-[#0E2222]/55 to-[#091818]/45"
+          className="absolute inset-0 bg-gradient-to-t from-[#061511]/95 via-[#091F19]/65 to-[#061511]/55"
         />
 
         <div className="relative z-10">
-          <div className="inline-flex items-center gap-2.5 w-fit">
-            <HomeBaseIcon size={34} />
-            <span className="text-[19px] font-bold tracking-tight text-white">HomeBase</span>
-          </div>
+          <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
+            <HomeBaseIcon size={32} />
+            <span className="text-[19px] font-bold font-display tracking-[-0.02em] text-white">
+              HomeBase
+            </span>
+          </Link>
         </div>
 
         <div className="relative z-10 max-w-md space-y-4">
           {workspace?.workspace_name && (
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3.5 py-1.5 text-[13px] font-semibold text-white">
-              <Building2 className="h-4 w-4 text-[#D9F99D]" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-1.5 text-[13px] font-semibold text-white">
+              <Building2 className="h-4 w-4 text-[#17CF97]" />
               <span>{workspace.workspace_name}</span>
             </div>
           )}
-          <p className="text-[24px] xl:text-[26px] font-semibold leading-snug text-white">
+          <p className="text-[24px] xl:text-[26px] font-bold font-display leading-snug text-white">
             {t.caption}
           </p>
-          <div className="pt-4 border-t border-white/20 text-[12.5px] text-[#D1E5E4]">
+          <div className="pt-4 border-t border-white/15 text-[12.5px] text-[#B7D0C7]">
             {t.copyright}
           </div>
         </div>
@@ -311,20 +313,26 @@ export default function RegisterPage() {
 
       {/* Right Panel */}
       <div className="w-full lg:w-1/2 flex flex-col min-h-screen bg-white">
-        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-end">
+        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between lg:justify-end">
+          <Link to="/" className="inline-flex lg:hidden items-center gap-2">
+            <HomeBaseIcon size={28} />
+            <span className="text-[16px] font-bold font-display tracking-[-0.02em] text-[#0B221C]">
+              HomeBase
+            </span>
+          </Link>
 
           <div
-            className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
+            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5 text-[12px] font-semibold"
             role="group"
             aria-label="Language switcher"
           >
             <button
               type="button"
               onClick={() => setLang('bn')}
-              className={`px-2.5 py-1 rounded-full transition-colors ${
+              className={`px-2.5 py-1 rounded-full transition-all ${
                 lang === 'bn'
-                  ? 'bg-[#0E2620] text-white'
-                  : 'text-[#334155] hover:text-[#0F172A]'
+                  ? 'bg-[#0B221C] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               বাং
@@ -332,10 +340,10 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => setLang('en')}
-              className={`px-2.5 py-1 rounded-full transition-colors ${
+              className={`px-2.5 py-1 rounded-full transition-all ${
                 lang === 'en'
-                  ? 'bg-[#0E2620] text-white'
-                  : 'text-[#334155] hover:text-[#0F172A]'
+                  ? 'bg-[#0B221C] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               EN
@@ -347,27 +355,35 @@ export default function RegisterPage() {
           <div className="w-full max-w-[440px]">
             {slugLoading ? (
               <div className="space-y-4 py-8">
-                <div className="h-6 w-40 rounded-full bg-[#E2E8F0] animate-pulse" />
-                <div className="h-8 w-64 rounded-lg bg-[#E2E8F0] animate-pulse" />
-                <div className="h-11 w-full rounded-lg bg-[#F1F5F9] animate-pulse" />
-                <div className="h-11 w-full rounded-lg bg-[#F1F5F9] animate-pulse" />
+                <div className="h-6 w-40 rounded-full bg-slate-200 animate-pulse" />
+                <div className="h-8 w-64 rounded-xl bg-slate-200 animate-pulse" />
+                <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
+                <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
               </div>
             ) : routeSlug && slugNotFound ? (
               /* Invalid or Suspended Workspace Card */
-              <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 sm:p-8 space-y-5 text-center">
+              <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-7 sm:p-8 space-y-5 text-center shadow-sm">
                 <div className="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
                   <Building2 className="h-6 w-6" />
                 </div>
                 <div className="space-y-2">
-                  <h1 className="text-[22px] font-bold text-[#0F172A]">{t.notFoundTitle}</h1>
-                  <p className="text-[14px] text-[#475569] leading-relaxed">{t.notFoundDesc}</p>
+                  <h1 className="text-[22px] font-bold font-display text-slate-900">
+                    {t.notFoundTitle}
+                  </h1>
+                  <p className="text-[14px] text-slate-600 leading-relaxed">{t.notFoundDesc}</p>
                 </div>
-                <div className="pt-1">
+                <div className="pt-1 flex flex-col sm:flex-row gap-2.5">
                   <Link
                     to="/login"
-                    className="w-full inline-flex items-center justify-center h-10 px-4 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[13.5px] font-semibold transition-colors"
+                    className="flex-1 inline-flex items-center justify-center h-11 px-4 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[13.5px] font-semibold transition-colors"
                   >
                     {t.signIn}
+                  </Link>
+                  <Link
+                    to="/"
+                    className="flex-1 inline-flex items-center justify-center h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-[13.5px] font-semibold transition-colors"
+                  >
+                    Home
                   </Link>
                 </div>
               </div>

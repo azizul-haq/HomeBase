@@ -47,7 +47,7 @@ export default function SuperAdminLoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#0E2620] flex flex-col items-center justify-center p-4 overflow-x-clip">
+    <div className="relative min-h-screen bg-[#071813] flex flex-col items-center justify-center p-4 overflow-x-clip">
       {/* Full-Bleed Apartment Building Backdrop */}
       {!bgFailed && (
         <img
@@ -59,49 +59,49 @@ export default function SuperAdminLoginPage() {
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[#0E2620]/70 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-[#071813]/78 backdrop-blur-[3px]"
       />
 
       <div className="relative z-10 w-full max-w-[420px] space-y-5">
         {/* Crisp Elevated White Card */}
-        <div className="bg-white rounded-2xl shadow-2xl border border-white/20 p-8">
+        <div className="bg-white rounded-2xl shadow-[0_24px_60px_-15px_rgba(0,0,0,0.55)] border border-white/20 p-8">
           <div className="space-y-3 mb-7">
             <div className="flex items-center justify-between gap-2">
               <div className="inline-flex items-center gap-2.5">
-                <HomeBaseIcon size={32} />
-                <span className="text-[20px] font-bold tracking-tight text-[#0F172A]">
+                <HomeBaseIcon size={30} />
+                <span className="text-[20px] font-bold font-display tracking-[-0.02em] text-[#0B221C]">
                   HomeBase
                 </span>
               </div>
-              <span className="inline-flex items-center rounded-full bg-[#F3F4F6] border border-[#E5E7EB] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563]">
-                Admin
+              <span className="inline-flex items-center rounded-full bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
+                Platform Admin
               </span>
             </div>
 
             <div className="pt-1">
-              <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+              <h1 className="text-[24px] font-bold font-display text-slate-900 tracking-[-0.02em]">
                 Admin Sign In
               </h1>
-              <p className="text-sm text-[#4B5563] mt-1 leading-relaxed">
-                Manage client workspaces and subscriptions.
+              <p className="text-[13.5px] text-slate-500 mt-1 leading-relaxed">
+                Manage client workspaces, licenses, and platform plans.
               </p>
             </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="flex items-start gap-2 p-3 text-sm rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C]">
+              <div className="flex items-start gap-2 p-3 text-sm rounded-xl bg-rose-50 border border-rose-200 text-rose-800">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="sa-email" className="text-xs font-medium text-[#374151]">
+              <Label htmlFor="sa-email" className="text-xs font-semibold text-slate-700">
                 Email address
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280] pointer-events-none" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 pointer-events-none" />
                 <Input
                   id="sa-email"
                   type="email"
@@ -110,17 +110,17 @@ export default function SuperAdminLoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="h-11 pl-10 bg-white border border-[#E5E7EB] focus:border-[#0E2620] focus-visible:ring-1 focus-visible:ring-[#0E2620] text-[#0F172A] placeholder:text-[#9CA3AF] rounded-xl"
+                  className="h-11 pl-10"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sa-password" className="text-xs font-medium text-[#374151]">
+              <Label htmlFor="sa-password" className="text-xs font-semibold text-slate-700">
                 Password
               </Label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280] z-10 pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400 z-10 pointer-events-none" />
                 <Input
                   id="sa-password"
                   type="password"
@@ -129,7 +129,7 @@ export default function SuperAdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="h-11 pl-10 pr-10 bg-white border border-[#E5E7EB] focus:border-[#0E2620] focus-visible:ring-1 focus-visible:ring-[#0E2620] text-[#0F172A] placeholder:text-[#9CA3AF] rounded-xl"
+                  className="h-11 pl-10 pr-10"
                 />
               </div>
             </div>
@@ -137,7 +137,7 @@ export default function SuperAdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#0E2620] hover:bg-[#193B32] text-white font-semibold rounded-xl h-11 text-sm transition-colors disabled:opacity-60 mt-2"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#0B221C] hover:bg-[#13382E] text-white font-semibold rounded-xl h-11 text-sm shadow-sm transition-all active:scale-[0.99] disabled:opacity-60 mt-2"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Sign In</span>
@@ -149,7 +149,7 @@ export default function SuperAdminLoginPage() {
         <div className="text-center">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-white transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/80 hover:text-white transition-colors"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             <span>Back to HomeBase</span>

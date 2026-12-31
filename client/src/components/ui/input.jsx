@@ -11,7 +11,7 @@ const Input = React.forwardRef(({ className, type, passwordToggleClassName, ...p
         <input
           type={showPassword ? "text" : "password"}
           className={cn(
-            "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 pr-10 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+            "flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 pr-10 text-sm text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-all file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]/20 focus-visible:border-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50",
             className
           )}
           ref={ref}
@@ -22,7 +22,7 @@ const Input = React.forwardRef(({ className, type, passwordToggleClassName, ...p
           onClick={() => setShowPassword((prev) => !prev)}
           disabled={props.disabled}
           className={cn(
-            "absolute right-0 top-0 h-full px-3 text-muted-foreground hover:text-foreground transition-colors focus:outline-none disabled:pointer-events-none disabled:opacity-50 flex items-center justify-center cursor-pointer select-none",
+            "absolute right-0 top-0 h-full px-3 text-slate-400 hover:text-slate-700 transition-colors focus:outline-none disabled:pointer-events-none disabled:opacity-50 flex items-center justify-center cursor-pointer select-none",
             passwordToggleClassName
           )}
           tabIndex={-1}
@@ -42,7 +42,7 @@ const Input = React.forwardRef(({ className, type, passwordToggleClassName, ...p
     <input
       type={type}
       className={cn(
-        "flex h-9 w-full rounded-md border border-input bg-background px-3 py-1 text-sm shadow-sm transition-colors file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-50",
+        "flex h-10 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-2 text-sm text-slate-900 shadow-[0_1px_2px_rgba(15,23,42,0.02)] transition-all file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-slate-400 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#0F766E]/20 focus-visible:border-[#0F766E] disabled:cursor-not-allowed disabled:opacity-50",
         className
       )}
       ref={ref}

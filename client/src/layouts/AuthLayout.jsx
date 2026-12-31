@@ -13,25 +13,25 @@ export default function AuthLayout() {
   return (
     <div className="min-h-screen grid lg:grid-cols-12 bg-white">
       {/* Left Brand Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:col-span-5 bg-[#0E2620] text-white flex-col justify-between p-10 xl:p-12">
+      <aside className="hidden lg:flex lg:col-span-5 bg-gradient-to-br from-[#081A15] via-[#0B221C] to-[#11332A] text-white flex-col justify-between p-10 xl:p-12 border-r border-white/10">
         <Link to="/" className="inline-flex items-center gap-3 w-fit">
-          <HomeBaseIcon className="h-9 w-9 shrink-0" />
+          <HomeBaseIcon size={34} />
           <div>
-            <div className="text-[18px] font-bold tracking-tight text-white leading-tight">
+            <div className="text-[18px] font-bold font-display tracking-[-0.02em] text-white leading-tight">
               HomeBase
             </div>
-            <div className="text-[11.5px] text-[#A9C9C7] leading-tight">
-              Apartment Management System
+            <div className="text-[11.5px] text-[#8FB4A8] leading-tight">
+              Property Management Platform
             </div>
           </div>
         </Link>
 
         <div className="max-w-md space-y-6 my-12">
           <div className="space-y-3">
-            <h1 className="text-[32px] xl:text-[36px] font-semibold leading-[1.14] tracking-[-0.025em] text-white">
+            <h1 className="text-[32px] xl:text-[36px] font-bold font-display leading-[1.14] tracking-[-0.025em] text-white">
               Property operations, simplified for Bangladesh.
             </h1>
-            <p className="text-[14.5px] leading-relaxed text-[#D1E5E4]">
+            <p className="text-[14.5px] leading-relaxed text-[#CBE0D9]">
               Manage residential buildings, metered utility billing, verified resident records, and printable PDF receipts from one structured workspace.
             </p>
           </div>
@@ -40,20 +40,22 @@ export default function AuthLayout() {
             {HIGHLIGHTS.map((item) => (
               <li
                 key={item}
-                className="flex items-start gap-2.5 text-[13.5px] text-[#E2F1F0]"
+                className="flex items-start gap-2.5 text-[13.5px] text-[#E2F1EC]"
               >
-                <Check className="h-4 w-4 text-[#17CF97] shrink-0 mt-0.5" />
+                <span className="h-5 w-5 rounded-full bg-[#17CF97]/20 text-[#17CF97] flex items-center justify-center shrink-0 mt-0.5">
+                  <Check className="h-3 w-3" strokeWidth={2.5} />
+                </span>
                 <span>{item}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="pt-6 border-t border-[#1F4444] flex items-center justify-between gap-4 text-[12px] text-[#A9C9C7]">
+        <div className="pt-6 border-t border-white/10 flex items-center justify-between gap-4 text-[12px] text-[#8FB4A8]">
           <span>© 2026 HomeBase · Dhaka</span>
           <Link
             to="/super-admin/login"
-            className="text-[#D1E5E4] hover:text-white inline-flex items-center gap-1 transition-colors"
+            className="text-[#CBE0D9] hover:text-white inline-flex items-center gap-1 transition-colors"
           >
             Platform Super Admin
             <ArrowRight className="h-3.5 w-3.5" />
@@ -62,14 +64,16 @@ export default function AuthLayout() {
       </aside>
 
       {/* Right Form Panel */}
-      <div className="lg:col-span-7 flex flex-col min-h-screen bg-white">
+      <div className="lg:col-span-7 flex flex-col min-h-screen bg-[#F8FAFC]/40">
         {/* Mobile Header */}
-        <header className="lg:hidden flex items-center justify-between px-5 py-3.5 bg-[#0E2620] text-white">
+        <header className="lg:hidden flex items-center justify-between px-5 py-3.5 bg-[#0B221C] text-white">
           <Link to="/" className="flex items-center gap-2.5">
-            <HomeBaseIcon className="h-7 w-7 shrink-0" />
-            <span className="text-[15px] font-bold tracking-tight text-white">HomeBase</span>
+            <HomeBaseIcon size={28} />
+            <span className="text-[15px] font-bold font-display tracking-tight text-white">
+              HomeBase
+            </span>
           </Link>
-          <Link to="/" className="text-[12px] font-medium text-[#D1E5E4] hover:text-white">
+          <Link to="/" className="text-[12px] font-medium text-[#CBE0D9] hover:text-white">
             Home
           </Link>
         </header>
@@ -81,11 +85,11 @@ export default function AuthLayout() {
         </main>
 
         {/* Mobile Footer */}
-        <footer className="lg:hidden px-6 py-4 border-t border-[#E5E7EB] flex items-center justify-between text-[11.5px] text-[#475569]">
+        <footer className="lg:hidden px-6 py-4 border-t border-slate-200 flex items-center justify-between text-[11.5px] text-slate-500">
           <span>© 2026 HomeBase</span>
           <Link
             to="/super-admin/login"
-            className="inline-flex items-center gap-1 text-[#475569] hover:text-[#0F172A]"
+            className="inline-flex items-center gap-1 text-slate-500 hover:text-slate-900"
           >
             Platform Super Admin
             <ArrowRight className="h-3 w-3" />

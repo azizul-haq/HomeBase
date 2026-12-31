@@ -288,22 +288,22 @@ export default function ContactPage() {
 
   return (
     <div className="bg-white">
-      {/* 1. Clean White Header */}
-      <section className="bg-white pt-14 pb-10">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-3">
-          <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
+      {/* 1. Clean Architectural Header */}
+      <section className="bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#11332A] text-white py-16 lg:py-20 border-b border-white/10">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-3.5">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#17CF97]">
             {t.pill}
-          </span>
-          <h1 className="text-[32px] sm:text-[40px] font-bold tracking-tight text-[#0F172A] leading-tight">
+          </p>
+          <h1 className="text-[34px] sm:text-[42px] font-extrabold font-display tracking-[-0.03em] leading-[1.1]">
             {t.title}
           </h1>
-          <p className="text-[15.5px] text-[#475569] max-w-xl leading-relaxed">{t.sub}</p>
+          <p className="text-[16px] text-[#CBE0D9] max-w-xl leading-relaxed">{t.sub}</p>
         </div>
       </section>
 
       {/* 2. Primary 2-Column Section */}
-      <section className="bg-white pb-16">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <section className="bg-white py-16 lg:py-20">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
           {/* Left Column: 5 Stacked Cards + What Happens Next */}
           <div className="lg:col-span-5 space-y-3">
             {t.cards.map((card) => {
@@ -311,18 +311,18 @@ export default function ContactPage() {
               const inner = (
                 <>
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-[#F3F4F6] text-[#0F172A] flex items-center justify-center shrink-0">
-                      <Icon className="h-4.5 w-4.5" />
+                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#0F766E] flex items-center justify-center shrink-0">
+                      <Icon className="h-5 w-5" />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[12px] font-medium text-[#475569]">{card.label}</div>
-                      <div className="text-[13.5px] font-semibold text-[#0F172A] truncate">
+                      <div className="text-[12px] font-medium text-slate-500">{card.label}</div>
+                      <div className="text-[13.5px] font-semibold text-slate-900 truncate">
                         {card.value}
                       </div>
                     </div>
                   </div>
                   {card.href && (
-                    <ArrowUpRight className="h-4 w-4 text-[#475569] shrink-0" />
+                    <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#0F766E] shrink-0 transition-colors" />
                   )}
                 </>
               );
@@ -331,7 +331,7 @@ export default function ContactPage() {
                 return (
                   <div
                     key={card.label}
-                    className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 flex items-center justify-between gap-3"
+                    className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                   >
                     {inner}
                   </div>
@@ -342,7 +342,7 @@ export default function ContactPage() {
                   <a
                     key={card.label}
                     href={card.href}
-                    className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[#0F766E] transition-colors"
+                    className="group rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-emerald-300 hover:shadow-sm transition-all"
                   >
                     {inner}
                   </a>
@@ -352,25 +352,27 @@ export default function ContactPage() {
                 <Link
                   key={card.label}
                   to={card.href}
-                  className="rounded-xl border border-[#E5E7EB] bg-white px-4 py-3.5 flex items-center justify-between gap-3 hover:border-[#0F766E] transition-colors"
+                  className="group rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-emerald-300 hover:shadow-sm transition-all"
                 >
                   {inner}
                 </Link>
               );
             })}
 
-            {/* Tinted "What happens next" Card */}
-            <div className="rounded-2xl bg-[#E4FA94] border-0 p-5 mt-4 space-y-4 text-[#0B0F19]">
-              <h2 className="text-[15.5px] font-bold text-[#0F172A]">{t.nextTitle}</h2>
+            {/* Executive Dark Forest "What happens next" Card */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#0B221C] to-[#12362C] border border-[#1E4D40] p-6 mt-4 space-y-4 text-white shadow-[0_12px_30px_-8px_rgba(11,34,28,0.28)]">
+              <h2 className="text-[16px] font-bold font-display text-white">{t.nextTitle}</h2>
               <div className="space-y-3.5">
                 {t.nextSteps.map((st) => (
                   <div key={st.num} className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-[#0E2620] text-[#D9F99D] text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-6 h-6 rounded-full bg-[#17CF97]/20 border border-[#17CF97]/40 text-[#17CF97] text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {st.num}
                     </div>
                     <div>
-                      <div className="text-[13.5px] font-semibold text-[#0F172A]">{st.title}</div>
-                      <div className="text-[12.5px] text-[#475569] leading-snug">{st.desc}</div>
+                      <div className="text-[13.5px] font-semibold text-white">{st.title}</div>
+                      <div className="text-[12.5px] text-[#B7D0C7] leading-snug mt-0.5">
+                        {st.desc}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -380,16 +382,18 @@ export default function ContactPage() {
 
           {/* Right Column: Elevated "Send a message" Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm p-6 sm:p-8">
+            <div className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-8px_rgba(15,23,42,0.06)] p-6 sm:p-8">
               {msgReceipt ? (
                 <div className="space-y-4 py-4">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6] text-[#0F172A]">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-[#0F766E]">
                     <Check className="h-5 w-5" />
                   </div>
-                  <h2 className="text-[22px] font-bold text-[#0F172A]">{t.msgSuccessTitle}</h2>
-                  <p className="text-[14.5px] text-[#475569]">{t.msgSuccessSub}</p>
+                  <h2 className="text-[22px] font-bold font-display text-slate-900">
+                    {t.msgSuccessTitle}
+                  </h2>
+                  <p className="text-[14.5px] text-slate-600">{t.msgSuccessSub}</p>
                   {msgReceipt.inquiry_code && (
-                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] p-3.5 text-[13.5px] text-[#334155]">
+                    <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3.5 text-[13.5px] text-slate-700">
                       {t.refLabel}{' '}
                       <span className="font-mono font-bold text-[#0F766E]">
                         {msgReceipt.inquiry_code}
@@ -408,14 +412,14 @@ export default function ContactPage() {
                         notes: '',
                       });
                     }}
-                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-[#E5E7EB] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-slate-200 text-[13.5px] font-semibold text-slate-900 hover:bg-slate-50"
                   >
                     {t.sendAnother}
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleMsgSubmit} className="space-y-4">
-                  <h2 className="text-[20px] font-bold text-[#0F172A] pb-1">
+                  <h2 className="text-[20px] font-bold font-display text-slate-900 pb-1">
                     {t.msgFormTitle}
                   </h2>
 
@@ -427,7 +431,7 @@ export default function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label htmlFor="m_name" className="text-[#334155] font-semibold">
+                      <Label htmlFor="m_name" className="text-slate-700 font-semibold">
                         {t.nameLabel}
                       </Label>
                       <Input
@@ -436,11 +440,10 @@ export default function ContactPage() {
                         value={msgForm.full_name}
                         onChange={(e) => setMsgForm({ ...msgForm, full_name: e.target.value })}
                         placeholder={t.namePlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="m_phone" className="text-[#334155] font-semibold">
+                      <Label htmlFor="m_phone" className="text-slate-700 font-semibold">
                         {t.phoneLabel}
                       </Label>
                       <Input
@@ -449,14 +452,13 @@ export default function ContactPage() {
                         value={msgForm.phone}
                         onChange={(e) => setMsgForm({ ...msgForm, phone: e.target.value })}
                         placeholder={t.phonePlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label htmlFor="m_email" className="text-[#334155] font-semibold">
+                      <Label htmlFor="m_email" className="text-slate-700 font-semibold">
                         {t.emailLabel}
                       </Label>
                       <Input
@@ -465,11 +467,10 @@ export default function ContactPage() {
                         value={msgForm.email}
                         onChange={(e) => setMsgForm({ ...msgForm, email: e.target.value })}
                         placeholder={t.emailPlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="m_bldg" className="text-[#334155] font-semibold">
+                      <Label htmlFor="m_bldg" className="text-slate-700 font-semibold">
                         {t.buildingLabel}
                       </Label>
                       <Input
@@ -479,13 +480,12 @@ export default function ContactPage() {
                           setMsgForm({ ...msgForm, building_name: e.target.value })
                         }
                         placeholder={t.buildingPlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="m_msg" className="text-[#334155] font-semibold">
+                    <Label htmlFor="m_msg" className="text-slate-700 font-semibold">
                       {t.messageLabel}
                     </Label>
                     <Textarea
@@ -494,20 +494,19 @@ export default function ContactPage() {
                       value={msgForm.notes}
                       onChange={(e) => setMsgForm({ ...msgForm, notes: e.target.value })}
                       placeholder={t.messagePlaceholder}
-                      className="text-[#0F172A] placeholder:text-slate-500"
                     />
                   </div>
 
                   <button
                     type="submit"
                     disabled={msgSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[14.5px] font-semibold transition-colors disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[14.5px] font-semibold shadow-sm transition-all active:scale-[0.99] disabled:opacity-60"
                   >
                     {msgSubmitting ? t.sendingBtn : t.sendBtn}
                     {!msgSubmitting && <ArrowRight className="h-4 w-4" />}
                   </button>
 
-                  <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#475569] pt-1">
+                  <p className="flex items-center justify-center gap-1.5 text-[12px] text-slate-500 pt-1">
                     <Lock className="h-3.5 w-3.5" />
                     <span>{t.privacyNote}</span>
                   </p>
@@ -519,20 +518,22 @@ export default function ContactPage() {
       </section>
 
       {/* 3. Bottom Split "Request Building Setup" Section */}
-      <section className="bg-[#F8FAFC] border-t border-[#E5E7EB] py-16 lg:py-20">
+      <section className="bg-[#F8FAFC] border-t border-slate-200/80 py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-5">
-            <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
               {t.setupPill}
-            </span>
-            <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] leading-tight">
+            </p>
+            <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-slate-900 tracking-[-0.02em] leading-[1.18]">
               {t.setupTitle}
             </h2>
-            <p className="text-[15px] text-[#475569] leading-relaxed">{t.setupDesc}</p>
-            <ul className="space-y-2.5 pt-1 text-[14.5px] text-[#334155]">
+            <p className="text-[15px] text-slate-600 leading-relaxed">{t.setupDesc}</p>
+            <ul className="space-y-3 pt-1 text-[14.5px] text-slate-700">
               {t.setupChecks.map((item) => (
-                <li key={item} className="flex items-center gap-2.5">
-                  <Check className="h-4 w-4 text-[#0F766E] shrink-0" />
+                <li key={item} className="flex items-center gap-3">
+                  <span className="h-5 w-5 rounded-full bg-emerald-50 border border-emerald-200 text-[#0F766E] flex items-center justify-center shrink-0">
+                    <Check className="h-3 w-3" strokeWidth={2.5} />
+                  </span>
                   <span>{item}</span>
                 </li>
               ))}
@@ -540,7 +541,7 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-[#E5E7EB] bg-white shadow-sm p-6 sm:p-8">
+            <div className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-8px_rgba(15,23,42,0.06)] p-6 sm:p-8">
               {setupReceipt ? (
                 <div className="space-y-4 py-4">
                   <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6] text-[#0F172A]">

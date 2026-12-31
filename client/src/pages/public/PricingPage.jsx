@@ -20,8 +20,8 @@ const PRICING_COPY = {
     title: 'Simple, transparent pricing',
     sub: 'One-time setup with half-yearly or yearly maintenance. Renew easily via bKash, Nagad, or bank transfer.',
     halfYearlyLabel: 'Half-Yearly (6 Months)',
-    yearlyLabel: 'Yearly (12 Months · Save ৳)',
-    popularBadge: 'Popular',
+    yearlyLabel: 'Yearly (12 Months · Save up to 10%)',
+    popularBadge: 'Most Popular',
     setupLabel: 'One-time setup',
     maintLabel: 'Maintenance',
     customLabel: 'Custom',
@@ -320,24 +320,24 @@ export default function PricingPage() {
 
   return (
     <div className="bg-[#F8FAFC]">
-      {/* Dark Executive Teal Top Banner + Billing Cycle Toggle */}
-      <section className="bg-[#0E2620] text-white py-16 lg:py-20">
+      {/* Dark Architectural Banner + Billing Cycle Toggle */}
+      <section className="bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#11332A] text-white py-16 lg:py-20 border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#D9F99D]">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#17CF97]">
             {t.bannerPill}
-          </span>
-          <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight leading-tight max-w-2xl">
+          </p>
+          <h1 className="text-[34px] sm:text-[44px] lg:text-[48px] font-extrabold font-display tracking-[-0.03em] leading-[1.1] max-w-2xl">
             {t.title}
           </h1>
-          <p className="text-[16px] text-[#D1E5E4] max-w-xl leading-relaxed">{t.sub}</p>
-          <div className="pt-2 inline-flex rounded-xl border border-white/15 bg-white/10 p-1">
+          <p className="text-[16px] text-[#CBE0D9] max-w-xl leading-relaxed">{t.sub}</p>
+          <div className="pt-2 inline-flex rounded-xl border border-white/15 bg-white/[0.08] p-1 backdrop-blur-sm">
             <button
               type="button"
               onClick={() => setBillingCycle('half_yearly')}
-              className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors ${
+              className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all ${
                 billingCycle === 'half_yearly'
-                  ? 'bg-white text-[#0E2222]'
-                  : 'text-white/85 hover:text-white'
+                  ? 'bg-white text-[#0B221C] shadow-sm'
+                  : 'text-white/80 hover:text-white'
               }`}
             >
               {t.halfYearlyLabel}
@@ -345,10 +345,10 @@ export default function PricingPage() {
             <button
               type="button"
               onClick={() => setBillingCycle('yearly')}
-              className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-colors ${
+              className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all ${
                 billingCycle === 'yearly'
-                  ? 'bg-[#0E2620] text-white'
-                  : 'text-white/85 hover:text-white'
+                  ? 'bg-white text-[#0B221C] shadow-sm'
+                  : 'text-white/80 hover:text-white'
               }`}
             >
               {t.yearlyLabel}
@@ -378,49 +378,117 @@ export default function PricingPage() {
               return (
                 <div
                   key={tier.id}
-                  className={`rounded-2xl bg-white p-6 flex flex-col justify-between ${
+                  className={`rounded-2xl p-7 flex flex-col justify-between transition-all duration-200 ${
                     tier.featured
-                      ? 'border-2 border-[#147A6E] relative shadow-sm'
-                      : 'border border-[#E5E7EB]'
+                      ? 'bg-gradient-to-br from-[#0B221C] via-[#0F2C24] to-[#133A30] text-white border border-[#1E4D40] relative shadow-[0_20px_50px_-15px_rgba(11,34,28,0.38)] lg:-translate-y-1.5'
+                      : 'bg-white text-slate-900 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_18px_-4px_rgba(15,23,42,0.04)] hover:border-slate-300'
                   }`}
                 >
                   {tier.featured && (
-                    <span className="absolute -top-3 right-6 rounded-full bg-[#0E2620] text-white text-[11px] font-semibold px-3 py-0.5">
+                    <span className="absolute -top-3.5 right-6 rounded-full bg-[#17CF97] text-[#061712] text-[11px] font-bold uppercase tracking-wider px-3 py-1 shadow-sm">
                       {t.popularBadge}
                     </span>
                   )}
 
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <h2 className="text-[20px] font-bold text-[#0F172A]">{tier.name}</h2>
-                      <span className="text-[12px] font-medium text-[#0F766E]">{tier.units}</span>
+                      <h2
+                        className={`text-[21px] font-bold font-display ${
+                          tier.featured ? 'text-white' : 'text-slate-900'
+                        }`}
+                      >
+                        {tier.name}
+                      </h2>
+                      <span
+                        className={`text-[12px] font-semibold rounded-full px-2.5 py-0.5 ${
+                          tier.featured
+                            ? 'bg-white/10 text-[#6EE7B7] border border-white/15'
+                            : 'bg-emerald-50 text-[#0F766E] border border-emerald-200/70'
+                        }`}
+                      >
+                        {tier.units}
+                      </span>
                     </div>
-                    <p className="mt-2 text-[14px] text-[#475569] leading-relaxed">{tier.desc}</p>
+                    <p
+                      className={`mt-2.5 text-[14px] leading-relaxed ${
+                        tier.featured ? 'text-[#CBE0D9]' : 'text-slate-600'
+                      }`}
+                    >
+                      {tier.desc}
+                    </p>
 
-                    <div className="my-5 p-4 rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] space-y-2">
+                    <div
+                      className={`my-6 p-4 rounded-xl border space-y-2.5 ${
+                        tier.featured
+                          ? 'bg-white/[0.06] border-white/15'
+                          : 'bg-[#F8FAFC] border-slate-200/80'
+                      }`}
+                    >
                       <div className="flex items-baseline justify-between gap-2">
-                        <span className="text-[13px] text-[#475569]">{t.setupLabel}</span>
-                        <span className="text-[18px] font-bold text-[#0F172A] tabular-nums">
+                        <span
+                          className={`text-[13px] ${
+                            tier.featured ? 'text-[#B7D0C7]' : 'text-slate-600'
+                          }`}
+                        >
+                          {t.setupLabel}
+                        </span>
+                        <span
+                          className={`text-[18px] font-bold font-display tabular-nums ${
+                            tier.featured ? 'text-white' : 'text-slate-900'
+                          }`}
+                        >
                           {tier.setupAmount === null ? t.customLabel : formatMoney(tier.setupAmount)}
                         </span>
                       </div>
-                      <div className="flex items-baseline justify-between gap-2 pt-2 border-t border-[#E5E7EB]">
-                        <span className="text-[13px] text-[#475569]">{t.maintLabel}</span>
+                      <div
+                        className={`flex items-baseline justify-between gap-2 pt-2.5 border-t ${
+                          tier.featured ? 'border-white/15' : 'border-slate-200/80'
+                        }`}
+                      >
+                        <span
+                          className={`text-[13px] ${
+                            tier.featured ? 'text-[#B7D0C7]' : 'text-slate-600'
+                          }`}
+                        >
+                          {t.maintLabel}
+                        </span>
                         <div className="text-right">
-                          <span className="text-[20px] font-bold text-[#0F766E] tabular-nums">
+                          <span
+                            className={`text-[22px] font-bold font-display tabular-nums ${
+                              tier.featured ? 'text-[#17CF97]' : 'text-[#0F766E]'
+                            }`}
+                          >
                             {rate}
                           </span>
                           {suffix && (
-                            <span className="text-[12.5px] text-[#475569] ml-1">{suffix}</span>
+                            <span
+                              className={`text-[12.5px] ml-1 ${
+                                tier.featured ? 'text-[#B7D0C7]' : 'text-slate-500'
+                              }`}
+                            >
+                              {suffix}
+                            </span>
                           )}
                         </div>
                       </div>
                     </div>
 
-                    <ul className="space-y-2.5 text-[14px] text-[#334155]">
+                    <ul
+                      className={`space-y-3 text-[14px] ${
+                        tier.featured ? 'text-[#E3F1EC]' : 'text-slate-700'
+                      }`}
+                    >
                       {tier.items.map((item) => (
                         <li key={item} className="flex items-start gap-2.5">
-                          <Check className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" />
+                          <span
+                            className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
+                              tier.featured
+                                ? 'bg-[#17CF97]/20 text-[#17CF97]'
+                                : 'bg-emerald-50 border border-emerald-200 text-[#0F766E]'
+                            }`}
+                          >
+                            <Check className="h-3 w-3" strokeWidth={2.5} />
+                          </span>
                           <span>{item}</span>
                         </li>
                       ))}
@@ -430,10 +498,10 @@ export default function PricingPage() {
                   <button
                     type="button"
                     onClick={() => openSetupModal(tier.name, tier.id)}
-                    className={`mt-6 w-full h-11 rounded-xl text-[14px] font-semibold transition-colors ${
+                    className={`mt-7 w-full h-12 rounded-xl text-[14px] font-bold transition-all active:scale-[0.99] ${
                       tier.featured
-                        ? 'bg-[#0E2620] hover:bg-[#173B32] text-white'
-                        : 'bg-[#0E2620] hover:bg-[#173B32] text-white'
+                        ? 'bg-[#17CF97] hover:bg-[#14BA87] text-[#061712] shadow-[0_8px_22px_-6px_rgba(23,207,151,0.45)]'
+                        : 'bg-[#0B221C] hover:bg-[#13382E] text-white shadow-sm'
                     }`}
                   >
                     {t.requestSetupBtn}
@@ -446,17 +514,19 @@ export default function PricingPage() {
       </section>
 
       {/* Compact Pricing FAQ */}
-      <section className="bg-white border-t border-[#E5E7EB] py-16">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-8">
-          <h2 className="text-[24px] font-bold text-[#0F172A] text-center">{t.faqTitle}</h2>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <section className="bg-white border-t border-slate-200/80 py-16">
+        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-9">
+          <h2 className="text-[26px] font-bold font-display text-slate-900 tracking-[-0.02em] text-center">
+            {t.faqTitle}
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {t.faqs.map((item) => (
               <div
                 key={item.q}
-                className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-6 space-y-2"
+                className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-6 space-y-2"
               >
-                <h3 className="text-[15.5px] font-semibold text-[#0F172A]">{item.q}</h3>
-                <p className="text-[14px] text-[#475569] leading-relaxed">{item.a}</p>
+                <h3 className="text-[15.5px] font-bold font-display text-slate-900">{item.q}</h3>
+                <p className="text-[14px] text-slate-600 leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>

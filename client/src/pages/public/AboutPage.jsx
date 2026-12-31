@@ -148,50 +148,50 @@ export default function AboutPage() {
 
   return (
     <div className="bg-white">
-      {/* 1. Dark Top Banner */}
-      <section className="bg-[#0E2620] text-white py-16 lg:py-20">
+      {/* 1. Dark Architectural Banner */}
+      <section className="bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#11332A] text-white py-16 lg:py-20 border-b border-white/10">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-4">
-          <span className="inline-block rounded-full bg-white/10 px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#D9F99D]">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#17CF97]">
             {t.bannerPill}
-          </span>
-          <h1 className="text-[32px] sm:text-[42px] lg:text-[46px] font-bold tracking-tight leading-tight max-w-2xl">
+          </p>
+          <h1 className="text-[34px] sm:text-[44px] lg:text-[48px] font-extrabold font-display tracking-[-0.03em] leading-[1.1] max-w-2xl">
             {t.bannerTitle}
           </h1>
-          <p className="text-[16px] text-[#D1E5E4] max-w-xl leading-relaxed">{t.bannerSub}</p>
+          <p className="text-[16px] text-[#CBE0D9] max-w-xl leading-relaxed">{t.bannerSub}</p>
         </div>
       </section>
 
       {/* 2. Main Split Section: Stats + 2x2 Role Cards */}
-      <section className="bg-white py-16 lg:py-20">
+      <section className="bg-white py-16 lg:py-24">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
           {/* Left Column */}
           <div className="lg:col-span-6 space-y-5">
-            <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
               {t.splitPill}
-            </span>
-            <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] leading-tight">
+            </p>
+            <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-slate-900 tracking-[-0.02em] leading-[1.18]">
               {t.splitTitle}
             </h2>
-            <p className="text-[15px] text-[#334155] leading-relaxed">{t.p1}</p>
-            <p className="text-[15px] text-[#334155] leading-relaxed">{t.p2}</p>
+            <p className="text-[15px] text-slate-600 leading-relaxed">{t.p1}</p>
+            <p className="text-[15px] text-slate-600 leading-relaxed">{t.p2}</p>
 
-            {/* 4 Compact Stat Cards */}
+            {/* 4 Stat Cards */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-3">
               {t.stats.map((st) => (
                 <div
                   key={st.label}
-                  className="rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] p-4 text-center space-y-1"
+                  className="rounded-2xl bg-[#F8FAFC] border border-slate-200/80 p-4 text-center space-y-1 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
                 >
-                  <div className="text-[22px] font-bold text-[#0F766E] tabular-nums">
+                  <div className="text-[24px] font-bold font-display text-[#0F766E] tabular-nums">
                     {st.value}
                   </div>
-                  <div className="text-[12px] text-[#475569] leading-snug">{st.label}</div>
+                  <div className="text-[12px] font-medium text-slate-600 leading-snug">{st.label}</div>
                 </div>
               ))}
             </div>
           </div>
 
-          {/* Right Column: 2x2 Role Cards + Dashed Privacy Banner */}
+          {/* Right Column: 2x2 Role Cards + Privacy Banner */}
           <div className="lg:col-span-6">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {t.roles.map((r) => {
@@ -201,29 +201,29 @@ export default function AboutPage() {
                     key={r.title}
                     className={
                       r.featured
-                        ? 'bg-[#E4FA94] text-[#0B0F19] rounded-2xl p-5 border-0 shadow-sm space-y-3'
-                        : 'bg-white border border-[#E5E7EB] rounded-2xl p-5 space-y-3'
+                        ? 'bg-gradient-to-br from-[#0B221C] to-[#12362C] text-white rounded-2xl p-6 border border-[#1E4D40] shadow-[0_12px_30px_-8px_rgba(11,34,28,0.28)] space-y-3'
+                        : 'bg-white border border-slate-200/80 rounded-2xl p-6 shadow-[0_1px_2px_rgba(15,23,42,0.04)] hover:border-slate-300 transition-colors space-y-3'
                     }
                   >
                     <div
                       className={`w-10 h-10 rounded-xl flex items-center justify-center ${
                         r.featured
-                          ? 'bg-white/15 text-white'
-                          : 'bg-[#F3F4F6] text-[#0F172A]'
+                          ? 'bg-[#17CF97]/15 border border-[#17CF97]/30 text-[#17CF97]'
+                          : 'bg-emerald-50 border border-emerald-200/70 text-[#0F766E]'
                       }`}
                     >
                       <Icon className="h-5 w-5" />
                     </div>
                     <h3
-                      className={`text-[16px] font-bold ${
-                        r.featured ? 'text-white' : 'text-[#0F172A]'
+                      className={`text-[16.5px] font-bold font-display ${
+                        r.featured ? 'text-white' : 'text-slate-900'
                       }`}
                     >
                       {r.title}
                     </h3>
                     <p
                       className={`text-[13.5px] leading-relaxed ${
-                        r.featured ? 'text-white/90' : 'text-[#475569]'
+                        r.featured ? 'text-[#CBE0D9]' : 'text-slate-600'
                       }`}
                     >
                       {r.desc}
@@ -233,7 +233,7 @@ export default function AboutPage() {
               })}
             </div>
 
-            <div className="mt-4 rounded-xl border border-dashed border-[#E5E7EB] bg-[#F3F4F6]/60 px-4 py-3 flex items-center gap-3 text-[13.5px] text-[#0F172A]">
+            <div className="mt-4 rounded-xl border border-emerald-200/80 bg-emerald-50/60 px-4 py-3.5 flex items-center gap-3 text-[13.5px] text-slate-800">
               <Lock className="h-4 w-4 text-[#0F766E] shrink-0" />
               <span>{t.privacyNote}</span>
             </div>
@@ -242,13 +242,13 @@ export default function AboutPage() {
       </section>
 
       {/* 3. Get Started in Three Steps */}
-      <section className="bg-[#F8FAFC] border-t border-[#E5E7EB] py-16 lg:py-20">
+      <section className="bg-[#F8FAFC] border-t border-slate-200/80 py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-12">
-          <div className="text-center space-y-3">
-            <span className="inline-block rounded-full bg-[#E4FA94] px-3 py-1 text-[11.5px] font-bold uppercase tracking-wider text-[#0B0F19] border-0">
+          <div className="text-center space-y-2.5">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
               {t.howPill}
-            </span>
-            <h2 className="text-[28px] sm:text-[34px] font-bold text-[#0F172A] tracking-tight">
+            </p>
+            <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-slate-900 tracking-[-0.02em]">
               {t.howTitle}
             </h2>
           </div>
@@ -259,15 +259,15 @@ export default function AboutPage() {
                 {idx < t.steps.length - 1 && (
                   <div
                     aria-hidden="true"
-                    className="hidden md:block absolute top-11 -right-4 w-5 border-t-2 border-dashed border-[#147A6E]/40 z-10"
+                    className="hidden md:block absolute top-11 -right-4 w-5 border-t-2 border-dashed border-emerald-300 z-10"
                   />
                 )}
-                <div className="flex-1 rounded-2xl bg-white border border-[#E5E7EB] p-6 space-y-4">
-                  <div className="w-9 h-9 rounded-lg bg-[#0E2620] text-white font-bold text-[15px] flex items-center justify-center">
+                <div className="flex-1 rounded-2xl bg-white border border-slate-200/80 p-7 shadow-[0_1px_2px_rgba(15,23,42,0.04)] space-y-4">
+                  <div className="w-9 h-9 rounded-xl bg-[#0B221C] text-[#17CF97] font-bold text-[15px] flex items-center justify-center shadow-sm">
                     {step.num}
                   </div>
-                  <h3 className="text-[17px] font-bold text-[#0F172A]">{step.title}</h3>
-                  <p className="text-[14px] text-[#475569] leading-relaxed">{step.desc}</p>
+                  <h3 className="text-[17px] font-bold font-display text-slate-900">{step.title}</h3>
+                  <p className="text-[14px] text-slate-600 leading-relaxed">{step.desc}</p>
                 </div>
               </div>
             ))}
@@ -276,23 +276,25 @@ export default function AboutPage() {
       </section>
 
       {/* 4. Bottom Brand CTA Banner */}
-      <section className="bg-[#0E2620] text-white py-14">
+      <section className="bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#11332A] text-white py-16">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div className="space-y-2 max-w-xl">
-            <h2 className="text-[26px] sm:text-[32px] font-bold leading-tight">{t.ctaTitle}</h2>
-            <p className="text-[15px] text-[#D1E5E4]">{t.ctaSub}</p>
+            <h2 className="text-[26px] sm:text-[32px] font-bold font-display tracking-[-0.02em] leading-tight">
+              {t.ctaTitle}
+            </h2>
+            <p className="text-[15px] text-[#CBE0D9]">{t.ctaSub}</p>
           </div>
-          <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0 min-w-[200px]">
+          <div className="flex flex-col sm:flex-row gap-3 shrink-0">
             <Link
               to="/contact"
-              className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center justify-center gap-2 h-11 px-6 rounded-xl bg-[#17CF97] hover:bg-[#14BA87] text-[#061712] text-[14px] font-bold shadow-md transition-all"
             >
               {t.ctaPrimary}
               <ArrowRight className="h-4 w-4" />
             </Link>
             <Link
               to="/pricing"
-              className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-white/30 hover:bg-white/10 text-white text-[14px] font-semibold transition-colors"
+              className="inline-flex items-center justify-center h-11 px-6 rounded-xl border border-white/25 hover:bg-white/10 text-white text-[14px] font-semibold transition-colors"
             >
               {t.ctaSecondary}
             </Link>

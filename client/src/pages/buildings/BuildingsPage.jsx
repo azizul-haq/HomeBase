@@ -198,7 +198,7 @@ export default function BuildingsPage() {
   return (
     <div className="space-y-5">
       {/* Architectural Portfolio Hero Banner (Compact) */}
-      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#0E2424] via-[#122D2D] to-[#17403C] text-white py-5 px-6 shadow-[0_4px_20px_-2px_rgba(18,45,45,0.2)]">
+      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#12362C] text-white py-5 px-6 border border-[#1B4338] shadow-[0_14px_36px_-12px_rgba(8,27,22,0.4)]">
         <img
           src={PORTFOLIO_BANNER_IMAGE}
           alt="Residential apartment portfolio"
@@ -206,37 +206,45 @@ export default function BuildingsPage() {
           onError={(e) => {
             e.currentTarget.style.display = 'none';
           }}
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-30"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-25"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0E2424]/92 via-[#122D2D]/84 to-[#122D2D]/55"
+          className="absolute inset-0 bg-gradient-to-r from-[#061511]/94 via-[#0B221C]/86 to-[#0B221C]/60"
         />
         <div className="relative">
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-            <div>
-              <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+            <div className="rounded-xl bg-white/[0.06] border border-white/[0.09] px-4 py-3 backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+                Buildings
+              </div>
+              <div className="mt-1 text-[22px] font-bold font-display text-white tabular-nums leading-tight">
                 {stats.totalBuildings}
               </div>
-              <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">Buildings</div>
             </div>
-            <div>
-              <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
+            <div className="rounded-xl bg-white/[0.06] border border-white/[0.09] px-4 py-3 backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+                Total Units
+              </div>
+              <div className="mt-1 text-[22px] font-bold font-display text-white tabular-nums leading-tight">
                 {stats.totalUnits}
               </div>
-              <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">Total Units</div>
             </div>
-            <div>
-              <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
+            <div className="rounded-xl bg-white/[0.06] border border-white/[0.09] px-4 py-3 backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+                Occupied Flats
+              </div>
+              <div className="mt-1 text-[22px] font-bold font-display text-[#17CF97] tabular-nums leading-tight">
                 {stats.occupiedUnits}
               </div>
-              <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">Occupied Flats</div>
             </div>
-            <div>
-              <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
+            <div className="rounded-xl bg-white/[0.06] border border-white/[0.09] px-4 py-3 backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+                Monthly Rent Roll
+              </div>
+              <div className="mt-1 text-[22px] font-bold font-display text-[#17CF97] tabular-nums leading-tight">
                 {formatMoney(stats.rentRoll)}
               </div>
-              <div className="text-[11.5px] text-[#D1E5E4] mt-0.5">Monthly Rent Roll</div>
             </div>
           </div>
         </div>

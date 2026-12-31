@@ -791,14 +791,14 @@ export default function SuperAdminPage() {
         />
       )}
 
-      {/* Left Dark Executive Teal Sidebar */}
+      {/* Left Dark Executive Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 bg-[#0E2620] text-[#B8CFC7] flex flex-col transition-all duration-200 md:static md:translate-x-0 h-full shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-50 bg-[#081A15] text-[#B7D0C7] border-r border-white/[0.07] flex flex-col transition-all duration-200 md:static md:translate-x-0 h-full shrink-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
-        } ${sidebarCollapsed ? 'md:w-[68px] w-[236px]' : 'w-[236px]'}`}
+        } ${sidebarCollapsed ? 'md:w-[70px] w-[240px]' : 'w-[240px]'}`}
       >
         <div
-          className={`h-[58px] shrink-0 flex items-center justify-between px-3.5 border-b border-white/10 ${
+          className={`h-[62px] shrink-0 flex items-center justify-between px-4 border-b border-white/[0.08] ${
             sidebarCollapsed ? 'md:justify-center md:px-2' : ''
           }`}
         >
@@ -810,13 +810,13 @@ export default function SuperAdminPage() {
             }}
             className="flex items-center gap-2.5 min-w-0 text-left"
           >
-            <HomeBaseIcon className="h-8 w-8 shrink-0" />
+            <HomeBaseIcon size={30} />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="text-[14px] font-bold text-white leading-tight truncate">
+                <div className="text-[15px] font-bold font-display text-white tracking-[-0.02em] leading-tight truncate">
                   HomeBase
                 </div>
-                <div className="text-[10.5px] text-[#A9C9C7] leading-tight truncate">
+                <div className="text-[10.5px] text-[#8FB4A8] leading-tight truncate mt-0.5">
                   Platform Control
                 </div>
               </div>
@@ -826,16 +826,16 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden p-1.5 rounded-md text-[#D1E5E4] hover:bg-[#163830] hover:text-white"
+            className="md:hidden p-1.5 rounded-lg text-[#B7D0C7] hover:bg-white/10 hover:text-white"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-2.5 py-4 space-y-1 hb-sidebar-scroll">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1 hb-sidebar-scroll">
           {!sidebarCollapsed && (
-            <div className="px-2.5 mb-2 text-[10.5px] font-semibold uppercase tracking-[0.08em] text-[#A9C9C7]">
+            <div className="px-2.5 mb-2 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#6B9387]">
               SAAS ADMINISTRATION
             </div>
           )}
@@ -851,12 +851,12 @@ export default function SuperAdminPage() {
                   setSidebarOpen(false);
                 }}
                 title={sidebarCollapsed ? item.label : undefined}
-                className={`w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-lg text-[12.5px] font-medium transition-colors ${
+                className={`w-full flex items-center justify-between gap-2 px-2.5 py-2.5 rounded-xl text-[13px] font-medium transition-all duration-150 ${
                   sidebarCollapsed ? 'md:justify-center md:px-0' : ''
                 } ${
                   isActive
-                    ? 'bg-[#D9F99D] text-[#0E2620] [&_svg]:text-[#0E2620] font-semibold shadow-sm hover:bg-[#CEEE8A] hover:text-[#0E2620] hover:[&_svg]:text-[#0E2620]'
-                    : 'text-[#B8CFC7] [&_svg]:text-[#8FAEA4] hover:bg-white/10 hover:text-white hover:[&_svg]:text-[#D9F99D]'
+                    ? 'bg-[#17CF97]/15 text-white border border-[#17CF97]/25 [&_svg]:text-[#17CF97] font-semibold'
+                    : 'text-[#B2CCC3] border border-transparent [&_svg]:text-[#7A9E93] hover:bg-white/[0.06] hover:text-white hover:[&_svg]:text-[#CBE0D9]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -869,8 +869,8 @@ export default function SuperAdminPage() {
                       item.alert
                         ? 'bg-rose-500 text-white'
                         : isActive
-                        ? 'bg-[#0E2620]/15 text-[#0E2620]'
-                        : 'bg-white/10 text-[#B8CFC7]'
+                        ? 'bg-[#17CF97]/20 text-[#6EE7B7]'
+                        : 'bg-white/10 text-[#B7D0C7]'
                     }`}
                   >
                     {item.badge}
@@ -881,21 +881,21 @@ export default function SuperAdminPage() {
           })}
         </nav>
 
-        <div className="p-2.5 shrink-0">
+        <div className="p-3 border-t border-white/[0.07] shrink-0">
           <div
-            className={`rounded-[10px] bg-white/5 border border-white/10 p-2.5 flex ${
+            className={`rounded-xl bg-white/[0.04] border border-white/[0.08] p-2.5 flex ${
               sidebarCollapsed ? 'flex-col items-center gap-2 p-2' : 'items-center gap-2.5'
             }`}
           >
-            <div className="h-8 w-8 rounded-full bg-[#0E2620] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-full bg-[#17CF97]/20 border border-[#17CF97]/35 text-[#6EE7B7] text-[11px] font-bold flex items-center justify-center shrink-0">
               SA
             </div>
             {!sidebarCollapsed && (
               <div className="min-w-0 flex-1">
-                <div className="text-[12px] font-semibold text-white truncate leading-tight">
+                <div className="text-[12.5px] font-semibold text-white truncate leading-tight">
                   {user?.name || 'Super Admin'}
                 </div>
-                <div className="text-[10.5px] text-[#A9C9C7] truncate leading-tight mt-0.5">
+                <div className="text-[10.5px] text-[#8FB4A8] truncate leading-tight mt-0.5">
                   {user?.email || 'Platform Operator'}
                 </div>
               </div>
@@ -905,7 +905,7 @@ export default function SuperAdminPage() {
               onClick={handleLogout}
               title="Sign Out"
               aria-label="Sign Out"
-              className="h-7 w-7 rounded-md border border-white/10 flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1F5850] transition-colors shrink-0"
+              className="h-8 w-8 rounded-lg border border-white/10 flex items-center justify-center text-rose-400 hover:text-white hover:bg-rose-500/20 hover:border-rose-400/30 transition-colors shrink-0"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -915,22 +915,22 @@ export default function SuperAdminPage() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Sticky White Topbar (Single Refresh + Single Onboard CTA) */}
-        <header className="h-[58px] shrink-0 sticky top-0 z-30 bg-white border-b border-[#E5E7EB] px-4 sm:px-6 flex items-center justify-between gap-3">
+        {/* Sticky Translucent White Topbar */}
+        <header className="h-[62px] shrink-0 sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={handleSidebarToggle}
               title="Toggle sidebar"
-              className="h-8 w-8 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#334155] shrink-0"
+              className="h-9 w-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shrink-0 transition-colors"
             >
               <Menu className="h-4 w-4" />
             </button>
             <div className="min-w-0">
-              <h1 className="text-[16px] font-bold text-[#0F172A] leading-tight truncate">
+              <h1 className="text-[16px] font-bold font-display text-slate-900 tracking-[-0.015em] leading-tight truncate">
                 {sectionMeta.title}
               </h1>
-              <p className="text-[11.5px] text-[#475569] leading-tight truncate hidden sm:block mt-0.5">
+              <p className="text-[11.5px] text-slate-500 leading-tight truncate hidden sm:block mt-0.5">
                 {sectionMeta.subtitle}
               </p>
             </div>

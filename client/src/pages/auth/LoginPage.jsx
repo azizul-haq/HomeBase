@@ -279,7 +279,7 @@ export default function LoginPage() {
       }`}
     >
       {/* Left Architectural Photo Panel (Desktop) */}
-      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#0E2620] text-white flex-col justify-between p-10 xl:p-12">
+      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#081A15] text-white flex-col justify-between p-10 xl:p-12">
         {!bgFailed && (
           <img
             src="/images/hero-dhaka-skyline.jpg"
@@ -290,19 +290,23 @@ export default function LoginPage() {
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#091818]/92 via-[#0E2222]/55 to-[#091818]/45"
+          className="absolute inset-0 bg-gradient-to-t from-[#061511]/95 via-[#091F19]/65 to-[#061511]/55"
         />
 
         <div className="relative z-10">
           {routeSlug ? (
             <div className="inline-flex items-center gap-2.5 w-fit">
-              <HomeBaseIcon size={34} />
-              <span className="text-[19px] font-bold tracking-tight text-white">HomeBase</span>
+              <HomeBaseIcon size={32} />
+              <span className="text-[19px] font-bold font-display tracking-[-0.02em] text-white">
+                HomeBase
+              </span>
             </div>
           ) : (
             <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
-              <HomeBaseIcon size={34} />
-              <span className="text-[19px] font-bold tracking-tight text-white">HomeBase</span>
+              <HomeBaseIcon size={32} />
+              <span className="text-[19px] font-bold font-display tracking-[-0.02em] text-white">
+                HomeBase
+              </span>
             </Link>
           )}
         </div>
@@ -310,20 +314,20 @@ export default function LoginPage() {
         <div className="relative z-10 max-w-md space-y-4">
           {workspace?.workspace_name ? (
             <div className="space-y-3">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-sm border border-white/20 px-3.5 py-1.5 text-[13px] font-semibold text-white">
-                <Building2 className="h-4 w-4 text-[#D9F99D]" />
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/12 backdrop-blur-md border border-white/20 px-3.5 py-1.5 text-[13px] font-semibold text-white">
+                <Building2 className="h-4 w-4 text-[#17CF97]" />
                 <span>{workspace.workspace_name}</span>
               </div>
-              <p className="text-[20px] xl:text-[22px] font-semibold leading-snug text-white">
+              <p className="text-[22px] xl:text-[24px] font-bold font-display leading-snug text-white">
                 {t.workspaceLeftSub}
               </p>
             </div>
           ) : (
-            <p className="text-[24px] xl:text-[28px] font-semibold leading-snug text-white">
+            <p className="text-[26px] xl:text-[30px] font-bold font-display tracking-[-0.02em] leading-snug text-white">
               {t.caption}
             </p>
           )}
-          <div className="pt-4 border-t border-white/20 text-[12.5px] text-[#D1E5E4]">
+          <div className="pt-4 border-t border-white/15 text-[12.5px] text-[#B7D0C7]">
             {t.copyright}
           </div>
         </div>
@@ -332,20 +336,26 @@ export default function LoginPage() {
       {/* Right Auth Form Panel */}
       <div className="w-full lg:w-1/2 flex flex-col min-h-screen bg-white">
         {/* Top Utility Row */}
-        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-end">
+        <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between lg:justify-end">
+          <Link to="/" className="inline-flex lg:hidden items-center gap-2">
+            <HomeBaseIcon size={28} />
+            <span className="text-[16px] font-bold font-display tracking-[-0.02em] text-[#0B221C]">
+              HomeBase
+            </span>
+          </Link>
 
           <div
-            className="inline-flex items-center rounded-full border border-[#E5E7EB] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
+            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5 text-[12px] font-semibold"
             role="group"
             aria-label="Language switcher"
           >
             <button
               type="button"
               onClick={() => setLang('bn')}
-              className={`px-3 py-1 rounded-full transition-colors ${
+              className={`px-3 py-1 rounded-full transition-all ${
                 lang === 'bn'
-                  ? 'bg-[#0E2620] text-white'
-                  : 'text-[#334155] hover:text-[#0F172A]'
+                  ? 'bg-[#0B221C] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               বাং
@@ -353,10 +363,10 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setLang('en')}
-              className={`px-3 py-1 rounded-full transition-colors ${
+              className={`px-3 py-1 rounded-full transition-all ${
                 lang === 'en'
-                  ? 'bg-[#0E2620] text-white'
-                  : 'text-[#334155] hover:text-[#0F172A]'
+                  ? 'bg-[#0B221C] text-white shadow-sm'
+                  : 'text-slate-600 hover:text-slate-900'
               }`}
             >
               EN
@@ -382,8 +392,8 @@ export default function LoginPage() {
 
             {workspace?.join_code && (
               <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#E4FA94] border-0 px-3 py-1 text-[12px] font-semibold text-[#0F172A]">
-                  <Building2 className="h-3.5 w-3.5" />
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200/80 px-3 py-1 text-[12px] font-semibold text-[#0B221C]">
+                  <Building2 className="h-3.5 w-3.5 text-[#0F766E]" />
                   <span>
                     {t.portalBadge} · <span className="font-mono">{workspace.join_code}</span>
                   </span>
@@ -391,7 +401,7 @@ export default function LoginPage() {
                 <button
                   type="button"
                   onClick={handleClearBuilding}
-                  className="text-[12px] font-medium text-[#475569] hover:text-[#0F766E] underline"
+                  className="text-[12px] font-medium text-slate-500 hover:text-[#0F766E] underline"
                 >
                   {t.switchBuilding}
                 </button>
@@ -399,28 +409,28 @@ export default function LoginPage() {
             )}
 
             <div className="space-y-2 mb-7">
-              <h1 className="text-[26px] font-bold tracking-[-0.02em] text-[#0F172A]">
+              <h1 className="text-[28px] font-bold font-display tracking-[-0.025em] text-slate-900">
                 {headingText}
               </h1>
-              <p className="text-[13.5px] text-[#475569] leading-relaxed">{subtitleText}</p>
+              <p className="text-[14px] text-slate-500 leading-relaxed">{subtitleText}</p>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">
               {sessionExpired && !error && (
-                <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FFFBEB] text-[#92400E] border border-[#FDE68A]">
-                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-[#D97706]" />
+                <div className="flex items-start gap-2 p-3 text-[13px] rounded-xl bg-amber-50 text-amber-900 border border-amber-200">
+                  <AlertCircle className="h-4 w-4 shrink-0 mt-0.5 text-amber-600" />
                   <span>{t.expired}</span>
                 </div>
               )}
               {error && (
-                <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                <div className="flex items-start gap-2 p-3 text-[13px] rounded-xl bg-rose-50 text-rose-800 border border-rose-200">
                   <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                   <span>{error}</span>
                 </div>
               )}
 
               <div className="space-y-1.5">
-                <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
+                <Label htmlFor="email" className="text-[13px] font-semibold text-slate-700">
                   {t.emailLabel}
                 </Label>
                 <Input
@@ -431,12 +441,12 @@ export default function LoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+                  className="h-11"
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
+                <Label htmlFor="password" className="text-[13px] font-semibold text-slate-700">
                   {t.passwordLabel}
                 </Label>
                 <Input
@@ -447,17 +457,17 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+                  className="h-11"
                 />
               </div>
 
-              <div className="flex items-center justify-between gap-2 text-[12.5px]">
-                <label className="inline-flex items-center gap-2 text-[#334155] cursor-pointer select-none">
+              <div className="flex items-center justify-between gap-2 text-[12.5px] pt-0.5">
+                <label className="inline-flex items-center gap-2 text-slate-600 cursor-pointer select-none">
                   <input
                     type="checkbox"
                     checked={rememberEmail}
                     onChange={(e) => setRememberEmail(e.target.checked)}
-                    className="h-4 w-4 rounded border-[#E5E7EB] text-[#0F766E] focus:ring-[#147A6E]"
+                    className="h-4 w-4 rounded border-slate-300 text-[#0F766E] focus:ring-[#0F766E]"
                   />
                   <span>{t.rememberEmail}</span>
                 </label>
@@ -470,7 +480,7 @@ export default function LoginPage() {
                     setResetSuccess('');
                     setForgotOpen(true);
                   }}
-                  className="font-medium text-[#0F766E] hover:underline"
+                  className="font-semibold text-[#0F766E] hover:underline"
                 >
                   {t.forgotLink}
                 </button>
@@ -478,7 +488,7 @@ export default function LoginPage() {
 
               <Button
                 type="submit"
-                className="w-full h-11 rounded-xl bg-[#0E2620] hover:bg-[#193B32] text-white font-semibold text-[14px] mt-1"
+                className="w-full h-11 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white font-semibold text-[14px] mt-1 shadow-sm"
                 disabled={loading}
               >
                 {loading ? (
@@ -494,11 +504,11 @@ export default function LoginPage() {
 
             {/* Smart Resident Handoff Box (Workspace-Branded Only) */}
             {workspace?.workspace_slug && (
-              <div className="mt-6 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
-                <span className="text-[#475569]">{t.residentPrompt}</span>
+              <div className="mt-6 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
+                <span className="text-slate-600">{t.residentPrompt}</span>
                 <Link
                   to={registerHref}
-                  className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#0E2620] shrink-0"
+                  className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#0B221C] shrink-0"
                 >
                   {registerLinkLabel}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -506,12 +516,12 @@ export default function LoginPage() {
               </div>
             )}
 
-            {/* Collapsible Demo Accounts (Collapsed by Default) */}
-            <div className="mt-6 pt-5 border-t border-[#E5E7EB]">
+            {/* Collapsible Demo Accounts */}
+            <div className="mt-6 pt-5 border-t border-slate-200">
               <button
                 type="button"
                 onClick={() => setShowDemos((v) => !v)}
-                className="inline-flex items-center gap-1.5 text-xs font-medium text-[#475569] hover:text-[#0F766E] transition-colors"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-[#0F766E] transition-colors"
               >
                 <span>{t.demoToggle}</span>
                 {showDemos ? (
@@ -522,7 +532,7 @@ export default function LoginPage() {
               </button>
 
               {showDemos && (
-                <div className="flex flex-wrap gap-2 mt-3">
+                <div className="grid grid-cols-2 gap-2 mt-3">
                   {DEMO_ACCOUNTS.map((acc) => {
                     const isSelected = email === acc.email;
                     return (
@@ -530,13 +540,16 @@ export default function LoginPage() {
                         key={acc.label}
                         type="button"
                         onClick={() => handleSelectDemo(acc)}
-                        className={`px-3 py-1.5 rounded-full text-[12px] font-medium border transition-colors ${
+                        className={`px-3 py-2 rounded-xl text-left border transition-all ${
                           isSelected
-                            ? 'border-[#0F766E] bg-[#F3F4F6] text-[#0F172A]'
-                            : 'border-[#E5E7EB] bg-white text-[#0F172A] hover:border-[#0F766E] hover:bg-[#F7F8FA]'
+                            ? 'border-[#0F766E] bg-emerald-50/70 text-[#0B221C] shadow-xs'
+                            : 'border-slate-200 bg-white text-slate-800 hover:border-emerald-300 hover:bg-slate-50'
                         }`}
                       >
-                        {acc.label}
+                        <div className="text-[12.5px] font-semibold leading-tight">{acc.label}</div>
+                        <div className="text-[10.5px] font-mono text-slate-500 truncate mt-0.5">
+                          {acc.email}
+                        </div>
                       </button>
                     );
                   })}
@@ -591,8 +604,8 @@ export default function LoginPage() {
             )}
 
             {resetSuccess ? (
-              <div className="flex items-start gap-2.5 p-3.5 text-[13px] rounded-xl bg-[#F4F7EE] text-[#0F172A] border border-[#E2E8D8]">
-                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#0E2620]" />
+              <div className="flex items-start gap-2.5 p-3.5 text-[13px] rounded-xl bg-emerald-50 text-slate-900 border border-emerald-200/80">
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#0F766E]" />
                 <span>{resetSuccess}</span>
               </div>
             ) : (

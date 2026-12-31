@@ -352,32 +352,33 @@ export default function TenantDashboardPage() {
       )}
 
       {/* 1. Compact Welcome Strip */}
-      <section className="rounded-2xl bg-[#0E2620] py-4 px-5 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-sm">
+      <section className="rounded-2xl bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#12362C] border border-[#1B4338] py-4 px-5 sm:px-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_12px_32px_-10px_rgba(8,27,22,0.38)]">
         <div className="flex items-center gap-3.5 min-w-0">
           {showAvatarImg ? (
             <img
               src={getDocumentUrl(avatarUrl)}
               alt={displayName}
               onError={() => setAvatarFailed(true)}
-              className="h-11 w-11 rounded-full object-cover border-2 border-[#17CF97]/50 shrink-0"
+              className="h-11 w-11 rounded-full object-cover ring-2 ring-[#17CF97]/50 shrink-0"
             />
           ) : (
-            <div className="h-11 w-11 rounded-full bg-[#0E2620] text-white font-bold text-[15px] flex items-center justify-center shrink-0">
+            <div className="h-11 w-11 rounded-full bg-[#17CF97]/20 border border-[#17CF97]/35 text-[#6EE7B7] font-bold text-[15px] flex items-center justify-center shrink-0">
               {getInitials(displayName)}
             </div>
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[19px] font-bold tracking-tight text-white truncate">
+              <h2 className="text-[19px] font-bold font-display tracking-[-0.02em] text-white truncate">
                 Welcome back, {displayName}
               </h2>
               {lease && (
-                <span className="inline-flex items-center rounded-full bg-[#17CF97]/15 text-[#17CF97] border border-[#17CF97]/30 px-2.5 py-0.5 text-[11px] font-semibold">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#17CF97]/15 text-[#6EE7B7] border border-[#17CF97]/30 px-2.5 py-0.5 text-[11px] font-semibold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#17CF97]" />
                   Active Lease
                 </span>
               )}
             </div>
-            <p className="text-[12.5px] text-[#D1E5E4] mt-0.5 truncate">
+            <p className="text-[12.5px] text-[#B7D0C7] mt-0.5 truncate">
               {lease
                 ? `Flat ${lease.unit_no} · ${lease.building_name}${agreementId ? ` · ${agreementId}` : ''}${tenantId ? ` · ${tenantId}` : ''}`
                 : `${tenantId ? `${tenantId} · ` : ''}No active lease assigned yet`}
@@ -388,9 +389,9 @@ export default function TenantDashboardPage() {
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             to="/portal/service-desk"
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#183939] border border-[#2A5858] hover:bg-[#1E4747] text-white text-[13px] font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white/[0.08] border border-white/15 hover:bg-white/[0.15] text-white text-[13px] font-semibold transition-colors"
           >
-            <Wrench className="h-4 w-4 text-[#FBBF24]" />
+            <Wrench className="h-4 w-4 text-amber-400" />
             Request Repair
           </Link>
           {lease && (
@@ -398,7 +399,7 @@ export default function TenantDashboardPage() {
               type="button"
               onClick={handleDownloadAgreement}
               disabled={downloadingAgreement}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#183939] border border-[#2A5858] hover:bg-[#1E4747] text-[#B8CFC7] text-[13px] font-semibold transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white/[0.08] border border-white/15 hover:bg-white/[0.15] text-[#CBE0D9] hover:text-white text-[13px] font-semibold transition-colors disabled:opacity-60"
             >
               {downloadingAgreement ? (
                 <Loader2 className="h-4 w-4 animate-spin text-[#17CF97]" />

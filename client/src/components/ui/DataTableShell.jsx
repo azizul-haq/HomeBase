@@ -28,41 +28,26 @@ export function DataTableShell({
   return (
     <div
       className={cn(
-        'bg-white rounded-xl border border-[#E5E7EB] shadow-[0_1px_2px_rgba(18,59,54,0.05)] overflow-hidden',
+        'bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_-2px_rgba(15,23,42,0.03)] overflow-hidden',
         className
       )}
     >
       {/* Card Header (only when title/subtitle exist) */}
       {hasTitleBlock && (
-        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="px-5 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-100">
           <div>
             {title && (
-              <h2 className="text-[14px] font-bold text-[#0F172A] leading-snug">
+              <h2 className="text-[15px] font-bold text-slate-900 leading-snug tracking-[-0.01em]">
                 {title}
               </h2>
             )}
             {subtitle && (
-              <p className="text-[12px] text-[#475569] mt-0.5">{subtitle}</p>
+              <p className="text-[12.5px] text-slate-500 mt-0.5">{subtitle}</p>
             )}
           </div>
 
           {(primaryAction || secondaryActions) && (
             <div className="flex flex-wrap items-center gap-2">
-              {primaryAction && (
-                <button
-                  type="button"
-                  onClick={primaryAction.onClick}
-                  disabled={primaryAction.disabled}
-                  className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
-                    primaryAction.className
-                  )}
-                >
-                  {primaryAction.icon && <primaryAction.icon className="h-3.5 w-3.5" />}
-                  <span>{primaryAction.label}</span>
-                </button>
-              )}
-
               {Array.isArray(secondaryActions)
                 ? secondaryActions.map((action, idx) => (
                     <button
@@ -71,19 +56,34 @@ export function DataTableShell({
                       onClick={action.onClick}
                       disabled={action.disabled}
                       className={cn(
-                        'inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#334155] text-[12px] font-medium px-3 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                        'inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12.5px] font-medium px-3.5 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none',
                         action.className
                       )}
                     >
                       {action.icon && (
                         <action.icon
-                          className={cn('h-3.5 w-3.5', action.iconClassName || 'text-[#475569]')}
+                          className={cn('h-3.5 w-3.5', action.iconClassName || 'text-slate-500')}
                         />
                       )}
                       <span>{action.label}</span>
                     </button>
                   ))
                 : secondaryActions}
+
+              {primaryAction && (
+                <button
+                  type="button"
+                  onClick={primaryAction.onClick}
+                  disabled={primaryAction.disabled}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[12.5px] font-semibold px-4 py-2 shadow-sm transition-all active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none',
+                    primaryAction.className
+                  )}
+                >
+                  {primaryAction.icon && <primaryAction.icon className="h-3.5 w-3.5" />}
+                  <span>{primaryAction.label}</span>
+                </button>
+              )}
             </div>
           )}
         </div>
@@ -93,20 +93,20 @@ export function DataTableShell({
       {(onSearchChange || filters || toolbarRight || (!hasTitleBlock && (primaryAction || secondaryActions))) && (
         <div
           className={cn(
-            'px-5 pb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5',
+            'px-5 sm:px-6 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3 bg-slate-50/40',
             !hasTitleBlock && 'pt-4'
           )}
         >
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             {onSearchChange && (
               <div className="relative w-full sm:w-64">
-                <Search className="h-3.5 w-3.5 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="h-3.5 w-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchValue ?? ''}
                   onChange={(e) => onSearchChange(e.target.value)}
                   placeholder={searchPlaceholder}
-                  className="w-full h-9 pl-8 pr-3 rounded-lg border border-[#E5E7EB] bg-white text-[12px] text-[#4B5563] placeholder:text-[#4A6B65] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620] transition-colors"
+                  className="w-full h-9 pl-9 pr-3 rounded-xl border border-slate-200 bg-white text-[12.5px] text-slate-800 placeholder:text-slate-400 shadow-[0_1px_2px_rgba(15,23,42,0.02)] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] transition-all"
                 />
               </div>
             )}
@@ -124,13 +124,13 @@ export function DataTableShell({
                         onClick={action.onClick}
                         disabled={action.disabled}
                         className={cn(
-                          'inline-flex items-center gap-1.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#334155] text-[12px] font-medium px-3 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                          'inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 hover:border-slate-300 text-slate-700 text-[12.5px] font-medium px-3.5 py-2 shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-all active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none',
                           action.className
                         )}
                       >
                         {action.icon && (
                           <action.icon
-                            className={cn('h-3.5 w-3.5', action.iconClassName || 'text-[#475569]')}
+                            className={cn('h-3.5 w-3.5', action.iconClassName || 'text-slate-500')}
                           />
                         )}
                         <span>{action.label}</span>
@@ -143,7 +143,7 @@ export function DataTableShell({
                   onClick={primaryAction.onClick}
                   disabled={primaryAction.disabled}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                    'inline-flex items-center gap-1.5 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[12.5px] font-semibold px-4 py-2 shadow-sm transition-all active:scale-[0.99] disabled:opacity-50 disabled:pointer-events-none',
                     primaryAction.className
                   )}
                 >
@@ -161,12 +161,12 @@ export function DataTableShell({
         <table className="w-full border-collapse text-left">
           {columns.length > 0 && (
             <thead>
-              <tr className="bg-[#F3F4F6] border-y border-[#E5E7EB]">
+              <tr className="bg-slate-50/80 border-y border-slate-200/80">
                 {columns.map((col, idx) => (
                   <th
                     key={col.key || idx}
                     className={cn(
-                      'px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-[#4B5563] whitespace-nowrap',
+                      'px-4 py-3 text-[11px] font-semibold uppercase tracking-[0.06em] text-slate-500 whitespace-nowrap first:pl-5 last:pr-5',
                       col.align === 'right' && 'text-right',
                       col.align === 'center' && 'text-center',
                       col.className
@@ -178,12 +178,12 @@ export function DataTableShell({
               </tr>
             </thead>
           )}
-          <tbody className="divide-y divide-[#F1F5F9] text-[12.5px] text-[#0F172A] [&>tr:nth-child(odd)]:bg-white [&>tr:nth-child(even)]:bg-[#F9FAFB] [&>tr:hover]:bg-[#F3F4F6]/80 [&>tr]:transition-colors">
+          <tbody className="divide-y divide-slate-100 text-[13px] text-slate-800 bg-white [&>tr:hover]:bg-slate-50/80 [&>tr]:transition-colors">
             {isEmpty ? (
               <tr>
                 <td
                   colSpan={Math.max(columns.length, 1)}
-                  className="px-5 py-10 text-center text-[12.5px] text-[#475569]"
+                  className="px-5 py-12 text-center text-[13px] text-slate-500"
                 >
                   {emptyState || 'No records found.'}
                 </td>
@@ -197,18 +197,18 @@ export function DataTableShell({
 
       {/* Pagination Footer */}
       {pagination && (
-        <div className="px-5 py-3.5 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[12px] text-[#475569]">
+        <div className="px-5 sm:px-6 py-3.5 border-t border-slate-200/80 bg-slate-50/40 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 text-[12px] text-slate-500">
           <div>
             Showing{' '}
-            <span className="font-medium text-[#0F172A] tabular-nums">
+            <span className="font-semibold text-slate-800 tabular-nums">
               {pagination.from ?? 0}
             </span>{' '}
             to{' '}
-            <span className="font-medium text-[#0F172A] tabular-nums">
+            <span className="font-semibold text-slate-800 tabular-nums">
               {pagination.to ?? 0}
             </span>{' '}
             of{' '}
-            <span className="font-medium text-[#0F172A] tabular-nums">
+            <span className="font-semibold text-slate-800 tabular-nums">
               {pagination.total ?? 0}
             </span>{' '}
             records
@@ -220,7 +220,7 @@ export function DataTableShell({
                 type="button"
                 disabled={pagination.page <= 1}
                 onClick={() => pagination.onPageChange(pagination.page - 1)}
-                className="px-2.5 py-1 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#334155] font-medium disabled:opacity-40 disabled:pointer-events-none"
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none"
               >
                 Prev
               </button>
@@ -235,10 +235,10 @@ export function DataTableShell({
                     type="button"
                     onClick={() => pagination.onPageChange(p)}
                     className={cn(
-                      'min-w-[28px] h-7 px-2 rounded-md text-[11px] font-semibold tabular-nums transition-colors',
+                      'min-w-[30px] h-8 px-2.5 rounded-lg text-[11.5px] font-semibold tabular-nums transition-colors',
                       p === pagination.page
-                        ? 'bg-[#0E2620] text-white'
-                        : 'border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#334155]'
+                        ? 'bg-[#0B221C] text-white shadow-sm'
+                        : 'border border-slate-200 bg-white hover:bg-slate-50 text-slate-700'
                     )}
                   >
                     {p}
@@ -248,7 +248,7 @@ export function DataTableShell({
                 type="button"
                 disabled={pagination.page >= pagination.totalPages}
                 onClick={() => pagination.onPageChange(pagination.page + 1)}
-                className="px-2.5 py-1 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] text-[#334155] font-medium disabled:opacity-40 disabled:pointer-events-none"
+                className="px-3 py-1.5 rounded-lg border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-medium transition-colors disabled:opacity-40 disabled:pointer-events-none"
               >
                 Next
               </button>
