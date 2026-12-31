@@ -1,18 +1,11 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
-import { Icons8Icon } from '@/components/common/Icons8Icon';
 import { BD_APARTMENT_IMAGES } from '@/lib/bangladeshImages';
-import { AlertCircle, ArrowLeft, Check, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
+import { AlertCircle, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
-
-const ADMIN_HIGHLIGHTS = [
-  'Owner workspaces & license control',
-  'Setup inquiries & renewal verification',
-  'Subscription plans & platform audit logs',
-];
 
 export default function SuperAdminLoginPage() {
   const { login, logout, user, isAuthenticated } = useAuth();
@@ -71,8 +64,8 @@ export default function SuperAdminLoginPage() {
         className="fixed inset-0 bg-gradient-to-r from-[#071815]/75 via-[#091F1C]/35 to-transparent pointer-events-none"
       />
 
-      {/* Compact Top Bar: Logo Icon Only (Left) + Slim Back Link (Right) */}
-      <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex items-center justify-between gap-4">
+      {/* Minimal Top Bar: Logo Icon Only */}
+      <header className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 pt-4 flex items-center">
         <Link
           to="/"
           aria-label="HomeBase Home"
@@ -80,71 +73,28 @@ export default function SuperAdminLoginPage() {
         >
           <HomeBaseIcon size={28} />
         </Link>
-
-        <Link
-          to="/"
-          className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-[#0C2522]/75 backdrop-blur-md px-3 py-1 text-[11.5px] font-semibold text-[#E4EEEA] hover:text-white hover:bg-[#123B36]/90 transition-colors"
-        >
-          <ArrowLeft className="h-3 w-3" />
-          <span>Back to Home</span>
-        </Link>
       </header>
 
-      {/* Main Split Content — Compact & Zero-Scroll on Laptop Viewports */}
+      {/* Main Split Content — Minimal & Zero-Scroll */}
       <main className="relative z-10 flex-1 w-full max-w-6xl mx-auto px-4 sm:px-6 py-4 sm:py-6 flex items-center">
         <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center">
-          {/* Left Side: Short Platform Admin Overview */}
-          <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center space-y-4 text-white pr-4">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#0C2522]/80 backdrop-blur-md border border-[#A9CDB8]/40 px-3 py-1 text-[11.5px] font-semibold text-[#E4EEEA] w-fit">
-              <Icons8Icon
-                name="user-shield"
-                size={16}
-                fallback={ShieldCheck}
-                fallbackClassName="h-3.5 w-3.5 text-[#A9CDB8]"
-              />
-              <span>Platform Admin Console</span>
-            </div>
-
-            <div className="space-y-2.5 max-w-md">
-              <p className="text-[32px] xl:text-[36px] font-extrabold font-display tracking-[-0.03em] leading-[1.14] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
-                Platform control for every building.
-              </p>
-              <p className="text-[14.5px] text-[#E4EEEA] leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
-                Manage owner accounts, building licenses, setup inquiries, and renewal plans.
-              </p>
-            </div>
-
-            <ul className="space-y-2 max-w-md">
-              {ADMIN_HIGHLIGHTS.map((item) => (
-                <li
-                  key={item}
-                  className="flex items-center gap-2.5 text-[13.5px] font-medium text-white drop-shadow-[0_1px_6px_rgba(0,0,0,0.5)]"
-                >
-                  <span className="h-4 w-4 rounded-full bg-[#123B36]/90 border border-[#A9CDB8]/60 text-[#A9CDB8] flex items-center justify-center shrink-0">
-                    <Check className="h-2.5 w-2.5" strokeWidth={2.8} />
-                  </span>
-                  <span>{item}</span>
-                </li>
-              ))}
-            </ul>
-
-            <p className="pt-2 text-[12px] text-[#C8DFD6] drop-shadow-[0_1px_4px_rgba(0,0,0,0.5)]">
-              © 2026 HomeBase
-            </p>
+          {/* Left Side: Clean h1 & h2 Only */}
+          <div className="hidden lg:flex lg:col-span-6 xl:col-span-7 flex-col justify-center space-y-3 text-white pr-4 max-w-lg">
+            <h1 className="text-[34px] xl:text-[40px] font-extrabold font-display tracking-[-0.03em] leading-[1.12] text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.45)]">
+              Platform control for every building.
+            </h1>
+            <h2 className="text-[15.5px] font-normal text-[#E4EEEA] leading-relaxed drop-shadow-[0_1px_6px_rgba(0,0,0,0.45)]">
+              Manage owner accounts, building licenses, setup inquiries, and renewal plans.
+            </h2>
           </div>
 
-          {/* Right Side: Compact Zero-Scroll Floating White Admin Card */}
+          {/* Right Side: Compact Floating White Admin Card */}
           <div className="lg:col-span-6 xl:col-span-5 flex justify-center lg:justify-end">
-            <div className="w-full max-w-[385px] rounded-2xl bg-white/95 backdrop-blur-md border border-white/75 shadow-[0_24px_60px_-15px_rgba(9,30,27,0.55)] p-5 sm:p-6">
-              <div className="flex items-start justify-between gap-2 mb-4">
-                <div className="space-y-1">
-                  <h1 className="text-[22px] font-bold font-display text-[#123B36] tracking-[-0.02em]">
-                    Admin Sign In
-                  </h1>
-                  <p className="text-[13px] text-[#425B57]">
-                    Enter your Super Admin credentials to continue.
-                  </p>
-                </div>
+            <div className="w-full max-w-[380px] rounded-2xl bg-white/95 backdrop-blur-md border border-white/75 shadow-[0_24px_60px_-15px_rgba(9,30,27,0.55)] p-5 sm:p-6">
+              <div className="flex items-center justify-between gap-2 mb-5">
+                <h2 className="text-[22px] font-bold font-display text-[#123B36] tracking-[-0.02em]">
+                  Admin Sign In
+                </h2>
                 <span className="inline-flex items-center gap-1 rounded-full bg-[#E4EEEA] border border-[#A9CDB8] px-2.5 py-0.5 text-[11px] font-semibold text-[#123B36] shrink-0">
                   <ShieldCheck className="h-3 w-3 text-[#3E8E7E]" />
                   <span>Admin</span>
@@ -223,11 +173,6 @@ export default function SuperAdminLoginPage() {
           </div>
         </div>
       </main>
-
-      {/* Mobile Footer Caption */}
-      <footer className="relative z-10 lg:hidden px-4 pb-4 text-center text-[11.5px] text-[#E4EEEA]">
-        © 2026 HomeBase
-      </footer>
     </div>
   );
 }
