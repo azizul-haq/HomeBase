@@ -232,23 +232,6 @@ export default function DuesPage() {
           setPage(1);
         }}
         searchPlaceholder="Search invoice #, tenant, unit..."
-        filters={
-          <select
-            value={selectedBuilding}
-            onChange={(e) => {
-              setSelectedBuilding(e.target.value);
-              setPage(1);
-            }}
-            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
-          >
-            <option value="">All buildings</option>
-            {buildings.map((b) => (
-              <option key={b.id} value={b.id}>
-                {formatEntityId('building', b.id)} · {b.name}
-              </option>
-            ))}
-          </select>
-        }
         columns={columns}
         isEmpty={!loading && invoices.length === 0}
         emptyState={

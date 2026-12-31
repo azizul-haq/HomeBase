@@ -425,7 +425,7 @@ export default function BuildingsPage() {
                       variant="outline"
                       onClick={() => {
                         setSelectedBuildingId(String(b.id));
-                        navigate(`/units?building_id=${b.id}`);
+                        navigate('/units');
                       }}
                       className="h-7 px-2.5 text-[11px] border-[#E5EAEB] text-[#147A6E] hover:bg-[#F0FDFA]"
                     >

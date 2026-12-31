@@ -28,7 +28,7 @@ export function DataTableShell({
   return (
     <div
       className={cn(
-        'bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden',
+        'bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden',
         className
       )}
     >
@@ -54,7 +54,7 @@ export function DataTableShell({
                   onClick={primaryAction.onClick}
                   disabled={primaryAction.disabled}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                    'inline-flex items-center gap-1.5 rounded-lg bg-[#0F6E64] hover:bg-[#0B574F] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
                     primaryAction.className
                   )}
                 >
@@ -143,7 +143,7 @@ export function DataTableShell({
                   onClick={primaryAction.onClick}
                   disabled={primaryAction.disabled}
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                    'inline-flex items-center gap-1.5 rounded-lg bg-[#0F6E64] hover:bg-[#0B574F] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
                     primaryAction.className
                   )}
                 >
@@ -161,12 +161,12 @@ export function DataTableShell({
         <table className="w-full border-collapse text-left">
           {columns.length > 0 && (
             <thead>
-              <tr className="bg-[#F4F7FA] border-y border-[#EEF2F6]">
+              <tr className="bg-[#F1F5F9] border-y border-slate-200">
                 {columns.map((col, idx) => (
                   <th
                     key={col.key || idx}
                     className={cn(
-                      'px-5 py-2.5 text-[11.5px] font-semibold uppercase tracking-[0.05em] text-[#334155] whitespace-nowrap',
+                      'px-4 py-2.5 text-[11px] font-semibold uppercase tracking-wider text-slate-600 whitespace-nowrap',
                       col.align === 'right' && 'text-right',
                       col.align === 'center' && 'text-center',
                       col.className
@@ -178,7 +178,7 @@ export function DataTableShell({
               </tr>
             </thead>
           )}
-          <tbody className="divide-y divide-[#E5EAEB] text-[12.5px] text-[#1E293B]">
+          <tbody className="divide-y divide-slate-200/70 text-[12.5px] text-[#0F172A] [&>tr:nth-child(odd)]:bg-white [&>tr:nth-child(even)]:bg-[#F8FAFC] [&>tr:hover]:bg-slate-100/70 [&>tr]:transition-colors">
             {isEmpty ? (
               <tr>
                 <td

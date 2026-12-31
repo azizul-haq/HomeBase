@@ -598,18 +598,20 @@ export default function OperationsPage() {
                     <option value="CLOSED">Closed</option>
                   </select>
 
-                  <select
-                    value={maintBuildingFilter}
-                    onChange={(e) => setMaintBuildingFilter(e.target.value)}
-                    className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
-                  >
-                    <option value="ALL">All buildings</option>
-                    {buildings.map((b) => (
-                      <option key={b.id} value={String(b.id)}>
-                        {formatEntityId('building', b.id)} · {b.name}
-                      </option>
-                    ))}
-                  </select>
+                  {!canUseBuildingScope && (
+                    <select
+                      value={maintBuildingFilter}
+                      onChange={(e) => setMaintBuildingFilter(e.target.value)}
+                      className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F6E64] focus:border-[#0F6E64]"
+                    >
+                      <option value="ALL">All buildings</option>
+                      {buildings.map((b) => (
+                        <option key={b.id} value={String(b.id)}>
+                          {formatEntityId('building', b.id)} · {b.name}
+                        </option>
+                      ))}
+                    </select>
+                  )}
                 </>
               }
               columns={[

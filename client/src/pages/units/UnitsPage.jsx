@@ -76,6 +76,7 @@ export default function UnitsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [units, setUnits] = useState([]);
+  const [scopedUnitsForKpi, setScopedUnitsForKpi] = useState(null);
   const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });
   const [loading, setLoading] = useState(true);
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
@@ -168,10 +169,13 @@ export default function UnitsPage() {
         status: statusFilter !== 'ALL' ? statusFilter : undefined,
       };
 
-      const [unitRes, vacantRes, sumRes] = await Promise.allSettled([
+      const [unitRes, vacantRes, sumRes, scopeKpiRes] = await Promise.allSettled([
         api.get('/units', { params }),
         api.get('/units/vacant'),
         api.get('/dashboard/summary'),
+        buildingFilter !== 'ALL'
+          ? api.get('/units', { params: { building_id: buildingFilter, limit: 500 } })
+          : Promise.resolve(null),
       ]);
 
       if (unitRes.status === 'fulfilled') {
@@ -183,6 +187,11 @@ export default function UnitsPage() {
       }
       if (sumRes.status === 'fulfilled') {
         setSummaryStats(sumRes.value.data?.portfolio || null);
+      }
+      if (scopeKpiRes.status === 'fulfilled' && scopeKpiRes.value) {
+        setScopedUnitsForKpi(scopeKpiRes.value.data || []);
+      } else {
+        setScopedUnitsForKpi(null);
       }
     } catch (err) {
       console.error('Failed to load units data:', err);
@@ -202,7 +211,9 @@ export default function UnitsPage() {
     } else {
       next.set(key, val);
     }
-    next.set('page', '1');
+    if (key !== 'page') {
+      next.set('page', '1');
+    }
     setSearchParams(next);
   };
 
@@ -302,6 +313,16 @@ export default function UnitsPage() {
   };
 
   const kpis = useMemo(() => {
+    if (buildingFilter !== 'ALL' && Array.isArray(scopedUnitsForKpi)) {
+      const total = scopedUnitsForKpi.length;
+      const occupied = scopedUnitsForKpi.filter((u) => u.status === 'OCCUPIED').length;
+      const vacantList = scopedUnitsForKpi.filter((u) => u.status === 'VACANT');
+      const vacant = vacantList.length;
+      const maintenanceCount = scopedUnitsForKpi.filter((u) => u.status === 'MAINTENANCE').length;
+      const occRate = total > 0 ? Math.round((occupied / total) * 100) : 0;
+      const vacantLoss = vacantList.reduce((s, u) => s + (Number(u.base_rent) || 0), 0);
+      return { total, occupied, vacant, occRate, maintenanceCount, vacantLoss };
+    }
     const total = Number(summaryStats?.total_units ?? meta.total ?? 0);
     const occupied = Number(summaryStats?.occupied_units ?? 0);
     const vacant = Number(vacantSummary?.vacant_count ?? summaryStats?.vacant_units ?? 0);
@@ -309,7 +330,7 @@ export default function UnitsPage() {
     const maintenanceCount = Math.max(0, total - occupied - vacant);
     const vacantLoss = Number(vacantSummary?.potential_lost_rent ?? summaryStats?.monthly_vacant_loss ?? 0);
     return { total, occupied, vacant, occRate, maintenanceCount, vacantLoss };
-  }, [summaryStats, vacantSummary, meta.total]);
+  }, [buildingFilter, scopedUnitsForKpi, summaryStats, vacantSummary, meta.total]);
 
   const columns = [
     { key: 'id', label: 'UNIT ID' },
@@ -320,24 +341,6 @@ export default function UnitsPage() {
     { key: 'vacancy', label: 'VACANT / FLOOR' },
     { key: 'actions', label: 'ACTIONS', align: 'right' },
   ];
-
-  const displayBuildings = scopeBuildings.length > 0 ? scopeBuildings : buildings;
-  const totalPortfolioUnits = displayBuildings.reduce(
-    (sum, b) => sum + (Number(b.total_units ?? b.unit_count) || 0),
-    0
-  );
-
-  const handleSelectBuildingTab = (nextId) => {
-    setSelectedBuildingId(nextId);
-    const next = new URLSearchParams(searchParams);
-    if (nextId === 'ALL') {
-      next.delete('building_id');
-    } else {
-      next.set('building_id', String(nextId));
-    }
-    next.set('page', '1');
-    setSearchParams(next, { replace: true });
-  };
 
   return (
     <div className="space-y-4">
@@ -373,57 +376,11 @@ export default function UnitsPage() {
         />
       </div>
 
-      {/* Building Filter Tabs */}
-      {displayBuildings.length > 0 && (
-        <div className="flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            onClick={() => handleSelectBuildingTab('ALL')}
-            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[12px] font-semibold transition-colors ${
-              buildingFilter === 'ALL'
-                ? 'bg-[#147A6E] text-white border-[#147A6E] shadow-sm'
-                : 'bg-white text-[#334155] border-[#E5EAEB] hover:border-[#147A6E]/40'
-            }`}
-          >
-            <Building2 className="h-3.5 w-3.5" />
-            All Buildings ({totalPortfolioUnits || meta.total})
-          </button>
-          {displayBuildings.map((b) => {
-            const isActive = String(buildingFilter) === String(b.id);
-            const bStyle = getBuildingBadgeStyle(b);
-            const bCount = Number(b.total_units ?? b.unit_count) || 0;
-            return (
-              <button
-                key={b.id}
-                type="button"
-                onClick={() => handleSelectBuildingTab(String(b.id))}
-                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[12px] font-semibold transition-colors ${
-                  isActive
-                    ? 'bg-[#147A6E] text-white border-[#147A6E] shadow-sm'
-                    : 'bg-white text-[#334155] border-[#E5EAEB] hover:border-[#147A6E]/40'
-                }`}
-              >
-                <span
-                  className={`h-5 w-5 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0 ${
-                    isActive ? 'bg-white/20 text-white' : bStyle.avatar
-                  }`}
-                >
-                  {bStyle.monogram}
-                </span>
-                <span>
-                  {b.name} ({bCount})
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-
       {/* Units View: Table / Cards Toggle */}
       {viewMode === 'table' ? (
       <DataTableShell
         primaryAction={{
-          label: 'New unit',
+          label: 'New Unit',
           icon: Plus,
           onClick: () => {
             setModalError('');
@@ -432,7 +389,7 @@ export default function UnitsPage() {
         }}
         secondaryActions={[
           {
-            label: 'Bulk generator',
+            label: 'Bulk Generator',
             icon: Wand2,
             onClick: () => {
               setModalError('');
@@ -449,31 +406,16 @@ export default function UnitsPage() {
         onSearchChange={(val) => updateParam('search', val)}
         searchPlaceholder="Search unit #, tenant, building..."
         filters={
-          <>
-            <select
-              value={statusFilter}
-              onChange={(e) => updateParam('status', e.target.value)}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
-            >
-              <option value="ALL">All statuses</option>
-              <option value="VACANT">Vacant</option>
-              <option value="OCCUPIED">Occupied</option>
-              <option value="MAINTENANCE">Maintenance</option>
-            </select>
-
-            <select
-              value={buildingFilter}
-              onChange={(e) => handleSelectBuildingTab(e.target.value)}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
-            >
-              <option value="ALL">All buildings</option>
-              {buildings.map((b) => (
-                <option key={b.id} value={String(b.id)}>
-                  {formatEntityId('building', b.id)} · {b.name}
-                </option>
-              ))}
-            </select>
-          </>
+          <select
+            value={statusFilter}
+            onChange={(e) => updateParam('status', e.target.value)}
+            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F6E64] focus:border-[#0F6E64]"
+          >
+            <option value="ALL">All statuses</option>
+            <option value="VACANT">Vacant</option>
+            <option value="OCCUPIED">Occupied</option>
+            <option value="MAINTENANCE">Maintenance</option>
+          </select>
         }
         toolbarRight={
           <div className="inline-flex rounded-xl border border-[#EEF2F6] bg-[#F4F7FA] p-0.5">
@@ -527,22 +469,11 @@ export default function UnitsPage() {
                   {unitCode}
                 </td>
                 <td className="px-5 py-3.5">
-                  <div className="flex items-center gap-2 flex-wrap">
-                    <span className="font-semibold text-[#0F172A]">
-                      #{unit.unit_no}
-                    </span>
-                    <span
-                      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-semibold ${
-                        getBuildingBadgeStyle(unit.building_id, unit.building_name).pill
-                      }`}
-                    >
-                      <span className="font-bold">
-                        {getBuildingBadgeStyle(unit.building_id, unit.building_name).monogram}
-                      </span>
-                      <span>{unit.building_name}</span>
-                    </span>
+                  <div className="font-semibold text-[#0F172A]">
+                    #{unit.unit_no}
                   </div>
-                  <div className="text-[11px] text-[#475569] mt-0.5 tabular-nums">
+                  <div className="text-[11.5px] text-slate-500 mt-0.5 tabular-nums">
+                    {buildingFilter === 'ALL' && unit.building_name ? `${unit.building_name} · ` : ''}
                     {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
                     {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
                   </div>
@@ -648,18 +579,6 @@ export default function UnitsPage() {
                 <option value="OCCUPIED">Occupied</option>
                 <option value="MAINTENANCE">Maintenance</option>
               </select>
-              <select
-                value={buildingFilter}
-                onChange={(e) => updateParam('building_id', e.target.value)}
-                className="h-9 rounded-xl border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155]"
-              >
-                <option value="ALL">All buildings</option>
-                {buildings.map((b) => (
-                  <option key={b.id} value={String(b.id)}>
-                    {formatEntityId('building', b.id)} · {b.name}
-                  </option>
-                ))}
-              </select>
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -687,7 +606,7 @@ export default function UnitsPage() {
                 }}
                 className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
               >
-                <Plus className="h-3.5 w-3.5" /> New unit
+                <Plus className="h-3.5 w-3.5" /> New Unit
               </Button>
             </div>
           </div>
@@ -763,11 +682,11 @@ export default function UnitsPage() {
                                     <span className="font-mono text-[10.5px] font-bold text-[#0F766E]">
                                       {unitCode}
                                     </span>
-                                    <span
-                                      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${uStyle.pill}`}
-                                    >
-                                      {uStyle.monogram} · {unit.building_name}
-                                    </span>
+                                    {buildingFilter === 'ALL' && unit.building_name && (
+                                      <span className="text-[11px] font-medium text-slate-500">
+                                        · {unit.building_name}
+                                      </span>
+                                    )}
                                   </div>
                                   <h3 className="text-[15.5px] font-bold text-[#0F172A] mt-1 truncate">
                                     Flat #{unit.unit_no}

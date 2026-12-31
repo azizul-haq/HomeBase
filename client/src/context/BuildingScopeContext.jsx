@@ -4,38 +4,11 @@ import { useAuth } from '@/context/AuthContext';
 
 const STORAGE_KEY = 'hb-selected-building-id';
 
-const BUILDING_PALETTES = [
-  {
-    pill: 'bg-[#E6F4F1] text-[#0F766E] border-[#99F6E4]',
-    avatar: 'bg-[#147A6E] text-white',
-    dot: 'bg-[#147A6E]',
-  },
-  {
-    pill: 'bg-[#EEF2FF] text-[#4338CA] border-[#C7D2FE]',
-    avatar: 'bg-[#4F46E5] text-white',
-    dot: 'bg-[#4F46E5]',
-  },
-  {
-    pill: 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]',
-    avatar: 'bg-[#D97706] text-white',
-    dot: 'bg-[#D97706]',
-  },
-  {
-    pill: 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]',
-    avatar: 'bg-[#E11D48] text-white',
-    dot: 'bg-[#E11D48]',
-  },
-  {
-    pill: 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]',
-    avatar: 'bg-[#7C3AED] text-white',
-    dot: 'bg-[#7C3AED]',
-  },
-  {
-    pill: 'bg-[#F0F9FF] text-[#0369A1] border-[#BAE6FD]',
-    avatar: 'bg-[#0284C7] text-white',
-    dot: 'bg-[#0284C7]',
-  },
-];
+const NEUTRAL_BUILDING_STYLE = {
+  pill: 'bg-slate-100 text-slate-700 border-slate-200',
+  avatar: 'bg-slate-100 text-slate-700 border border-slate-200',
+  dot: 'bg-slate-500',
+};
 
 export function getBuildingMonogram(name) {
   const clean = String(name || '').trim();
@@ -48,18 +21,13 @@ export function getBuildingMonogram(name) {
 }
 
 export function getBuildingBadgeStyle(buildingOrId, nameFallback) {
-  const id =
-    typeof buildingOrId === 'object' && buildingOrId !== null
-      ? Number(buildingOrId.id || 0)
-      : Number(buildingOrId || 0);
   const name =
     typeof buildingOrId === 'object' && buildingOrId !== null
       ? buildingOrId.name || nameFallback
       : nameFallback;
-  const idx = Math.abs(id) % BUILDING_PALETTES.length;
   return {
     monogram: getBuildingMonogram(name),
-    ...BUILDING_PALETTES[idx],
+    ...NEUTRAL_BUILDING_STYLE,
   };
 }
 

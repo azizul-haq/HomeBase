@@ -112,6 +112,7 @@ export default function DashboardPage() {
   const [workOrderStats, setWorkOrderStats] = useState({ open: 0, emergency: 0, inProgress: 0 });
   const [pendingKycCount, setPendingKycCount] = useState(0);
   const [recentTenants, setRecentTenants] = useState([]);
+  const [scopedTenantCount, setScopedTenantCount] = useState(null);
   const [buildings, setBuildings] = useState([]);
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
@@ -170,6 +171,9 @@ export default function DashboardPage() {
         if (tenantsRes.status === 'fulfilled' && tenantsRes.value) {
           const rows = tenantsRes.value?.data?.data || tenantsRes.value?.data || [];
           const list = Array.isArray(rows) ? rows : [];
+          setScopedTenantCount(
+            list.filter((t) => String(t.status || '').toUpperCase() === 'ACTIVE').length
+          );
           setPendingKycCount(
             list.filter((t) => String(t.status || '').toUpperCase() === 'PENDING' || !t.nid_verified)
               .length
@@ -229,8 +233,12 @@ export default function DashboardPage() {
   const vacantUnits = scopedBuilding
     ? Math.max(0, totalUnits - occupiedUnits)
     : Number(portfolio.vacant_units || 0);
-  const occupancyRate = Number(portfolio.occupancy_rate || 0);
-  const activeTenants = Number(portfolio.active_tenants || 0);
+  const occupancyRate = scopedBuilding
+    ? (totalUnits > 0 ? Math.round((occupiedUnits / totalUnits) * 100) : 0)
+    : Number(portfolio.occupancy_rate || 0);
+  const activeTenants = scopedBuilding && scopedTenantCount !== null
+    ? scopedTenantCount
+    : Number(portfolio.active_tenants || 0);
   const monthBilled = Number(financials.current_month_billed || 0);
   const monthCollected = Number(financials.current_month_collected || 0);
   const collectionRate = Number(financials.collection_rate || 0);

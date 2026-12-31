@@ -53,52 +53,43 @@ const ACCENT_STYLES = {
 };
 
 /**
- * Executive Teal KPI Card with left semantic border, uppercase label,
- * pastel icon chip, tabular-nums hero value, and muted subtitle.
+ * Neutral Executive KPI Card with crisp 1px slate border, muted uppercase label,
+ * subtle neutral icon chip, tabular-nums hero value, and calm metadata subtext.
  */
 export function KpiCard({
   label,
   value,
   subtitle,
   icon: Icon,
-  accent = 'teal',
   className,
   onClick,
 }) {
-  const palette = ACCENT_STYLES[accent] || ACCENT_STYLES.teal;
-
   return (
     <div
       onClick={onClick}
       className={cn(
-        'bg-white rounded-2xl border border-[#EEF2F6] border-l-4 shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] px-5 py-4 transition-shadow',
-        palette.border,
-        onClick && 'cursor-pointer hover:shadow-[0_10px_28px_-6px_rgba(18,45,45,0.12)]',
+        'bg-white rounded-xl border border-slate-200/90 shadow-[0_1px_2px_rgba(15,23,42,0.04)] px-5 py-4 transition-all',
+        onClick && 'cursor-pointer hover:border-slate-300 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)]',
         className
       )}
     >
       <div className="flex items-start justify-between gap-2">
-        <span className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#334155] leading-tight pt-0.5">
+        <span className="text-[11px] font-semibold uppercase tracking-wider text-slate-500 leading-tight pt-0.5">
           {label}
         </span>
         {Icon && (
-          <div
-            className={cn(
-              'h-9 w-9 rounded-xl flex items-center justify-center shrink-0',
-              palette.chip
-            )}
-          >
-            <Icon className="h-4 w-4" strokeWidth={2.2} />
+          <div className="h-8 w-8 rounded-lg bg-slate-50 text-slate-500 border border-slate-200/80 flex items-center justify-center shrink-0">
+            <Icon className="h-4 w-4" strokeWidth={2} />
           </div>
         )}
       </div>
 
-      <div className="mt-2 text-[23px] font-bold leading-tight text-[#0F172A] tabular-nums tracking-[-0.015em]">
+      <div className="mt-2 text-[22px] font-bold leading-tight text-[#0F172A] tabular-nums tracking-[-0.015em]">
         {value}
       </div>
 
       {subtitle && (
-        <p className="mt-1 text-[12px] font-medium text-[#475569] leading-snug truncate">
+        <p className="mt-1 text-[12px] font-medium text-slate-500 leading-snug truncate">
           {subtitle}
         </p>
       )}

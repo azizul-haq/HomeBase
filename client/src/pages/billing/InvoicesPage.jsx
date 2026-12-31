@@ -269,8 +269,7 @@ export default function InvoicesPage() {
         }}
         searchPlaceholder="Search invoice #, tenant, unit..."
         filters={
-          <>
-            <select
+          <select
               value={statusFilter}
               onChange={(e) => {
                 setStatusFilter(e.target.value);
@@ -284,23 +283,6 @@ export default function InvoicesPage() {
               <option value="PAID">Paid</option>
               <option value="CANCELLED">Cancelled</option>
             </select>
-
-            <select
-              value={buildingFilter}
-              onChange={(e) => {
-                setBuildingFilter(e.target.value);
-                setPage(1);
-              }}
-              className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
-            >
-              <option value="">All buildings</option>
-              {buildings.map((b) => (
-                <option key={b.id} value={b.id}>
-                  {formatEntityId('building', b.id)} · {b.name}
-                </option>
-              ))}
-            </select>
-          </>
         }
         columns={columns}
         isEmpty={!loading && invoices.length === 0}

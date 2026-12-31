@@ -35,7 +35,7 @@ import {
   Check,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
-import { useBuildingScope, getBuildingBadgeStyle } from '@/context/BuildingScopeContext';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -267,6 +267,7 @@ export default function DashboardLayout() {
   const [licenseInfo, setLicenseInfo] = useState(null);
   const [bannerDismissed, setBannerDismissed] = useState(false);
   const [avatarFailed, setAvatarFailed] = useState(false);
+  const [buildingSearch, setBuildingSearch] = useState('');
   const [now, setNow] = useState(() => new Date());
 
   const location = useLocation();
@@ -362,7 +363,7 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-[#F4F6F8]">
+    <div className="h-screen flex overflow-hidden bg-[#F8FAFC]">
       {/* Mobile / Tablet backdrop */}
       {sidebarOpen && (
         <div
@@ -417,28 +418,17 @@ export default function DashboardLayout() {
         {/* Building Scope Switcher */}
         {canUseBuildingScope && buildings.length > 0 && !sidebarCollapsed && (
           <div className="px-2.5 pt-3 pb-1 shrink-0">
-            <DropdownMenu>
+            <DropdownMenu onOpenChange={(open) => !open && setBuildingSearch('')}>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   aria-label="Switch building scope"
                   className="w-full rounded-[10px] bg-[#183939] hover:bg-[#1F4747] border border-[#244D4D] px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    {activeBuilding ? (
-                      <span
-                        className={cn(
-                          'h-6 w-6 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0',
-                          getBuildingBadgeStyle(activeBuilding).avatar
-                        )}
-                      >
-                        {getBuildingBadgeStyle(activeBuilding).monogram}
-                      </span>
-                    ) : (
-                      <span className="h-6 w-6 rounded-md bg-[#147A6E]/30 border border-[#2DD4BF]/30 text-[#2DD4BF] flex items-center justify-center shrink-0">
-                        <Building2 className="h-3.5 w-3.5" />
-                      </span>
-                    )}
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="h-6 w-6 rounded-md bg-white/10 border border-white/15 text-[#D1E5E4] flex items-center justify-center shrink-0">
+                      <Building2 className="h-3.5 w-3.5" />
+                    </span>
                     <div className="min-w-0">
                       <div className="text-[10px] font-semibold uppercase tracking-wider text-[#A9C9C7] leading-none">
                         Building Scope
@@ -453,72 +443,89 @@ export default function DashboardLayout() {
                   <ChevronsUpDown className="h-3.5 w-3.5 text-[#A9C9C7] shrink-0" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64">
-                <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-[#475569]">
-                  Filter Workspace by Building
+              <DropdownMenuContent align="start" className="w-64 p-0">
+                <DropdownMenuLabel className="px-3 py-2 text-[11px] uppercase tracking-wider text-slate-500">
+                  Building Scope
                 </DropdownMenuLabel>
-                <DropdownMenuSeparator />
-                <DropdownMenuItem
-                  onClick={() => {
-                    setSelectedBuildingId('ALL');
-                    setSidebarOpen(false);
-                  }}
-                  className="flex items-center justify-between gap-2 cursor-pointer"
-                >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="h-6 w-6 rounded-md bg-[#E6F4F1] text-[#0F766E] flex items-center justify-center shrink-0">
-                      <Building2 className="h-3.5 w-3.5" />
-                    </span>
-                    <div className="min-w-0">
-                      <div className="text-[12.5px] font-semibold text-[#0F172A]">
-                        All Buildings ({buildings.length})
-                      </div>
-                      <div className="text-[11px] text-[#475569]">Full portfolio view</div>
-                    </div>
+                {buildings.length > 5 && (
+                  <div className="px-2.5 pb-2">
+                    <input
+                      type="text"
+                      value={buildingSearch}
+                      onChange={(e) => setBuildingSearch(e.target.value)}
+                      onKeyDown={(e) => e.stopPropagation()}
+                      placeholder="Filter buildings..."
+                      className="w-full h-8 px-2.5 rounded-md border border-slate-200 bg-slate-50 text-[12px] text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:border-[#0F6E64]"
+                    />
                   </div>
-                  {selectedBuildingId === 'ALL' && (
-                    <Check className="h-4 w-4 text-[#147A6E] shrink-0" />
-                  )}
-                </DropdownMenuItem>
-                <DropdownMenuSeparator />
-                {buildings.map((b) => {
-                  const style = getBuildingBadgeStyle(b);
-                  const isSelected = String(selectedBuildingId) === String(b.id);
-                  const areaOrDist = b.district || b.city || '';
-                  const unitTotal = b.total_units ?? b.unit_count ?? 0;
-                  return (
-                    <DropdownMenuItem
-                      key={b.id}
-                      onClick={() => {
-                        setSelectedBuildingId(String(b.id));
-                        setSidebarOpen(false);
-                      }}
-                      className="flex items-center justify-between gap-2 cursor-pointer"
-                    >
-                      <div className="flex items-center gap-2 min-w-0">
-                        <span
-                          className={cn(
-                            'h-6 w-6 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0',
-                            style.avatar
-                          )}
-                        >
-                          {style.monogram}
-                        </span>
-                        <div className="min-w-0">
-                          <div className="text-[12.5px] font-semibold text-[#0F172A] truncate">
-                            {b.name}
-                          </div>
-                          <div className="text-[11px] text-[#475569] truncate">
-                            {[areaOrDist, `${unitTotal} units`].filter(Boolean).join(' · ')}
-                          </div>
+                )}
+                <DropdownMenuSeparator className="my-0" />
+                <div className="max-h-64 overflow-y-auto p-1">
+                  <DropdownMenuItem
+                    onClick={() => {
+                      setSelectedBuildingId('ALL');
+                      setSidebarOpen(false);
+                    }}
+                    className="flex items-center justify-between gap-2 cursor-pointer"
+                  >
+                    <div className="flex items-center gap-2 min-w-0">
+                      <span className="h-6 w-6 rounded-md bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center shrink-0">
+                        <Building2 className="h-3.5 w-3.5" />
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[12.5px] font-semibold text-[#0F172A]">
+                          All Buildings ({buildings.length})
                         </div>
+                        <div className="text-[11px] text-slate-500">Full portfolio view</div>
                       </div>
-                      {isSelected && (
-                        <Check className="h-4 w-4 text-[#147A6E] shrink-0" />
-                      )}
-                    </DropdownMenuItem>
-                  );
-                })}
+                    </div>
+                    {selectedBuildingId === 'ALL' && (
+                      <Check className="h-4 w-4 text-[#0F6E64] shrink-0" />
+                    )}
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator />
+                  {buildings
+                    .filter((b) => {
+                      const q = buildingSearch.trim().toLowerCase();
+                      if (!q) return true;
+                      return (
+                        String(b.name || '').toLowerCase().includes(q) ||
+                        String(b.district || b.city || '').toLowerCase().includes(q)
+                      );
+                    })
+                    .map((b) => {
+                      const isSelected = String(selectedBuildingId) === String(b.id);
+                      const areaOrDist = b.district || b.city || '';
+                      const unitTotal = b.total_units ?? b.unit_count ?? 0;
+                      return (
+                        <DropdownMenuItem
+                          key={b.id}
+                          onClick={() => {
+                            setSelectedBuildingId(String(b.id));
+                            setSidebarOpen(false);
+                          }}
+                          className="flex items-center justify-between gap-2 cursor-pointer"
+                        >
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="h-6 w-6 rounded-md bg-slate-100 text-slate-600 border border-slate-200 flex items-center justify-center shrink-0">
+                              <Building2 className="h-3.5 w-3.5" />
+                            </span>
+                            <div className="min-w-0">
+                              <div className="text-[12.5px] font-semibold text-[#0F172A] truncate">
+                                {b.name}
+                              </div>
+                              <div className="text-[11px] text-slate-500 truncate">
+                                {[areaOrDist, `${unitTotal} units`].filter(Boolean).join(' · ')}
+                              </div>
+                            </div>
+                          </div>
+                          {isSelected && (
+                            <Check className="h-4 w-4 text-[#0F6E64] shrink-0" />
+                          )}
+                        </DropdownMenuItem>
+                      );
+                    })}
+                </div>
               </DropdownMenuContent>
             </DropdownMenu>
           </div>
@@ -551,7 +558,7 @@ export default function DashboardLayout() {
                         'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[12.5px] font-medium transition-colors',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
-                          ? 'bg-[#147A6E] text-white shadow-sm'
+                          ? 'bg-[#0F6E64] text-white shadow-sm'
                           : 'text-[#E2F1F0] hover:bg-[#1A3E3E] hover:text-white'
                       )}
                     >
@@ -649,17 +656,9 @@ export default function DashboardLayout() {
                     type="button"
                     onClick={() => setSelectedBuildingId('ALL')}
                     title="Clear building filter (return to All Buildings)"
-                    className={cn(
-                      'hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shrink-0 transition-opacity hover:opacity-85',
-                      getBuildingBadgeStyle(activeBuilding).pill
-                    )}
+                    className="inline-flex lg:hidden items-center gap-1 rounded-md border border-slate-200 bg-slate-100 text-slate-700 px-2 py-0.5 text-[11px] font-medium shrink-0 hover:bg-slate-200/70"
                   >
-                    <span className="font-bold">
-                      {getBuildingBadgeStyle(activeBuilding).monogram}
-                    </span>
-                    <span className="truncate max-w-[140px]">
-                      Viewing: {activeBuilding.name}
-                    </span>
+                    <span className="truncate max-w-[110px]">{activeBuilding.name}</span>
                     <X className="h-3 w-3 shrink-0" />
                   </button>
                 )}
