@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-r
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
+import { BD_APARTMENT_IMAGES } from '@/lib/bangladeshImages';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -12,16 +13,19 @@ import {
   Building2,
   CheckCircle2,
   Loader2,
+  MapPin,
 } from 'lucide-react';
 
 const LANG_STORAGE_KEY = 'homebase-public-lang';
 
 const REGISTER_COPY = {
   en: {
-    caption: 'Move in smoothly — check your rent, meter readings, and receipts online.',
+    caption: 'Set up your tenant account to view monthly rent, meter units, and receipts online.',
+    locationTag: 'Dhaka Housing & Apartments',
     copyright: '© 2026 HomeBase · Dhaka, Bangladesh',
     joiningPrefix: 'Joining',
-    registerSubtitle: 'Create your resident account to access bills, meter readings, and repair updates.',
+    registerSubtitle:
+      'Create your tenant account to check monthly bills, meter readings, and repair updates.',
     nameLabel: 'Full name',
     emailLabel: 'Email address',
     phoneLabel: 'Phone number',
@@ -30,43 +34,24 @@ const REGISTER_COPY = {
     confirmLabel: 'Confirm password',
     confirmPlaceholder: 'Repeat password',
     creating: 'Creating account...',
-    submitTenant: 'Continue to Resident Onboarding',
+    submitTenant: 'Continue to Tenant Onboarding',
     alreadyRegisteredPrefix: 'Already registered in ',
     signIn: 'Sign in',
-    notFoundTitle: 'Workspace Not Found',
+    notFoundTitle: 'Building Link Not Found',
     notFoundDesc:
-      'This building link may be incorrect or the workspace is currently inactive. Please check with your landlord or locate your building below.',
-    findBuilding: 'Find Your Building',
-    gateTitle: 'Join your building',
-    gateSubtitle: 'Select whether you are a resident moving in or a property owner setting up a building.',
-    residentCardTitle: 'Moving in as a Resident?',
-    residentCardDesc: 'Enter the Building Code shared by your landlord or scan the lobby QR code.',
-    locatorLabel: 'Building Code or Slug',
-    locatorPlaceholder: 'e.g. HB-AZIZUL or subash-villa',
-    locatorBtn: 'Continue to Building Registration',
-    locatorChecking: 'Checking building...',
-    locatorNotFound: 'No active building found for that code or URL slug. Please verify with your landlord.',
-    ownerCardBadge: 'Managed Onboarding',
-    ownerCardTitle: 'Property Owner setting up a building?',
-    ownerCardDesc:
-      'Every Property Owner workspace is provisioned by our onboarding team with your building setup, Join QR code, and chosen Half-Yearly or Yearly plan.',
-    ownerBullets: [
-      'One-time setup & guided onboarding',
-      'Isolated workspace with custom Join Code & QR',
-      'Half-Yearly & Yearly maintenance plans',
-    ],
-    requestSetupBtn: 'Request Building Setup',
-    viewPricingBtn: 'View Pricing',
-    alreadyHave: 'Already have an account?',
+      'This building link may be incorrect or inactive. Please check the join link or QR code with your landlord or caretaker.',
+    homeBtn: 'Back to Home',
   },
   bn: {
-    caption: 'সহজেই যুক্ত হোন—অনলাইনে ভাড়া, মিটার রিডিং ও অফিশিয়াল রিসিপ্ট দেখুন।',
+    caption: 'অনলাইনে মাসিক ভাড়া, বিদ্যুৎ মিটারের হিসাব ও টাকার রসিদ দেখতে অ্যাকাউন্ট তৈরি করুন।',
+    locationTag: 'ঢাকার আবাসিক ভবন',
     copyright: '© ২০২৬ HomeBase · ঢাকা, বাংলাদেশ',
     joiningPrefix: 'যুক্ত হচ্ছেন:',
-    registerSubtitle: 'ভাড়ার বিল, মিটার রিডিং ও মেরামতের আপডেট দেখতে আপনার ভাড়াটিয়া অ্যাকাউন্ট তৈরি করুন।',
+    registerSubtitle:
+      'মাসিক ভাড়ার বিল, মিটার রিডিং ও মেরামতের আপডেট দেখতে আপনার ভাড়াটিয়া অ্যাকাউন্ট তৈরি করুন।',
     nameLabel: 'পূর্ণ নাম',
     emailLabel: 'ইমেইল ঠিকানা',
-    phoneLabel: 'ফোন নম্বর',
+    phoneLabel: 'মোবাইল নম্বর',
     passwordLabel: 'পাসওয়ার্ড',
     passwordPlaceholder: 'কমপক্ষে ৮ অক্ষর',
     confirmLabel: 'পাসওয়ার্ড নিশ্চিত করুন',
@@ -75,31 +60,10 @@ const REGISTER_COPY = {
     submitTenant: 'ভাড়াটিয়া অনবোর্ডিং শুরু করুন',
     alreadyRegisteredPrefix: 'আগে থেকেই নিবন্ধিত?',
     signIn: 'সাইন ইন',
-    notFoundTitle: 'ওয়ার্কস্পেস পাওয়া যায়নি',
+    notFoundTitle: 'ভবনের লিংক পাওয়া যায়নি',
     notFoundDesc:
-      'এই ভবনের লিংকটি সঠিক নয় অথবা বর্তমানে নিষ্ক্রিয় রয়েছে। অনুগ্রহ করে বাড়িওয়ালার সাথে যোগাযোগ করুন।',
-    findBuilding: 'আপনার ভবন খুঁজুন',
-    gateTitle: 'আপনার ভবনে যুক্ত হন',
-    gateSubtitle: 'আপনি কি ভাড়াটিয়া হিসেবে যুক্ত হচ্ছেন নাকি নতুন ভবন সেটআপ করতে চান?',
-    residentCardTitle: 'ভাড়াটিয়া হিসেবে উঠছেন?',
-    residentCardDesc: 'বাড়িওয়ালার দেওয়া ভবন কোড লিখুন অথবা লবির QR কোড স্ক্যান করুন।',
-    locatorLabel: 'ভবন কোড বা স্লাগ',
-    locatorPlaceholder: 'যেমন: HB-AZIZUL',
-    locatorBtn: 'নিবন্ধনে এগিয়ে যান',
-    locatorChecking: 'ভবন খোঁজা হচ্ছে...',
-    locatorNotFound: 'এই কোড বা স্লাগে কোনো সক্রিয় ভবন পাওয়া যায়নি।',
-    ownerCardBadge: 'ম্যানেজড অনবোর্ডিং',
-    ownerCardTitle: 'ভবন মালিক হিসেবে সেটআপ করতে চান?',
-    ownerCardDesc:
-      'প্রতিটি বাড়িওয়ালার ওয়ার্কস্পেস আমাদের অনবোর্ডিং টিম আপনার ভবনের ফ্ল্যাট সংখ্যা ও প্ল্যান অনুযায়ী সেটআপ করে দেয়।',
-    ownerBullets: [
-      'এককালীন সেটআপ ও গাইডেড অনবোর্ডিং',
-      'কাস্টম জয়েন কোড ও QR সহ আলাদা ওয়ার্কস্পেস',
-      'ষাণ্মাসিক ও বাৎসরিক রক্ষণাবেক্ষণ প্যাকেজ',
-    ],
-    requestSetupBtn: 'ভবন সেটআপের অনুরোধ',
-    viewPricingBtn: 'প্যাকেজ দেখুন',
-    alreadyHave: 'আগে থেকেই অ্যাকাউন্ট আছে?',
+      'এই ভবনের লিংকটি সঠিক নয় অথবা বর্তমানে নিষ্ক্রিয় আছে। অনুগ্রহ করে বাড়িওয়ালা বা কেয়ারটেকারের কাছ থেকে সঠিক লিংক নিন।',
+    homeBtn: 'হোম পেজে যান',
   },
 };
 
@@ -267,45 +231,53 @@ export default function RegisterPage() {
 
   return (
     <div
-      className={`min-h-screen flex bg-white text-[#0F172A] overflow-x-clip ${
+      className={`min-h-screen flex bg-white text-[#0C2522] overflow-x-clip ${
         lang === 'bn' ? "font-['Hind_Siliguri',sans-serif]" : ''
       }`}
     >
-      {/* Left Architectural Photo Panel */}
-      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#081A15] text-white flex-col justify-between p-10 xl:p-12">
+      {/* Left Crystal-Clear Dhaka Apartment Complex Photo Panel */}
+      <aside className="hidden lg:flex lg:w-1/2 relative overflow-hidden bg-[#123B36] text-white flex-col justify-between p-10 xl:p-12">
         {!bgFailed && (
           <img
-            src="/images/hero-dhaka-skyline.jpg"
-            alt="Dhaka twilight residential skyline"
+            src={BD_APARTMENT_IMAGES.dhakaComplex.src}
+            alt={BD_APARTMENT_IMAGES.dhakaComplex.alt}
             onError={() => setBgFailed(true)}
-            className="absolute inset-0 w-full h-full object-cover object-center opacity-100"
+            className="absolute inset-0 w-full h-full object-cover object-center"
           />
         )}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#061511]/95 via-[#091F19]/65 to-[#061511]/55"
+          className="absolute inset-0 bg-gradient-to-t from-[#091E1B]/80 via-transparent to-[#091E1B]/20"
         />
 
-        <div className="relative z-10">
-          <Link to="/" className="inline-flex items-center gap-2.5 w-fit">
-            <HomeBaseIcon size={32} />
-            <span className="text-[19px] font-bold font-display tracking-[-0.02em] text-white">
+        <div className="relative z-10 flex items-center justify-between gap-3">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-2.5 rounded-xl bg-[#0C2522]/80 backdrop-blur-md border border-white/15 px-3.5 py-2 w-fit hover:bg-[#123B36]/90 transition-colors"
+          >
+            <HomeBaseIcon size={28} />
+            <span className="text-[18px] font-bold font-display tracking-[-0.02em] text-white">
               HomeBase
             </span>
           </Link>
+
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#0C2522]/80 backdrop-blur-md border border-white/15 px-3 py-1.5 text-[12px] font-medium text-[#E4EEEA]">
+            <MapPin className="h-3.5 w-3.5 text-[#A9CDB8]" />
+            <span>{t.locationTag}</span>
+          </span>
         </div>
 
-        <div className="relative z-10 max-w-md space-y-4">
+        <div className="relative z-10 max-w-md rounded-2xl bg-[#0C2522]/85 backdrop-blur-md border border-white/15 p-6 shadow-xl space-y-4">
           {workspace?.workspace_name && (
-            <div className="inline-flex items-center gap-2 rounded-full bg-white/15 backdrop-blur-md border border-white/20 px-3.5 py-1.5 text-[13px] font-semibold text-white">
-              <Building2 className="h-4 w-4 text-[#17CF97]" />
+            <div className="inline-flex items-center gap-2 rounded-full bg-white/10 border border-[#A9CDB8]/35 px-3 py-1 text-[12.5px] font-semibold text-white">
+              <Building2 className="h-4 w-4 text-[#A9CDB8]" />
               <span>{workspace.workspace_name}</span>
             </div>
           )}
-          <p className="text-[24px] xl:text-[26px] font-bold font-display leading-snug text-white">
+          <p className="text-[21px] xl:text-[23px] font-bold font-display leading-snug text-white">
             {t.caption}
           </p>
-          <div className="pt-4 border-t border-white/15 text-[12.5px] text-[#B7D0C7]">
+          <div className="pt-3.5 border-t border-white/15 text-[12.5px] text-[#C8DFD6]">
             {t.copyright}
           </div>
         </div>
@@ -316,13 +288,13 @@ export default function RegisterPage() {
         <header className="px-5 sm:px-8 pt-5 pb-3 flex items-center justify-between lg:justify-end">
           <Link to="/" className="inline-flex lg:hidden items-center gap-2">
             <HomeBaseIcon size={28} />
-            <span className="text-[16px] font-bold font-display tracking-[-0.02em] text-[#0B221C]">
+            <span className="text-[16px] font-bold font-display tracking-[-0.02em] text-[#123B36]">
               HomeBase
             </span>
           </Link>
 
           <div
-            className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5 text-[12px] font-semibold"
+            className="inline-flex items-center rounded-full border border-[#D8E5DF] bg-[#F7FAF8] p-0.5 text-[12px] font-semibold"
             role="group"
             aria-label="Language switcher"
           >
@@ -331,8 +303,8 @@ export default function RegisterPage() {
               onClick={() => setLang('bn')}
               className={`px-2.5 py-1 rounded-full transition-all ${
                 lang === 'bn'
-                  ? 'bg-[#0B221C] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#123B36] text-white shadow-sm'
+                  : 'text-[#425B57] hover:text-[#123B36]'
               }`}
             >
               বাং
@@ -342,8 +314,8 @@ export default function RegisterPage() {
               onClick={() => setLang('en')}
               className={`px-2.5 py-1 rounded-full transition-all ${
                 lang === 'en'
-                  ? 'bg-[#0B221C] text-white shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#123B36] text-white shadow-sm'
+                  : 'text-[#425B57] hover:text-[#123B36]'
               }`}
             >
               EN
@@ -355,77 +327,77 @@ export default function RegisterPage() {
           <div className="w-full max-w-[440px]">
             {slugLoading ? (
               <div className="space-y-4 py-8">
-                <div className="h-6 w-40 rounded-full bg-slate-200 animate-pulse" />
-                <div className="h-8 w-64 rounded-xl bg-slate-200 animate-pulse" />
-                <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
-                <div className="h-11 w-full rounded-xl bg-slate-100 animate-pulse" />
+                <div className="h-6 w-40 rounded-full bg-[#E4EEEA] animate-pulse" />
+                <div className="h-8 w-64 rounded-xl bg-[#E4EEEA] animate-pulse" />
+                <div className="h-11 w-full rounded-xl bg-[#F2F7F5] animate-pulse" />
+                <div className="h-11 w-full rounded-xl bg-[#F2F7F5] animate-pulse" />
               </div>
             ) : routeSlug && slugNotFound ? (
               /* Invalid or Suspended Workspace Card */
-              <div className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-7 sm:p-8 space-y-5 text-center shadow-sm">
+              <div className="rounded-2xl border border-[#D8E5DF] bg-[#F7FAF8] p-7 sm:p-8 space-y-5 text-center shadow-card">
                 <div className="mx-auto w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 flex items-center justify-center text-amber-700">
                   <Building2 className="h-6 w-6" />
                 </div>
                 <div className="space-y-2">
-                  <h1 className="text-[22px] font-bold font-display text-slate-900">
+                  <h1 className="text-[22px] font-bold font-display text-[#123B36]">
                     {t.notFoundTitle}
                   </h1>
-                  <p className="text-[14px] text-slate-600 leading-relaxed">{t.notFoundDesc}</p>
+                  <p className="text-[14px] text-[#425B57] leading-relaxed">{t.notFoundDesc}</p>
                 </div>
                 <div className="pt-1 flex flex-col sm:flex-row gap-2.5">
                   <Link
                     to="/login"
-                    className="flex-1 inline-flex items-center justify-center h-11 px-4 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[13.5px] font-semibold transition-colors"
+                    className="flex-1 inline-flex items-center justify-center h-11 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13.5px] font-semibold transition-colors"
                   >
                     {t.signIn}
                   </Link>
                   <Link
                     to="/"
-                    className="flex-1 inline-flex items-center justify-center h-11 px-4 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-800 text-[13.5px] font-semibold transition-colors"
+                    className="flex-1 inline-flex items-center justify-center h-11 px-4 rounded-xl border border-[#D8E5DF] bg-white hover:bg-[#E4EEEA] text-[#123B36] text-[13.5px] font-semibold transition-colors"
                   >
-                    Home
+                    {t.homeBtn}
                   </Link>
                 </div>
               </div>
             ) : routeSlug && workspace ? (
               /* Workspace-Locked Tenant-Only Registration (/w/:slug/register) */
               <>
-                <div className="mb-5 rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] px-4 py-3 flex items-center justify-between gap-3">
+                <div className="mb-5 rounded-xl border border-[#A9CDB8] bg-[#E4EEEA]/70 px-4 py-3 flex items-center justify-between gap-3">
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <CheckCircle2 className="h-5 w-5 text-[#0F766E] shrink-0" />
+                    <CheckCircle2 className="h-5 w-5 text-[#3E8E7E] shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#0F766E]">
+                      <div className="text-[11px] font-bold uppercase tracking-wider text-[#3E8E7E]">
                         {t.joiningPrefix}
                       </div>
-                      <div className="text-[15px] font-bold text-[#0F172A] truncate">
+                      <div className="text-[15px] font-bold text-[#123B36] truncate">
                         {workspace.workspace_name}
                       </div>
                     </div>
                   </div>
-                  <span className="shrink-0 rounded-md bg-white border border-[#E5E7EB] px-2.5 py-1 font-mono text-[11.5px] font-bold text-[#0F172A]">
+                  <span className="shrink-0 rounded-md bg-white border border-[#C8DDD3] px-2.5 py-1 font-mono text-[11.5px] font-bold text-[#123B36]">
                     {workspace.join_code}
                   </span>
                 </div>
 
                 <div className="space-y-1.5 mb-6">
-                  <h1 className="text-[24px] font-bold tracking-[-0.02em] text-[#0F172A]">
+                  <h1 className="text-[24px] font-bold font-display tracking-[-0.02em] text-[#123B36]">
                     {lang === 'bn'
                       ? `${workspace.workspace_name}-এ নিবন্ধন করুন`
                       : `Register for ${workspace.workspace_name}`}
                   </h1>
-                  <p className="text-[13.5px] text-[#475569]">{t.registerSubtitle}</p>
+                  <p className="text-[13.5px] text-[#425B57]">{t.registerSubtitle}</p>
                 </div>
 
                 <form onSubmit={handleTenantSubmit} className="space-y-4">
                   {error && (
-                    <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                    <div className="flex items-start gap-2 p-3 text-[13px] rounded-xl bg-rose-50 text-rose-800 border border-rose-200">
                       <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                       <span>{error}</span>
                     </div>
                   )}
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="name" className="text-[13px] font-medium text-[#334155]">
+                    <Label htmlFor="name" className="text-[13px] font-semibold text-[#2F4844]">
                       {t.nameLabel}
                     </Label>
                     <Input
@@ -435,13 +407,13 @@ export default function RegisterPage() {
                       value={name}
                       onChange={(e) => setName(e.target.value)}
                       required
-                      className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+                      className="h-11"
                     />
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
+                      <Label htmlFor="email" className="text-[13px] font-semibold text-[#2F4844]">
                         {t.emailLabel}
                       </Label>
                       <Input
@@ -452,12 +424,12 @@ export default function RegisterPage() {
                         onChange={(e) => setEmail(e.target.value)}
                         required
                         autoComplete="email"
-                        className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+                        className="h-11"
                       />
                     </div>
 
                     <div className="space-y-1.5">
-                      <Label htmlFor="phone" className="text-[13px] font-medium text-[#334155]">
+                      <Label htmlFor="phone" className="text-[13px] font-semibold text-[#2F4844]">
                         {t.phoneLabel}
                       </Label>
                       <Input
@@ -467,14 +439,17 @@ export default function RegisterPage() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         required
-                        className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+                        className="h-11"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="space-y-1.5">
-                      <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
+                      <Label
+                        htmlFor="password"
+                        className="text-[13px] font-semibold text-[#2F4844]"
+                      >
                         {t.passwordLabel}
                       </Label>
                       <Input
@@ -485,14 +460,14 @@ export default function RegisterPage() {
                         onChange={(e) => setPassword(e.target.value)}
                         required
                         autoComplete="new-password"
-                        className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+                        className="h-11"
                       />
                     </div>
 
                     <div className="space-y-1.5">
                       <Label
                         htmlFor="confirm_password"
-                        className="text-[13px] font-medium text-[#334155]"
+                        className="text-[13px] font-semibold text-[#2F4844]"
                       >
                         {t.confirmLabel}
                       </Label>
@@ -504,14 +479,14 @@ export default function RegisterPage() {
                         onChange={(e) => setConfirmPassword(e.target.value)}
                         required
                         autoComplete="new-password"
-                        className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+                        className="h-11"
                       />
                     </div>
                   </div>
 
                   <Button
                     type="submit"
-                    className="w-full h-11 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white font-semibold text-[14px]"
+                    className="w-full h-11 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white font-semibold text-[14px]"
                     disabled={loading}
                   >
                     {loading ? (
@@ -525,15 +500,15 @@ export default function RegisterPage() {
                   </Button>
                 </form>
 
-                <div className="mt-6 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
-                  <span className="text-[#475569]">
+                <div className="mt-6 rounded-xl border border-[#D8E5DF] bg-[#F7FAF8] px-4 py-3.5 flex items-center justify-between gap-3 text-[13px]">
+                  <span className="text-[#425B57]">
                     {lang === 'bn'
                       ? t.alreadyRegisteredPrefix
                       : `${t.alreadyRegisteredPrefix}${workspace.workspace_name}?`}
                   </span>
                   <Link
                     to={`/w/${encodeURIComponent(workspace.workspace_slug)}/login`}
-                    className="inline-flex items-center gap-1 font-semibold text-[#0F766E] hover:text-[#0E2620] shrink-0"
+                    className="inline-flex items-center gap-1 font-semibold text-[#3E8E7E] hover:text-[#123B36] shrink-0"
                   >
                     {t.signIn}
                     <ArrowRight className="h-3.5 w-3.5" />

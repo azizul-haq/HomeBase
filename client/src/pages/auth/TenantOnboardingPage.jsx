@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useSearchParams, useNavigate, Link } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
 import api from '@/api/axios';
+import { Icons8Icon } from '@/components/common/Icons8Icon';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -35,7 +36,7 @@ export default function TenantOnboardingPage() {
 
   useEffect(() => {
     if (!token) {
-      setInviteError('No invitation token provided. Please check the link from your property manager.');
+      setInviteError('No invitation link token found. Please check the link from your landlord or manager.');
       setLoadingInvite(false);
       return;
     }
@@ -50,7 +51,7 @@ export default function TenantOnboardingPage() {
           setPhone(res.data.tenant_phone || '');
           setPermanentAddress(res.data.permanent_address || '');
         } else {
-          setInviteError(res.message || 'Invitation is invalid or has expired.');
+          setInviteError(res.message || 'This invitation link is invalid or has expired.');
         }
       } catch (err) {
         setInviteError(err.message || 'Invalid or expired invitation link.');
@@ -98,19 +99,21 @@ export default function TenantOnboardingPage() {
         navigate('/portal/dashboard', { replace: true });
       }, 1500);
     } catch (err) {
-      setSubmitError(err.message || 'Failed to complete registration. Please try again.');
+      setSubmitError(err.message || 'Could not complete registration. Please try again.');
       setSubmitting(false);
     }
   };
 
   if (loadingInvite) {
     return (
-      <div className="w-full max-w-[400px] mx-auto py-12 text-center space-y-4">
-        <Loader2 className="h-9 w-9 animate-spin mx-auto text-[#0F766E]" />
+      <div className="w-full py-12 text-center space-y-4">
+        <Loader2 className="h-9 w-9 animate-spin mx-auto text-[#3E8E7E]" />
         <div className="space-y-1">
-          <h2 className="text-[19px] font-bold text-[#0F172A]">Validating invitation</h2>
-          <p className="text-[13.5px] text-[#475569]">
-            Checking your resident onboarding link...
+          <h2 className="text-[19px] font-bold font-display text-[#123B36]">
+            Checking invitation
+          </h2>
+          <p className="text-[13.5px] text-[#425B57]">
+            Verifying your tenant invitation link...
           </p>
         </div>
       </div>
@@ -119,20 +122,20 @@ export default function TenantOnboardingPage() {
 
   if (inviteError) {
     return (
-      <div className="w-full max-w-[400px] mx-auto space-y-5">
-        <div className="h-11 w-11 rounded-full bg-[#FEF2F2] border border-[#FECACA] flex items-center justify-center text-[#DC2626]">
+      <div className="w-full space-y-5">
+        <div className="h-11 w-11 rounded-full bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600">
           <AlertCircle className="h-5 w-5" />
         </div>
         <div className="space-y-1.5">
-          <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[#0F172A]">
+          <h2 className="text-[22px] font-bold font-display tracking-[-0.02em] text-[#123B36]">
             Invitation unavailable
           </h2>
-          <p className="text-[13.5px] text-[#B91C1C] font-medium">{inviteError}</p>
-          <p className="text-[13px] text-[#475569] pt-1">
-            This link may have expired or already been used. Ask your landlord or property manager to send a fresh invitation.
+          <p className="text-[13.5px] text-rose-700 font-medium">{inviteError}</p>
+          <p className="text-[13px] text-[#425B57] pt-1">
+            This link may have expired or already been used. Ask your landlord or caretaker to send a new invitation link.
           </p>
         </div>
-        <Button asChild className="h-11 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white px-6">
+        <Button asChild className="h-11 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white px-6">
           <Link to="/login">Go to sign in</Link>
         </Button>
       </div>
@@ -141,57 +144,62 @@ export default function TenantOnboardingPage() {
 
   if (success) {
     return (
-      <div className="w-full max-w-[400px] mx-auto py-10 space-y-4 text-center">
-        <div className="mx-auto h-12 w-12 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#059669]">
-          <CheckCircle2 className="h-6 w-6" />
+      <div className="w-full py-10 space-y-4 text-center">
+        <div className="mx-auto h-12 w-12 rounded-full bg-[#E4EEEA] border border-[#A9CDB8] flex items-center justify-center text-[#123B36]">
+          <CheckCircle2 className="h-6 w-6 text-[#3E8E7E]" />
         </div>
         <div className="space-y-1">
-          <h2 className="text-[22px] font-bold tracking-[-0.02em] text-[#0F172A]">
+          <h2 className="text-[22px] font-bold font-display tracking-[-0.02em] text-[#123B36]">
             Account activated
           </h2>
-          <p className="text-[13.5px] text-[#475569]">
-            Redirecting you to your resident portal...
+          <p className="text-[13.5px] text-[#425B57]">
+            Opening your tenant portal...
           </p>
         </div>
-        <Loader2 className="h-5 w-5 animate-spin mx-auto text-[#0F766E]" />
+        <Loader2 className="h-5 w-5 animate-spin mx-auto text-[#3E8E7E]" />
       </div>
     );
   }
 
   return (
-    <div className="w-full max-w-[420px] mx-auto">
+    <div className="w-full">
       <div className="space-y-1.5 mb-5">
-        <h2 className="text-[24px] font-bold tracking-[-0.02em] text-[#0F172A]">
-          Complete your resident account
+        <h2 className="text-[24px] font-bold font-display tracking-[-0.02em] text-[#123B36]">
+          Complete your tenant account
         </h2>
-        <p className="text-[13.5px] text-[#475569]">
-          Confirm your contact details and set a password to access your portal.
+        <p className="text-[13.5px] text-[#425B57]">
+          Confirm your contact details and set a password to access your flat bills and receipts.
         </p>
       </div>
 
       {/* Residence Summary */}
-      <div className="rounded-xl border border-[#E5E7EB] bg-[#F3F4F6]/60 p-3.5 text-[12.5px] space-y-2 mb-5">
+      <div className="rounded-xl border border-[#C8DDD3] bg-[#F7FAF8] p-3.5 text-[12.5px] space-y-2 mb-5">
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-2 font-semibold text-[#0F172A]">
-            <Building2 className="h-4 w-4 text-[#0F766E] shrink-0" />
+          <span className="flex items-center gap-2 font-semibold text-[#123B36]">
+            <Icons8Icon
+              name="apartment"
+              size={20}
+              fallback={Building2}
+              fallbackClassName="h-4 w-4 text-[#3E8E7E] shrink-0"
+            />
             {inviteData?.building_name || 'Property'}
           </span>
-          <span className="inline-flex items-center rounded-lg bg-emerald-50 border border-emerald-200/80 px-2.5 py-0.5 text-[11px] font-semibold text-[#0F766E]">
-            Unit {inviteData?.unit_no || 'Assigned'}
+          <span className="inline-flex items-center rounded-lg bg-[#E4EEEA] border border-[#A9CDB8] px-2.5 py-0.5 text-[11px] font-semibold text-[#123B36]">
+            Flat {inviteData?.unit_no || 'Assigned'}
           </span>
         </div>
         {inviteData?.building_address && (
-          <p className="text-[12px] text-[#475569] leading-snug">{inviteData.building_address}</p>
+          <p className="text-[12px] text-[#425B57] leading-snug">{inviteData.building_address}</p>
         )}
-        <div className="flex items-center justify-between pt-2 border-t border-[#E5E7EB] text-[12px]">
-          <span className="text-[#475569]">
+        <div className="flex items-center justify-between pt-2 border-t border-[#D8E5DF] text-[12px]">
+          <span className="text-[#425B57]">
             Manager:{' '}
-            <span className="font-medium text-[#0F172A]">
-              {inviteData?.owner_name || 'Property Admin'}
+            <span className="font-semibold text-[#123B36]">
+              {inviteData?.owner_name || 'Building Manager'}
             </span>
           </span>
           {inviteData?.monthly_rent && (
-            <span className="font-semibold text-[#0F172A] tabular-nums">
+            <span className="font-semibold text-[#123B36] tabular-nums">
               {formatMoney(inviteData.monthly_rent)}/mo
             </span>
           )}
@@ -200,14 +208,14 @@ export default function TenantOnboardingPage() {
 
       <form onSubmit={handleSubmit} className="space-y-4">
         {submitError && (
-          <div className="flex items-start gap-2 p-3 text-[13px] rounded-lg bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+          <div className="flex items-start gap-2 p-3 text-[13px] rounded-xl bg-rose-50 text-rose-800 border border-rose-200">
             <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
             <span>{submitError}</span>
           </div>
         )}
 
         <div className="space-y-1.5">
-          <Label htmlFor="email" className="text-[13px] font-medium text-[#334155]">
+          <Label htmlFor="email" className="text-[13px] font-semibold text-[#2F4844]">
             Account email (verified)
           </Label>
           <Input
@@ -215,12 +223,12 @@ export default function TenantOnboardingPage() {
             type="email"
             value={inviteData?.email || ''}
             disabled
-            className="h-11 rounded-lg bg-[#F7F8FA] border-[#E5E7EB] text-[#33544E] cursor-not-allowed"
+            className="h-11 bg-[#F2F7F5] text-[#425B57] cursor-not-allowed"
           />
         </div>
 
         <div className="space-y-1.5">
-          <Label htmlFor="name" className="text-[13px] font-medium text-[#334155]">
+          <Label htmlFor="name" className="text-[13px] font-semibold text-[#2F4844]">
             Full name
           </Label>
           <Input
@@ -230,14 +238,14 @@ export default function TenantOnboardingPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             required
-            className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+            className="h-11"
           />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="phone" className="text-[13px] font-medium text-[#334155]">
-              Phone number
+            <Label htmlFor="phone" className="text-[13px] font-semibold text-[#2F4844]">
+              Mobile number
             </Label>
             <Input
               id="phone"
@@ -245,12 +253,12 @@ export default function TenantOnboardingPage() {
               placeholder="01712345678"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+              className="h-11"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="address" className="text-[13px] font-medium text-[#334155]">
+            <Label htmlFor="address" className="text-[13px] font-semibold text-[#2F4844]">
               Permanent address
             </Label>
             <Input
@@ -259,14 +267,14 @@ export default function TenantOnboardingPage() {
               placeholder="District, City"
               value={permanentAddress}
               onChange={(e) => setPermanentAddress(e.target.value)}
-              className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+              className="h-11"
             />
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <div className="space-y-1.5">
-            <Label htmlFor="password" className="text-[13px] font-medium text-[#334155]">
+            <Label htmlFor="password" className="text-[13px] font-semibold text-[#2F4844]">
               Set password
             </Label>
             <Input
@@ -277,12 +285,12 @@ export default function TenantOnboardingPage() {
               onChange={(e) => setPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+              className="h-11"
             />
           </div>
 
           <div className="space-y-1.5">
-            <Label htmlFor="confirm_password" className="text-[13px] font-medium text-[#334155]">
+            <Label htmlFor="confirm_password" className="text-[13px] font-semibold text-[#2F4844]">
               Confirm password
             </Label>
             <Input
@@ -293,19 +301,19 @@ export default function TenantOnboardingPage() {
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
               autoComplete="new-password"
-              className="h-11 rounded-lg border-[#E5E7EB] bg-white text-[#0F172A] focus-visible:ring-[#0F766E] focus:border-[#0E2620]"
+              className="h-11"
             />
           </div>
         </div>
 
-        <div className="flex items-start gap-2 text-[12px] text-[#475569]">
-          <ShieldCheck className="h-4 w-4 text-[#0F766E] shrink-0 mt-0.5" />
-          <span>Your account links directly to your assigned lease, bills, and maintenance portal.</span>
+        <div className="flex items-start gap-2 text-[12px] text-[#425B57]">
+          <ShieldCheck className="h-4 w-4 text-[#3E8E7E] shrink-0 mt-0.5" />
+          <span>Your account connects directly to your assigned flat, bills, and repair requests.</span>
         </div>
 
         <Button
           type="submit"
-          className="w-full h-11 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white font-semibold text-[14px]"
+          className="w-full h-11 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white font-semibold text-[14px]"
           disabled={submitting}
         >
           {submitting ? (
@@ -319,9 +327,9 @@ export default function TenantOnboardingPage() {
         </Button>
       </form>
 
-      <p className="text-[13px] text-[#475569] mt-5">
+      <p className="text-[13px] text-[#425B57] mt-5">
         Already have an active login?{' '}
-        <Link to="/login" className="text-[#0F766E] font-semibold hover:underline">
+        <Link to="/login" className="text-[#3E8E7E] font-semibold hover:text-[#123B36] hover:underline">
           Sign in
         </Link>
       </p>

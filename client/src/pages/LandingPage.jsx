@@ -119,7 +119,7 @@ const COPY = {
         },
         {
           key: 'dhakaComplex',
-          image: BD_APARTMENT_IMAGES.dhakaComplex,
+          image: BD_APARTMENT_IMAGES.dhakaSkyline,
           tag: 'Multi-Building',
           title: 'Multiple Buildings & Estates',
           meta: 'Several Properties · Role-Based Staff',
@@ -232,7 +232,7 @@ const COPY = {
         },
         {
           key: 'dhakaComplex',
-          image: BD_APARTMENT_IMAGES.dhakaComplex,
+          image: BD_APARTMENT_IMAGES.dhakaSkyline,
           tag: 'একাধিক ভবন',
           title: 'একাধিক বাড়ি ও হাউজিং',
           meta: 'একাধিক ভবন · আলাদা স্টাফ অ্যাক্সেস',
@@ -286,21 +286,21 @@ export default function LandingPage() {
 
   return (
     <>
-      {/* 1. Full-Bleed Architectural Hero (Dhaka Skyline + Executive Forest #123B36 Scrim) */}
+      {/* 1. Full-Bleed Architectural Hero (Sharp Dhaka Residence + Directional Scrim) */}
       <section className="relative overflow-hidden bg-[#123B36] min-h-[560px] lg:min-h-[640px] flex items-center py-14 sm:py-16 lg:py-24">
         <img
-          src={BD_APARTMENT_IMAGES.dhakaSkyline.src}
-          alt={BD_APARTMENT_IMAGES.dhakaSkyline.alt}
-          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.01]"
+          src={BD_APARTMENT_IMAGES.modernLobby.src}
+          alt={BD_APARTMENT_IMAGES.modernLobby.alt}
+          className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        {/* Layered Forest scrim for crisp contrast and calm architectural depth */}
+        {/* Single clean directional scrim: readable on left, crystal-clear apartment architecture on right */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#0C2522]/95 via-[#123B36]/85 to-[#123B36]/60"
+          className="absolute inset-0 bg-gradient-to-r from-[#091D1A]/85 via-[#0E2E29]/55 to-[#0E2E29]/15"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#0C2522]/85 via-transparent to-[#0C2522]/40"
+          className="absolute inset-0 bg-gradient-to-t from-[#091D1A]/50 via-transparent to-transparent lg:hidden"
         />
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -465,8 +465,8 @@ export default function LandingPage() {
                   </div>
                 ) : (
                   <img
-                    src={BD_APARTMENT_IMAGES.modernLobby.src}
-                    alt={BD_APARTMENT_IMAGES.modernLobby.alt}
+                    src={BD_APARTMENT_IMAGES.dhakaComplex.src}
+                    alt={BD_APARTMENT_IMAGES.dhakaComplex.alt}
                     loading="lazy"
                     onError={() => markImageFailed('ownerRow')}
                     className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500"
