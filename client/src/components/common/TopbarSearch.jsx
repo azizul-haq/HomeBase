@@ -171,7 +171,7 @@ export function TopbarSearch({
   const canStaff = isWorkspace && isOwner;
 
   const placeholder = isSuperAdmin
-    ? 'Search Workspaces, Owners, LIC, RNW...'
+    ? 'Search by ID, name, email, or code...'
     : isTenant
       ? 'Search INV, REC, MNT, Notices...'
       : isMaintenanceOnly
@@ -791,6 +791,7 @@ export function TopbarSearch({
             formatEntityId('license', o.license_id || o.id),
             `LIC-${o.license_id || o.id}`,
             o.workspace_name,
+            o.workspace_slug,
             o.name,
             o.email,
             o.phone,
@@ -1603,7 +1604,7 @@ export function TopbarSearch({
   return (
     <div ref={containerRef} className="relative">
       {/* Desktop Real Inline Topbar Search Input */}
-      <div className="hidden md:block relative w-[250px] lg:w-[320px] xl:w-[380px]">
+      <div className="hidden lg:block relative w-[280px] xl:w-[360px]">
         <div
           className={cn(
             'flex items-center gap-2 h-9 px-3 rounded-xl border transition-colors',

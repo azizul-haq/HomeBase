@@ -87,7 +87,12 @@ export function DataTableShell({
 
       {/* Search & Filter Toolbar */}
       {(onSearchChange || filters || toolbarRight) && (
-        <div className="px-5 pb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5">
+        <div
+          className={cn(
+            'px-5 pb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5',
+            !(title || subtitle || primaryAction || secondaryActions) && 'pt-4'
+          )}
+        >
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
             {onSearchChange && (
               <div className="relative w-full sm:w-64">

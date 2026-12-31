@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { toast } from 'sonner';
-import { formatMoney, formatDate, formatEntityId, formatHumanLabel, getTodayDhaka } from '@/lib/utils';
+import { formatMoney, formatDate, formatEntityId, formatHumanLabel, formatPaymentMethod, getTodayDhaka } from '@/lib/utils';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { TopbarSearch } from '@/components/common/TopbarSearch';
 import {
@@ -33,6 +33,8 @@ import {
   DoorOpen,
   UserPlus,
   Pencil,
+  Copy,
+  KeyRound,
 } from 'lucide-react';
 import {
   ResponsiveContainer,
@@ -42,6 +44,7 @@ import {
   YAxis,
   Tooltip,
   CartesianGrid,
+  LabelList,
 } from 'recharts';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
@@ -95,26 +98,66 @@ const INQUIRY_STATUS_MAP = {
 
 const SECTION_META = {
   overview: {
-    title: 'Platform Overview',
-    subtitle: 'SaaS health, collected setup & renewal revenue, and pending queues',
+    title: 'Overview',
+    subtitle: 'Summary of clients, revenue, and pending requests.',
   },
   clients: {
     title: 'Client Workspaces',
-    subtitle: 'Provision property owners, inspect usage, and manage license caps',
+    subtitle: 'View and manage client accounts and licenses.',
   },
   renewals: {
     title: 'Renewals & Billing',
-    subtitle: 'Verify bKash, Nagad, Bank, or Cash maintenance renewal TrxIDs',
+    subtitle: 'Review renewal payments from clients.',
   },
   plans: {
     title: 'Plans & Pricing',
-    subtitle: 'Synced live to the public Landing Page and Client Onboarding presets',
+    subtitle: 'Changes here update your public pricing page.',
   },
   leads: {
     title: 'Setup Leads',
-    subtitle: 'Track Landing Page setup requests and convert them into client workspaces',
+    subtitle: 'Client setup requests from your website.',
   },
 };
+
+function formatBillingCycle(cycle) {
+  if (!cycle) return '—';
+  const c = String(cycle).toUpperCase();
+  if (c === 'HALF_YEARLY') return 'Half-Yearly';
+  if (c === 'YEARLY') return 'Yearly';
+  return formatHumanLabel(cycle);
+}
+
+function generateTempPassword() {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghjkmnpqrstuvwxyz23456789@#';
+  let out = 'Hb';
+  for (let i = 0; i < 8; i += 1) {
+    out += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return out;
+}
+
+const PLAN_FEATURE_HUMAN_MAP = {
+  'up to 2 buildings & 20 rentable units with vacancy tracking': 'Up to 2 buildings and 20 units',
+  'metered utility billing & fifo rent collection': 'Monthly rent & meter billing',
+  'nid kyc & resident portal with join code + qr': 'Tenant portal with QR code',
+  '4 official executive teal pdf formats': 'Official PDF invoices & receipts',
+  'bkash, nagad & bank maintenance renewals': 'Easy bKash, Nagad & bank renewals',
+  'up to 10 buildings & 50 units with zero per-tenant fees': 'Up to 10 buildings and 50 units',
+  'granular manager & maintenance staff rbac': 'Manager & staff permissions',
+  'mechanics directory & auto-linked repair expenses': 'Repair & expense tracking',
+  'owner-only deletion & void audit trail + lease expiry alerts': 'Owner alerts for deleted records',
+  'workspace branding & custom join code management': 'Custom workspace branding & QR',
+  'unlimited buildings & high-volume units': 'Unlimited buildings & units',
+  'full rbac team delegation & multi-building rent roll': 'Full team & manager permissions',
+  'official pdf statements (invoices, receipts, leases & settlements)': 'Official PDF invoices & receipts',
+  'owner-only deletion & void snapshot audit log': 'Owner alerts for deleted records',
+  'dedicated onboarding & platform email configuration': 'Dedicated onboarding support',
+};
+
+function humanizePlanFeature(text) {
+  const key = String(text || '').trim().toLowerCase();
+  return PLAN_FEATURE_HUMAN_MAP[key] || text;
+}
 
 export default function SuperAdminPage() {
   const { user, logout } = useAuth();
@@ -145,6 +188,8 @@ export default function SuperAdminPage() {
   // Onboard Client Modal
   const [onboardOpen, setOnboardOpen] = useState(false);
   const [onboardSubmitting, setOnboardSubmitting] = useState(false);
+  const [onboardLead, setOnboardLead] = useState(null);
+  const [createdHandover, setCreatedHandover] = useState(null);
   const [onboardForm, setOnboardForm] = useState({
     name: '',
     email: '',
@@ -164,8 +209,10 @@ export default function SuperAdminPage() {
     notes: '',
   });
 
-  // Client Details Drawer / Modal
+  // Details Modals (Client, Renewal, Setup Lead)
   const [detailOwner, setDetailOwner] = useState(null);
+  const [detailRenewal, setDetailRenewal] = useState(null);
+  const [detailInquiry, setDetailInquiry] = useState(null);
 
   // Edit License Modal
   const [editOwner, setEditOwner] = useState(null);
@@ -277,6 +324,8 @@ export default function SuperAdminPage() {
 
   const openOnboardFresh = () => {
     const growthPlan = plans.find((p) => p.slug === 'growth') || plans[0];
+    setOnboardLead(null);
+    setCreatedHandover(null);
     setOnboardForm({
       name: '',
       email: '',
@@ -311,7 +360,7 @@ export default function SuperAdminPage() {
         : matchedPlan.yearly_fee
       : 18000;
 
-    const suggestedWsName = inq.building_name ? `${inq.building_name} Workspace` : '';
+    const suggestedWsName = inq.building_name ? String(inq.building_name).trim() : '';
     const suggestedSlug = suggestedWsName
       .toLowerCase()
       .replace(/['’]/g, '')
@@ -319,6 +368,8 @@ export default function SuperAdminPage() {
       .replace(/^-+|-+$/g, '')
       .slice(0, 48);
 
+    setOnboardLead(inq);
+    setCreatedHandover(null);
     setOnboardForm({
       name: inq.full_name || '',
       email: inq.email || '',
@@ -345,7 +396,7 @@ export default function SuperAdminPage() {
     e.preventDefault();
     setOnboardSubmitting(true);
     try {
-      await api.post('/super-admin/owners', {
+      const res = await api.post('/super-admin/owners', {
         name: onboardForm.name,
         email: onboardForm.email,
         password: onboardForm.password,
@@ -363,11 +414,21 @@ export default function SuperAdminPage() {
         grace_days: Number(onboardForm.grace_days || 7),
         notes: onboardForm.notes,
       });
-      toast.success('Client owner workspace provisioned!');
-      setOnboardOpen(false);
+      const createdLicense = res.data?.license || {};
+      const createdOwner = res.data?.owner || {};
+      setCreatedHandover({
+        workspace_name:
+          createdLicense.workspace_name || onboardForm.workspace_name || `${onboardForm.name}'s Workspace`,
+        license_id: formatEntityId('license', createdLicense.id || createdOwner.id),
+        email: createdOwner.email || onboardForm.email,
+        password: onboardForm.password,
+        join_code: createdLicense.join_code || '',
+        workspace_slug: createdLicense.workspace_slug || onboardForm.workspace_slug || '',
+      });
+      toast.success('Client workspace created!');
       fetchAll();
     } catch (err) {
-      toast.error(err.message || 'Failed to onboard owner');
+      toast.error(err.message || 'Failed to create client');
     } finally {
       setOnboardSubmitting(false);
     }
@@ -654,6 +715,30 @@ export default function SuperAdminPage() {
     [inquiries]
   );
 
+  const sixMonthChartData = useMemo(() => {
+    const raw = Array.isArray(overview?.monthly_revenue) ? overview.monthly_revenue : [];
+    const byMonth = new Map();
+    raw.forEach((item) => {
+      if (item?.month) {
+        byMonth.set(String(item.month).slice(0, 7), Number(item.maintenance_revenue || 0));
+      }
+    });
+    const todayStr = getTodayDhaka();
+    const [ty, tm] = todayStr.split('-').map(Number);
+    const months = [];
+    for (let offset = 5; offset >= 0; offset -= 1) {
+      const d = new Date(Date.UTC(ty, tm - 1 - offset, 1));
+      const ym = d.toISOString().slice(0, 7);
+      const label = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
+      months.push({
+        month: ym,
+        label,
+        maintenance_revenue: byMonth.get(ym) || 0,
+      });
+    }
+    return months;
+  }, [overview?.monthly_revenue]);
+
   const navItems = [
     { id: 'overview', label: 'Overview', icon: LayoutDashboard, iconColor: 'text-[#2DD4BF]' },
     {
@@ -867,31 +952,17 @@ export default function SuperAdminPage() {
               onOpenOnboard: openOnboardFresh,
               onRefresh: fetchAll,
               onSelectOwner: (owner) => {
-                setActiveTab('clients');
-                setSearch(owner.workspace_name || owner.email || owner.name || '');
-                setOwnerPage(1);
                 setDetailOwner(owner);
               },
               onSelectRenewal: (payment) => {
-                setActiveTab('renewals');
-                setPaymentStatusFilter('ALL');
-                setPaymentSearch(payment.trx_id || payment.workspace_name || '');
-                setPaymentPage(1);
-                if (payment.status === 'PENDING') {
-                  setReviewPayment(payment);
-                  setReviewAction('APPROVE');
-                  setReviewNote('');
-                }
+                setDetailRenewal(payment);
               },
               onSelectPlan: (plan) => {
                 setActiveTab('plans');
                 openPlanEditor(plan);
               },
               onSelectInquiry: (inq) => {
-                setActiveTab('leads');
-                setInquiryStatusFilter('ALL');
-                setInquirySearch(inq.full_name || inq.phone || '');
-                setInquiryPage(1);
+                setDetailInquiry(inq);
               },
             }}
           />
@@ -912,7 +983,7 @@ export default function SuperAdminPage() {
               className="h-9 gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
             >
               <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Onboard Client</span>
+              <span className="hidden sm:inline">Add Client</span>
             </Button>
           </div>
         </header>
@@ -922,154 +993,118 @@ export default function SuperAdminPage() {
           {activeTab === 'overview' && (
             <div className="space-y-5">
               {loading && !overview ? (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
-                  {[...Array(5)].map((_, i) => (
-                    <Skeleton key={i} className="h-24 w-full rounded-[10px]" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+                  {[...Array(4)].map((_, i) => (
+                    <Skeleton key={i} className="h-28 w-full rounded-2xl" />
                   ))}
                 </div>
               ) : (
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
                   <KpiCard
-                    label="TOTAL CLIENTS"
-                    value={overview?.total_clients ?? 0}
-                    subtitle={`${overview?.suspended_clients ?? 0} suspended`}
-                    icon={Users}
-                    accent="blue"
-                  />
-                  <KpiCard
-                    label="ACTIVE LICENSES"
+                    label="ACTIVE CLIENTS"
                     value={overview?.active_clients ?? 0}
-                    subtitle="Healthy workspaces"
-                    icon={CheckCircle2}
+                    subtitle={`${overview?.suspended_clients ?? 0} suspended · ${overview?.expiring_in_15_days ?? 0} expiring soon`}
+                    icon={Users}
                     accent="emerald"
-                  />
-                  <KpiCard
-                    label="EXPIRING (15D)"
-                    value={overview?.expiring_in_15_days ?? 0}
-                    subtitle="Due for renewal soon"
-                    icon={Clock}
-                    accent="amber"
-                  />
-                  <KpiCard
-                    label="PENDING ACTIONS"
-                    value={(overview?.pending_payments_count ?? 0) + (overview?.pending_inquiries_count ?? 0)}
-                    subtitle={`${overview?.pending_payments_count ?? 0} renewals · ${overview?.pending_inquiries_count ?? 0} leads`}
-                    icon={AlertTriangle}
-                    accent="red"
                   />
                   <KpiCard
                     label="TOTAL REVENUE"
                     value={formatMoney(overview?.total_revenue ?? 0)}
-                    subtitle={`Setup ${formatMoney(overview?.total_setup_revenue ?? 0)} · Maint ${formatMoney(overview?.total_maintenance_revenue ?? 0)}`}
+                    subtitle={`Setup ${formatMoney(overview?.total_setup_revenue ?? 0)} · Renewals ${formatMoney(overview?.total_maintenance_revenue ?? 0)}`}
                     icon={Wallet}
                     accent="teal"
+                  />
+                  <KpiCard
+                    label="PENDING REVIEWS"
+                    value={(overview?.pending_payments_count ?? 0) + (overview?.pending_inquiries_count ?? 0)}
+                    subtitle={`${overview?.pending_payments_count ?? 0} renewals · ${overview?.pending_inquiries_count ?? 0} leads`}
+                    icon={AlertTriangle}
+                    accent="amber"
+                    onClick={() =>
+                      setActiveTab(
+                        (overview?.pending_payments_count ?? 0) > 0 ? 'renewals' : 'leads'
+                      )
+                    }
+                  />
+                  <KpiCard
+                    label="PLATFORM USAGE"
+                    value={`${overview?.platform_buildings ?? 0} Buildings`}
+                    subtitle={`${overview?.platform_units ?? 0} Units · ${overview?.platform_tenants ?? 0} Residents`}
+                    icon={Building2}
+                    accent="blue"
                   />
                 </div>
               )}
 
-              {/* Platform Footprint Strip */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div className="bg-white rounded-xl border border-[#E5EAEB] px-5 py-3.5 flex items-center justify-between">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-                      Platform Buildings
-                    </div>
-                    <div className="text-[20px] font-bold text-[#0F172A] tabular-nums mt-0.5">
-                      {overview?.platform_buildings ?? 0}
-                    </div>
-                  </div>
-                  <div className="h-9 w-9 rounded-lg bg-[#F0FDFA] text-[#147A6E] flex items-center justify-center">
-                    <Building2 className="h-4 w-4" />
-                  </div>
-                </div>
-                <div className="bg-white rounded-xl border border-[#E5EAEB] px-5 py-3.5 flex items-center justify-between">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-                      Platform Units
-                    </div>
-                    <div className="text-[20px] font-bold text-[#0F172A] tabular-nums mt-0.5">
-                      {overview?.platform_units ?? 0}
-                    </div>
-                  </div>
-                  <div className="h-9 w-9 rounded-lg bg-[#F0F9FF] text-[#0284C7] flex items-center justify-center">
-                    <DoorOpen className="h-4 w-4" />
-                  </div>
-                </div>
-                <div className="bg-white rounded-xl border border-[#E5EAEB] px-5 py-3.5 flex items-center justify-between">
-                  <div>
-                    <div className="text-[11px] font-semibold uppercase tracking-wider text-[#475569]">
-                      Active Residents
-                    </div>
-                    <div className="text-[20px] font-bold text-[#0F172A] tabular-nums mt-0.5">
-                      {overview?.platform_tenants ?? 0}
-                    </div>
-                  </div>
-                  <div className="h-9 w-9 rounded-lg bg-[#ECFDF5] text-[#059669] flex items-center justify-center">
-                    <UserPlus className="h-4 w-4" />
-                  </div>
-                </div>
-              </div>
-
               {/* Analytics & Plan Breakdown */}
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-                <div className="lg:col-span-8 bg-white rounded-xl border border-[#E5EAEB] p-5">
-                  <div className="flex items-center justify-between mb-4">
+                <div className="lg:col-span-8 bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                     <div>
                       <h2 className="text-[15px] font-bold text-[#0F172A]">
-                        Approved Renewal Revenue
+                        Revenue Overview
                       </h2>
                       <p className="text-[12px] text-[#475569]">
-                        Last 6 months of verified maintenance payments
+                        Last 6 months of approved renewal payments
                       </p>
                     </div>
-                    <span className="font-mono text-[12px] font-bold text-[#147A6E]">
-                      {formatMoney(overview?.total_maintenance_revenue ?? 0)}
-                    </span>
+                    <div className="flex flex-wrap items-center gap-3 text-[12px]">
+                      <span className="inline-flex items-center gap-1.5 text-[#334155]">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#0284C7]" />
+                        Setup Fees: <strong className="text-[#0F172A] tabular-nums">{formatMoney(overview?.total_setup_revenue ?? 0)}</strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1.5 text-[#334155]">
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#147A6E]" />
+                        Renewals: <strong className="text-[#147A6E] tabular-nums">{formatMoney(overview?.total_maintenance_revenue ?? 0)}</strong>
+                      </span>
+                    </div>
                   </div>
-                  {Array.isArray(overview?.monthly_revenue) && overview.monthly_revenue.length > 0 ? (
-                    <div className="h-56 w-full">
-                      <ResponsiveContainer width="100%" height="100%">
-                        <BarChart data={overview.monthly_revenue}>
-                          <CartesianGrid strokeDasharray="3 3" stroke="#E5EAEB" vertical={false} />
-                          <XAxis
-                            dataKey="month"
-                            tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
-                          />
-                          <YAxis
-                            tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
-                            tickFormatter={(v) => `৳${Number(v).toLocaleString('en-IN')}`}
-                          />
-                          <Tooltip
-                            formatter={(val) => [formatMoney(val), 'Maintenance Revenue']}
-                            contentStyle={{
-                              backgroundColor: '#FFFFFF',
-                              borderColor: '#CBD5E1',
-                              borderRadius: '10px',
-                              color: '#0F172A',
-                            }}
-                          />
-                          <Bar
+                  <div className="h-56 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={sixMonthChartData} margin={{ top: 20, right: 12, left: 0, bottom: 0 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E5EAEB" vertical={false} />
+                        <XAxis
+                          dataKey="label"
+                          tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
+                        />
+                        <YAxis
+                          tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
+                          tickFormatter={(v) => `৳${Number(v).toLocaleString('en-IN')}`}
+                        />
+                        <Tooltip
+                          formatter={(val) => [formatMoney(val), 'Renewals']}
+                          labelFormatter={(_, payload) => payload?.[0]?.payload?.month || ''}
+                          contentStyle={{
+                            backgroundColor: '#FFFFFF',
+                            borderColor: '#CBD5E1',
+                            borderRadius: '10px',
+                            color: '#0F172A',
+                          }}
+                        />
+                        <Bar
+                          dataKey="maintenance_revenue"
+                          fill="#147A6E"
+                          radius={[6, 6, 0, 0]}
+                          maxBarSize={44}
+                        >
+                          <LabelList
                             dataKey="maintenance_revenue"
-                            fill="#147A6E"
-                            radius={[6, 6, 0, 0]}
-                            maxBarSize={48}
+                            position="top"
+                            formatter={(v) => (Number(v) > 0 ? formatMoney(v) : '')}
+                            style={{ fill: '#0F172A', fontSize: 11, fontWeight: 600 }}
                           />
-                        </BarChart>
-                      </ResponsiveContainer>
-                    </div>
-                  ) : (
-                    <div className="h-44 flex items-center justify-center text-[12.5px] text-[#475569] bg-[#F8FAFB] rounded-lg border border-dashed border-[#E5EAEB]">
-                      Approved maintenance renewal payments will chart here automatically.
-                    </div>
-                  )}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
 
-                <div className="lg:col-span-4 bg-white rounded-xl border border-[#E5EAEB] p-5 space-y-4">
+                <div className="lg:col-span-4 bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
                   <div>
-                    <h2 className="text-[15px] font-bold text-[#0F172A]">Plan Distribution</h2>
-                    <p className="text-[12px] text-[#475569]">Active workspaces by SaaS tier</p>
+                    <h2 className="text-[15px] font-bold text-[#0F172A]">Clients by Plan</h2>
+                    <p className="text-[12px] text-[#475569]">Active clients on each plan.</p>
                   </div>
-                  <div className="space-y-2.5">
+                  <div className="space-y-3">
                     {(overview?.plan_breakdown || []).map((pb) => {
                       const pct =
                         overview?.total_clients > 0
@@ -1098,14 +1133,14 @@ export default function SuperAdminPage() {
 
               {/* Action Queues: Pending Renewals + New Setup Leads */}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <div className="bg-white rounded-xl border border-[#E5EAEB] p-5 space-y-3">
+                <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-[14.5px] font-bold text-[#0F172A]">
-                        Pending Renewal Approvals
+                        Pending Renewals
                       </h3>
                       <p className="text-[11.5px] text-[#475569]">
-                        Manual bKash / Nagad / Bank submissions awaiting review
+                        Payments waiting for review.
                       </p>
                     </div>
                     <button
@@ -1118,7 +1153,7 @@ export default function SuperAdminPage() {
                   </div>
                   {pendingPayments.length === 0 ? (
                     <p className="text-[12px] text-[#475569] py-6 text-center bg-[#F8FAFB] rounded-lg">
-                      No pending renewal approvals right now.
+                      No pending renewals right now.
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -1132,7 +1167,7 @@ export default function SuperAdminPage() {
                               {p.workspace_name || p.owner_name}
                             </div>
                             <div className="text-[11.5px] text-[#475569] font-mono">
-                              {p.payment_method} · {p.trx_id} · {formatMoney(p.amount)}
+                              {formatPaymentMethod(p.payment_method)} · {p.trx_id} · {formatMoney(p.amount)}
                             </div>
                           </div>
                           <Button
@@ -1152,14 +1187,14 @@ export default function SuperAdminPage() {
                   )}
                 </div>
 
-                <div className="bg-white rounded-xl border border-[#E5EAEB] p-5 space-y-3">
+                <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
                   <div className="flex items-center justify-between">
                     <div>
                       <h3 className="text-[14.5px] font-bold text-[#0F172A]">
-                        New Setup Inquiries
+                        New Setup Leads
                       </h3>
                       <p className="text-[11.5px] text-[#475569]">
-                        Leads submitted from the public Landing Page
+                        Recent setup requests from your website.
                       </p>
                     </div>
                     <button
@@ -1172,7 +1207,7 @@ export default function SuperAdminPage() {
                   </div>
                   {pendingInquiries.length === 0 ? (
                     <p className="text-[12px] text-[#475569] py-6 text-center bg-[#F8FAFB] rounded-lg">
-                      No new pending inquiries.
+                      No new setup leads right now.
                     </p>
                   ) : (
                     <div className="space-y-2">
@@ -1211,30 +1246,26 @@ export default function SuperAdminPage() {
           {/* SECTION 2: CLIENT WORKSPACES */}
           {activeTab === 'clients' && (
             <DataTableShell
-              title="Client Workspaces"
-              subtitle="Manage workspace licenses, plan tiers, unit/building caps, and expiry dates"
               searchValue={search}
               onSearchChange={(val) => {
                 setSearch(val);
                 setOwnerPage(1);
               }}
-              searchPlaceholder="Search LIC-ID, owner, join code, plan..."
+              searchPlaceholder="Search by ID, name, email, or plan..."
               columns={[
-                { key: 'id', label: 'LICENSE ID' },
+                { key: 'id', label: 'ID' },
                 { key: 'workspace', label: 'WORKSPACE & OWNER' },
-                { key: 'plan', label: 'PLAN' },
-                { key: 'units', label: 'CAPACITY' },
+                { key: 'plan', label: 'PLAN & USAGE' },
                 { key: 'fee', label: 'FEE' },
-                { key: 'status', label: 'STATUS' },
-                { key: 'expires', label: 'EXPIRES AT' },
+                { key: 'status', label: 'STATUS & EXPIRY' },
                 { key: 'actions', label: 'ACTIONS', align: 'right' },
               ]}
               isEmpty={!loading && pagedOwners.length === 0}
               emptyState={
                 <div className="py-6">
-                  <p className="font-semibold text-[#0F172A]">No client owners found</p>
+                  <p className="font-semibold text-[#0F172A]">No clients found</p>
                   <p className="text-[11.5px] text-[#475569] mt-1">
-                    Use &quot;+ Onboard Client&quot; in the topbar to provision a new property owner.
+                    Click &quot;+ Add Client&quot; in the topbar to create a new client workspace.
                   </p>
                 </div>
               }
@@ -1257,56 +1288,13 @@ export default function SuperAdminPage() {
                     <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
                       {formatEntityId('license', owner.license_id || owner.id)}
                     </td>
-                    <td className="px-5 py-3.5">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="font-semibold text-[#0F172A]">
-                          {owner.workspace_name || `${owner.name}'s Workspace`}
-                        </span>
-                        {owner.join_code && (
-                          <span className="font-mono text-[10.5px] font-semibold bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] px-1.5 py-0.5 rounded">
-                            {owner.join_code}
-                          </span>
-                        )}
+                    <td className="px-5 py-3.5 max-w-[280px]">
+                      <div className="font-semibold text-[#0F172A] truncate">
+                        {owner.workspace_name || `${owner.name}'s Workspace`}
                       </div>
-                      <div className="text-[11px] text-[#475569] mt-0.5">
+                      <div className="text-[11.5px] text-[#475569] truncate mt-0.5">
                         {owner.name} · {owner.email}
                       </div>
-                      {owner.workspace_slug && (
-                        <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const url = `${window.location.origin}/w/${owner.workspace_slug}/register`;
-                              try {
-                                await navigator.clipboard.writeText(url);
-                                toast.success(`Copied /w/${owner.workspace_slug}/register`);
-                              } catch (_) {
-                                toast.error('Could not copy URL');
-                              }
-                            }}
-                            className="inline-flex items-center gap-1 rounded bg-[#F8FAFB] border border-[#E2E8F0] hover:border-[#147A6E]/50 px-1.5 py-0.5 font-mono text-[10px] text-[#147A6E]"
-                            title="Copy Resident Register Link"
-                          >
-                            /w/{owner.workspace_slug}/register
-                          </button>
-                          <button
-                            type="button"
-                            onClick={async () => {
-                              const url = `${window.location.origin}/w/${owner.workspace_slug}/login`;
-                              try {
-                                await navigator.clipboard.writeText(url);
-                                toast.success(`Copied /w/${owner.workspace_slug}/login`);
-                              } catch (_) {
-                                toast.error('Could not copy URL');
-                              }
-                            }}
-                            className="inline-flex items-center gap-1 rounded bg-[#F8FAFB] border border-[#E2E8F0] hover:border-[#147A6E]/50 px-1.5 py-0.5 font-mono text-[10px] text-[#334155]"
-                            title="Copy Workspace Login Link"
-                          >
-                            /login
-                          </button>
-                        </div>
-                      )}
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
                       <span
@@ -1314,13 +1302,8 @@ export default function SuperAdminPage() {
                       >
                         {owner.plan_name || 'Custom'}
                       </span>
-                    </td>
-                    <td className="px-5 py-3.5 whitespace-nowrap">
-                      <div className="font-semibold text-[#0F172A] tabular-nums">
+                      <div className="text-[11.5px] text-[#475569] tabular-nums mt-1">
                         {owner.unit_count} / {owner.max_units ?? '∞'} units
-                      </div>
-                      <div className="text-[11px] text-[#475569]">
-                        {owner.building_count} / {owner.max_buildings ?? '∞'} bldg(s)
                       </div>
                     </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
@@ -1332,27 +1315,18 @@ export default function SuperAdminPage() {
                         Setup: {formatMoney(owner.setup_fee_paid)}
                       </div>
                     </td>
-                    <td className="px-5 py-3.5">
-                      <StatusBadge status={owner.effective_status} />
-                    </td>
                     <td className="px-5 py-3.5 whitespace-nowrap">
-                      <div className="font-medium text-[#0F172A] tabular-nums">
-                        {owner.expires_at ? String(owner.expires_at).slice(0, 10) : '—'}
+                      <StatusBadge status={owner.effective_status} />
+                      <div className="text-[11.5px] text-[#475569] tabular-nums mt-1">
+                        {owner.expires_at ? formatDate(owner.expires_at) : '—'}
                       </div>
-                      {owner.days_remaining !== null && (
-                        <div className="text-[11px] text-[#475569]">
-                          {owner.days_remaining >= 0
-                            ? `${owner.days_remaining}d left`
-                            : `${Math.abs(owner.days_remaining)}d overdue`}
-                        </div>
-                      )}
                     </td>
                     <td className="px-5 py-3.5 text-right whitespace-nowrap">
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 px-2 text-[11px] gap-1 border-[#E5EAEB] text-[#334155]"
+                          className="h-7 px-2.5 text-[11px] gap-1 border-[#E5EAEB] text-[#334155]"
                           onClick={() => setDetailOwner(owner)}
                         >
                           <Eye className="h-3.5 w-3.5" />
@@ -1361,17 +1335,7 @@ export default function SuperAdminPage() {
                         <Button
                           size="sm"
                           variant="outline"
-                          className="h-7 px-2 text-[11px] gap-1 border-[#E5EAEB] text-[#334155]"
-                          onClick={() => openExtendModal(owner)}
-                          title="Extend & Record Payment"
-                        >
-                          <CalendarPlus className="h-3.5 w-3.5 text-[#0F766E]" />
-                          {owner.billing_cycle === 'HALF_YEARLY' ? '+6M' : '+1Y'}
-                        </Button>
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          className="h-7 px-2 text-[11px] gap-1 border-[#E5EAEB] text-[#334155]"
+                          className="h-7 px-2.5 text-[11px] gap-1 border-[#E5EAEB] text-[#334155]"
                           onClick={() => openEditModal(owner)}
                         >
                           <Settings2 className="h-3.5 w-3.5" />
@@ -1382,8 +1346,8 @@ export default function SuperAdminPage() {
                           variant={isSuspended ? 'default' : 'outline'}
                           className={
                             isSuspended
-                              ? 'h-7 px-2 text-[11px] gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white'
-                              : 'h-7 px-2 text-[11px] gap-1 border-[#FECACA] text-[#D63333] hover:bg-[#FEF2F2]'
+                              ? 'h-7 px-2.5 text-[11px] gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white'
+                              : 'h-7 px-2.5 text-[11px] gap-1 border-[#FECACA] text-[#D63333] hover:bg-[#FEF2F2]'
                           }
                           onClick={() =>
                             setSuspendTarget({
@@ -1413,8 +1377,6 @@ export default function SuperAdminPage() {
           {/* SECTION 3: RENEWALS & BILLING */}
           {activeTab === 'renewals' && (
             <DataTableShell
-              title="Maintenance Renewal Submissions"
-              subtitle="Verify manual bKash, Nagad, Bank, or Cash TrxID submissions from property owners"
               searchValue={paymentSearch}
               onSearchChange={(val) => {
                 setPaymentSearch(val);
@@ -1450,7 +1412,7 @@ export default function SuperAdminPage() {
                 <div className="py-6">
                   <p className="font-semibold text-[#0F172A]">No renewal submissions found</p>
                   <p className="text-[11.5px] text-[#475569] mt-1">
-                    Owner maintenance renewal payments will appear here for verification.
+                    Client renewal payments will appear here for review.
                   </p>
                 </div>
               }
@@ -1464,7 +1426,11 @@ export default function SuperAdminPage() {
               }}
             >
               {pagedPayments.map((p) => (
-                <tr key={p.id} className="hover:bg-[#F8FAFB] transition-colors">
+                <tr
+                  key={p.id}
+                  onClick={() => setDetailRenewal(p)}
+                  className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+                >
                   <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
                     {formatEntityId('renewal', p.id)}
                   </td>
@@ -1476,10 +1442,10 @@ export default function SuperAdminPage() {
                     <div className="font-semibold text-[#0F172A] tabular-nums">
                       {formatMoney(p.amount)}
                     </div>
-                    <div className="text-[11px] text-[#475569]">{p.billing_cycle}</div>
+                    <div className="text-[11px] text-[#475569]">{formatBillingCycle(p.billing_cycle)}</div>
                   </td>
                   <td className="px-5 py-3.5">
-                    <div className="font-medium text-[#0F172A]">{p.payment_method}</div>
+                    <div className="font-medium text-[#0F172A]">{formatPaymentMethod(p.payment_method)}</div>
                     <div className="text-[11px] font-mono text-[#475569]">
                       {p.trx_id}
                       {p.sender_phone ? ` · ${p.sender_phone}` : ''}
@@ -1491,7 +1457,10 @@ export default function SuperAdminPage() {
                   <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
                     {formatDate(p.created_at)}
                   </td>
-                  <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                  <td
+                    className="px-5 py-3.5 text-right whitespace-nowrap"
+                    onClick={(e) => e.stopPropagation()}
+                  >
                     {p.status === 'PENDING' ? (
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <Button
@@ -1521,7 +1490,13 @@ export default function SuperAdminPage() {
                         </Button>
                       </div>
                     ) : (
-                      <span className="text-[11px] text-[#475569]">{p.admin_note || 'Reviewed'}</span>
+                      <button
+                        type="button"
+                        onClick={() => setDetailRenewal(p)}
+                        className="text-[11.5px] font-medium text-[#475569] hover:text-[#147A6E]"
+                      >
+                        {p.admin_note || 'View details'}
+                      </button>
                     )}
                   </td>
                 </tr>
@@ -1531,105 +1506,91 @@ export default function SuperAdminPage() {
 
           {/* SECTION 4: PLANS & PRICING */}
           {activeTab === 'plans' && (
-            <div className="space-y-4">
-              <div className="bg-white rounded-xl border border-[#E5EAEB] px-5 py-3.5 flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <h2 className="text-[14.5px] font-bold text-[#0F172A]">
-                    Live SaaS Plan Catalog
-                  </h2>
-                  <p className="text-[12px] text-[#475569]">
-                    Edits made here update the public Landing Page pricing cards and Onboard Client presets immediately.
-                  </p>
-                </div>
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-[11.5px] font-semibold text-emerald-800">
-                  <CheckCircle2 className="h-3.5 w-3.5" /> Synced live to public Landing Page
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
-                {plans.map((plan) => (
-                  <div
-                    key={plan.id}
-                    className={`rounded-2xl bg-white p-6 flex flex-col justify-between ${
-                      plan.is_popular
-                        ? 'border-2 border-[#147A6E] shadow-sm relative'
-                        : 'border border-[#E5EAEB]'
-                    }`}
-                  >
-                    {plan.is_popular && (
-                      <span className="absolute -top-3 right-5 rounded-full bg-[#147A6E] text-white text-[10.5px] font-bold px-3 py-0.5">
-                        Most Popular
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-5 pt-1">
+              {plans.map((plan) => (
+                <div
+                  key={plan.id}
+                  className={`rounded-2xl bg-white p-6 flex flex-col justify-between ${
+                    plan.is_popular
+                      ? 'border-2 border-[#147A6E] shadow-sm relative'
+                      : 'border border-[#E5EAEB]'
+                  }`}
+                >
+                  {plan.is_popular && (
+                    <span className="absolute -top-3 right-5 rounded-full bg-[#147A6E] text-white text-[10.5px] font-bold px-3 py-0.5">
+                      Most Popular
+                    </span>
+                  )}
+                  <div className="space-y-4">
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <h3 className="text-[18px] font-bold text-[#0F172A]">{plan.name}</h3>
+                        <p className="text-[12.5px] text-[#475569] mt-0.5">{plan.tagline}</p>
+                      </div>
+                      <span className="rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold px-2.5 py-0.5 whitespace-nowrap">
+                        {plan.badge_text || 'Plan'}
                       </span>
-                    )}
-                    <div className="space-y-4">
-                      <div className="flex items-start justify-between gap-2">
-                        <div>
-                          <h3 className="text-[18px] font-bold text-[#0F172A]">{plan.name}</h3>
-                          <p className="text-[12.5px] text-[#475569] mt-0.5">{plan.tagline}</p>
-                        </div>
-                        <span className="rounded-full bg-teal-50 border border-teal-200 text-teal-800 text-[11px] font-bold px-2.5 py-0.5 whitespace-nowrap">
-                          {plan.badge_text || 'Plan'}
-                        </span>
-                      </div>
-
-                      <div className="rounded-xl bg-[#F4F7FA] border border-[#E5EAEB] p-3.5 space-y-1.5 text-[12.5px]">
-                        <div className="flex justify-between">
-                          <span className="text-[#475569]">One-time Setup</span>
-                          <span className="font-bold text-[#0F172A] tabular-nums">
-                            {plan.is_custom ? 'Custom' : formatMoney(plan.setup_fee)}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-[#475569]">Half-Yearly / Yearly</span>
-                          <span className="font-bold text-[#147A6E] tabular-nums">
-                            {plan.is_custom
-                              ? 'Custom'
-                              : `${formatMoney(plan.half_yearly_fee)}/6mo · ${formatMoney(plan.yearly_fee)}/yr`}
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-[#475569]">Caps</span>
-                          <span className="font-semibold text-[#0F172A] tabular-nums">
-                            {plan.max_units ?? '∞'} units · {plan.max_buildings ?? '∞'} buildings
-                          </span>
-                        </div>
-                        <div className="flex justify-between">
-                          <span className="text-[#475569]">Assigned Clients</span>
-                          <span className="font-semibold text-[#0F172A] tabular-nums">
-                            {plan.client_count ?? 0}
-                          </span>
-                        </div>
-                      </div>
-
-                      <ul className="space-y-2 text-[12.5px] text-[#1E293B]">
-                        {(plan.features || []).map((feat) => (
-                          <li key={feat} className="flex items-start gap-2">
-                            <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
-                            <span>{feat}</span>
-                          </li>
-                        ))}
-                      </ul>
                     </div>
 
-                    <Button
-                      type="button"
-                      variant="outline"
-                      onClick={() => openPlanEditor(plan)}
-                      className="mt-5 w-full border-[#D4DCDF] text-[#0F172A] hover:border-[#147A6E] hover:text-[#147A6E] gap-1.5"
-                    >
-                      <Pencil className="h-3.5 w-3.5" /> Edit Plan &amp; Pricing
-                    </Button>
+                    <div className="rounded-xl bg-[#F4F7FA] border border-[#E5EAEB] p-3.5 space-y-1.5 text-[12.5px]">
+                      <div className="flex justify-between">
+                        <span className="text-[#475569]">One-time Setup</span>
+                        <span className="font-bold text-[#0F172A] tabular-nums">
+                          {plan.is_custom ? 'Custom' : formatMoney(plan.setup_fee)}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#475569]">Half-Yearly</span>
+                        <span className="font-bold text-[#147A6E] tabular-nums">
+                          {plan.is_custom ? 'Custom' : `${formatMoney(plan.half_yearly_fee)} / 6 mo`}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#475569]">Yearly</span>
+                        <span className="font-bold text-[#147A6E] tabular-nums">
+                          {plan.is_custom ? 'Custom' : `${formatMoney(plan.yearly_fee)} / yr`}
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#475569]">Limits</span>
+                        <span className="font-semibold text-[#0F172A] tabular-nums">
+                          {plan.max_units ?? '∞'} units · {plan.max_buildings ?? '∞'} buildings
+                        </span>
+                      </div>
+                      <div className="flex justify-between">
+                        <span className="text-[#475569]">Active Clients</span>
+                        <span className="font-semibold text-[#0F172A] tabular-nums">
+                          {plan.client_count ?? 0}
+                        </span>
+                      </div>
+                    </div>
+
+                    <ul className="space-y-2 text-[12.5px] text-[#1E293B]">
+                      {(plan.features || []).slice(0, 4).map((feat) => (
+                        <li key={feat} className="flex items-start gap-2">
+                          <CheckCircle2 className="h-4 w-4 text-emerald-700 shrink-0 mt-0.5" />
+                          <span>{humanizePlanFeature(feat)}</span>
+                        </li>
+                      ))}
+                    </ul>
                   </div>
-                ))}
-              </div>
+
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => openPlanEditor(plan)}
+                    className="mt-5 w-full border-[#D4DCDF] text-[#0F172A] hover:border-[#147A6E] hover:text-[#147A6E] gap-1.5"
+                  >
+                    <Pencil className="h-3.5 w-3.5" /> Edit Plan
+                  </Button>
+                </div>
+              ))}
             </div>
           )}
 
           {/* SECTION 5: SETUP LEADS */}
           {activeTab === 'leads' && (
             <DataTableShell
-              title="Setup Leads"
-              subtitle="Inquiries submitted from the Landing Page Request Setup modal"
               searchValue={inquirySearch}
               onSearchChange={(val) => {
                 setInquirySearch(val);
@@ -1664,9 +1625,9 @@ export default function SuperAdminPage() {
               isEmpty={!loading && pagedInquiries.length === 0}
               emptyState={
                 <div className="py-6">
-                  <p className="font-semibold text-[#0F172A]">No setup inquiries found</p>
+                  <p className="font-semibold text-[#0F172A]">No setup leads found</p>
                   <p className="text-[11.5px] text-[#475569] mt-1">
-                    Leads submitted from the public Landing Page will appear here automatically.
+                    Requests submitted from your website will appear here automatically.
                   </p>
                 </div>
               }
@@ -1680,10 +1641,24 @@ export default function SuperAdminPage() {
               }}
             >
               {pagedInquiries.map((inq) => {
+                const isConverted = String(inq.status).toUpperCase() === 'CONVERTED';
                 const stCls =
                   INQUIRY_STATUS_MAP[String(inq.status).toUpperCase()] || INQUIRY_STATUS_MAP.PENDING;
+                const matchedClient = isConverted
+                  ? owners.find(
+                      (o) =>
+                        (inq.email && o.email?.toLowerCase() === inq.email.toLowerCase()) ||
+                        (inq.phone && o.phone && o.phone === inq.phone) ||
+                        (inq.building_name &&
+                          o.workspace_name?.toLowerCase().includes(inq.building_name.toLowerCase()))
+                    )
+                  : null;
                 return (
-                  <tr key={inq.id} className="hover:bg-[#F8FAFB] transition-colors">
+                  <tr
+                    key={inq.id}
+                    onClick={() => setDetailInquiry(inq)}
+                    className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+                  >
                     <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
                       {formatEntityId('inquiry', inq.id)}
                     </td>
@@ -1706,25 +1681,38 @@ export default function SuperAdminPage() {
                       <span className="font-semibold text-[#0F172A]">
                         {formatHumanLabel(inq.plan_slug || 'growth')}
                       </span>
-                      <div className="text-[11px] text-[#475569]">{inq.billing_cycle}</div>
+                      <div className="text-[11px] text-[#475569]">
+                        {formatBillingCycle(inq.billing_cycle)}
+                      </div>
                     </td>
-                    <td className="px-5 py-3.5">
-                      <select
-                        value={inq.status}
-                        onChange={(e) => handleInquiryStatusChange(inq, e.target.value)}
-                        className={`h-7 rounded-full border px-2.5 text-[11px] font-semibold focus:outline-none ${stCls}`}
-                      >
-                        <option value="PENDING">Pending</option>
-                        <option value="CONTACTED">Contacted</option>
-                        <option value="CONVERTED">Converted</option>
-                        <option value="ARCHIVED">Archived</option>
-                      </select>
+                    <td
+                      className="px-5 py-3.5"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {isConverted ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-800">
+                          <Check className="h-3 w-3" /> Converted
+                        </span>
+                      ) : (
+                        <select
+                          value={inq.status}
+                          onChange={(e) => handleInquiryStatusChange(inq, e.target.value)}
+                          className={`h-7 rounded-full border px-2.5 text-[11px] font-semibold focus:outline-none ${stCls}`}
+                        >
+                          <option value="PENDING">Pending</option>
+                          <option value="CONTACTED">Contacted</option>
+                          <option value="ARCHIVED">Archived</option>
+                        </select>
+                      )}
                     </td>
                     <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
                       {formatDate(inq.created_at)}
                     </td>
-                    <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                      {inq.status !== 'CONVERTED' ? (
+                    <td
+                      className="px-5 py-3.5 text-right whitespace-nowrap"
+                      onClick={(e) => e.stopPropagation()}
+                    >
+                      {!isConverted ? (
                         <Button
                           size="sm"
                           onClick={() => handleConvertInquiry(inq)}
@@ -1733,8 +1721,18 @@ export default function SuperAdminPage() {
                           <Plus className="h-3.5 w-3.5" />
                           Convert to Client
                         </Button>
+                      ) : matchedClient ? (
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => setDetailOwner(matchedClient)}
+                          className="h-7 px-2.5 text-[11px] gap-1 border-[#147A6E]/40 text-[#147A6E] hover:bg-[#E6F4F2]"
+                        >
+                          <Eye className="h-3.5 w-3.5" />
+                          View Client
+                        </Button>
                       ) : (
-                        <span className="text-[11px] font-semibold text-emerald-700">
+                        <span className="inline-flex items-center rounded-full bg-slate-100 px-2.5 py-0.5 text-[11px] font-medium text-slate-600">
                           Converted
                         </span>
                       )}
@@ -1747,238 +1745,383 @@ export default function SuperAdminPage() {
         </main>
       </div>
 
-      {/* Modal 1: Onboard New Client Owner */}
-      <Dialog open={onboardOpen} onOpenChange={setOnboardOpen}>
+      {/* Modal 1: Add New Client / Convert Lead to Client */}
+      <Dialog
+        open={onboardOpen}
+        onOpenChange={(open) => {
+          setOnboardOpen(open);
+          if (!open) {
+            setCreatedHandover(null);
+            setOnboardLead(null);
+          }
+        }}
+      >
         <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto">
-          <DialogHeader>
-            <DialogTitle>Onboard New Client Owner</DialogTitle>
-            <DialogDescription>
-              Provision a property owner account, workspace license, and initial unit/building caps.
-            </DialogDescription>
-          </DialogHeader>
-          <form onSubmit={handleOnboardSubmit} className="space-y-3.5">
-            <div className="space-y-1.5">
-              <Label>Plan Preset</Label>
-              <Select
-                value={onboardForm.plan_id || 'CUSTOM'}
-                onValueChange={(val) =>
-                  applyPlanToOnboard(val === 'CUSTOM' ? '' : val, onboardForm.billing_cycle)
-                }
-              >
-                <SelectTrigger>
-                  <SelectValue placeholder="Choose a SaaS plan preset" />
-                </SelectTrigger>
-                <SelectContent>
-                  {plans.map((p) => (
-                    <SelectItem key={p.id} value={String(p.id)}>
-                      {p.name} ({p.max_units ?? '∞'} units · {p.max_buildings ?? '∞'} bldgs)
-                    </SelectItem>
-                  ))}
-                  <SelectItem value="CUSTOM">Custom Override</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Owner Full Name *</Label>
-                <Input
-                  required
-                  value={onboardForm.name}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, name: e.target.value })}
-                  placeholder="e.g. Md. Rafiqul Islam"
-                />
+          {createdHandover ? (
+            <>
+              <DialogHeader>
+                <DialogTitle className="flex items-center gap-2 text-[#0F172A]">
+                  <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                  Client Created — Copy Handover Details
+                </DialogTitle>
+                <DialogDescription>
+                  Share these details with the owner to access their workspace.
+                </DialogDescription>
+              </DialogHeader>
+              <div className="space-y-3 text-[12.5px]">
+                <div className="rounded-xl border border-[#E5EAEB] divide-y divide-[#E5EAEB] overflow-hidden">
+                  <div className="px-4 py-2.5 flex justify-between bg-white gap-2">
+                    <span className="text-[#475569]">Workspace</span>
+                    <span className="font-semibold text-[#0F172A]">
+                      {createdHandover.workspace_name} ({createdHandover.license_id})
+                    </span>
+                  </div>
+                  <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB] gap-2">
+                    <span className="text-[#475569]">Login Email</span>
+                    <span className="font-mono font-semibold text-[#0F172A]">
+                      {createdHandover.email}
+                    </span>
+                  </div>
+                  <div className="px-4 py-2.5 flex justify-between bg-white gap-2">
+                    <span className="text-[#475569]">Temporary Password</span>
+                    <span className="font-mono font-bold text-[#0F172A]">
+                      {createdHandover.password}
+                    </span>
+                  </div>
+                  {createdHandover.join_code && (
+                    <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB] gap-2">
+                      <span className="text-[#475569]">Join Code</span>
+                      <span className="font-mono font-bold text-[#147A6E]">
+                        {createdHandover.join_code}
+                      </span>
+                    </div>
+                  )}
+                  {createdHandover.workspace_slug && (
+                    <>
+                      <div className="px-4 py-2.5 flex justify-between bg-white gap-2">
+                        <span className="text-[#475569] shrink-0">Owner Login URL</span>
+                        <span className="font-mono text-[#147A6E] break-all text-right">
+                          /w/{createdHandover.workspace_slug}/login
+                        </span>
+                      </div>
+                      <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB] gap-2">
+                        <span className="text-[#475569] shrink-0">Resident Signup URL</span>
+                        <span className="font-mono text-[#334155] break-all text-right">
+                          /w/{createdHandover.workspace_slug}/register
+                        </span>
+                      </div>
+                    </>
+                  )}
+                </div>
               </div>
-              <div className="space-y-1.5">
-                <Label>Phone</Label>
-                <Input
-                  value={onboardForm.phone}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, phone: e.target.value })}
-                  placeholder="017XXXXXXXX"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Login Email *</Label>
-                <Input
-                  type="email"
-                  required
-                  value={onboardForm.email}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, email: e.target.value })}
-                  placeholder="owner@company.com"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Temporary Password *</Label>
-                <Input
-                  type="password"
-                  required
-                  minLength={8}
-                  value={onboardForm.password}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, password: e.target.value })}
-                  placeholder="Min 8 characters"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Workspace / Company Name</Label>
-                <Input
-                  value={onboardForm.workspace_name}
-                  onChange={(e) => {
-                    const nextName = e.target.value;
-                    const autoSlug = nextName
-                      .toLowerCase()
-                      .replace(/['’]/g, '')
-                      .replace(/[^a-z0-9]+/g, '-')
-                      .replace(/^-+|-+$/g, '')
-                      .slice(0, 48);
-                    setOnboardForm((prev) => ({
-                      ...prev,
-                      workspace_name: nextName,
-                      workspace_slug: prev.slugEdited ? prev.workspace_slug : autoSlug,
-                    }));
-                  }}
-                  placeholder="e.g. Subash Villa"
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Workspace URL Slug (Optional)</Label>
-                <Input
-                  value={onboardForm.workspace_slug}
-                  onChange={(e) =>
-                    setOnboardForm({
-                      ...onboardForm,
-                      workspace_slug: e.target.value
-                        .toLowerCase()
-                        .replace(/[^a-z0-9-]/g, '')
-                        .slice(0, 48),
-                      slugEdited: true,
-                    })
-                  }
-                  placeholder="e.g. subash-villa"
-                  className="font-mono text-xs"
-                />
-                <p className="text-[11px] text-[#475569] font-mono truncate">
-                  .../w/{onboardForm.workspace_slug || 'auto-generated'}/register
-                </p>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-              <div className="space-y-1.5">
-                <Label>Billing Cycle</Label>
-                <Select
-                  value={onboardForm.billing_cycle}
-                  onValueChange={(v) => {
-                    setOnboardForm((prev) => ({ ...prev, billing_cycle: v }));
-                    if (onboardForm.plan_id) {
-                      applyPlanToOnboard(onboardForm.plan_id, v);
+              <DialogFooter className="gap-2 pt-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="gap-1.5"
+                  onClick={async () => {
+                    const origin = window.location.origin;
+                    const loginUrl = createdHandover.workspace_slug
+                      ? `${origin}/w/${createdHandover.workspace_slug}/login`
+                      : `${origin}/login`;
+                    const registerUrl = createdHandover.workspace_slug
+                      ? `${origin}/w/${createdHandover.workspace_slug}/register`
+                      : '';
+                    const msg = [
+                      `Welcome to HomeBase! Your workspace "${createdHandover.workspace_name}" (${createdHandover.license_id}) is ready.`,
+                      `Owner Login: ${loginUrl}`,
+                      `Email: ${createdHandover.email}`,
+                      `Temporary Password: ${createdHandover.password}`,
+                      createdHandover.join_code ? `Join Code: ${createdHandover.join_code}` : null,
+                      registerUrl ? `Resident Registration: ${registerUrl}` : null,
+                    ]
+                      .filter(Boolean)
+                      .join('\n');
+                    try {
+                      await navigator.clipboard.writeText(msg);
+                      toast.success('Handover message copied to clipboard');
+                    } catch (_) {
+                      toast.error('Could not copy message');
                     }
                   }}
                 >
-                  <SelectTrigger>
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="YEARLY">Yearly (12 mo)</SelectItem>
-                    <SelectItem value="HALF_YEARLY">Half-Yearly (6 mo)</SelectItem>
-                  </SelectContent>
-                </Select>
-              </div>
-              <div className="space-y-1.5">
-                <Label>Max Units</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  placeholder="∞"
-                  value={onboardForm.max_units}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, max_units: e.target.value })}
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Max Bldgs</Label>
-                <Input
-                  type="number"
-                  min={1}
-                  placeholder="∞"
-                  value={onboardForm.max_buildings}
-                  onChange={(e) =>
-                    setOnboardForm({ ...onboardForm, max_buildings: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Grace Days</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  max={90}
-                  value={onboardForm.grace_days}
-                  onChange={(e) => setOnboardForm({ ...onboardForm, grace_days: e.target.value })}
-                />
-              </div>
-            </div>
+                  <Copy className="h-3.5 w-3.5" />
+                  Copy Handover Message
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    setOnboardOpen(false);
+                    setCreatedHandover(null);
+                    setOnboardLead(null);
+                  }}
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                >
+                  Done
+                </Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader>
+                <DialogTitle>
+                  {onboardForm.inquiry_id ? 'Convert Lead to Client' : 'Add New Client'}
+                </DialogTitle>
+                <DialogDescription>
+                  Set up the owner account, plan, and workspace URL.
+                </DialogDescription>
+              </DialogHeader>
+              <form onSubmit={handleOnboardSubmit} className="space-y-3.5">
+                {onboardLead && (
+                  <div className="rounded-lg border border-[#99F6E4] bg-[#F0FDFA] px-3.5 py-2 text-[12px] font-medium text-[#0F766E]">
+                    Lead {formatEntityId('inquiry', onboardLead.id)} ·{' '}
+                    {onboardLead.building_name || onboardLead.full_name}
+                    {[onboardLead.estimated_units, onboardLead.city].filter(Boolean).length > 0 &&
+                      ` · ${[onboardLead.estimated_units, onboardLead.city].filter(Boolean).join(', ')}`}
+                  </div>
+                )}
 
-            <div className="grid grid-cols-2 gap-3">
-              <div className="space-y-1.5">
-                <Label>Setup Fee Paid (BDT)</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={onboardForm.setup_fee_paid}
-                  onChange={(e) =>
-                    setOnboardForm({ ...onboardForm, setup_fee_paid: e.target.value })
-                  }
-                />
-              </div>
-              <div className="space-y-1.5">
-                <Label>Maintenance Fee (BDT)</Label>
-                <Input
-                  type="number"
-                  min={0}
-                  value={onboardForm.maintenance_fee}
-                  onChange={(e) =>
-                    setOnboardForm({ ...onboardForm, maintenance_fee: e.target.value })
-                  }
-                />
-              </div>
-            </div>
+                <div className="space-y-1.5">
+                  <Label>Plan</Label>
+                  <Select
+                    value={onboardForm.plan_id || 'CUSTOM'}
+                    onValueChange={(val) =>
+                      applyPlanToOnboard(val === 'CUSTOM' ? '' : val, onboardForm.billing_cycle)
+                    }
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Choose a plan" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {plans.map((p) => (
+                        <SelectItem key={p.id} value={String(p.id)}>
+                          {p.name} ({p.max_units ?? '∞'} units · {p.max_buildings ?? '∞'} buildings)
+                        </SelectItem>
+                      ))}
+                      <SelectItem value="CUSTOM">Custom Override</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
 
-            <DialogFooter className="pt-2">
-              <Button type="button" variant="outline" onClick={() => setOnboardOpen(false)}>
-                Cancel
-              </Button>
-              <Button
-                type="submit"
-                disabled={onboardSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
-              >
-                {onboardSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
-                Create Owner &amp; License
-              </Button>
-            </DialogFooter>
-          </form>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Owner Full Name *</Label>
+                    <Input
+                      required
+                      value={onboardForm.name}
+                      onChange={(e) => setOnboardForm({ ...onboardForm, name: e.target.value })}
+                      placeholder="e.g. Md. Rafiqul Islam"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Phone</Label>
+                    <Input
+                      value={onboardForm.phone}
+                      onChange={(e) => setOnboardForm({ ...onboardForm, phone: e.target.value })}
+                      placeholder="017XXXXXXXX"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Login Email *</Label>
+                    <Input
+                      type="email"
+                      required
+                      value={onboardForm.email}
+                      onChange={(e) => setOnboardForm({ ...onboardForm, email: e.target.value })}
+                      placeholder="owner@example.com"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <Label>Temporary Password *</Label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setOnboardForm((prev) => ({ ...prev, password: generateTempPassword() }))
+                        }
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#147A6E] hover:underline"
+                      >
+                        <KeyRound className="h-3 w-3" />
+                        Generate
+                      </button>
+                    </div>
+                    <Input
+                      type="password"
+                      required
+                      minLength={8}
+                      value={onboardForm.password}
+                      onChange={(e) => setOnboardForm({ ...onboardForm, password: e.target.value })}
+                      placeholder="At least 8 characters"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Workspace Name</Label>
+                    <Input
+                      value={onboardForm.workspace_name}
+                      onChange={(e) => {
+                        const nextName = e.target.value;
+                        const autoSlug = nextName
+                          .toLowerCase()
+                          .replace(/['’]/g, '')
+                          .replace(/[^a-z0-9]+/g, '-')
+                          .replace(/^-+|-+$/g, '')
+                          .slice(0, 48);
+                        setOnboardForm((prev) => ({
+                          ...prev,
+                          workspace_name: nextName,
+                          workspace_slug: prev.slugEdited ? prev.workspace_slug : autoSlug,
+                        }));
+                      }}
+                      placeholder="e.g. Swapnil Heights"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Workspace URL Slug</Label>
+                    <Input
+                      value={onboardForm.workspace_slug}
+                      onChange={(e) =>
+                        setOnboardForm({
+                          ...onboardForm,
+                          workspace_slug: e.target.value
+                            .toLowerCase()
+                            .replace(/[^a-z0-9-]/g, '')
+                            .slice(0, 48),
+                          slugEdited: true,
+                        })
+                      }
+                      placeholder="e.g. swapnil-heights"
+                      className="font-mono text-xs"
+                    />
+                    <p className="text-[11px] text-[#475569] font-mono break-all">
+                      URL: /w/{onboardForm.workspace_slug || 'auto-generated'}/register
+                    </p>
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Billing Cycle</Label>
+                    <Select
+                      value={onboardForm.billing_cycle}
+                      onValueChange={(v) => {
+                        setOnboardForm((prev) => ({ ...prev, billing_cycle: v }));
+                        if (onboardForm.plan_id) {
+                          applyPlanToOnboard(onboardForm.plan_id, v);
+                        }
+                      }}
+                    >
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="YEARLY">Yearly (12 Months)</SelectItem>
+                        <SelectItem value="HALF_YEARLY">Half-Yearly (6 Months)</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Grace Period (Days)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      max={90}
+                      value={onboardForm.grace_days}
+                      onChange={(e) => setOnboardForm({ ...onboardForm, grace_days: e.target.value })}
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Max Units</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      placeholder="Unlimited"
+                      value={onboardForm.max_units}
+                      onChange={(e) => setOnboardForm({ ...onboardForm, max_units: e.target.value })}
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Max Buildings</Label>
+                    <Input
+                      type="number"
+                      min={1}
+                      placeholder="Unlimited"
+                      value={onboardForm.max_buildings}
+                      onChange={(e) =>
+                        setOnboardForm({ ...onboardForm, max_buildings: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-2 gap-3">
+                  <div className="space-y-1.5">
+                    <Label>Setup Fee Paid (BDT)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={onboardForm.setup_fee_paid}
+                      onChange={(e) =>
+                        setOnboardForm({ ...onboardForm, setup_fee_paid: e.target.value })
+                      }
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label>Maintenance Fee (BDT)</Label>
+                    <Input
+                      type="number"
+                      min={0}
+                      value={onboardForm.maintenance_fee}
+                      onChange={(e) =>
+                        setOnboardForm({ ...onboardForm, maintenance_fee: e.target.value })
+                      }
+                    />
+                  </div>
+                </div>
+
+                <DialogFooter className="pt-2">
+                  <Button type="button" variant="outline" onClick={() => setOnboardOpen(false)}>
+                    Cancel
+                  </Button>
+                  <Button
+                    type="submit"
+                    disabled={onboardSubmitting}
+                    className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                  >
+                    {onboardSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                    {onboardForm.inquiry_id ? 'Create Client' : 'Create Client & License'}
+                  </Button>
+                </DialogFooter>
+              </form>
+            </>
+          )}
         </DialogContent>
       </Dialog>
 
-      {/* Modal 2: Workspace Details Drawer */}
+      {/* Modal 2: Client / License Details Modal */}
       <Dialog open={!!detailOwner} onOpenChange={(open) => !open && setDetailOwner(null)}>
-        <DialogContent className="max-w-lg rounded-2xl">
+        <DialogContent className="max-w-lg max-h-[90vh] overflow-y-auto rounded-2xl">
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
+            <DialogTitle className="flex items-center gap-2 flex-wrap">
               <span>{detailOwner?.workspace_name || detailOwner?.name}</span>
               {detailOwner && (
                 <span className="font-mono text-[11px] bg-[#E6F4F2] text-[#0F766E] px-2 py-0.5 rounded">
                   {formatEntityId('license', detailOwner.license_id || detailOwner.id)}
                 </span>
               )}
+              {detailOwner && <StatusBadge status={detailOwner.effective_status} />}
             </DialogTitle>
             <DialogDescription>
               {detailOwner?.name} · {detailOwner?.email}
+              {detailOwner?.phone ? ` · ${detailOwner.phone}` : ''}
             </DialogDescription>
           </DialogHeader>
           {detailOwner && (
@@ -2000,7 +2143,7 @@ export default function SuperAdminPage() {
                   <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
                     {detailOwner.tenant_count ?? 0}
                   </div>
-                  <div className="text-[11px] text-[#475569]">Tenants</div>
+                  <div className="text-[11px] text-[#475569]">Residents</div>
                 </div>
                 <div className="rounded-lg bg-[#F4F7FA] border border-[#E5EAEB] p-3 text-center">
                   <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
@@ -2012,12 +2155,31 @@ export default function SuperAdminPage() {
 
               <div className="border border-[#E5EAEB] rounded-xl divide-y divide-[#E5EAEB] overflow-hidden">
                 <div className="px-4 py-2.5 flex justify-between bg-white">
-                  <span className="text-[#475569]">Plan Tier</span>
+                  <span className="text-[#475569]">Plan &amp; Billing Cycle</span>
                   <span className="font-semibold text-[#0F172A]">
-                    {detailOwner.plan_name || 'Custom'}
+                    {detailOwner.plan_name || 'Custom'} · {formatBillingCycle(detailOwner.billing_cycle)}
                   </span>
                 </div>
                 <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
+                  <span className="text-[#475569]">Setup &amp; Maintenance Fees</span>
+                  <span className="font-semibold text-[#0F172A] tabular-nums">
+                    Setup {formatMoney(detailOwner.setup_fee_paid)} · {formatMoney(detailOwner.maintenance_fee)} /{' '}
+                    {detailOwner.billing_cycle === 'HALF_YEARLY' ? '6 mo' : 'yr'}
+                  </span>
+                </div>
+                <div className="px-4 py-2.5 flex justify-between bg-white">
+                  <span className="text-[#475569]">Capacity Limits</span>
+                  <span className="font-semibold text-[#0F172A]">
+                    {detailOwner.max_units ?? '∞'} units · {detailOwner.max_buildings ?? '∞'} buildings
+                  </span>
+                </div>
+                <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
+                  <span className="text-[#475569]">Expiry Date</span>
+                  <span className="font-semibold text-[#0F172A] tabular-nums">
+                    {detailOwner.expires_at ? formatDate(detailOwner.expires_at) : '—'}
+                  </span>
+                </div>
+                <div className="px-4 py-2.5 flex justify-between bg-white">
                   <span className="text-[#475569]">Join Code</span>
                   <span className="font-mono font-bold text-[#147A6E]">
                     {detailOwner.join_code || '—'}
@@ -2025,13 +2187,13 @@ export default function SuperAdminPage() {
                 </div>
                 {detailOwner.workspace_slug && (
                   <>
-                    <div className="px-4 py-2.5 flex justify-between items-center bg-white gap-2">
+                    <div className="px-4 py-2.5 flex justify-between items-center bg-[#F8FAFB] gap-2">
                       <span className="text-[#475569]">Workspace Slug</span>
                       <span className="font-mono font-semibold text-[#0F172A]">
                         {detailOwner.workspace_slug}
                       </span>
                     </div>
-                    <div className="px-4 py-2.5 flex justify-between items-center bg-[#F8FAFB] gap-2">
+                    <div className="px-4 py-2.5 flex justify-between items-center bg-white gap-2">
                       <span className="text-[#475569]">Resident Signup URL</span>
                       <button
                         type="button"
@@ -2044,13 +2206,14 @@ export default function SuperAdminPage() {
                             toast.error('Could not copy URL');
                           }
                         }}
-                        className="font-mono text-[11.5px] font-semibold text-[#147A6E] hover:underline truncate max-w-[260px]"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[#147A6E] hover:underline truncate max-w-[260px]"
                         title="Click to copy Resident Signup URL"
                       >
+                        <Copy className="h-3 w-3 shrink-0" />
                         /w/{detailOwner.workspace_slug}/register
                       </button>
                     </div>
-                    <div className="px-4 py-2.5 flex justify-between items-center bg-white gap-2">
+                    <div className="px-4 py-2.5 flex justify-between items-center bg-[#F8FAFB] gap-2">
                       <span className="text-[#475569]">Workspace Login URL</span>
                       <button
                         type="button"
@@ -2063,43 +2226,236 @@ export default function SuperAdminPage() {
                             toast.error('Could not copy URL');
                           }
                         }}
-                        className="font-mono text-[11.5px] font-semibold text-[#334155] hover:text-[#147A6E] hover:underline truncate max-w-[260px]"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[#334155] hover:text-[#147A6E] hover:underline truncate max-w-[260px]"
                         title="Click to copy Workspace Login URL"
                       >
+                        <Copy className="h-3 w-3 shrink-0" />
                         /w/{detailOwner.workspace_slug}/login
                       </button>
                     </div>
                   </>
                 )}
-                <div className="px-4 py-2.5 flex justify-between bg-white">
-                  <span className="text-[#475569]">Capacity Caps</span>
-                  <span className="font-semibold text-[#0F172A]">
-                    {detailOwner.max_units ?? '∞'} units · {detailOwner.max_buildings ?? '∞'} buildings
-                  </span>
-                </div>
-                <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
-                  <span className="text-[#475569]">Expires At</span>
-                  <span className="font-semibold text-[#0F172A] tabular-nums">
-                    {detailOwner.expires_at ? String(detailOwner.expires_at).slice(0, 10) : '—'}
-                  </span>
-                </div>
               </div>
             </div>
           )}
+          <DialogFooter className="flex-wrap gap-2 pt-2">
+            {detailOwner && (
+              <>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    const target = detailOwner;
+                    const isSusp = target.effective_status === 'SUSPENDED';
+                    setDetailOwner(null);
+                    setSuspendTarget({
+                      owner: target,
+                      nextStatus: isSusp ? 'ACTIVE' : 'SUSPENDED',
+                    });
+                  }}
+                  className={
+                    detailOwner.effective_status === 'SUSPENDED'
+                      ? 'border-[#147A6E]/40 text-[#147A6E] hover:bg-[#E6F4F2]'
+                      : 'border-[#FECACA] text-[#D63333] hover:bg-[#FEF2F2]'
+                  }
+                >
+                  {detailOwner.effective_status === 'SUSPENDED' ? 'Activate' : 'Suspend'}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  onClick={() => {
+                    const target = detailOwner;
+                    setDetailOwner(null);
+                    openExtendModal(target);
+                  }}
+                  className="gap-1.5"
+                >
+                  <CalendarPlus className="h-3.5 w-3.5 text-[#147A6E]" />
+                  Extend {detailOwner.billing_cycle === 'HALF_YEARLY' ? '+6M' : '+1Y'}
+                </Button>
+                <Button
+                  type="button"
+                  onClick={() => {
+                    const target = detailOwner;
+                    setDetailOwner(null);
+                    openEditModal(target);
+                  }}
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                >
+                  Edit License
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal 2B: Renewal Details Modal */}
+      <Dialog open={!!detailRenewal} onOpenChange={(open) => !open && setDetailRenewal(null)}>
+        <DialogContent className="max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <span>Renewal {detailRenewal ? formatEntityId('renewal', detailRenewal.id) : ''}</span>
+              {detailRenewal && <StatusBadge status={detailRenewal.status} />}
+            </DialogTitle>
+            <DialogDescription>
+              {detailRenewal?.workspace_name || detailRenewal?.owner_name}
+              {detailRenewal?.owner_email ? ` · ${detailRenewal.owner_email}` : ''}
+            </DialogDescription>
+          </DialogHeader>
+          {detailRenewal && (
+            <div className="border border-[#E5EAEB] rounded-xl divide-y divide-[#E5EAEB] overflow-hidden text-[12.5px]">
+              <div className="px-4 py-2.5 flex justify-between bg-white">
+                <span className="text-[#475569]">Billing Cycle</span>
+                <span className="font-semibold text-[#0F172A]">
+                  {formatBillingCycle(detailRenewal.billing_cycle)}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
+                <span className="text-[#475569]">Amount</span>
+                <span className="font-bold text-[#0F172A] tabular-nums">
+                  {formatMoney(detailRenewal.amount)}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-white">
+                <span className="text-[#475569]">Payment Method</span>
+                <span className="font-semibold text-[#0F172A]">
+                  {formatPaymentMethod(detailRenewal.payment_method)}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
+                <span className="text-[#475569]">TrxID / Reference</span>
+                <span className="font-mono font-semibold text-[#0F172A]">
+                  {detailRenewal.trx_id || '—'}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-white">
+                <span className="text-[#475569]">Sender Phone</span>
+                <span className="font-medium text-[#0F172A]">
+                  {detailRenewal.sender_phone || '—'}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
+                <span className="text-[#475569]">Submitted Date</span>
+                <span className="font-medium text-[#0F172A]">
+                  {formatDate(detailRenewal.created_at)}
+                </span>
+              </div>
+              {detailRenewal.admin_note && (
+                <div className="px-4 py-2.5 flex justify-between bg-white gap-3">
+                  <span className="text-[#475569] shrink-0">Review Note</span>
+                  <span className="text-[#0F172A] text-right">{detailRenewal.admin_note}</span>
+                </div>
+              )}
+            </div>
+          )}
           <DialogFooter className="gap-2">
-            <Button variant="outline" onClick={() => setDetailOwner(null)}>
+            <Button variant="outline" onClick={() => setDetailRenewal(null)}>
               Close
             </Button>
-            {detailOwner && (
+            {detailRenewal?.status === 'PENDING' && (
+              <>
+                <Button
+                  variant="outline"
+                  className="border-[#FECACA] text-[#D63333] hover:bg-[#FEF2F2]"
+                  onClick={() => {
+                    const target = detailRenewal;
+                    setDetailRenewal(null);
+                    setReviewPayment(target);
+                    setReviewAction('REJECT');
+                    setReviewNote('');
+                  }}
+                >
+                  Reject
+                </Button>
+                <Button
+                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  onClick={() => {
+                    const target = detailRenewal;
+                    setDetailRenewal(null);
+                    setReviewPayment(target);
+                    setReviewAction('APPROVE');
+                    setReviewNote('');
+                  }}
+                >
+                  Approve
+                </Button>
+              </>
+            )}
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Modal 2C: Setup Lead Details Modal */}
+      <Dialog open={!!detailInquiry} onOpenChange={(open) => !open && setDetailInquiry(null)}>
+        <DialogContent className="max-w-md rounded-2xl">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <span>Lead {detailInquiry ? formatEntityId('inquiry', detailInquiry.id) : ''}</span>
+              {detailInquiry && <StatusBadge status={detailInquiry.status} />}
+            </DialogTitle>
+            <DialogDescription>
+              {detailInquiry?.full_name} · {detailInquiry?.phone}
+            </DialogDescription>
+          </DialogHeader>
+          {detailInquiry && (
+            <div className="border border-[#E5EAEB] rounded-xl divide-y divide-[#E5EAEB] overflow-hidden text-[12.5px]">
+              <div className="px-4 py-2.5 flex justify-between bg-white">
+                <span className="text-[#475569]">Email</span>
+                <span className="font-medium text-[#0F172A]">{detailInquiry.email || '—'}</span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
+                <span className="text-[#475569]">Building Name</span>
+                <span className="font-semibold text-[#0F172A]">
+                  {detailInquiry.building_name || '—'}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-white">
+                <span className="text-[#475569]">City</span>
+                <span className="font-medium text-[#0F172A]">{detailInquiry.city || '—'}</span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
+                <span className="text-[#475569]">Units / Buildings</span>
+                <span className="font-medium text-[#0F172A]">
+                  {detailInquiry.estimated_units || '—'}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-white">
+                <span className="text-[#475569]">Requested Plan</span>
+                <span className="font-semibold text-[#0F172A]">
+                  {formatHumanLabel(detailInquiry.plan_slug || 'growth')} ·{' '}
+                  {formatBillingCycle(detailInquiry.billing_cycle)}
+                </span>
+              </div>
+              <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB]">
+                <span className="text-[#475569]">Submitted Date</span>
+                <span className="font-medium text-[#0F172A]">
+                  {formatDate(detailInquiry.created_at)}
+                </span>
+              </div>
+              {detailInquiry.notes && (
+                <div className="px-4 py-2.5 flex justify-between bg-white gap-3">
+                  <span className="text-[#475569] shrink-0">Notes</span>
+                  <span className="text-[#0F172A] text-right">{detailInquiry.notes}</span>
+                </div>
+              )}
+            </div>
+          )}
+          <DialogFooter className="gap-2">
+            <Button variant="outline" onClick={() => setDetailInquiry(null)}>
+              Close
+            </Button>
+            {detailInquiry && detailInquiry.status !== 'CONVERTED' && (
               <Button
-                onClick={() => {
-                  const target = detailOwner;
-                  setDetailOwner(null);
-                  openEditModal(target);
-                }}
                 className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                onClick={() => {
+                  const target = detailInquiry;
+                  setDetailInquiry(null);
+                  handleConvertInquiry(target);
+                }}
               >
-                Edit License
+                Convert to Client
               </Button>
             )}
           </DialogFooter>
