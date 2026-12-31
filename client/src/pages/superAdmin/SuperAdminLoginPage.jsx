@@ -50,18 +50,18 @@ export default function SuperAdminLoginPage() {
 
   return (
     <div className="relative min-h-screen bg-[#123B36] flex flex-col items-center justify-center p-4 overflow-x-clip">
-      {/* Crisp Full-Bleed Dhaka Apartment Building Backdrop (Zero Blur Haze) */}
+      {/* Crisp Full-Bleed Original Dhaka Skyline Backdrop */}
       {!bgFailed && (
         <img
-          src={BD_APARTMENT_IMAGES.modernLobby.src}
-          alt={BD_APARTMENT_IMAGES.modernLobby.alt}
+          src={BD_APARTMENT_IMAGES.dhakaSkyline.src}
+          alt={BD_APARTMENT_IMAGES.dhakaSkyline.alt}
           onError={() => setBgFailed(true)}
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
       )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-[#0B2320]/55"
+        className="absolute inset-0 bg-[#071815]/35"
       />
 
       <div className="relative z-10 w-full max-w-[420px] space-y-5">

@@ -326,23 +326,19 @@ export default function LoginPage() {
         lang === 'bn' ? "font-['Hind_Siliguri',sans-serif]" : ''
       }`}
     >
-      {/* Full-Width Crystal-Clear Dhaka Apartment Backdrop */}
+      {/* Full-Width Original Dhaka Skyline Backdrop */}
       {!bgFailed && (
         <img
-          src={BD_APARTMENT_IMAGES.modernLobby.src}
-          alt={BD_APARTMENT_IMAGES.modernLobby.alt}
+          src={BD_APARTMENT_IMAGES.dhakaSkyline.src}
+          alt={BD_APARTMENT_IMAGES.dhakaSkyline.alt}
           onError={() => setBgFailed(true)}
           className="fixed inset-0 w-full h-full object-cover object-center pointer-events-none"
         />
       )}
-      {/* Directional Forest scrim: crisp high contrast behind left copy while right apartment architecture stays bright */}
+      {/* Light-touch directional scrim: crisp contrast behind left copy while Dhaka skyline stays vivid */}
       <div
         aria-hidden="true"
-        className="fixed inset-0 bg-gradient-to-r from-[#071916]/95 via-[#0B2622]/80 to-[#0B2622]/20 pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="fixed inset-0 bg-gradient-to-t from-[#071916]/70 via-transparent to-[#071916]/25 pointer-events-none"
+        className="fixed inset-0 bg-gradient-to-r from-[#071815]/75 via-[#091F1C]/35 to-transparent pointer-events-none"
       />
 
       {/* Top Navigation Row (Logo + Language Toggle) */}

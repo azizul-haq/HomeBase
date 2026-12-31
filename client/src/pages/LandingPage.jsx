@@ -119,7 +119,7 @@ const COPY = {
         },
         {
           key: 'dhakaComplex',
-          image: BD_APARTMENT_IMAGES.dhakaSkyline,
+          image: BD_APARTMENT_IMAGES.dhakaComplex,
           tag: 'Multi-Building',
           title: 'Multiple Buildings & Estates',
           meta: 'Several Properties · Role-Based Staff',
@@ -232,7 +232,7 @@ const COPY = {
         },
         {
           key: 'dhakaComplex',
-          image: BD_APARTMENT_IMAGES.dhakaSkyline,
+          image: BD_APARTMENT_IMAGES.dhakaComplex,
           tag: 'একাধিক ভবন',
           title: 'একাধিক বাড়ি ও হাউজিং',
           meta: 'একাধিক ভবন · আলাদা স্টাফ অ্যাক্সেস',
@@ -286,21 +286,17 @@ export default function LandingPage() {
 
   return (
     <>
-      {/* 1. Full-Bleed Architectural Hero (Sharp Dhaka Residence + Directional Scrim) */}
-      <section className="relative overflow-hidden bg-[#123B36] min-h-[560px] lg:min-h-[640px] flex items-center py-14 sm:py-16 lg:py-24">
+      {/* 1. Full-Bleed Architectural Hero (Original Dhaka Skyline + Light-Touch Directional Scrim) */}
+      <section className="relative overflow-hidden bg-[#0C2522] min-h-[560px] lg:min-h-[640px] flex items-center py-14 sm:py-16 lg:py-24">
         <img
-          src={BD_APARTMENT_IMAGES.modernLobby.src}
-          alt={BD_APARTMENT_IMAGES.modernLobby.alt}
+          src={BD_APARTMENT_IMAGES.dhakaSkyline.src}
+          alt={BD_APARTMENT_IMAGES.dhakaSkyline.alt}
           className="absolute inset-0 w-full h-full object-cover object-center"
         />
-        {/* Single clean directional scrim: readable on left, crystal-clear apartment architecture on right */}
+        {/* Light-touch left scrim only so Dhaka apartment skyline and lit windows shine clearly */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#091D1A]/85 via-[#0E2E29]/55 to-[#0E2E29]/15"
-        />
-        <div
-          aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-t from-[#091D1A]/50 via-transparent to-transparent lg:hidden"
+          className="absolute inset-0 bg-gradient-to-r from-[#071815]/75 via-[#091F1C]/40 to-transparent"
         />
 
         <div className="relative z-10 w-full max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
@@ -465,8 +461,8 @@ export default function LandingPage() {
                   </div>
                 ) : (
                   <img
-                    src={BD_APARTMENT_IMAGES.dhakaComplex.src}
-                    alt={BD_APARTMENT_IMAGES.dhakaComplex.alt}
+                    src={BD_APARTMENT_IMAGES.modernLobby.src}
+                    alt={BD_APARTMENT_IMAGES.modernLobby.alt}
                     loading="lazy"
                     onError={() => markImageFailed('ownerRow')}
                     className="w-full h-full object-cover hover:scale-[1.02] transition-transform duration-500"
