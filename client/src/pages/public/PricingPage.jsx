@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
 import { formatMoney } from '@/lib/utils';
+import { Icons8Icon } from '@/components/common/Icons8Icon';
 import {
   Dialog,
   DialogContent,
@@ -12,7 +13,13 @@ import {
 } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Check } from 'lucide-react';
+import { Building, Building2, Check, Home } from 'lucide-react';
+
+const PLAN_ICONS = {
+  starter: { name: 'home', fallback: Home },
+  growth: { name: 'apartment', fallback: Building2 },
+  enterprise: { name: 'city-buildings', fallback: Building },
+};
 
 const PRICING_COPY = {
   en: {
@@ -319,25 +326,25 @@ export default function PricingPage() {
   };
 
   return (
-    <div className="bg-[#F8FAFC]">
-      {/* Dark Architectural Banner + Billing Cycle Toggle */}
-      <section className="bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#11332A] text-white py-16 lg:py-20 border-b border-white/10">
+    <div className="bg-[#F7FAF8]">
+      {/* Executive Forest Banner + Billing Cycle Toggle */}
+      <section className="bg-gradient-to-br from-[#0C2522] via-[#123B36] to-[#1B5149] text-white py-16 lg:py-20 border-b border-[#A9CDB8]/15">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
-          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#17CF97]">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#A9CDB8]">
             {t.bannerPill}
           </p>
           <h1 className="text-[34px] sm:text-[44px] lg:text-[48px] font-extrabold font-display tracking-[-0.03em] leading-[1.1] max-w-2xl">
             {t.title}
           </h1>
-          <p className="text-[16px] text-[#CBE0D9] max-w-xl leading-relaxed">{t.sub}</p>
-          <div className="pt-2 inline-flex rounded-xl border border-white/15 bg-white/[0.08] p-1 backdrop-blur-sm">
+          <p className="text-[16px] text-[#D8E7E1] max-w-xl leading-relaxed">{t.sub}</p>
+          <div className="pt-2 inline-flex flex-wrap rounded-xl border border-[#A9CDB8]/25 bg-white/[0.08] p-1 backdrop-blur-sm gap-1">
             <button
               type="button"
               onClick={() => setBillingCycle('half_yearly')}
               className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all ${
                 billingCycle === 'half_yearly'
-                  ? 'bg-white text-[#0B221C] shadow-sm'
-                  : 'text-white/80 hover:text-white'
+                  ? 'bg-white text-[#123B36] shadow-sm'
+                  : 'text-[#E4EEEA] hover:text-white'
               }`}
             >
               {t.halfYearlyLabel}
@@ -347,8 +354,8 @@ export default function PricingPage() {
               onClick={() => setBillingCycle('yearly')}
               className={`px-4 py-2 rounded-lg text-[13px] font-semibold transition-all ${
                 billingCycle === 'yearly'
-                  ? 'bg-white text-[#0B221C] shadow-sm'
-                  : 'text-white/80 hover:text-white'
+                  ? 'bg-white text-[#123B36] shadow-sm'
+                  : 'text-[#E4EEEA] hover:text-white'
               }`}
             >
               {t.yearlyLabel}
@@ -374,44 +381,63 @@ export default function PricingPage() {
                   : billingCycle === 'yearly'
                   ? t.perYear
                   : t.perHalfYear;
+              const planIcon = PLAN_ICONS[tier.id] || PLAN_ICONS.growth;
 
               return (
                 <div
                   key={tier.id}
                   className={`rounded-2xl p-7 flex flex-col justify-between transition-all duration-200 ${
                     tier.featured
-                      ? 'bg-gradient-to-br from-[#0B221C] via-[#0F2C24] to-[#133A30] text-white border border-[#1E4D40] relative shadow-[0_20px_50px_-15px_rgba(11,34,28,0.38)] lg:-translate-y-1.5'
-                      : 'bg-white text-slate-900 border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_6px_18px_-4px_rgba(15,23,42,0.04)] hover:border-slate-300'
+                      ? 'bg-gradient-to-br from-[#123B36] via-[#174842] to-[#1E5950] text-white border border-[#A9CDB8]/30 relative shadow-[0_22px_50px_-15px_rgba(18,59,54,0.38)] lg:-translate-y-1.5'
+                      : 'bg-white text-[#0C2522] border border-[#D8E5DF] shadow-card hover:border-[#A9CDB8] hover:shadow-card-hover'
                   }`}
                 >
                   {tier.featured && (
-                    <span className="absolute -top-3.5 right-6 rounded-full bg-[#17CF97] text-[#061712] text-[11px] font-bold uppercase tracking-wider px-3 py-1 shadow-sm">
+                    <span className="absolute -top-3.5 right-6 rounded-full bg-[#A9CDB8] text-[#0C2522] text-[11px] font-bold uppercase tracking-wider px-3.5 py-1 shadow-sm">
                       {t.popularBadge}
                     </span>
                   )}
 
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <h2
-                        className={`text-[21px] font-bold font-display ${
-                          tier.featured ? 'text-white' : 'text-slate-900'
-                        }`}
-                      >
-                        {tier.name}
-                      </h2>
+                      <div className="flex items-center gap-3">
+                        <div
+                          className={`h-10 w-10 rounded-xl flex items-center justify-center shrink-0 ${
+                            tier.featured
+                              ? 'bg-white/10 border border-[#A9CDB8]/30'
+                              : 'bg-[#E4EEEA] border border-[#C8DDD3]'
+                          }`}
+                        >
+                          <Icons8Icon
+                            name={planIcon.name}
+                            size={24}
+                            fallback={planIcon.fallback}
+                            fallbackClassName={`h-5 w-5 ${
+                              tier.featured ? 'text-[#A9CDB8]' : 'text-[#123B36]'
+                            }`}
+                          />
+                        </div>
+                        <h2
+                          className={`text-[21px] font-bold font-display ${
+                            tier.featured ? 'text-white' : 'text-[#123B36]'
+                          }`}
+                        >
+                          {tier.name}
+                        </h2>
+                      </div>
                       <span
-                        className={`text-[12px] font-semibold rounded-full px-2.5 py-0.5 ${
+                        className={`text-[12px] font-semibold rounded-full px-2.5 py-0.5 shrink-0 ${
                           tier.featured
-                            ? 'bg-white/10 text-[#6EE7B7] border border-white/15'
-                            : 'bg-emerald-50 text-[#0F766E] border border-emerald-200/70'
+                            ? 'bg-white/10 text-[#A9CDB8] border border-white/15'
+                            : 'bg-[#E4EEEA] text-[#123B36] border border-[#C8DDD3]'
                         }`}
                       >
                         {tier.units}
                       </span>
                     </div>
                     <p
-                      className={`mt-2.5 text-[14px] leading-relaxed ${
-                        tier.featured ? 'text-[#CBE0D9]' : 'text-slate-600'
+                      className={`mt-3 text-[14px] leading-relaxed ${
+                        tier.featured ? 'text-[#D8E7E1]' : 'text-[#425B57]'
                       }`}
                     >
                       {tier.desc}
@@ -421,20 +447,20 @@ export default function PricingPage() {
                       className={`my-6 p-4 rounded-xl border space-y-2.5 ${
                         tier.featured
                           ? 'bg-white/[0.06] border-white/15'
-                          : 'bg-[#F8FAFC] border-slate-200/80'
+                          : 'bg-[#F7FAF8] border-[#D8E5DF]'
                       }`}
                     >
                       <div className="flex items-baseline justify-between gap-2">
                         <span
                           className={`text-[13px] ${
-                            tier.featured ? 'text-[#B7D0C7]' : 'text-slate-600'
+                            tier.featured ? 'text-[#C8DFD6]' : 'text-[#425B57]'
                           }`}
                         >
                           {t.setupLabel}
                         </span>
                         <span
                           className={`text-[18px] font-bold font-display tabular-nums ${
-                            tier.featured ? 'text-white' : 'text-slate-900'
+                            tier.featured ? 'text-white' : 'text-[#123B36]'
                           }`}
                         >
                           {tier.setupAmount === null ? t.customLabel : formatMoney(tier.setupAmount)}
@@ -442,12 +468,12 @@ export default function PricingPage() {
                       </div>
                       <div
                         className={`flex items-baseline justify-between gap-2 pt-2.5 border-t ${
-                          tier.featured ? 'border-white/15' : 'border-slate-200/80'
+                          tier.featured ? 'border-white/15' : 'border-[#D8E5DF]'
                         }`}
                       >
                         <span
                           className={`text-[13px] ${
-                            tier.featured ? 'text-[#B7D0C7]' : 'text-slate-600'
+                            tier.featured ? 'text-[#C8DFD6]' : 'text-[#425B57]'
                           }`}
                         >
                           {t.maintLabel}
@@ -455,7 +481,7 @@ export default function PricingPage() {
                         <div className="text-right">
                           <span
                             className={`text-[22px] font-bold font-display tabular-nums ${
-                              tier.featured ? 'text-[#17CF97]' : 'text-[#0F766E]'
+                              tier.featured ? 'text-[#A9CDB8]' : 'text-[#3E8E7E]'
                             }`}
                           >
                             {rate}
@@ -463,7 +489,7 @@ export default function PricingPage() {
                           {suffix && (
                             <span
                               className={`text-[12.5px] ml-1 ${
-                                tier.featured ? 'text-[#B7D0C7]' : 'text-slate-500'
+                                tier.featured ? 'text-[#C8DFD6]' : 'text-[#5F7B75]'
                               }`}
                             >
                               {suffix}
@@ -475,7 +501,7 @@ export default function PricingPage() {
 
                     <ul
                       className={`space-y-3 text-[14px] ${
-                        tier.featured ? 'text-[#E3F1EC]' : 'text-slate-700'
+                        tier.featured ? 'text-[#E4EEEA]' : 'text-[#2F4844]'
                       }`}
                     >
                       {tier.items.map((item) => (
@@ -483,8 +509,8 @@ export default function PricingPage() {
                           <span
                             className={`h-5 w-5 rounded-full flex items-center justify-center shrink-0 mt-0.5 ${
                               tier.featured
-                                ? 'bg-[#17CF97]/20 text-[#17CF97]'
-                                : 'bg-emerald-50 border border-emerald-200 text-[#0F766E]'
+                                ? 'bg-[#3E8E7E]/35 border border-[#A9CDB8]/40 text-[#A9CDB8]'
+                                : 'bg-[#E4EEEA] border border-[#A9CDB8] text-[#123B36]'
                             }`}
                           >
                             <Check className="h-3 w-3" strokeWidth={2.5} />
@@ -500,8 +526,8 @@ export default function PricingPage() {
                     onClick={() => openSetupModal(tier.name, tier.id)}
                     className={`mt-7 w-full h-12 rounded-xl text-[14px] font-bold transition-all active:scale-[0.99] ${
                       tier.featured
-                        ? 'bg-[#17CF97] hover:bg-[#14BA87] text-[#061712] shadow-[0_8px_22px_-6px_rgba(23,207,151,0.45)]'
-                        : 'bg-[#0B221C] hover:bg-[#13382E] text-white shadow-sm'
+                        ? 'bg-[#A9CDB8] hover:bg-[#BEDBC9] text-[#0C2522] shadow-md'
+                        : 'bg-[#123B36] hover:bg-[#194E47] text-white shadow-sm'
                     }`}
                   >
                     {t.requestSetupBtn}
@@ -514,19 +540,19 @@ export default function PricingPage() {
       </section>
 
       {/* Compact Pricing FAQ */}
-      <section className="bg-white border-t border-slate-200/80 py-16">
+      <section className="bg-white border-t border-[#D8E5DF] py-16">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-9">
-          <h2 className="text-[26px] font-bold font-display text-slate-900 tracking-[-0.02em] text-center">
+          <h2 className="text-[26px] font-bold font-display text-[#123B36] tracking-[-0.02em] text-center">
             {t.faqTitle}
           </h2>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
             {t.faqs.map((item) => (
               <div
                 key={item.q}
-                className="rounded-2xl border border-slate-200/80 bg-[#F8FAFC] p-6 space-y-2"
+                className="rounded-2xl border border-[#D8E5DF] bg-[#F7FAF8] p-6 space-y-2"
               >
-                <h3 className="text-[15.5px] font-bold font-display text-slate-900">{item.q}</h3>
-                <p className="text-[14px] text-slate-600 leading-relaxed">{item.a}</p>
+                <h3 className="text-[15.5px] font-bold font-display text-[#123B36]">{item.q}</h3>
+                <p className="text-[14px] text-[#425B57] leading-relaxed">{item.a}</p>
               </div>
             ))}
           </div>
@@ -537,27 +563,27 @@ export default function PricingPage() {
       <Dialog open={setupModalOpen} onOpenChange={setSetupModalOpen}>
         <DialogContent className="sm:max-w-md">
           <DialogHeader>
-            <DialogTitle className="text-[#0F172A]">
+            <DialogTitle className="text-[#123B36]">
               {t.modal.titlePrefix} · {selectedTier}
             </DialogTitle>
-            <DialogDescription className="text-[#475569]">{t.modal.desc}</DialogDescription>
+            <DialogDescription className="text-[#425B57]">{t.modal.desc}</DialogDescription>
           </DialogHeader>
 
           {inquirySubmitted ? (
             <div className="space-y-4 py-2">
-              <div className="rounded-xl border border-[#147A6E]/30 bg-[#F8FAFC] p-4 space-y-2 text-[13.5px] text-[#0F172A]">
-                <div className="flex items-center gap-2 font-semibold text-[#0F766E]">
-                  <Check className="h-4 w-4" /> {t.modal.recordedTitle}
+              <div className="rounded-xl border border-[#A9CDB8] bg-[#F7FAF8] p-4 space-y-2 text-[13.5px] text-[#0C2522]">
+                <div className="flex items-center gap-2 font-semibold text-[#123B36]">
+                  <Check className="h-4 w-4 text-[#3E8E7E]" /> {t.modal.recordedTitle}
                 </div>
-                <p className="text-[#334155]">
+                <p className="text-[#2F4844]">
                   {t.modal.recordedPrefix} {inquiryForm.name}
                   {t.modal.recordedMid} <strong>{selectedTier}</strong> {t.modal.recordedSuffix}
                 </p>
-                <div className="rounded-lg bg-white border border-[#E5E7EB] p-2.5 text-[12.5px] text-[#334155] space-y-0.5">
+                <div className="rounded-lg bg-white border border-[#D8E5DF] p-2.5 text-[12.5px] text-[#2F4844] space-y-0.5">
                   {inquiryReceipt?.inquiry_code && (
                     <div>
                       <strong>Ref:</strong>{' '}
-                      <span className="font-mono text-[#0F766E]">
+                      <span className="font-mono text-[#3E8E7E]">
                         {inquiryReceipt.inquiry_code}
                       </span>
                     </div>
@@ -569,7 +595,7 @@ export default function PricingPage() {
                     <strong>Phone:</strong> {inquiryForm.phone}
                   </div>
                 </div>
-                <p className="font-mono text-[12px] text-[#334155]">{t.modal.contactLine}</p>
+                <p className="font-mono text-[12px] text-[#425B57]">{t.modal.contactLine}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <button
@@ -582,7 +608,7 @@ export default function PricingPage() {
                       // ignore clipboard restrictions
                     }
                   }}
-                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl border border-[#E5E7EB] bg-white text-[12.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl border border-[#D8E5DF] bg-white text-[12.5px] font-semibold text-[#123B36] hover:bg-[#F7FAF8]"
                 >
                   {t.modal.copySummary}
                 </button>
@@ -592,13 +618,13 @@ export default function PricingPage() {
                   )}&body=${encodeURIComponent(
                     `Hello HomeBase Team,\n\nPlan: ${selectedTier}\nName: ${inquiryForm.name}\nPhone: ${inquiryForm.phone}\nPortfolio: ${inquiryForm.units || 'Not specified'}\n`
                   )}`}
-                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[12.5px] font-semibold"
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold"
                 >
                   {t.modal.emailDraft}
                 </a>
                 <Link
                   to="/login"
-                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[12.5px] font-semibold"
+                  className="inline-flex items-center justify-center h-9 px-3.5 rounded-xl bg-[#3E8E7E] hover:bg-[#317668] text-white text-[12.5px] font-semibold"
                 >
                   {t.modal.openDemo}
                 </Link>
@@ -607,7 +633,7 @@ export default function PricingPage() {
                 <button
                   type="button"
                   onClick={() => setSetupModalOpen(false)}
-                  className="h-9 px-4 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="h-9 px-4 rounded-xl border border-[#D8E5DF] text-sm font-semibold text-[#123B36] hover:bg-[#F7FAF8]"
                 >
                   {t.modal.close}
                 </button>
@@ -621,7 +647,7 @@ export default function PricingPage() {
                 </div>
               )}
               <div className="space-y-1.5">
-                <Label htmlFor="p_inq_name" className="text-[#334155] font-semibold">
+                <Label htmlFor="p_inq_name" className="text-[#2F4844] font-semibold">
                   {t.modal.nameLabel}
                 </Label>
                 <Input
@@ -630,11 +656,10 @@ export default function PricingPage() {
                   value={inquiryForm.name}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, name: e.target.value })}
                   placeholder={t.modal.namePlaceholder}
-                  className="placeholder:text-slate-500 text-[#0F172A]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="p_inq_phone" className="text-[#334155] font-semibold">
+                <Label htmlFor="p_inq_phone" className="text-[#2F4844] font-semibold">
                   {t.modal.phoneLabel}
                 </Label>
                 <Input
@@ -643,11 +668,10 @@ export default function PricingPage() {
                   value={inquiryForm.phone}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, phone: e.target.value })}
                   placeholder={t.modal.phonePlaceholder}
-                  className="placeholder:text-slate-500 text-[#0F172A]"
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="p_inq_units" className="text-[#334155] font-semibold">
+                <Label htmlFor="p_inq_units" className="text-[#2F4844] font-semibold">
                   {t.modal.unitsLabel}
                 </Label>
                 <Input
@@ -655,21 +679,20 @@ export default function PricingPage() {
                   value={inquiryForm.units}
                   onChange={(e) => setInquiryForm({ ...inquiryForm, units: e.target.value })}
                   placeholder={t.modal.unitsPlaceholder}
-                  className="placeholder:text-slate-500 text-[#0F172A]"
                 />
               </div>
               <DialogFooter className="gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setSetupModalOpen(false)}
-                  className="h-9 px-4 rounded-xl border border-[#E5E7EB] text-sm font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                  className="h-9 px-4 rounded-xl border border-[#D8E5DF] text-sm font-semibold text-[#123B36] hover:bg-[#F7FAF8]"
                 >
                   {t.modal.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={inquirySubmitting}
-                  className="h-9 px-4 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-sm font-semibold disabled:opacity-60"
+                  className="h-9 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-sm font-semibold disabled:opacity-60"
                 >
                   {inquirySubmitting ? 'Submitting...' : t.modal.submit}
                 </button>

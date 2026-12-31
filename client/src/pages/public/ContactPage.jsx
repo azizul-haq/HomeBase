@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Link, useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
+import { Icons8Icon } from '@/components/common/Icons8Icon';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -22,6 +23,14 @@ import {
   MonitorPlay,
 } from 'lucide-react';
 
+const CONTACT_CARD_ICONS = [
+  { name: 'secured-letter', fallback: Mail },
+  { name: 'new-post', fallback: Mail },
+  { name: 'marker', fallback: MapPin },
+  { name: 'laptop', fallback: MonitorPlay },
+  { name: 'key', fallback: KeyRound },
+];
+
 const CONTACT_COPY = {
   en: {
     pill: 'CONTACT',
@@ -29,33 +38,28 @@ const CONTACT_COPY = {
     sub: 'Send us a message or request a building setup. We reply within one working day.',
     cards: [
       {
-        icon: Mail,
         label: 'Email Support',
         value: 'support@homebase.com.bd',
         href: 'mailto:support@homebase.com.bd',
         external: true,
       },
       {
-        icon: Mail,
         label: 'Onboarding & Sales',
         value: 'onboarding@homebase.com.bd',
         href: 'mailto:onboarding@homebase.com.bd',
         external: true,
       },
       {
-        icon: MapPin,
         label: 'Office Location & Hours',
         value: 'Dhaka, Bangladesh · Sun–Thu, 10 AM – 7 PM (BDT)',
         href: null,
       },
       {
-        icon: MonitorPlay,
         label: 'Try Live Demo',
         value: 'Explore Owner, Manager, Staff & Tenant portals',
         href: '/login',
       },
       {
-        icon: KeyRound,
         label: 'Resident Joining a Building?',
         value: 'Enter your Building Join Code (e.g. HB-AZIZUL)',
         href: '/w/md-azizul-haques-workspace/register',
@@ -123,33 +127,28 @@ const CONTACT_COPY = {
     sub: 'আমাদের বার্তা পাঠান অথবা ভবনের সেটআপের জন্য অনুরোধ করুন। এক কর্মদিবসের মধ্যে উত্তর পাবেন।',
     cards: [
       {
-        icon: Mail,
         label: 'ইমেইল সাপোর্ট',
         value: 'support@homebase.com.bd',
         href: 'mailto:support@homebase.com.bd',
         external: true,
       },
       {
-        icon: Mail,
         label: 'অনবোর্ডিং ও সেলস',
         value: 'onboarding@homebase.com.bd',
         href: 'mailto:onboarding@homebase.com.bd',
         external: true,
       },
       {
-        icon: MapPin,
         label: 'অফিস ও সময়সূচী',
         value: 'ঢাকা, বাংলাদেশ · রবি–বৃহঃ, সকাল ১০ – সন্ধ্যা ৭',
         href: null,
       },
       {
-        icon: MonitorPlay,
         label: 'লাইভ ডেমো দেখুন',
         value: 'Owner, Manager, Staff ও Tenant পোর্টাল পরীক্ষা করুন',
         href: '/login',
       },
       {
-        icon: KeyRound,
         label: 'আপনি কি ভাড়াটিয়া?',
         value: 'ভবন কোড দিয়ে যুক্ত হন (যেমন HB-AZIZUL)',
         href: '/w/md-azizul-haques-workspace/register',
@@ -288,41 +287,46 @@ export default function ContactPage() {
 
   return (
     <div className="bg-white">
-      {/* 1. Clean Architectural Header */}
-      <section className="bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#11332A] text-white py-16 lg:py-20 border-b border-white/10">
+      {/* 1. Executive Forest Architectural Header */}
+      <section className="bg-gradient-to-br from-[#0C2522] via-[#123B36] to-[#1B5149] text-white py-16 lg:py-20 border-b border-[#A9CDB8]/15">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 space-y-3.5">
-          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#17CF97]">
+          <p className="text-[12px] font-bold uppercase tracking-[0.14em] text-[#A9CDB8]">
             {t.pill}
           </p>
           <h1 className="text-[34px] sm:text-[42px] font-extrabold font-display tracking-[-0.03em] leading-[1.1]">
             {t.title}
           </h1>
-          <p className="text-[16px] text-[#CBE0D9] max-w-xl leading-relaxed">{t.sub}</p>
+          <p className="text-[16px] text-[#D8E7E1] max-w-xl leading-relaxed">{t.sub}</p>
         </div>
       </section>
 
       {/* 2. Primary 2-Column Section */}
       <section className="bg-white py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          {/* Left Column: 5 Stacked Cards + What Happens Next */}
+          {/* Left Column: 5 Stacked Cards with Icons8 Fluency + What Happens Next */}
           <div className="lg:col-span-5 space-y-3">
-            {t.cards.map((card) => {
-              const Icon = card.icon;
+            {t.cards.map((card, idx) => {
+              const iconCfg = CONTACT_CARD_ICONS[idx] || CONTACT_CARD_ICONS[0];
               const inner = (
                 <>
                   <div className="flex items-center gap-3.5 min-w-0">
-                    <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200/70 text-[#0F766E] flex items-center justify-center shrink-0">
-                      <Icon className="h-5 w-5" />
+                    <div className="w-11 h-11 rounded-xl bg-[#E4EEEA] border border-[#C8DDD3] flex items-center justify-center shrink-0">
+                      <Icons8Icon
+                        name={iconCfg.name}
+                        size={24}
+                        fallback={iconCfg.fallback}
+                        fallbackClassName="h-5 w-5 text-[#123B36]"
+                      />
                     </div>
                     <div className="min-w-0">
-                      <div className="text-[12px] font-medium text-slate-500">{card.label}</div>
-                      <div className="text-[13.5px] font-semibold text-slate-900 truncate">
+                      <div className="text-[12px] font-medium text-[#5F7B75]">{card.label}</div>
+                      <div className="text-[13.5px] font-semibold text-[#123B36] truncate">
                         {card.value}
                       </div>
                     </div>
                   </div>
                   {card.href && (
-                    <ArrowUpRight className="h-4 w-4 text-slate-400 group-hover:text-[#0F766E] shrink-0 transition-colors" />
+                    <ArrowUpRight className="h-4 w-4 text-[#5F7B75] group-hover:text-[#123B36] shrink-0 transition-colors" />
                   )}
                 </>
               );
@@ -331,7 +335,7 @@ export default function ContactPage() {
                 return (
                   <div
                     key={card.label}
-                    className="rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)]"
+                    className="rounded-xl border border-[#D8E5DF] bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-card"
                   >
                     {inner}
                   </div>
@@ -342,7 +346,7 @@ export default function ContactPage() {
                   <a
                     key={card.label}
                     href={card.href}
-                    className="group rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-emerald-300 hover:shadow-sm transition-all"
+                    className="group rounded-xl border border-[#D8E5DF] bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-card hover:border-[#A9CDB8] hover:bg-[#F7FAF8] transition-all"
                   >
                     {inner}
                   </a>
@@ -352,25 +356,25 @@ export default function ContactPage() {
                 <Link
                   key={card.label}
                   to={card.href}
-                  className="group rounded-xl border border-slate-200/80 bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-emerald-300 hover:shadow-sm transition-all"
+                  className="group rounded-xl border border-[#D8E5DF] bg-white px-4 py-3.5 flex items-center justify-between gap-3 shadow-card hover:border-[#A9CDB8] hover:bg-[#F7FAF8] transition-all"
                 >
                   {inner}
                 </Link>
               );
             })}
 
-            {/* Executive Dark Forest "What happens next" Card */}
-            <div className="rounded-2xl bg-gradient-to-br from-[#0B221C] to-[#12362C] border border-[#1E4D40] p-6 mt-4 space-y-4 text-white shadow-[0_12px_30px_-8px_rgba(11,34,28,0.28)]">
+            {/* Executive Forest "What happens next" Card */}
+            <div className="rounded-2xl bg-gradient-to-br from-[#123B36] to-[#1B5149] border border-[#A9CDB8]/25 p-6 mt-4 space-y-4 text-white shadow-[0_14px_32px_-10px_rgba(18,59,54,0.32)]">
               <h2 className="text-[16px] font-bold font-display text-white">{t.nextTitle}</h2>
               <div className="space-y-3.5">
                 {t.nextSteps.map((st) => (
                   <div key={st.num} className="flex items-start gap-3">
-                    <div className="w-6 h-6 rounded-full bg-[#17CF97]/20 border border-[#17CF97]/40 text-[#17CF97] text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
+                    <div className="w-6 h-6 rounded-full bg-[#3E8E7E]/35 border border-[#A9CDB8]/50 text-[#A9CDB8] text-[12px] font-bold flex items-center justify-center shrink-0 mt-0.5">
                       {st.num}
                     </div>
                     <div>
                       <div className="text-[13.5px] font-semibold text-white">{st.title}</div>
-                      <div className="text-[12.5px] text-[#B7D0C7] leading-snug mt-0.5">
+                      <div className="text-[12.5px] text-[#C8DFD6] leading-snug mt-0.5">
                         {st.desc}
                       </div>
                     </div>
@@ -382,20 +386,20 @@ export default function ContactPage() {
 
           {/* Right Column: Elevated "Send a message" Form */}
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-8px_rgba(15,23,42,0.06)] p-6 sm:p-8">
+            <div className="rounded-2xl border border-[#D8E5DF] bg-white shadow-card p-6 sm:p-8">
               {msgReceipt ? (
                 <div className="space-y-4 py-4">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 border border-emerald-200 text-[#0F766E]">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#E4EEEA] border border-[#A9CDB8] text-[#123B36]">
                     <Check className="h-5 w-5" />
                   </div>
-                  <h2 className="text-[22px] font-bold font-display text-slate-900">
+                  <h2 className="text-[22px] font-bold font-display text-[#123B36]">
                     {t.msgSuccessTitle}
                   </h2>
-                  <p className="text-[14.5px] text-slate-600">{t.msgSuccessSub}</p>
+                  <p className="text-[14.5px] text-[#425B57]">{t.msgSuccessSub}</p>
                   {msgReceipt.inquiry_code && (
-                    <div className="rounded-xl bg-[#F8FAFC] border border-slate-200 p-3.5 text-[13.5px] text-slate-700">
+                    <div className="rounded-xl bg-[#F7FAF8] border border-[#D8E5DF] p-3.5 text-[13.5px] text-[#2F4844]">
                       {t.refLabel}{' '}
-                      <span className="font-mono font-bold text-[#0F766E]">
+                      <span className="font-mono font-bold text-[#3E8E7E]">
                         {msgReceipt.inquiry_code}
                       </span>
                     </div>
@@ -412,14 +416,14 @@ export default function ContactPage() {
                         notes: '',
                       });
                     }}
-                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-slate-200 text-[13.5px] font-semibold text-slate-900 hover:bg-slate-50"
+                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-[#D8E5DF] text-[13.5px] font-semibold text-[#123B36] hover:bg-[#F7FAF8]"
                   >
                     {t.sendAnother}
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleMsgSubmit} className="space-y-4">
-                  <h2 className="text-[20px] font-bold font-display text-slate-900 pb-1">
+                  <h2 className="text-[20px] font-bold font-display text-[#123B36] pb-1">
                     {t.msgFormTitle}
                   </h2>
 
@@ -431,7 +435,7 @@ export default function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label htmlFor="m_name" className="text-slate-700 font-semibold">
+                      <Label htmlFor="m_name" className="text-[#2F4844] font-semibold">
                         {t.nameLabel}
                       </Label>
                       <Input
@@ -443,7 +447,7 @@ export default function ContactPage() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="m_phone" className="text-slate-700 font-semibold">
+                      <Label htmlFor="m_phone" className="text-[#2F4844] font-semibold">
                         {t.phoneLabel}
                       </Label>
                       <Input
@@ -458,7 +462,7 @@ export default function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label htmlFor="m_email" className="text-slate-700 font-semibold">
+                      <Label htmlFor="m_email" className="text-[#2F4844] font-semibold">
                         {t.emailLabel}
                       </Label>
                       <Input
@@ -470,7 +474,7 @@ export default function ContactPage() {
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="m_bldg" className="text-slate-700 font-semibold">
+                      <Label htmlFor="m_bldg" className="text-[#2F4844] font-semibold">
                         {t.buildingLabel}
                       </Label>
                       <Input
@@ -485,7 +489,7 @@ export default function ContactPage() {
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label htmlFor="m_msg" className="text-slate-700 font-semibold">
+                    <Label htmlFor="m_msg" className="text-[#2F4844] font-semibold">
                       {t.messageLabel}
                     </Label>
                     <Textarea
@@ -500,13 +504,13 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={msgSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[14.5px] font-semibold shadow-sm transition-all active:scale-[0.99] disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[14.5px] font-semibold shadow-sm transition-all active:scale-[0.99] disabled:opacity-60"
                   >
                     {msgSubmitting ? t.sendingBtn : t.sendBtn}
                     {!msgSubmitting && <ArrowRight className="h-4 w-4" />}
                   </button>
 
-                  <p className="flex items-center justify-center gap-1.5 text-[12px] text-slate-500 pt-1">
+                  <p className="flex items-center justify-center gap-1.5 text-[12px] text-[#5F7B75] pt-1">
                     <Lock className="h-3.5 w-3.5" />
                     <span>{t.privacyNote}</span>
                   </p>
@@ -518,20 +522,20 @@ export default function ContactPage() {
       </section>
 
       {/* 3. Bottom Split "Request Building Setup" Section */}
-      <section className="bg-[#F8FAFC] border-t border-slate-200/80 py-16 lg:py-20">
+      <section className="bg-[#F7FAF8] border-t border-[#D8E5DF] py-16 lg:py-20">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
           <div className="lg:col-span-5 space-y-5">
-            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#0F766E]">
+            <p className="text-[12px] font-bold uppercase tracking-[0.12em] text-[#3E8E7E]">
               {t.setupPill}
             </p>
-            <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-slate-900 tracking-[-0.02em] leading-[1.18]">
+            <h2 className="text-[28px] sm:text-[34px] font-bold font-display text-[#123B36] tracking-[-0.02em] leading-[1.18]">
               {t.setupTitle}
             </h2>
-            <p className="text-[15px] text-slate-600 leading-relaxed">{t.setupDesc}</p>
-            <ul className="space-y-3 pt-1 text-[14.5px] text-slate-700">
+            <p className="text-[15px] text-[#425B57] leading-relaxed">{t.setupDesc}</p>
+            <ul className="space-y-3 pt-1 text-[14.5px] text-[#2F4844]">
               {t.setupChecks.map((item) => (
                 <li key={item} className="flex items-center gap-3">
-                  <span className="h-5 w-5 rounded-full bg-emerald-50 border border-emerald-200 text-[#0F766E] flex items-center justify-center shrink-0">
+                  <span className="h-5 w-5 rounded-full bg-[#E4EEEA] border border-[#A9CDB8] text-[#123B36] flex items-center justify-center shrink-0">
                     <Check className="h-3 w-3" strokeWidth={2.5} />
                   </span>
                   <span>{item}</span>
@@ -541,18 +545,20 @@ export default function ContactPage() {
           </div>
 
           <div className="lg:col-span-7">
-            <div className="rounded-2xl border border-slate-200/80 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04),0_10px_28px_-8px_rgba(15,23,42,0.06)] p-6 sm:p-8">
+            <div className="rounded-2xl border border-[#D8E5DF] bg-white shadow-card p-6 sm:p-8">
               {setupReceipt ? (
                 <div className="space-y-4 py-4">
-                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#F3F4F6] text-[#0F172A]">
+                  <div className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-[#E4EEEA] border border-[#A9CDB8] text-[#123B36]">
                     <Check className="h-5 w-5" />
                   </div>
-                  <h3 className="text-[22px] font-bold text-[#0F172A]">{t.setupSuccessTitle}</h3>
-                  <p className="text-[14.5px] text-[#475569]">{t.setupSuccessSub}</p>
+                  <h3 className="text-[22px] font-bold font-display text-[#123B36]">
+                    {t.setupSuccessTitle}
+                  </h3>
+                  <p className="text-[14.5px] text-[#425B57]">{t.setupSuccessSub}</p>
                   {setupReceipt.inquiry_code && (
-                    <div className="rounded-xl bg-[#F8FAFC] border border-[#E5E7EB] p-3.5 text-[13.5px] text-[#334155]">
+                    <div className="rounded-xl bg-[#F7FAF8] border border-[#D8E5DF] p-3.5 text-[13.5px] text-[#2F4844]">
                       {t.refLabel}{' '}
-                      <span className="font-mono font-bold text-[#0F766E]">
+                      <span className="font-mono font-bold text-[#3E8E7E]">
                         {setupReceipt.inquiry_code}
                       </span>
                     </div>
@@ -571,14 +577,14 @@ export default function ContactPage() {
                         billing_cycle: 'YEARLY',
                       });
                     }}
-                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-[#E5E7EB] text-[13.5px] font-semibold text-[#0F172A] hover:bg-[#F8FAFC]"
+                    className="inline-flex items-center justify-center h-10 px-5 rounded-xl border border-[#D8E5DF] text-[13.5px] font-semibold text-[#123B36] hover:bg-[#F7FAF8]"
                   >
                     {t.sendAnother}
                   </button>
                 </div>
               ) : (
                 <form onSubmit={handleSetupSubmit} className="space-y-4">
-                  <h3 className="text-[20px] font-bold text-[#0F172A] pb-1">
+                  <h3 className="text-[20px] font-bold font-display text-[#123B36] pb-1">
                     {t.setupCardTitle}
                   </h3>
 
@@ -590,7 +596,7 @@ export default function ContactPage() {
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label htmlFor="s_name" className="text-[#334155] font-semibold">
+                      <Label htmlFor="s_name" className="text-[#2F4844] font-semibold">
                         {t.nameLabel}
                       </Label>
                       <Input
@@ -601,11 +607,10 @@ export default function ContactPage() {
                           setSetupForm({ ...setupForm, full_name: e.target.value })
                         }
                         placeholder={t.namePlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="s_phone" className="text-[#334155] font-semibold">
+                      <Label htmlFor="s_phone" className="text-[#2F4844] font-semibold">
                         {t.phoneLabel}
                       </Label>
                       <Input
@@ -614,14 +619,13 @@ export default function ContactPage() {
                         value={setupForm.phone}
                         onChange={(e) => setSetupForm({ ...setupForm, phone: e.target.value })}
                         placeholder={t.phonePlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                     <div className="space-y-1.5">
-                      <Label htmlFor="s_bldg" className="text-[#334155] font-semibold">
+                      <Label htmlFor="s_bldg" className="text-[#2F4844] font-semibold">
                         {t.buildingLabel}
                       </Label>
                       <Input
@@ -631,11 +635,10 @@ export default function ContactPage() {
                           setSetupForm({ ...setupForm, building_name: e.target.value })
                         }
                         placeholder={t.buildingPlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="s_city" className="text-[#334155] font-semibold">
+                      <Label htmlFor="s_city" className="text-[#2F4844] font-semibold">
                         {t.cityLabel}
                       </Label>
                       <Input
@@ -643,11 +646,10 @@ export default function ContactPage() {
                         value={setupForm.city}
                         onChange={(e) => setSetupForm({ ...setupForm, city: e.target.value })}
                         placeholder={t.cityPlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                     <div className="space-y-1.5">
-                      <Label htmlFor="s_units" className="text-[#334155] font-semibold">
+                      <Label htmlFor="s_units" className="text-[#2F4844] font-semibold">
                         {t.unitsLabel}
                       </Label>
                       <Input
@@ -657,19 +659,18 @@ export default function ContactPage() {
                           setSetupForm({ ...setupForm, estimated_units: e.target.value })
                         }
                         placeholder={t.unitsPlaceholder}
-                        className="text-[#0F172A] placeholder:text-slate-500"
                       />
                     </div>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div className="space-y-1.5">
-                      <Label className="text-[#334155] font-semibold">{t.planLabel}</Label>
+                      <Label className="text-[#2F4844] font-semibold">{t.planLabel}</Label>
                       <Select
                         value={setupForm.plan_slug}
                         onValueChange={(v) => setSetupForm({ ...setupForm, plan_slug: v })}
                       >
-                        <SelectTrigger className="bg-white text-[#0F172A]">
+                        <SelectTrigger className="bg-white text-[#0C2522]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -680,12 +681,12 @@ export default function ContactPage() {
                       </Select>
                     </div>
                     <div className="space-y-1.5">
-                      <Label className="text-[#334155] font-semibold">{t.cycleLabel}</Label>
+                      <Label className="text-[#2F4844] font-semibold">{t.cycleLabel}</Label>
                       <Select
                         value={setupForm.billing_cycle}
                         onValueChange={(v) => setSetupForm({ ...setupForm, billing_cycle: v })}
                       >
-                        <SelectTrigger className="bg-white text-[#0F172A]">
+                        <SelectTrigger className="bg-white text-[#0C2522]">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -699,7 +700,7 @@ export default function ContactPage() {
                   <button
                     type="submit"
                     disabled={setupSubmitting}
-                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[14.5px] font-semibold transition-colors disabled:opacity-60"
+                    className="w-full inline-flex items-center justify-center gap-2 h-11 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[14.5px] font-semibold shadow-sm transition-all active:scale-[0.99] disabled:opacity-60"
                   >
                     {setupSubmitting ? t.sendingBtn : t.setupBtn}
                     {!setupSubmitting && <ArrowRight className="h-4 w-4" />}
