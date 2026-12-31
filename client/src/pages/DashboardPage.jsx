@@ -61,18 +61,18 @@ function formatLoadedTime(date) {
 function CollectionTooltip({ active, payload, label }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="bg-white border border-[#CBD5E1] rounded-xl shadow-lg px-3.5 py-2.5 text-[12px]">
-      <div className="font-bold text-[#0F172A] mb-1.5">{label}</div>
+    <div className="bg-white border border-[#D8E5DF] rounded-xl shadow-[0_10px_24px_-6px_rgba(18,59,54,0.18)] px-3.5 py-2.5 text-[12px]">
+      <div className="font-bold text-[#0C2522] mb-1.5">{label}</div>
       {payload.map((entry) => (
         <div key={entry.dataKey} className="flex items-center justify-between gap-4 py-0.5">
-          <span className="flex items-center gap-1.5 text-[#1E293B]">
+          <span className="flex items-center gap-1.5 text-[#425B57]">
             <span
               className="h-2.5 w-2.5 rounded-full inline-block"
               style={{ backgroundColor: entry.color }}
             />
             {entry.name}
           </span>
-          <span className="font-bold text-[#0F172A] tabular-nums">
+          <span className="font-bold text-[#0C2522] tabular-nums">
             {formatMoney(entry.value)}
           </span>
         </div>
@@ -82,11 +82,11 @@ function CollectionTooltip({ active, payload, label }) {
 }
 
 const AVATAR_TONES = [
-  'bg-[#E6F4F2] text-[#0F766E]',
-  'bg-[#EFF6FF] text-[#2563EB]',
-  'bg-[#ECFDF5] text-[#059669]',
-  'bg-[#FFFBEB] text-[#D97706]',
-  'bg-[#F5F3FF] text-[#7C3AED]',
+  'bg-[#E4EEEA] text-[#123B36] border border-[#A9CDB8]/60',
+  'bg-[#EFF6FF] text-[#2563EB] border border-blue-200/70',
+  'bg-[#E4EEEA] text-[#2E7D6D] border border-[#A9CDB8]/60',
+  'bg-amber-50 text-amber-700 border border-amber-200/70',
+  'bg-violet-50 text-violet-700 border border-violet-200/70',
 ];
 
 export default function DashboardPage() {
@@ -277,28 +277,28 @@ export default function DashboardPage() {
       count: pendingKycCount,
       label: 'Pending KYC & NID reviews',
       to: '/tenants?nid_verified=false',
-      chip: 'bg-sky-50 text-sky-800',
+      chip: 'bg-sky-50 text-sky-800 border border-sky-200/70',
     },
     canViewDues && {
       key: 'dues',
       count: Number(duesSummary?.total_invoices || 0),
       label: 'Unpaid / overdue invoices',
       to: '/billing/dues',
-      chip: 'bg-amber-50 text-amber-800',
+      chip: 'bg-amber-50 text-amber-800 border border-amber-200/70',
     },
     canViewMaintenance && {
       key: 'mnt',
       count: workOrderStats.open,
       label: 'Open maintenance work orders',
       to: '/operations/maintenance',
-      chip: 'bg-rose-50 text-rose-800',
+      chip: 'bg-rose-50 text-rose-800 border border-rose-200/70',
     },
     canViewAgreements && {
       key: 'exp',
       count: expiringCount,
       label: 'Leases ending in 60 days',
       to: '/agreements',
-      chip: 'bg-violet-50 text-violet-800',
+      chip: 'bg-[#E4EEEA] text-[#123B36] border border-[#A9CDB8]',
     },
   ].filter(Boolean);
 
@@ -308,42 +308,42 @@ export default function DashboardPage() {
       to: '/move-in',
       icon: UserPlus,
       perm: 'agreement.manage',
-      chip: 'bg-[#EFF6FF] text-[#2563EB]',
+      chip: 'bg-[#E4EEEA] text-[#123B36]',
     },
     {
       label: 'Collect Payment',
       to: '/billing/payments',
       icon: CreditCard,
       perm: 'payment.collect',
-      chip: 'bg-[#ECFDF5] text-[#059669]',
+      chip: 'bg-[#E4EEEA] text-[#2E7D6D]',
     },
     {
       label: 'Meter Readings',
       to: '/billing/meter-readings',
       icon: Gauge,
       perm: 'meter.enter',
-      chip: 'bg-[#F5F3FF] text-[#7C3AED]',
+      chip: 'bg-amber-50 text-amber-700',
     },
     {
       label: 'Monthly Rent Run',
       to: '/billing/invoices',
       icon: Receipt,
       perm: 'invoice.manage',
-      chip: 'bg-[#E6F4F2] text-[#0F766E]',
+      chip: 'bg-[#E4EEEA] text-[#123B36]',
     },
     {
       label: 'Work Orders',
       to: '/operations/maintenance',
       icon: Wrench,
       perm: 'maintenance.manage',
-      chip: 'bg-[#FFFBEB] text-[#D97706]',
+      chip: 'bg-sky-50 text-sky-700',
     },
     {
       label: 'Reports Library',
       to: '/reports',
       icon: BarChart3,
       perm: 'report.view',
-      chip: 'bg-[#F0F9FF] text-[#0284C7]',
+      chip: 'bg-violet-50 text-violet-700',
     },
   ].filter((a) => isOwner || hasPermission(a.perm));
 
@@ -351,12 +351,12 @@ export default function DashboardPage() {
     <div className="space-y-5">
       {/* New Owner Getting Started Checklist */}
       {!loading && canViewReports && totalBuildings === 0 && (
-        <section className="bg-white rounded-2xl border border-[#E5E7EB] border-l-4 border-l-[#147A6E] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
+        <section className="bg-white rounded-2xl border border-[#D8E5DF] border-l-4 border-l-[#3E8E7E] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-5 space-y-4">
           <div>
-            <h2 className="text-[15.5px] font-bold text-[#0F172A]">
+            <h2 className="text-[15.5px] font-bold font-display text-[#0C2522]">
               Welcome to HomeBase — Getting Started
             </h2>
-            <p className="text-[12.5px] text-[#475569] mt-0.5">
+            <p className="text-[12.5px] text-[#55706C] mt-0.5">
               Set up your first property in four quick steps to start tracking leases, meters, and rent.
             </p>
           </div>
@@ -370,18 +370,18 @@ export default function DashboardPage() {
               <Link
                 key={item.step}
                 to={item.to}
-                className="group rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] hover:bg-[#E6F4F2]/60 hover:border-[#0F766E] p-3.5 transition-colors flex flex-col justify-between gap-2"
+                className="group rounded-xl border border-[#D8E5DF] bg-[#F7FAF8] hover:bg-[#E4EEEA]/65 hover:border-[#3E8E7E] p-3.5 transition-all flex flex-col justify-between gap-2"
               >
                 <div className="flex items-start gap-2.5">
-                  <span className="h-6 w-6 rounded-full bg-[#0E2620] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                  <span className="h-6 w-6 rounded-full bg-[#123B36] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                     {item.step}
                   </span>
                   <div>
-                    <div className="text-[12.5px] font-bold text-[#0F172A]">{item.title}</div>
-                    <div className="text-[11px] text-[#475569] mt-0.5">{item.desc}</div>
+                    <div className="text-[12.5px] font-bold text-[#0C2522]">{item.title}</div>
+                    <div className="text-[11px] text-[#55706C] mt-0.5">{item.desc}</div>
                   </div>
                 </div>
-                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#0F766E] self-end">
+                <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3E8E7E] group-hover:text-[#123B36] self-end">
                   Open <ArrowRight className="h-3 w-3" />
                 </span>
               </Link>
@@ -391,33 +391,45 @@ export default function DashboardPage() {
       )}
 
       {/* 1. Executive Forest Portfolio Hero Summary Strip */}
-      <section className="bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#12362C] rounded-2xl p-5 sm:p-6 text-white border border-[#1B4338] shadow-[0_14px_36px_-12px_rgba(8,27,22,0.42)]">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+      <section className="relative overflow-hidden bg-gradient-to-br from-[#123B36] via-[#15453F] to-[#1B554D] rounded-2xl p-5 sm:p-6 text-white border border-[#25635A] shadow-[0_14px_36px_-12px_rgba(18,59,54,0.38)]">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-16 h-64 w-64 rounded-full bg-[#3E8E7E]/25 blur-3xl"
+        />
+        <div className="relative flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-[#A9CDB8]/20">
           <div>
-            <h2 className="text-[19px] sm:text-[21px] font-bold font-display tracking-[-0.02em] text-white">
-              Executive Portfolio Overview
-            </h2>
-            <p className="text-[12.5px] text-[#A8C6BC] mt-0.5">
+            <div className="flex flex-wrap items-center gap-2">
+              <h2 className="text-[19px] sm:text-[21px] font-bold font-display tracking-[-0.02em] text-white">
+                Executive Portfolio Overview
+              </h2>
+              {scopedBuilding && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3E8E7E]/30 border border-[#A9CDB8]/35 px-2.5 py-0.5 text-[11px] font-semibold text-[#E4EEEA]">
+                  <Building2 className="h-3 w-3 text-[#A9CDB8]" />
+                  {scopedBuilding.name}
+                </span>
+              )}
+            </div>
+            <p className="text-[12.5px] text-[#C8DFD6] mt-0.5">
               Live occupancy, monthly collections, overdue dues, and net operating income
             </p>
           </div>
           <div className="flex items-center gap-2.5">
-            <span className="text-[11.5px] text-[#8FB4A8] tabular-nums hidden sm:inline">
+            <span className="text-[11.5px] text-[#A9CDB8] tabular-nums hidden sm:inline">
               Updated {formatLoadedTime(loadedAt)}
             </span>
             <button
               type="button"
               onClick={() => fetchDashboardData(true)}
               disabled={refreshing}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-white/15 bg-white/[0.08] hover:bg-white/[0.14] px-3.5 py-1.5 text-[12px] font-semibold text-white transition-colors disabled:opacity-50"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[#A9CDB8]/25 bg-white/[0.08] hover:bg-white/[0.15] px-3.5 py-1.5 text-[12px] font-semibold text-white transition-colors disabled:opacity-50"
             >
-              <RefreshCw className={`h-3.5 w-3.5 text-[#17CF97] ${refreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`h-3.5 w-3.5 text-[#A9CDB8] ${refreshing ? 'animate-spin' : ''}`} />
               Refresh
             </button>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-5 gap-3.5">
+        <div className="relative grid grid-cols-2 lg:grid-cols-5 gap-3.5">
           {[
             { label: 'OCCUPANCY TODAY', val: loading ? '—' : `${occupancyRate}%`, accent: true },
             { label: 'BILLED THIS MONTH', val: loading ? '—' : formatMoney(monthBilled) },
@@ -431,22 +443,22 @@ export default function DashboardPage() {
           ].map((item) => (
             <div
               key={item.label}
-              className={`rounded-xl bg-white/[0.05] border border-white/[0.08] px-4 py-3 ${
+              className={`rounded-xl bg-white/[0.07] border border-[#A9CDB8]/20 px-4 py-3 backdrop-blur-sm ${
                 item.span ? 'col-span-2 lg:col-span-1' : ''
               }`}
             >
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
                 {item.label}
               </div>
               <div
                 className={`mt-1.5 text-[20px] sm:text-[22px] font-bold font-display tabular-nums leading-tight ${
-                  item.accent ? 'text-[#17CF97]' : 'text-white'
+                  item.accent ? 'text-[#E4EEEA]' : 'text-white'
                 }`}
               >
                 {item.val}
               </div>
               {item.note && (
-                <div className="text-[10.5px] text-[#9ABAB0] mt-0.5 truncate">{item.note}</div>
+                <div className="text-[10.5px] text-[#C8DFD6]/85 mt-0.5 truncate">{item.note}</div>
               )}
             </div>
           ))}
@@ -474,7 +486,7 @@ export default function DashboardPage() {
             value={activeTenants}
             subtitle="Verified tenants with active leases"
             icon={Users}
-            accent="blue"
+            accent="teal"
           />
           <KpiCard
             label="CASH COLLECTED"
@@ -495,9 +507,9 @@ export default function DashboardPage() {
 
       {/* 2B. Quick Actions Bar */}
       {quickActions.length > 0 && (
-        <section className="bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_-2px_rgba(15,23,42,0.03)] p-4 sm:p-5 space-y-3">
+        <section className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-4 sm:p-5 space-y-3">
           <div className="flex items-center justify-between">
-            <h2 className="text-[14px] font-bold font-display text-slate-900">Quick Actions</h2>
+            <h2 className="text-[14px] font-bold font-display text-[#0C2522]">Quick Actions</h2>
           </div>
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5">
             {quickActions.map((act) => {
@@ -506,14 +518,14 @@ export default function DashboardPage() {
                 <Link
                   key={act.to}
                   to={act.to}
-                  className="group rounded-xl border border-slate-200/80 bg-white hover:border-emerald-300 hover:bg-emerald-50/30 hover:-translate-y-0.5 hover:shadow-sm px-3 py-3 flex items-center gap-2.5 transition-all duration-150"
+                  className="group rounded-xl border border-[#D8E5DF] bg-[#F7FAF8]/60 hover:border-[#3E8E7E] hover:bg-[#E4EEEA]/55 hover:-translate-y-0.5 hover:shadow-sm px-3 py-3 flex items-center gap-2.5 transition-all duration-150"
                 >
                   <div
                     className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${act.chip}`}
                   >
                     <Icon className="h-4 w-4" />
                   </div>
-                  <span className="text-[12px] font-semibold text-slate-800 group-hover:text-[#0B221C] leading-tight truncate">
+                  <span className="text-[12px] font-semibold text-[#0C2522] group-hover:text-[#123B36] leading-tight truncate">
                     {act.label}
                   </span>
                 </Link>
@@ -526,20 +538,20 @@ export default function DashboardPage() {
       {/* 3. 8/4 Analytics & Live Action Alerts Split */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Rent Collection Analytics */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_-2px_rgba(15,23,42,0.03)] p-5 sm:p-6 flex flex-col justify-between">
+        <div className="lg:col-span-8 bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-5 sm:p-6 flex flex-col justify-between">
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-5">
               <div>
-                <h2 className="text-[16px] font-bold font-display text-slate-900">
+                <h2 className="text-[16px] font-bold font-display text-[#0C2522]">
                   Rent Collection Analytics
                 </h2>
-                <p className="text-[12px] text-slate-500 mt-0.5">
+                <p className="text-[12px] text-[#55706C] mt-0.5">
                   Monthly collected revenue vs remaining unpaid balance (BDT ৳)
                 </p>
               </div>
-              <div className="flex items-center gap-4 text-[11.5px] font-medium text-slate-600">
+              <div className="flex items-center gap-4 text-[11.5px] font-medium text-[#425B57]">
                 <span className="inline-flex items-center gap-1.5">
-                  <span className="h-2.5 w-2.5 rounded-full bg-[#0F766E]" /> Collected
+                  <span className="h-2.5 w-2.5 rounded-full bg-[#3E8E7E]" /> Collected
                 </span>
                 <span className="inline-flex items-center gap-1.5">
                   <span className="h-2.5 w-2.5 rounded-full bg-[#FDA4AF]" /> Pending
@@ -551,9 +563,9 @@ export default function DashboardPage() {
               {loading ? (
                 <Skeleton className="h-full w-full rounded-xl" />
               ) : !hasChartData ? (
-                <div className="h-full flex flex-col items-center justify-center rounded-xl bg-slate-50 text-center px-4">
-                  <p className="text-[13px] font-semibold text-slate-600">No billing history yet</p>
-                  <p className="text-[11.5px] text-slate-500 mt-0.5">
+                <div className="h-full flex flex-col items-center justify-center rounded-xl bg-[#F7FAF8] border border-[#E4EEEA] text-center px-4">
+                  <p className="text-[13px] font-semibold text-[#123B36]">No billing history yet</p>
+                  <p className="text-[11.5px] text-[#55706C] mt-0.5">
                     Generate monthly invoices to visualize rent collection analytics.
                   </p>
                 </div>
@@ -563,25 +575,25 @@ export default function DashboardPage() {
                     data={revenueTrendData}
                     margin={{ top: 8, right: 6, left: -10, bottom: 0 }}
                   >
-                    <CartesianGrid stroke="#F1F5F9" vertical={false} />
+                    <CartesianGrid stroke="#E8F0EC" vertical={false} />
                     <XAxis
                       dataKey="label"
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 12, fontWeight: 500, fill: '#64748B' }}
+                      tick={{ fontSize: 12, fontWeight: 500, fill: '#55706C' }}
                     />
                     <YAxis
                       axisLine={false}
                       tickLine={false}
-                      tick={{ fontSize: 12, fontWeight: 500, fill: '#64748B' }}
+                      tick={{ fontSize: 12, fontWeight: 500, fill: '#55706C' }}
                       tickFormatter={formatCompactMoney}
                     />
-                    <Tooltip content={<CollectionTooltip />} cursor={{ fill: '#F8FAFC' }} />
+                    <Tooltip content={<CollectionTooltip />} cursor={{ fill: '#F2F7F5' }} />
                     <Bar
                       dataKey="collected"
                       name="Collected"
                       stackId="rent"
-                      fill="#0F766E"
+                      fill="#3E8E7E"
                       radius={[0, 0, 6, 6]}
                       maxBarSize={42}
                     />
@@ -600,12 +612,12 @@ export default function DashboardPage() {
           </div>
 
           {/* 3 Bold Bottom Summary Numbers */}
-          <div className="grid grid-cols-3 gap-4 pt-5 mt-5 border-t border-slate-100 text-center">
+          <div className="grid grid-cols-3 gap-4 pt-5 mt-5 border-t border-[#E4EEEA] text-center">
             <div>
-              <div className="text-[18px] sm:text-[22px] font-bold font-display text-emerald-700 tabular-nums">
+              <div className="text-[18px] sm:text-[22px] font-bold font-display text-[#123B36] tabular-nums">
                 {formatMoney(chartTotalCollected || monthCollected)}
               </div>
-              <div className="text-[11.5px] font-medium text-slate-500 mt-0.5">
+              <div className="text-[11.5px] font-medium text-[#55706C] mt-0.5">
                 Total Collected
               </div>
             </div>
@@ -613,15 +625,15 @@ export default function DashboardPage() {
               <div className="text-[18px] sm:text-[22px] font-bold font-display text-amber-600 tabular-nums">
                 {formatMoney(totalDues)}
               </div>
-              <div className="text-[11.5px] font-medium text-slate-500 mt-0.5">
+              <div className="text-[11.5px] font-medium text-[#55706C] mt-0.5">
                 Outstanding Dues
               </div>
             </div>
             <div>
-              <div className="text-[18px] sm:text-[22px] font-bold font-display text-[#0F766E] tabular-nums">
+              <div className="text-[18px] sm:text-[22px] font-bold font-display text-[#3E8E7E] tabular-nums">
                 {collectionRate}%
               </div>
-              <div className="text-[11.5px] font-medium text-slate-500 mt-0.5">
+              <div className="text-[11.5px] font-medium text-[#55706C] mt-0.5">
                 Collection Rate
               </div>
             </div>
@@ -629,10 +641,10 @@ export default function DashboardPage() {
         </div>
 
         {/* Right: Live Action Alerts & Delinquency Panel */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-slate-200/80 shadow-[0_1px_2px_rgba(15,23,42,0.04),0_4px_12px_-2px_rgba(15,23,42,0.03)] p-5 flex flex-col justify-between gap-5">
+        <div className="lg:col-span-4 bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-5 flex flex-col justify-between gap-5">
           <div className="space-y-3">
-            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Bell className="h-4 w-4 text-[#0F766E]" />
+            <h2 className="text-[15.5px] font-bold font-display text-[#0C2522] flex items-center gap-2">
+              <Bell className="h-4 w-4 text-[#3E8E7E]" />
               Live Action Alerts
             </h2>
 
@@ -641,24 +653,24 @@ export default function DashboardPage() {
                 <Link
                   key={a.key}
                   to={a.to}
-                  className="rounded-xl bg-[#F9FAFB] hover:bg-[#E6F4F2]/60 p-3 flex items-center gap-3 transition-colors"
+                  className="rounded-xl bg-[#F7FAF8] border border-[#E4EEEA] hover:bg-[#E4EEEA]/65 hover:border-[#A9CDB8] p-3 flex items-center gap-3 transition-all"
                 >
                   <span
                     className={`h-8 min-w-[32px] px-2 rounded-lg text-[12px] font-bold flex items-center justify-center tabular-nums shrink-0 ${a.chip}`}
                   >
                     {a.count}
                   </span>
-                  <span className="text-[12.5px] font-medium text-[#1E293B] flex-1 truncate">
+                  <span className="text-[12.5px] font-medium text-[#0C2522] flex-1 truncate">
                     {a.label}
                   </span>
-                  <ArrowRight className="h-3.5 w-3.5 text-[#94A3B8] shrink-0" />
+                  <ArrowRight className="h-3.5 w-3.5 text-[#55706C] shrink-0" />
                 </Link>
               ))}
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#E5E7EB] space-y-2.5">
-            <div className="text-[11.5px] font-semibold uppercase tracking-[0.06em] text-[#334155]">
+          <div className="pt-4 border-t border-[#E4EEEA] space-y-2.5">
+            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#425B57]">
               Delinquency Aging
             </div>
             {agingBuckets.map((b) => {
@@ -668,14 +680,14 @@ export default function DashboardPage() {
                   key={b.label}
                   className="grid grid-cols-[76px_1fr_76px] items-center gap-2 text-[12px]"
                 >
-                  <span className="font-medium text-[#334155]">{b.label}</span>
-                  <div className="h-2 rounded-full bg-[#EEF2F6] overflow-hidden">
+                  <span className="font-medium text-[#425B57]">{b.label}</span>
+                  <div className="h-2 rounded-full bg-[#E4EEEA] overflow-hidden">
                     <div
                       className="h-full rounded-full bg-[#F43F5E]"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
-                  <span className="text-right font-semibold text-[#0F172A] tabular-nums">
+                  <span className="text-right font-semibold text-[#0C2522] tabular-nums">
                     {formatMoney(b.amount)}
                   </span>
                 </div>
@@ -688,13 +700,13 @@ export default function DashboardPage() {
       {/* 4. 4/8 Operational Split: Recent Residents + Building Portfolio Overview */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Recent Residents & KYC */}
-        <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 flex flex-col">
+        <div className="lg:col-span-4 bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-5 flex flex-col">
           <div className="flex items-center justify-between mb-4">
-            <h2 className="text-[15.5px] font-bold text-[#0F172A]">Recent Residents &amp; KYC</h2>
+            <h2 className="text-[15.5px] font-bold font-display text-[#0C2522]">Recent Residents &amp; KYC</h2>
             {canViewTenants && (
               <Link
                 to="/tenants"
-                className="text-[12px] font-semibold text-[#0F766E] hover:underline"
+                className="text-[12px] font-semibold text-[#3E8E7E] hover:text-[#123B36] hover:underline"
               >
                 View All →
               </Link>
@@ -702,7 +714,7 @@ export default function DashboardPage() {
           </div>
 
           {recentTenants.length === 0 ? (
-            <p className="text-[12.5px] text-[#475569] text-center py-8 my-auto">
+            <p className="text-[12.5px] text-[#55706C] text-center py-8 my-auto">
               No residents registered yet.
             </p>
           ) : (
@@ -718,7 +730,7 @@ export default function DashboardPage() {
                   <Link
                     key={t.id}
                     to={`/tenants/${t.id}`}
-                    className="rounded-xl bg-[#F9FAFB] hover:bg-[#E6F4F2]/50 p-3 flex items-center justify-between gap-2.5 transition-colors"
+                    className="rounded-xl bg-[#F7FAF8] border border-transparent hover:bg-[#E4EEEA]/55 hover:border-[#A9CDB8]/70 p-3 flex items-center justify-between gap-2.5 transition-all"
                   >
                     <div className="flex items-center gap-3 min-w-0">
                       <div
@@ -729,11 +741,11 @@ export default function DashboardPage() {
                         {init}
                       </div>
                       <div className="min-w-0">
-                        <div className="text-[12.5px] font-bold text-[#0F172A] truncate">
+                        <div className="text-[12.5px] font-bold text-[#0C2522] truncate">
                           {t.full_name}
                         </div>
-                        <div className="text-[11px] text-[#475569] truncate">
-                          <span className="font-mono text-[#0F766E]">
+                        <div className="text-[11px] text-[#55706C] truncate">
+                          <span className="font-mono text-[#3E8E7E] font-medium">
                             {formatEntityId('tenant', t.id)}
                           </span>
                           {t.unit_no ? ` · Unit ${t.unit_no}` : ''}
@@ -752,16 +764,16 @@ export default function DashboardPage() {
         </div>
 
         {/* Right: Building Portfolio Overview Table */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E5E7EB] flex items-center justify-between">
-            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Building2 className="h-4 w-4 text-[#0F766E]" />
+        <div className="lg:col-span-8 bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] overflow-hidden">
+          <div className="px-5 py-4 border-b border-[#E4EEEA] flex items-center justify-between">
+            <h2 className="text-[15.5px] font-bold font-display text-[#0C2522] flex items-center gap-2">
+              <Building2 className="h-4 w-4 text-[#3E8E7E]" />
               Building Portfolio Overview
             </h2>
             {canViewBuildings && (
               <Link
                 to="/buildings"
-                className="text-[12px] font-semibold text-[#0F766E] hover:underline"
+                className="text-[12px] font-semibold text-[#3E8E7E] hover:text-[#123B36] hover:underline"
               >
                 Manage →
               </Link>
@@ -771,7 +783,7 @@ export default function DashboardPage() {
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-[12.5px]">
               <thead>
-                <tr className="bg-[#F9FAFB] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-[0.06em] text-[#334155]">
+                <tr className="bg-[#F2F7F5] border-b border-[#D8E5DF] text-[11px] font-bold uppercase tracking-[0.06em] text-[#425B57]">
                   <th className="px-5 py-3">Building</th>
                   <th className="px-4 py-3 text-right">Units</th>
                   <th className="px-4 py-3 text-right">Occupied</th>
@@ -780,10 +792,10 @@ export default function DashboardPage() {
                   <th className="px-5 py-3 text-right">Action</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#EEF2F6]">
+              <tbody className="divide-y divide-[#E4EEEA]">
                 {buildings.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-10 text-center text-[#475569]">
+                    <td colSpan={6} className="px-5 py-10 text-center text-[#55706C]">
                       No buildings available for your role yet.
                     </td>
                   </tr>
@@ -794,31 +806,31 @@ export default function DashboardPage() {
                     const ratio = tot > 0 ? Math.round((occ / tot) * 100) : 0;
                     const roll = Number(b.monthly_rent_roll ?? b.rent_roll ?? 0) || 0;
                     return (
-                      <tr key={b.id} className="hover:bg-[#F9FAFB]/60 transition-colors">
+                      <tr key={b.id} className="odd:bg-white even:bg-[#F7FAF8]/60 hover:bg-[#E4EEEA]/45 transition-colors">
                         <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="font-bold text-[#0F172A]">{b.name}</div>
-                          <div className="text-[11px] font-mono text-[#0F766E]">
+                          <div className="font-bold text-[#0C2522]">{b.name}</div>
+                          <div className="text-[11px] font-mono text-[#3E8E7E]">
                             {formatEntityId('building', b.id)}
                           </div>
                         </td>
-                        <td className="px-4 py-3.5 text-right tabular-nums text-[#334155]">
+                        <td className="px-4 py-3.5 text-right tabular-nums text-[#425B57]">
                           {tot}
                         </td>
-                        <td className="px-4 py-3.5 text-right tabular-nums font-medium text-[#0F172A]">
+                        <td className="px-4 py-3.5 text-right tabular-nums font-medium text-[#0C2522]">
                           {occ}
                         </td>
                         <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                          <span className="inline-flex items-center rounded-md bg-[#E6F4F2] text-[#0F766E] px-2 py-0.5 text-[11px] font-bold tabular-nums">
+                          <span className="inline-flex items-center rounded-md bg-[#E4EEEA] border border-[#A9CDB8]/60 text-[#123B36] px-2 py-0.5 text-[11px] font-bold tabular-nums">
                             {ratio}%
                           </span>
                         </td>
-                        <td className="px-4 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
+                        <td className="px-4 py-3.5 text-right font-bold text-[#0C2522] tabular-nums whitespace-nowrap">
                           {formatMoney(roll)}
                         </td>
                         <td className="px-5 py-3.5 text-right whitespace-nowrap">
                           <Link
                             to={`/buildings/${b.id}`}
-                            className="text-[12px] font-semibold text-[#0F766E] hover:underline"
+                            className="text-[12px] font-semibold text-[#3E8E7E] hover:text-[#123B36] hover:underline"
                           >
                             Details
                           </Link>

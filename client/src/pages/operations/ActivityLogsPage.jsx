@@ -67,10 +67,10 @@ const DELETION_ENTITY_OPTIONS = [
 ];
 
 const ROLE_BADGE_CLASSES = {
-  OWNER: 'bg-teal-50 text-teal-800 border-teal-200',
+  OWNER: 'bg-[#E4EEEA] text-[#123B36] border-[#A9CDB8]',
   MANAGER: 'bg-sky-50 text-sky-800 border-sky-200',
   MAINTENANCE_STAFF: 'bg-amber-50 text-amber-800 border-amber-200',
-  TENANT: 'bg-slate-100 text-slate-800 border-slate-200',
+  TENANT: 'bg-[#F2F7F5] text-[#425B57] border-[#D8E5DF]',
 };
 
 function formatActionLabel(action = '') {
@@ -306,17 +306,17 @@ export default function ActivityLogsPage() {
     <div className="space-y-4">
       {/* Executive Segmented Tabs */}
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center rounded-xl border border-slate-200/90 bg-white p-1 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+        <div className="inline-flex items-center rounded-xl border border-[#D8E5DF] bg-white p-1 shadow-[0_1px_2px_rgba(18,59,54,0.04)]">
           <button
             type="button"
             onClick={() => handleTabChange('all')}
             className={`h-9 px-4 rounded-lg inline-flex items-center gap-2 text-[12.5px] font-semibold transition-all ${
               activeTab === 'all'
-                ? 'bg-[#0B221C] text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-[#123B36] text-white shadow-sm'
+                : 'text-[#55706C] hover:bg-[#E4EEEA]/60 hover:text-[#123B36]'
             }`}
           >
-            <History className={`h-4 w-4 ${activeTab === 'all' ? 'text-[#17CF97]' : ''}`} />
+            <History className={`h-4 w-4 ${activeTab === 'all' ? 'text-[#A9CDB8]' : ''}`} />
             All Activity
           </button>
           <button
@@ -324,11 +324,11 @@ export default function ActivityLogsPage() {
             onClick={() => handleTabChange('deletions')}
             className={`h-9 px-4 rounded-lg inline-flex items-center gap-2 text-[12.5px] font-semibold transition-all ${
               activeTab === 'deletions'
-                ? 'bg-[#0B221C] text-white shadow-sm'
-                : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+                ? 'bg-[#123B36] text-white shadow-sm'
+                : 'text-[#55706C] hover:bg-[#E4EEEA]/60 hover:text-[#123B36]'
             }`}
           >
-            <Trash2 className={`h-4 w-4 ${activeTab === 'deletions' ? 'text-rose-400' : ''}`} />
+            <Trash2 className={`h-4 w-4 ${activeTab === 'deletions' ? 'text-rose-300' : ''}`} />
             Deletions &amp; Voids
             {deletionsSummary.staff_deletions > 0 && (
               <span
@@ -343,7 +343,7 @@ export default function ActivityLogsPage() {
             )}
           </button>
         </div>
-        <span className="text-[12px] font-medium text-[#475569]">
+        <span className="text-[12px] font-medium text-[#55706C]">
           Owner-only immutable audit trail
         </span>
       </div>
@@ -370,7 +370,7 @@ export default function ActivityLogsPage() {
                 setEntityFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
+              className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
             >
               <option value="ALL">All entities</option>
               {knownEntities.map((ent) => (
@@ -384,8 +384,8 @@ export default function ActivityLogsPage() {
           isEmpty={!loading && logs.length === 0}
           emptyState={
             <div className="py-6">
-              <p className="font-semibold text-[#0F172A]">No activity records found</p>
-              <p className="text-[11.5px] text-[#475569] mt-1">
+              <p className="font-semibold text-[#0C2522]">No activity records found</p>
+              <p className="text-[11.5px] text-[#55706C] mt-1">
                 Workspace audit events will appear here as actions occur.
               </p>
             </div>
@@ -401,30 +401,30 @@ export default function ActivityLogsPage() {
         >
           {loading ? (
             <tr>
-              <td colSpan={6} className="px-5 py-8 text-center text-[#475569]">
+              <td colSpan={6} className="px-5 py-8 text-center text-[#55706C]">
                 Loading audit trail...
               </td>
             </tr>
           ) : (
             logs.map((log) => (
-              <tr key={log.id} className="hover:bg-[#F9FAFB] transition-colors">
-                <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
+              <tr key={log.id} className="transition-colors">
+                <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#3E8E7E] tabular-nums whitespace-nowrap">
                   {formatEntityId('log', log.id)}
                 </td>
-                <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
+                <td className="px-5 py-3.5 text-[#55706C] tabular-nums whitespace-nowrap">
                   {formatDateTimeDhaka(log.created_at)}
                 </td>
                 <td className="px-5 py-3.5">
-                  <div className="font-semibold text-[#0F172A]">{log.user_name || 'System'}</div>
-                  <div className="text-[11px] text-[#475569]">{formatHumanLabel(log.user_role || 'ADMIN')}</div>
+                  <div className="font-semibold text-[#0C2522]">{log.user_name || 'System'}</div>
+                  <div className="text-[11px] text-[#55706C]">{formatHumanLabel(log.user_role || 'ADMIN')}</div>
                 </td>
                 <td className="px-5 py-3.5">
                   <StatusBadge status={getActionStatus(log.action)} label={formatActionLabel(log.action)} />
                 </td>
-                <td className="px-5 py-3.5 font-medium text-[#334155] tabular-nums">
+                <td className="px-5 py-3.5 font-medium text-[#425B57] tabular-nums">
                   {formatHumanLabel(log.entity)}{' '}
                   {log.entity_id ? (
-                    <span className="font-mono text-[11.5px] text-[#0F172A]">
+                    <span className="font-mono text-[11.5px] text-[#123B36]">
                       {formatActivityEntityId(log.entity, log.entity_id)}
                     </span>
                   ) : (
@@ -438,9 +438,9 @@ export default function ActivityLogsPage() {
                       setSelectedLog(log);
                       setDetailsModalOpen(true);
                     }}
-                    className="h-7 px-2.5 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] inline-flex items-center gap-1.5 text-[11px] font-medium text-[#334155] transition-colors"
+                    className="h-7 px-2.5 rounded-lg border border-[#D8E5DF] bg-white hover:bg-[#E4EEEA]/60 hover:border-[#A9CDB8] inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#123B36] transition-colors"
                   >
-                    <Eye className="h-3.5 w-3.5 text-[#475569]" />
+                    <Eye className="h-3.5 w-3.5 text-[#3E8E7E]" />
                     <span>Details</span>
                   </button>
                 </td>
@@ -510,7 +510,7 @@ export default function ActivityLogsPage() {
                     setDeletionsEntityFilter(e.target.value);
                     setDeletionsPage(1);
                   }}
-                  className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
+                  className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
                 >
                   {DELETION_ENTITY_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -525,7 +525,7 @@ export default function ActivityLogsPage() {
                     setDeletionsActionFilter(e.target.value);
                     setDeletionsPage(1);
                   }}
-                  className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
+                  className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
                 >
                   <option value="ALL">All actions</option>
                   <option value="DELETE">Deleted</option>
@@ -538,10 +538,10 @@ export default function ActivityLogsPage() {
                     setStaffOnly((prev) => !prev);
                     setDeletionsPage(1);
                   }}
-                  className={`h-9 px-3 rounded-lg border text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
+                  className={`h-9 px-3 rounded-xl border text-[12px] font-semibold inline-flex items-center gap-1.5 transition-colors ${
                     staffOnly
                       ? 'bg-rose-600 text-white border-rose-600 shadow-sm'
-                      : 'bg-white text-[#334155] border-[#E5E7EB] hover:bg-rose-50 hover:text-rose-800 hover:border-rose-200'
+                      : 'bg-white text-[#123B36] border-[#D8E5DF] hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200'
                   }`}
                 >
                   <UserCheck className="h-3.5 w-3.5" />
@@ -553,8 +553,8 @@ export default function ActivityLogsPage() {
             isEmpty={!deletionsLoading && deletions.length === 0}
             emptyState={
               <div className="py-6">
-                <p className="font-semibold text-[#0F172A]">No deletions or voids recorded</p>
-                <p className="text-[11.5px] text-[#475569] mt-1">
+                <p className="font-semibold text-[#0C2522]">No deletions or voids recorded</p>
+                <p className="text-[11.5px] text-[#55706C] mt-1">
                   {staffOnly
                     ? 'No staff-initiated deletions or voids match your current filters.'
                     : 'Whenever any record is deleted, voided, or cancelled, its pre-change snapshot will appear here.'}
@@ -572,7 +572,7 @@ export default function ActivityLogsPage() {
           >
             {deletionsLoading ? (
               <tr>
-                <td colSpan={5} className="px-5 py-8 text-center text-[#475569]">
+                <td colSpan={5} className="px-5 py-8 text-center text-[#55706C]">
                   Loading deletion &amp; void snapshots...
                 </td>
               </tr>
@@ -581,12 +581,12 @@ export default function ActivityLogsPage() {
                 const roleMeta = getRoleBadgeMeta(row.actor_role);
                 const isVoid = String(row.action_type).toUpperCase() === 'VOID';
                 return (
-                  <tr key={row.id} className="hover:bg-[#F9FAFB] transition-colors">
-                    <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap text-[12px]">
+                  <tr key={row.id} className="transition-colors">
+                    <td className="px-5 py-3.5 text-[#55706C] tabular-nums whitespace-nowrap text-[12px]">
                       {formatDateTimeDhaka(row.created_at)}
                     </td>
                     <td className="px-5 py-3.5">
-                      <div className="font-semibold text-[#0F172A] text-[12.5px]">
+                      <div className="font-semibold text-[#0C2522] text-[12.5px]">
                         {row.actor_name || 'Unknown'}
                       </div>
                       <span
@@ -608,16 +608,16 @@ export default function ActivityLogsPage() {
                     </td>
                     <td className="px-5 py-3.5 max-w-[360px]">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="inline-flex items-center rounded-md bg-slate-100 border border-slate-200 px-1.5 py-0.5 text-[10.5px] font-semibold text-slate-800">
+                        <span className="inline-flex items-center rounded-md bg-[#E4EEEA] border border-[#A9CDB8]/70 px-1.5 py-0.5 text-[10.5px] font-semibold text-[#123B36]">
                           {formatHumanLabel(row.entity_type)}
                         </span>
                         {row.entity_code && (
-                          <span className="font-mono text-[11.5px] font-semibold text-[#0F172A]">
+                          <span className="font-mono text-[11.5px] font-semibold text-[#0C2522]">
                             {row.entity_code}
                           </span>
                         )}
                       </div>
-                      <p className="text-[12px] text-[#334155] mt-1 line-clamp-2">
+                      <p className="text-[12px] text-[#425B57] mt-1 line-clamp-2">
                         {row.summary}
                       </p>
                     </td>
@@ -628,9 +628,9 @@ export default function ActivityLogsPage() {
                           setSelectedDeletion(row);
                           setSnapshotModalOpen(true);
                         }}
-                        className="h-8 px-3 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F3F4F6] hover:border-[#0F766E]/40 inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#334155] hover:text-[#0F766E] transition-colors"
+                        className="h-8 px-3 rounded-lg border border-[#D8E5DF] bg-white hover:bg-[#E4EEEA]/60 hover:border-[#A9CDB8] inline-flex items-center gap-1.5 text-[11.5px] font-semibold text-[#123B36] transition-colors"
                       >
-                        <Eye className="h-3.5 w-3.5" />
+                        <Eye className="h-3.5 w-3.5 text-[#3E8E7E]" />
                         <span>View Snapshot</span>
                       </button>
                     </td>
@@ -645,11 +645,11 @@ export default function ActivityLogsPage() {
       {/* All Activity Payload Modal */}
       <Dialog open={detailsModalOpen} onOpenChange={setDetailsModalOpen}>
         <DialogContent className="max-w-lg p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
-            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
+            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
               {selectedLog ? formatEntityId('log', selectedLog.id) : 'Audit record'}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#475569]">
+            <DialogDescription className="text-[12px] text-[#55706C]">
               {formatActionLabel(selectedLog?.action)} on {selectedLog?.entity}{' '}
               {selectedLog?.entity_id
                 ? formatActivityEntityId(selectedLog.entity, selectedLog.entity_id)
@@ -659,33 +659,32 @@ export default function ActivityLogsPage() {
 
           <div className="px-6 py-4 max-h-[65vh] overflow-y-auto">
             {selectedLog?.details && Object.keys(selectedLog.details).length > 0 ? (
-              <div className="border border-[#E5E7EB] rounded-[10px] divide-y divide-[#E5E7EB] overflow-hidden">
+              <div className="border border-[#D8E5DF] rounded-xl divide-y divide-[#E4EEEA] overflow-hidden">
                 {Object.entries(selectedLog.details).map(([k, v]) => (
                   <div
                     key={k}
-                    className="px-4 py-2.5 flex items-start justify-between gap-4 text-[12px] bg-white even:bg-[#F9FAFB]"
+                    className="px-4 py-2.5 flex items-start justify-between gap-4 text-[12px] bg-white even:bg-[#F7FAF8]"
                   >
-                    <span className="font-semibold text-[#334155] capitalize shrink-0">
+                    <span className="font-semibold text-[#425B57] capitalize shrink-0">
                       {k.replace(/_/g, ' ')}
                     </span>
-                    <span className="text-[#0F172A] text-right font-medium break-words">
+                    <span className="text-[#0C2522] text-right font-medium break-words">
                       {formatDetailValue(k, v)}
                     </span>
                   </div>
                 ))}
               </div>
             ) : (
-              <p className="text-xs text-[#475569] text-center py-4">
+              <p className="text-xs text-[#55706C] text-center py-4">
                 No additional details recorded for this event.
               </p>
             )}
           </div>
 
-          <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB]">
+          <DialogFooter className="px-6 py-4 border-t border-[#D8E5DF] bg-[#F7FAF8]">
             <Button
               size="sm"
               onClick={() => setDetailsModalOpen(false)}
-              className="bg-[#0E2620] hover:bg-[#173B32] text-white"
             >
               Close
             </Button>
@@ -696,7 +695,7 @@ export default function ActivityLogsPage() {
       {/* Deleted / Voided Record Snapshot Modal */}
       <Dialog open={snapshotModalOpen} onOpenChange={setSnapshotModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden rounded-2xl">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB] bg-[#F9FAFB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
             <div className="flex flex-wrap items-center gap-2">
               <span
                 className={`inline-flex items-center rounded-full border px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -707,11 +706,11 @@ export default function ActivityLogsPage() {
               >
                 {String(selectedDeletion?.action_type).toUpperCase() === 'VOID' ? 'Voided' : 'Deleted'}
               </span>
-              <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+              <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
                 {selectedDeletion?.entity_code || formatHumanLabel(selectedDeletion?.entity_type || 'Record')}
               </DialogTitle>
             </div>
-            <DialogDescription className="text-[12.5px] text-[#475569] pt-1">
+            <DialogDescription className="text-[12.5px] text-[#55706C] pt-1">
               {selectedDeletion?.summary}
             </DialogDescription>
           </DialogHeader>
@@ -719,12 +718,12 @@ export default function ActivityLogsPage() {
           {selectedDeletion && (
             <div className="px-6 py-4 space-y-4 max-h-[65vh] overflow-y-auto">
               {/* Who / When / IP Metadata */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-3.5 text-[12px]">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 rounded-xl border border-[#D8E5DF] bg-[#F7FAF8] p-3.5 text-[12px]">
                 <div>
-                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#475569] block">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#55706C] block">
                     Action By
                   </span>
-                  <div className="font-bold text-[#0F172A] mt-0.5">{selectedDeletion.actor_name}</div>
+                  <div className="font-bold text-[#0C2522] mt-0.5">{selectedDeletion.actor_name}</div>
                   <span
                     className={`mt-1 inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold ${
                       getRoleBadgeMeta(selectedDeletion.actor_role).cls
@@ -734,18 +733,18 @@ export default function ActivityLogsPage() {
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#475569] block">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#55706C] block">
                     Date &amp; Time (BDT)
                   </span>
-                  <span className="font-semibold text-[#0F172A] mt-0.5 block tabular-nums">
+                  <span className="font-semibold text-[#0C2522] mt-0.5 block tabular-nums">
                     {formatDateTimeDhaka(selectedDeletion.created_at)}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#475569] block">
+                  <span className="text-[10.5px] font-semibold uppercase tracking-wide text-[#55706C] block">
                     IP Address
                   </span>
-                  <span className="font-mono font-semibold text-[#334155] mt-0.5 block">
+                  <span className="font-mono font-semibold text-[#425B57] mt-0.5 block">
                     {selectedDeletion.ip_address || 'Not captured'}
                   </span>
                 </div>
@@ -753,27 +752,27 @@ export default function ActivityLogsPage() {
 
               {/* Snapshot Key-Value Rows */}
               <div className="space-y-2">
-                <h4 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#334155]">
+                <h4 className="text-[11.5px] font-bold uppercase tracking-[0.06em] text-[#425B57]">
                   Saved Pre-Deletion Snapshot
                 </h4>
                 {selectedDeletion.snapshot && Object.keys(selectedDeletion.snapshot).length > 0 ? (
-                  <div className="border border-[#E5E7EB] rounded-xl divide-y divide-[#E5E7EB] overflow-hidden">
+                  <div className="border border-[#D8E5DF] rounded-xl divide-y divide-[#E4EEEA] overflow-hidden">
                     {Object.entries(selectedDeletion.snapshot).map(([k, v]) => (
                       <div
                         key={k}
-                        className="px-4 py-2.5 grid grid-cols-12 gap-3 text-[12px] bg-white even:bg-[#F9FAFB]"
+                        className="px-4 py-2.5 grid grid-cols-12 gap-3 text-[12px] bg-white even:bg-[#F7FAF8]"
                       >
-                        <span className="col-span-5 font-semibold text-[#334155] capitalize">
+                        <span className="col-span-5 font-semibold text-[#425B57] capitalize">
                           {k.replace(/_/g, ' ')}
                         </span>
-                        <span className="col-span-7 text-[#0F172A] text-right font-medium break-words tabular-nums">
+                        <span className="col-span-7 text-[#0C2522] text-right font-medium break-words tabular-nums">
                           {formatDetailValue(k, v)}
                         </span>
                       </div>
                     ))}
                   </div>
                 ) : (
-                  <p className="text-[12px] text-[#475569] text-center py-4 rounded-xl bg-[#F9FAFB] border border-[#E5E7EB]">
+                  <p className="text-[12px] text-[#55706C] text-center py-4 rounded-xl bg-[#F7FAF8] border border-[#D8E5DF]">
                     No field snapshot captured for this entry.
                   </p>
                 )}
@@ -781,11 +780,10 @@ export default function ActivityLogsPage() {
             </div>
           )}
 
-          <DialogFooter className="px-6 py-4 border-t border-[#E5E7EB]">
+          <DialogFooter className="px-6 py-4 border-t border-[#D8E5DF] bg-[#F7FAF8]">
             <Button
               size="sm"
               onClick={() => setSnapshotModalOpen(false)}
-              className="bg-[#0E2620] hover:bg-[#173B32] text-white"
             >
               Close Snapshot
             </Button>

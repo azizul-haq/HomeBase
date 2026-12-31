@@ -36,29 +36,25 @@ import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope, getBuildingBadgeStyle } from '@/context/BuildingScopeContext';
 import { formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
+import { BD_APARTMENT_IMAGES } from '@/lib/bangladeshImages';
 import {
   Building2,
   Plus,
-  Home,
-  Receipt,
-  Percent,
   RefreshCw,
-  Pencil,
-  MoreHorizontal,
-  Trash2,
   Loader2,
-  ExternalLink,
   LayoutGrid,
   List,
-  ArrowRight,
-  DoorOpen,
-  UserPlus,
-  Wallet,
   AlertCircle,
+  MapPin,
 } from 'lucide-react';
 
-const PORTFOLIO_BANNER_IMAGE =
-  'https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?auto=format&fit=crop&w=1600&q=80';
+const BUILDING_CARD_IMAGES = [
+  BD_APARTMENT_IMAGES.towerOne,
+  BD_APARTMENT_IMAGES.towerTwo,
+  BD_APARTMENT_IMAGES.towerThree,
+  BD_APARTMENT_IMAGES.dhakaComplex,
+  BD_APARTMENT_IMAGES.modernLobby,
+];
 
 export default function BuildingsPage() {
   const navigate = useNavigate();
@@ -197,52 +193,52 @@ export default function BuildingsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Architectural Portfolio Hero Banner (Compact) */}
-      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#12362C] text-white py-5 px-6 border border-[#1B4338] shadow-[0_14px_36px_-12px_rgba(8,27,22,0.4)]">
+      {/* Architectural Dhaka Portfolio Hero Banner */}
+      <section className="relative rounded-2xl overflow-hidden bg-gradient-to-br from-[#123B36] via-[#15453F] to-[#1B554D] text-white py-5 px-6 border border-[#25635A] shadow-[0_14px_36px_-12px_rgba(18,59,54,0.38)]">
         <img
-          src={PORTFOLIO_BANNER_IMAGE}
-          alt="Residential apartment portfolio"
+          src={BD_APARTMENT_IMAGES.dhakaComplex.src}
+          alt={BD_APARTMENT_IMAGES.dhakaComplex.alt}
           loading="lazy"
           onError={(e) => {
             e.currentTarget.style.display = 'none';
           }}
-          className="absolute inset-0 h-full w-full object-cover object-center opacity-25"
+          className="absolute inset-0 h-full w-full object-cover object-center opacity-35"
         />
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-gradient-to-r from-[#061511]/94 via-[#0B221C]/86 to-[#0B221C]/60"
+          className="absolute inset-0 bg-gradient-to-r from-[#123B36]/92 via-[#123B36]/82 to-[#194E47]/58"
         />
         <div className="relative">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
-            <div className="rounded-xl bg-white/[0.06] border border-white/[0.09] px-4 py-3 backdrop-blur-sm">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+            <div className="rounded-xl bg-white/[0.08] border border-[#A9CDB8]/25 px-4 py-3 backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
                 Buildings
               </div>
               <div className="mt-1 text-[22px] font-bold font-display text-white tabular-nums leading-tight">
                 {stats.totalBuildings}
               </div>
             </div>
-            <div className="rounded-xl bg-white/[0.06] border border-white/[0.09] px-4 py-3 backdrop-blur-sm">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+            <div className="rounded-xl bg-white/[0.08] border border-[#A9CDB8]/25 px-4 py-3 backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
                 Total Units
               </div>
               <div className="mt-1 text-[22px] font-bold font-display text-white tabular-nums leading-tight">
                 {stats.totalUnits}
               </div>
             </div>
-            <div className="rounded-xl bg-white/[0.06] border border-white/[0.09] px-4 py-3 backdrop-blur-sm">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+            <div className="rounded-xl bg-white/[0.08] border border-[#A9CDB8]/25 px-4 py-3 backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
                 Occupied Flats
               </div>
-              <div className="mt-1 text-[22px] font-bold font-display text-[#17CF97] tabular-nums leading-tight">
+              <div className="mt-1 text-[22px] font-bold font-display text-[#E4EEEA] tabular-nums leading-tight">
                 {stats.occupiedUnits}
               </div>
             </div>
-            <div className="rounded-xl bg-white/[0.06] border border-white/[0.09] px-4 py-3 backdrop-blur-sm">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#8FB4A8]">
+            <div className="rounded-xl bg-white/[0.08] border border-[#A9CDB8]/25 px-4 py-3 backdrop-blur-sm">
+              <div className="text-[10px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
                 Monthly Rent Roll
               </div>
-              <div className="mt-1 text-[22px] font-bold font-display text-[#17CF97] tabular-nums leading-tight">
+              <div className="mt-1 text-[22px] font-bold font-display text-[#E4EEEA] tabular-nums leading-tight">
                 {formatMoney(stats.rentRoll)}
               </div>
             </div>
@@ -270,204 +266,204 @@ export default function BuildingsPage() {
 
       {/* Buildings Data View: Table / Cards Toggle */}
       {viewMode === 'table' ? (
-      <DataTableShell
-        primaryAction={{
-          label: 'New Building',
-          icon: Plus,
-          onClick: () => setModalOpen(true),
-        }}
-        secondaryActions={[
-          {
-            label: 'Refresh',
-            icon: RefreshCw,
-            onClick: fetchBuildings,
-          },
-        ]}
-        searchValue={search}
-        onSearchChange={(val) => {
-          setSearch(val);
-          setPage(1);
-        }}
-        searchPlaceholder="Search by name, ID or address..."
-        filters={
-          <select
-            value={statusFilter}
-            onChange={(e) => {
-              setStatusFilter(e.target.value);
-              setPage(1);
-            }}
-            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
-          >
-            <option value="ALL">All statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
-        }
-        toolbarRight={
-          <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-0.5">
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm"
+        <DataTableShell
+          primaryAction={{
+            label: 'New Building',
+            icon: Plus,
+            onClick: () => setModalOpen(true),
+          }}
+          secondaryActions={[
+            {
+              label: 'Refresh',
+              icon: RefreshCw,
+              onClick: fetchBuildings,
+            },
+          ]}
+          searchValue={search}
+          onSearchChange={(val) => {
+            setSearch(val);
+            setPage(1);
+          }}
+          searchPlaceholder="Search by name, ID or address..."
+          filters={
+            <select
+              value={statusFilter}
+              onChange={(e) => {
+                setStatusFilter(e.target.value);
+                setPage(1);
+              }}
+              className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
             >
-              <List className="h-3.5 w-3.5" /> Table
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('cards')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#475569] hover:text-[#0F172A]"
-            >
-              <LayoutGrid className="h-3.5 w-3.5" /> Cards
-            </button>
-          </div>
-        }
-        columns={columns}
-        isEmpty={!loading && pagedBuildings.length === 0}
-        emptyState={
-          <div className="py-6">
-            <p className="font-semibold text-[#0F172A]">No buildings found</p>
-            <p className="text-[11px] text-[#475569] mt-1">
-              Add your first residential or commercial building to map floors and units.
-            </p>
-          </div>
-        }
-        pagination={{
-          from: filteredBuildings.length === 0 ? 0 : (page - 1) * pageSize + 1,
-          to: Math.min(page * pageSize, filteredBuildings.length),
-          total: filteredBuildings.length,
-          page,
-          totalPages,
-          onPageChange: setPage,
-        }}
-      >
-        {loading && buildings.length === 0 ? (
-          <tr>
-            <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
-              Loading buildings...
-            </td>
-          </tr>
-        ) : (
-          pagedBuildings.map((b) => {
-            const total = Number(b.total_units) || 0;
-            const occupied = Number(b.occupied_units) || 0;
-            const occupancyPct = total > 0 ? Math.round((occupied / total) * 100) : 0;
-            const rentRoll = Number(b.monthly_rent_roll ?? b.rent_roll ?? 0) || 0;
-            const code = `BLD-${String(b.id).padStart(3, '0')}`;
-            const bStyle = getBuildingBadgeStyle(b);
-            const isSelected = String(selectedBuildingId) === String(b.id);
-
-            return (
-              <tr
-                key={b.id}
-                onClick={() => navigate(`/buildings/${b.id}`)}
-                className={`hover:bg-[#F9FAFB] transition-colors cursor-pointer ${
-                  isSelected ? 'bg-[#F0FDFA]/70' : ''
-                }`}
+              <option value="ALL">All statuses</option>
+              <option value="ACTIVE">Active</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          }
+          toolbarRight={
+            <div className="inline-flex rounded-xl border border-[#D8E5DF] bg-[#E4EEEA]/75 p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#123B36] shadow-sm ring-1 ring-[#A9CDB8]/60"
               >
-                <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
-                  {code}
-                </td>
-                <td className="px-5 py-3.5">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className={`h-8 w-8 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 ${bStyle.avatar}`}
-                    >
-                      {bStyle.monogram}
-                    </span>
-                    <div className="min-w-0">
-                      <div className="font-semibold text-[#0F172A] flex items-center gap-1.5">
-                        <span>{b.name}</span>
-                        {isSelected && (
-                          <span className="rounded-full bg-[#0E2620] text-white text-[9.5px] font-bold px-1.5 py-0.5">
-                            Selected
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[11px] text-[#475569] mt-0.5">
-                        {b.address || 'Address not specified'}
-                      </div>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-5 py-3.5 text-[#334155]">
-                  {b.upazila || b.district || 'Dhaka'}
-                </td>
-                <td className="px-5 py-3.5">
-                  <div className="font-medium text-[#0F172A] tabular-nums">
-                    {b.total_floors} Floors
-                  </div>
-                  <div className="text-[11px] text-[#475569] tabular-nums">
-                    {total} units
-                  </div>
-                </td>
-                <td className="px-5 py-3.5">
-                  <div className="flex items-center gap-2.5 min-w-[120px]">
-                    <div className="w-20 h-2 rounded-full bg-[#E5EAEB] overflow-hidden shrink-0">
-                      <div
-                        className="h-full rounded-full bg-[#0F766E]"
-                        style={{ width: `${occupancyPct}%` }}
-                      />
-                    </div>
-                    <span className="text-[11px] font-medium text-[#475569] tabular-nums">
-                      {occupancyPct}%
-                    </span>
-                  </div>
-                </td>
-                <td className="px-5 py-3.5 font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
-                  {formatMoney(rentRoll)}
-                </td>
-                <td className="px-5 py-3.5">
-                  <StatusBadge
-                    status={b.is_active ? 'ACTIVE' : 'INACTIVE'}
-                    label={b.is_active ? 'Active' : 'Inactive'}
-                  />
-                </td>
-                <td
-                  className="px-5 py-3.5 text-right whitespace-nowrap"
-                  onClick={(e) => e.stopPropagation()}
+                <List className="h-3.5 w-3.5" /> Table
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#55706C] hover:text-[#123B36]"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" /> Cards
+              </button>
+            </div>
+          }
+          columns={columns}
+          isEmpty={!loading && pagedBuildings.length === 0}
+          emptyState={
+            <div className="py-6">
+              <p className="font-semibold text-[#0C2522]">No buildings found</p>
+              <p className="text-[11px] text-[#55706C] mt-1">
+                Add your first residential or commercial building to map floors and units.
+              </p>
+            </div>
+          }
+          pagination={{
+            from: filteredBuildings.length === 0 ? 0 : (page - 1) * pageSize + 1,
+            to: Math.min(page * pageSize, filteredBuildings.length),
+            total: filteredBuildings.length,
+            page,
+            totalPages,
+            onPageChange: setPage,
+          }}
+        >
+          {loading && buildings.length === 0 ? (
+            <tr>
+              <td colSpan={8} className="px-5 py-8 text-center text-[#55706C]">
+                Loading buildings...
+              </td>
+            </tr>
+          ) : (
+            pagedBuildings.map((b) => {
+              const total = Number(b.total_units) || 0;
+              const occupied = Number(b.occupied_units) || 0;
+              const occupancyPct = total > 0 ? Math.round((occupied / total) * 100) : 0;
+              const rentRoll = Number(b.monthly_rent_roll ?? b.rent_roll ?? 0) || 0;
+              const code = `BLD-${String(b.id).padStart(3, '0')}`;
+              const bStyle = getBuildingBadgeStyle(b);
+              const isSelected = String(selectedBuildingId) === String(b.id);
+
+              return (
+                <tr
+                  key={b.id}
+                  onClick={() => navigate(`/buildings/${b.id}`)}
+                  className={`transition-colors cursor-pointer ${
+                    isSelected ? '!bg-[#E4EEEA]/65' : ''
+                  }`}
                 >
-                  <div className="inline-flex items-center justify-end gap-1.5">
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => {
-                        setSelectedBuildingId(String(b.id));
-                        navigate('/units');
-                      }}
-                      className="h-7 px-2.5 text-[11px] border-[#E5E7EB] text-[#0F766E] hover:bg-[#F0FDFA]"
-                    >
-                      View Units
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => navigate(`/buildings/${b.id}`)}
-                      className="h-7 px-2.5 text-[11px] border-[#E5E7EB] text-[#334155]"
-                    >
-                      Details
-                    </Button>
-                    <Button
-                      type="button"
-                      size="sm"
-                      variant="outline"
-                      onClick={() => navigate(`/buildings/${b.id}`)}
-                      className="h-7 px-2.5 text-[11px] border-[#E5E7EB] text-[#334155]"
-                    >
-                      Edit
-                    </Button>
-                  </div>
-                </td>
-              </tr>
-            );
-          })
-        )}
-      </DataTableShell>
+                  <td className="px-5 py-3.5 font-mono text-[11.5px] font-semibold text-[#3E8E7E] tabular-nums whitespace-nowrap">
+                    {code}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2.5">
+                      <span
+                        className={`h-8 w-8 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 ${bStyle.avatar}`}
+                      >
+                        {bStyle.monogram}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="font-semibold text-[#0C2522] flex items-center gap-1.5">
+                          <span>{b.name}</span>
+                          {isSelected && (
+                            <span className="rounded-full bg-[#123B36] text-white text-[9.5px] font-bold px-1.5 py-0.5">
+                              Selected
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[11px] text-[#55706C] mt-0.5">
+                          {b.address || 'Address not specified'}
+                        </div>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5 text-[#425B57]">
+                    {b.upazila || b.district || 'Dhaka'}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="font-medium text-[#0C2522] tabular-nums">
+                      {b.total_floors} Floors
+                    </div>
+                    <div className="text-[11px] text-[#55706C] tabular-nums">
+                      {total} units
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="flex items-center gap-2.5 min-w-[120px]">
+                      <div className="w-20 h-2 rounded-full bg-[#E4EEEA] overflow-hidden shrink-0">
+                        <div
+                          className="h-full rounded-full bg-[#3E8E7E]"
+                          style={{ width: `${occupancyPct}%` }}
+                        />
+                      </div>
+                      <span className="text-[11px] font-semibold text-[#123B36] tabular-nums">
+                        {occupancyPct}%
+                      </span>
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5 font-bold text-[#0C2522] tabular-nums whitespace-nowrap">
+                    {formatMoney(rentRoll)}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <StatusBadge
+                      status={b.is_active ? 'ACTIVE' : 'INACTIVE'}
+                      label={b.is_active ? 'Active' : 'Inactive'}
+                    />
+                  </td>
+                  <td
+                    className="px-5 py-3.5 text-right whitespace-nowrap"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          setSelectedBuildingId(String(b.id));
+                          navigate('/units');
+                        }}
+                        className="h-7 px-2.5 text-[11px] border-[#D8E5DF] text-[#3E8E7E] hover:bg-[#E4EEEA]/60 hover:text-[#123B36] hover:border-[#A9CDB8]"
+                      >
+                        View Units
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => navigate(`/buildings/${b.id}`)}
+                        className="h-7 px-2.5 text-[11px]"
+                      >
+                        Details
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant="outline"
+                        onClick={() => navigate(`/buildings/${b.id}`)}
+                        className="h-7 px-2.5 text-[11px]"
+                      >
+                        Edit
+                      </Button>
+                    </div>
+                  </td>
+                </tr>
+              );
+            })
+          )}
+        </DataTableShell>
       ) : (
         <div className="space-y-4">
           {/* Card View Toolbar */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <Input
                 value={search}
@@ -476,7 +472,7 @@ export default function BuildingsPage() {
                   setPage(1);
                 }}
                 placeholder="Search by name, ID or address..."
-                className="w-full sm:w-64 h-9 rounded-xl border-[#D4DCDF]"
+                className="w-full sm:w-64 h-9 rounded-xl"
               />
               <select
                 value={statusFilter}
@@ -484,7 +480,7 @@ export default function BuildingsPage() {
                   setStatusFilter(e.target.value);
                   setPage(1);
                 }}
-                className="h-9 rounded-xl border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155]"
+                className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
               >
                 <option value="ALL">All statuses</option>
                 <option value="ACTIVE">Active</option>
@@ -492,18 +488,18 @@ export default function BuildingsPage() {
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-0.5">
+              <div className="inline-flex rounded-xl border border-[#D8E5DF] bg-[#E4EEEA]/75 p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#475569] hover:text-[#0F172A]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#55706C] hover:text-[#123B36]"
                 >
                   <List className="h-3.5 w-3.5" /> Table
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('cards')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#123B36] shadow-sm ring-1 ring-[#A9CDB8]/60"
                 >
                   <LayoutGrid className="h-3.5 w-3.5" /> Cards
                 </button>
@@ -511,21 +507,21 @@ export default function BuildingsPage() {
               <Button
                 size="sm"
                 onClick={() => setModalOpen(true)}
-                className="h-9 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5"
+                className="h-9 rounded-xl gap-1.5"
               >
-                <Plus className="h-3.5 w-3.5" /> New building
+                <Plus className="h-3.5 w-3.5" /> New Building
               </Button>
             </div>
           </div>
 
           {/* 3-Column Building Cards Grid */}
           {pagedBuildings.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-10 text-center text-sm text-[#475569]">
+            <div className="bg-white rounded-2xl border border-[#D8E5DF] p-10 text-center text-sm text-[#55706C]">
               No buildings found.
             </div>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {pagedBuildings.map((b) => {
+              {pagedBuildings.map((b, idx) => {
                 const total = Number(b.total_units) || 0;
                 const occupied = Number(b.occupied_units) || 0;
                 const occupancyPct = total > 0 ? Math.round((occupied / total) * 100) : 0;
@@ -533,82 +529,99 @@ export default function BuildingsPage() {
                 const code = `BLD-${String(b.id).padStart(3, '0')}`;
                 const bStyle = getBuildingBadgeStyle(b);
                 const isSelected = String(selectedBuildingId) === String(b.id);
+                const cardPhoto = BUILDING_CARD_IMAGES[idx % BUILDING_CARD_IMAGES.length];
                 return (
                   <div
                     key={b.id}
-                    className={`bg-white rounded-2xl border shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all ${
-                      isSelected ? 'border-[#147A6E] ring-1 ring-[#147A6E]/30' : 'border-[#E5E7EB]'
+                    className={`group bg-white rounded-2xl border overflow-hidden shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] hover:shadow-[0_12px_28px_-6px_rgba(18,59,54,0.14)] flex flex-col justify-between transition-all ${
+                      isSelected ? 'border-[#3E8E7E] ring-1 ring-[#3E8E7E]/35' : 'border-[#D8E5DF]'
                     }`}
                   >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="flex items-center gap-3 min-w-0">
-                          <div className={`h-11 w-11 rounded-xl text-[13px] font-bold flex items-center justify-center shrink-0 ${bStyle.avatar}`}>
-                            {bStyle.monogram}
-                          </div>
-                          <div className="min-w-0">
-                            <span className="font-mono text-[10.5px] font-bold text-[#0F766E]">
-                              {code}
-                            </span>
-                            <h3 className="text-[15.5px] font-bold text-[#0F172A] truncate">
-                              {b.name}
-                            </h3>
-                          </div>
-                        </div>
+                    {/* Bangladeshi Apartment Photo Cover */}
+                    <div className="relative h-32 w-full overflow-hidden bg-[#123B36]">
+                      <img
+                        src={cardPhoto.src}
+                        alt={cardPhoto.alt}
+                        loading="lazy"
+                        className="h-full w-full object-cover object-center transition-transform duration-300 group-hover:scale-[1.03]"
+                      />
+                      <div
+                        aria-hidden="true"
+                        className="absolute inset-0 bg-gradient-to-t from-[#123B36]/80 via-[#123B36]/25 to-transparent"
+                      />
+                      <div className="absolute top-3 left-3 right-3 flex items-center justify-between gap-2">
+                        <span className="font-mono text-[10.5px] font-bold bg-white/95 text-[#123B36] border border-[#A9CDB8]/60 px-2 py-0.5 rounded-md shadow-sm">
+                          {code}
+                        </span>
                         <span
-                          className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2 py-0.5 rounded-full ${
+                          className={`inline-flex items-center gap-1.5 text-[11px] font-semibold px-2.5 py-0.5 rounded-full backdrop-blur-sm border ${
                             b.is_active
-                              ? 'bg-[#ECFDF5] text-[#059669]'
-                              : 'bg-[#F1F5F9] text-[#475569]'
+                              ? 'bg-[#E4EEEA]/95 text-[#123B36] border-[#A9CDB8]'
+                              : 'bg-white/90 text-[#55706C] border-[#D8E5DF]'
                           }`}
                         >
                           <span
                             className={`h-1.5 w-1.5 rounded-full ${
-                              b.is_active ? 'bg-[#10B981]' : 'bg-[#94A3B8]'
+                              b.is_active ? 'bg-[#3E8E7E]' : 'bg-[#8BB5A7]'
                             }`}
                           />
                           {b.is_active ? 'Active' : 'Inactive'}
                         </span>
                       </div>
-
-                      <p className="text-[12px] text-[#475569] truncate">
-                        {b.address || b.district || 'Dhaka'}
-                      </p>
-
-                      <div className="space-y-1.5">
-                        <div className="flex items-center justify-between text-[12px]">
-                          <span className="text-[#475569]">
-                            {b.total_floors} Floors · {occupied}/{total} Occupied
-                          </span>
-                          <span className="font-bold text-[#0F766E] tabular-nums">
-                            {occupancyPct}%
-                          </span>
-                        </div>
-                        <div className="h-2 rounded-full bg-[#EEF2F6] overflow-hidden">
-                          <div
-                            className="h-full rounded-full bg-[#0E2620]"
-                            style={{ width: `${occupancyPct}%` }}
-                          />
-                        </div>
-                      </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[11px] font-semibold uppercase tracking-wide text-[#334155]">
-                          Rent Roll
+                    <div className="p-5 flex-1 flex flex-col justify-between gap-4">
+                      <div className="space-y-3">
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className={`h-10 w-10 rounded-xl text-[12px] font-bold flex items-center justify-center shrink-0 ${bStyle.avatar}`}>
+                            {bStyle.monogram}
+                          </div>
+                          <div className="min-w-0">
+                            <h3 className="text-[15.5px] font-bold font-display text-[#0C2522] truncate">
+                              {b.name}
+                            </h3>
+                            <p className="text-[12px] text-[#55706C] flex items-center gap-1 truncate mt-0.5">
+                              <MapPin className="h-3 w-3 text-[#3E8E7E] shrink-0" />
+                              <span className="truncate">{b.address || b.district || 'Dhaka'}</span>
+                            </p>
+                          </div>
                         </div>
-                        <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
-                          {formatMoney(rentRoll)}
+
+                        <div className="space-y-1.5">
+                          <div className="flex items-center justify-between text-[12px]">
+                            <span className="text-[#55706C]">
+                              {b.total_floors} Floors · {occupied}/{total} Occupied
+                            </span>
+                            <span className="font-bold text-[#3E8E7E] tabular-nums">
+                              {occupancyPct}%
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-[#E4EEEA] overflow-hidden">
+                            <div
+                              className="h-full rounded-full bg-[#123B36]"
+                              style={{ width: `${occupancyPct}%` }}
+                            />
+                          </div>
                         </div>
                       </div>
-                      <Button
-                        size="sm"
-                        onClick={() => navigate(`/buildings/${b.id}`)}
-                        className="h-8 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-xs"
-                      >
-                        View Details
-                      </Button>
+
+                      <div className="pt-3 border-t border-[#E4EEEA] flex items-center justify-between gap-2">
+                        <div>
+                          <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#55706C]">
+                            Rent Roll
+                          </div>
+                          <div className="text-[15px] font-bold text-[#0C2522] tabular-nums">
+                            {formatMoney(rentRoll)}
+                          </div>
+                        </div>
+                        <Button
+                          size="sm"
+                          onClick={() => navigate(`/buildings/${b.id}`)}
+                          className="h-8 rounded-xl text-xs"
+                        >
+                          View Details
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -621,17 +634,17 @@ export default function BuildingsPage() {
       {/* Add Building Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
-            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
+          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
+            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
               Register new building
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#475569]">
+            <DialogDescription className="text-[12px] text-[#55706C]">
               Enter property details to establish a new building record.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateBuilding} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
               BUILDING DETAILS
             </div>
 
@@ -643,13 +656,12 @@ export default function BuildingsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="building_name" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="building_name" className="text-[12px] font-semibold text-[#0C2522]">
                   Building Name *
                 </Label>
                 <Input
                   id="building_name"
                   placeholder="e.g. Greenwood Tower"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
@@ -657,33 +669,31 @@ export default function BuildingsPage() {
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="address" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="address" className="text-[12px] font-semibold text-[#0C2522]">
                   Street Address
                 </Label>
                 <Input
                   id="address"
                   placeholder="e.g. House 14, Road 7, Gulshan-1"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="district" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="district" className="text-[12px] font-semibold text-[#0C2522]">
                   District / City
                 </Label>
                 <Input
                   id="district"
                   placeholder="Dhaka"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={formData.district}
                   onChange={(e) => setFormData({ ...formData, district: e.target.value })}
                 />
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="total_floors" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="total_floors" className="text-[12px] font-semibold text-[#0C2522]">
                   Total Floors *
                 </Label>
                 <Input
@@ -691,7 +701,7 @@ export default function BuildingsPage() {
                   type="number"
                   min="1"
                   max="100"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={formData.total_floors}
                   onChange={(e) => setFormData({ ...formData, total_floors: e.target.value })}
                   required
@@ -699,20 +709,19 @@ export default function BuildingsPage() {
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setModalOpen(false)}
                 disabled={saving}
-                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
+                className="gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Building
