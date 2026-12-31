@@ -35,7 +35,7 @@ const REGISTER_COPY = {
     signIn: 'Sign in',
     notFoundTitle: 'Workspace Not Found',
     notFoundDesc:
-      'This building link may be incorrect or the workspace is currently inactive. Please check with your landlord or locate your building below.',
+      'This building link may be incorrect or the workspace is currently inactive. Please check with your landlord for the correct building registration link.',
     findBuilding: 'Find Your Building',
     gateTitle: 'Join your building',
     gateSubtitle: 'Select whether you are a resident moving in or a property owner setting up a building.',

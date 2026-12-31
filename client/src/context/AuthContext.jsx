@@ -22,7 +22,12 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     async function loadUser() {
       const storedToken = localStorage.getItem('ams-token');
-      if (storedToken) {
+      if (
+        storedToken &&
+        storedToken !== 'null' &&
+        storedToken !== 'undefined' &&
+        storedToken.trim().length > 10
+      ) {
         try {
           const res = await api.get('/auth/me');
           if (res.data) {

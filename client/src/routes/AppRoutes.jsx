@@ -10,6 +10,7 @@ import { getDefaultRouteForUser } from '@/lib/utils';
 
 // Route-level code-splitting for fast initial Landing / Login load
 const LandingPage = lazy(() => import('@/pages/LandingPage'));
+const NotFoundPage = lazy(() => import('@/pages/NotFoundPage'));
 const FeaturesPage = lazy(() => import('@/pages/public/FeaturesPage'));
 const PricingPage = lazy(() => import('@/pages/public/PricingPage'));
 const AboutPage = lazy(() => import('@/pages/public/AboutPage'));
@@ -364,7 +365,7 @@ export default function AppRoutes() {
         </Route>
 
         {/* Fallback */}
-        <Route path="*" element={<RootRedirect />} />
+        <Route path="*" element={<NotFoundPage />} />
       </Routes>
     </Suspense>
   );
