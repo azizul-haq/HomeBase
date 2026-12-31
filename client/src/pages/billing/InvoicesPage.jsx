@@ -241,8 +241,6 @@ export default function InvoicesPage() {
 
       {/* Invoices Table */}
       <DataTableShell
-        title="Invoices & rent roll"
-        subtitle="Click any invoice number to open itemized statement, PDF or payment allocation"
         primaryAction={{
           label: 'Generate bill',
           icon: Plus,

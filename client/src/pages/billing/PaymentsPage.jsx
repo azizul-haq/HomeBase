@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useMemo } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import api from '@/api/axios';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
@@ -42,6 +43,7 @@ import {
 } from 'lucide-react';
 
 export default function PaymentsPage() {
+  const [searchParams, setSearchParams] = useSearchParams();
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
 
@@ -137,6 +139,16 @@ export default function PaymentsPage() {
     fetchTenants();
     fetchPendingInvoices();
   }, []);
+
+  useEffect(() => {
+    const receiptParam = searchParams.get('receipt');
+    if (receiptParam) {
+      handleOpenReceipt(receiptParam);
+      const next = new URLSearchParams(searchParams);
+      next.delete('receipt');
+      setSearchParams(next, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
 
   useEffect(() => {
     const timer = setTimeout(() => {
@@ -346,8 +358,6 @@ export default function PaymentsPage() {
 
       {/* Payments Table */}
       <DataTableShell
-        title="Payments"
-        subtitle="Click a receipt to view or print PDF slip, or record a new FIFO/invoice payment"
         primaryAction={{
           label: 'Record payment',
           icon: Plus,
@@ -440,18 +450,13 @@ export default function PaymentsPage() {
               }`}
             >
               <td className="px-5 py-3.5 whitespace-nowrap">
-                <button
-                  type="button"
-                  onClick={(e) => {
-                    e.stopPropagation();
-                    handleOpenReceipt(p.id);
-                  }}
-                  className={`font-semibold text-[#0F766E] hover:underline tabular-nums ${
+                <span
+                  className={`font-semibold text-[#0F766E] tabular-nums ${
                     p.is_void ? 'line-through' : ''
                   }`}
                 >
                   {p.receipt_no}
-                </button>
+                </span>
               </td>
               <td className="px-5 py-3.5">
                 <div className="font-semibold text-[#0F172A]">{p.tenant_name}</div>

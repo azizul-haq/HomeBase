@@ -204,8 +204,6 @@ export default function DuesPage() {
 
       {/* Aging Dues Table */}
       <DataTableShell
-        title="Delinquency & aging dues"
-        subtitle={`Total outstanding: ${formatMoney(summary.total_outstanding)} across ${allInvoices.length} unpaid invoices`}
         primaryAction={{
           label: runningJob ? 'Assessing...' : 'Assess late fees',
           icon: Zap,

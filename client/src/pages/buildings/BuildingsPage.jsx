@@ -210,16 +210,8 @@ export default function BuildingsPage() {
           aria-hidden="true"
           className="absolute inset-0 bg-gradient-to-r from-[#0E2424]/92 via-[#122D2D]/84 to-[#122D2D]/55"
         />
-        <div className="relative space-y-3.5 max-w-3xl">
-          <div>
-            <h1 className="text-[22px] sm:text-[24px] font-bold tracking-tight text-white">
-              Buildings Portfolio
-            </h1>
-            <p className="text-[13px] text-[#D1E5E4] mt-0.5">
-              Manage residential towers, floor inventories, flat occupancy, and scheduled monthly rent roll.
-            </p>
-          </div>
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-0.5">
+        <div className="relative">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
             <div>
               <div className="text-[20px] sm:text-[22px] font-bold text-[#17CF97] tabular-nums leading-tight">
                 {stats.totalBuildings}
@@ -269,8 +261,6 @@ export default function BuildingsPage() {
       {/* Buildings Data View: Table / Cards Toggle */}
       {viewMode === 'table' ? (
       <DataTableShell
-        title="Buildings"
-        subtitle="Click a building to manage floors, units and expenses"
         primaryAction={{
           label: 'New building',
           icon: Plus,

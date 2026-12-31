@@ -58,7 +58,7 @@ const NAV_SECTIONS = [
     title: 'PORTFOLIO',
     items: [
       { label: 'Buildings', path: '/buildings', icon: Building2, permission: 'building.manage', iconColor: 'text-[#2DD4BF]' },
-      { label: 'Units & occupancy', path: '/units', icon: DoorOpen, permission: 'unit.manage', iconColor: 'text-[#2DD4BF]' },
+      { label: 'Units & Occupancy', path: '/units', icon: DoorOpen, permission: 'unit.manage', iconColor: 'text-[#2DD4BF]' },
     ],
   },
   {
@@ -66,17 +66,17 @@ const NAV_SECTIONS = [
     items: [
       { label: 'Tenants', path: '/tenants', icon: Users, permission: 'tenant.manage', iconColor: 'text-[#38BDF8]' },
       { label: 'Agreements', path: '/agreements', icon: FileText, permission: 'agreement.manage', iconColor: 'text-[#38BDF8]' },
-      { label: 'Move-In wizard', path: '/move-in', icon: UserPlus, permission: 'agreement.manage', iconColor: 'text-[#38BDF8]' },
+      { label: 'Move-In Wizard', path: '/move-in', icon: UserPlus, permission: 'agreement.manage', iconColor: 'text-[#38BDF8]' },
     ],
   },
   {
     title: 'BILLING',
     items: [
-      { label: 'Meter readings', path: '/billing/meter-readings', icon: Gauge, permission: 'meter.enter', iconColor: 'text-[#FBBF24]' },
+      { label: 'Meter Readings', path: '/billing/meter-readings', icon: Gauge, permission: 'meter.enter', iconColor: 'text-[#FBBF24]' },
       { label: 'Invoices', path: '/billing/invoices', icon: Receipt, permission: 'invoice.manage', iconColor: 'text-[#34D399]' },
       { label: 'Payments', path: '/billing/payments', icon: CreditCard, permission: 'payment.collect', iconColor: 'text-[#34D399]' },
-      { label: 'Dues & aging', path: '/billing/dues', icon: Clock, permission: 'invoice.manage', iconColor: 'text-[#FB7185]' },
-      { label: 'Bill types', path: '/billing/bill-types', icon: SlidersHorizontal, ownerOnly: true, iconColor: 'text-[#34D399]' },
+      { label: 'Dues & Aging', path: '/billing/dues', icon: Clock, permission: 'invoice.manage', iconColor: 'text-[#FB7185]' },
+      { label: 'Bill Types', path: '/billing/bill-types', icon: SlidersHorizontal, ownerOnly: true, iconColor: 'text-[#34D399]' },
     ],
   },
   {
@@ -97,9 +97,9 @@ const NAV_SECTIONS = [
   {
     title: 'ADMINISTRATION',
     items: [
-      { label: 'Staff & roles', path: '/staff', icon: ShieldCheck, ownerOnly: true, iconColor: 'text-[#38BDF8]' },
-      { label: 'Activity log', path: '/activity-log', icon: History, ownerOnly: true, iconColor: 'text-[#A78BFA]' },
-      { label: 'License & settings', path: '/settings/license', icon: BadgeCheck, ownerOnly: true, iconColor: 'text-[#A78BFA]' },
+      { label: 'Staff & Roles', path: '/staff', icon: ShieldCheck, ownerOnly: true, iconColor: 'text-[#38BDF8]' },
+      { label: 'Activity Log', path: '/activity-log', icon: History, ownerOnly: true, iconColor: 'text-[#A78BFA]' },
+      { label: 'License & Settings', path: '/settings/license', icon: BadgeCheck, ownerOnly: true, iconColor: 'text-[#A78BFA]' },
     ],
   },
 ];
@@ -108,127 +108,127 @@ const PAGE_META = [
   {
     match: (p) => p === '/profile',
     title: 'My Profile',
-    subtitle: 'Manage your profile photo, contact details, password and role access scope',
+    subtitle: 'Manage your photo, contact details, password, and access.',
   },
   {
     match: (p) => p === '/dashboard',
     title: 'Dashboard',
-    subtitle: 'Occupancy, rent roll, collections, delinquency, leasing and maintenance at a glance',
+    subtitle: 'Overview of your buildings, rent collections, and residents.',
   },
   {
     match: (p) => p === '/buildings',
     title: 'Buildings & Properties',
-    subtitle: 'Portfolio buildings with floors, units, occupancy bars and monthly rent roll',
+    subtitle: 'Manage portfolio buildings, floors, and units.',
   },
   {
     match: (p) => p.startsWith('/buildings/'),
-    title: 'Building details',
-    subtitle: 'Floor inventory, unit distribution, utility configuration and expenses',
+    title: 'Building Details',
+    subtitle: 'Floors, unit distribution, utilities, and expenses.',
   },
   {
     match: (p) => p === '/units',
-    title: 'Units & occupancy',
-    subtitle: 'Every rentable unit with specs, occupancy status, base rent and active lease',
+    title: 'Units & Occupancy',
+    subtitle: 'Track unit specs, occupancy status, and base rent.',
   },
   {
     match: (p) => p === '/tenants/new',
-    title: 'New tenant',
-    subtitle: 'Register a new resident profile and verify identity documents',
+    title: 'New Tenant',
+    subtitle: 'Register a resident profile and verify identity documents.',
   },
   {
     match: (p) => p.startsWith('/tenants/'),
-    title: 'Tenant profile',
-    subtitle: 'Resident KYC verification, lease history, ledger and portal access',
+    title: 'Tenant Profile',
+    subtitle: 'KYC verification, lease history, ledger, and portal access.',
   },
   {
     match: (p) => p === '/tenants',
     title: 'Tenants & KYC',
-    subtitle: 'Current residents, portal applicants awaiting NID verification, and former tenants',
+    subtitle: 'Manage current residents, applicants, and former tenants.',
   },
   {
     match: (p) => p.startsWith('/agreements/'),
-    title: 'Agreement details',
-    subtitle: 'Lease terms, deposit ledger, recurring charges and move-out settlement',
+    title: 'Agreement Details',
+    subtitle: 'Lease terms, deposit ledger, and move-out settlement.',
   },
   {
     match: (p) => p === '/agreements',
-    title: 'Lease agreements',
-    subtitle: 'Active, notice-given and archived rental contracts across your portfolio',
+    title: 'Lease Agreements',
+    subtitle: 'Active, notice-given, and archived rental contracts.',
   },
   {
     match: (p) => p === '/move-in',
-    title: 'Move-In wizard',
-    subtitle: 'Atomic lease creation, unit assignment and initial deposit collection',
+    title: 'Move-In Wizard',
+    subtitle: 'Create a lease, assign a unit, and record initial deposit.',
   },
   {
     match: (p) => p === '/billing/meter-readings',
-    title: 'Meter readings',
-    subtitle: 'Electricity, water and gas sub-meter entries for monthly utility billing',
+    title: 'Meter Readings',
+    subtitle: 'Record monthly electricity, water, and gas sub-meter readings.',
   },
   {
     match: (p) => p.startsWith('/billing/invoices/'),
-    title: 'Invoice details',
-    subtitle: 'Itemized monthly charges, payments applied and printable statement',
+    title: 'Invoice Details',
+    subtitle: 'Itemized monthly charges, payments applied, and PDF statement.',
   },
   {
     match: (p) => p === '/billing/invoices',
-    title: 'Invoices & rent roll',
-    subtitle: 'Every active lease with monthly invoices, metered utilities and billing runs',
+    title: 'Invoices & Rent Roll',
+    subtitle: 'Monthly invoices, utility charges, and rent billing runs.',
   },
   {
     match: (p) => p === '/billing/payments',
     title: 'Payments',
-    subtitle: 'Every payment received with money receipts, FIFO allocation and void history',
+    subtitle: 'Collected payments, money receipts, and void history.',
   },
   {
     match: (p) => p === '/billing/dues',
-    title: 'Delinquency & late fees',
-    subtitle: 'Past-due balances, aging buckets and overdue resident follow-ups',
+    title: 'Dues & Aging',
+    subtitle: 'Past-due balances, aging buckets, and overdue follow-ups.',
   },
   {
     match: (p) => p === '/billing/bill-types',
-    title: 'Bill types & rates',
-    subtitle: 'Configure recurring service charges and metered utility rate schedules',
+    title: 'Bill Types & Rates',
+    subtitle: 'Configure recurring service charges and utility rates.',
   },
   {
     match: (p) => p === '/expenses',
-    title: 'Property expenses',
-    subtitle: 'Operating costs, repairs and auto-linked maintenance spend by building',
+    title: 'Property Expenses',
+    subtitle: 'Operating costs, repairs, and maintenance expenses by building.',
   },
   {
     match: (p) => p.startsWith('/operations/complaints'),
-    title: 'Resident complaints',
-    subtitle: 'Track tenant grievances, escalation priority and resolution status',
+    title: 'Resident Complaints',
+    subtitle: 'Track tenant grievances, priority, and resolution status.',
   },
   {
     match: (p) => p.startsWith('/operations/notices'),
-    title: 'Notices & announcements',
-    subtitle: 'Publish building-wide bulletins and pinned resident advisories',
+    title: 'Notices & Announcements',
+    subtitle: 'Publish building-wide bulletins and resident advisories.',
   },
   {
     match: (p) => p.startsWith('/operations'),
-    title: 'Maintenance & work orders',
-    subtitle: 'Track resident tickets, mechanic assignments and auto-linked repair expenses',
+    title: 'Maintenance & Work Orders',
+    subtitle: 'Track repair tickets, mechanics, and linked expenses.',
   },
   {
     match: (p) => p === '/reports',
     title: 'Reports',
-    subtitle: 'Ready-made financial, collection, occupancy and audit reports with CSV & Print',
+    subtitle: 'Financial, collection, occupancy, and audit reports.',
   },
   {
     match: (p) => p === '/staff',
-    title: 'Staff & roles',
-    subtitle: 'Delegate operations to Property Managers with granular RBAC permission codes',
+    title: 'Staff & Roles',
+    subtitle: 'Manage property managers, maintenance staff, and permissions.',
   },
   {
     match: (p) => p === '/activity-log' || p === '/activity-logs',
-    title: 'Activity log',
-    subtitle: 'Timestamped audit trail of leasing, billing, deletions, voids and admin actions',
+    title: 'Activity Log',
+    subtitle: 'Audit trail of leasing, billing, deletions, and voids.',
   },
   {
     match: (p) => p === '/settings/license',
-    title: 'License & settings',
-    subtitle: 'Subscription status, maintenance renewal and workspace configuration',
+    title: 'License & Settings',
+    subtitle: 'Subscription status, maintenance renewals, and workspace branding.',
   },
 ];
 
@@ -340,7 +340,7 @@ export default function DashboardLayout() {
   }, [user]);
 
   const handleSidebarToggle = () => {
-    if (window.innerWidth < 768) {
+    if (window.innerWidth < 1024) {
       setSidebarOpen((prev) => !prev);
     } else {
       setSidebarCollapsed((prev) => !prev);
@@ -349,10 +349,10 @@ export default function DashboardLayout() {
 
   return (
     <div className="h-screen flex overflow-hidden bg-[#F4F6F8]">
-      {/* Mobile backdrop */}
+      {/* Mobile / Tablet backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-black/50 md:hidden hb-no-print"
+          className="fixed inset-0 z-40 bg-black/50 lg:hidden hb-no-print"
           onClick={() => setSidebarOpen(false)}
         />
       )}
@@ -360,16 +360,16 @@ export default function DashboardLayout() {
       {/* Left Dark Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 bg-[#122D2D] text-[#E2F1F0] flex flex-col transition-all duration-200 md:static md:translate-x-0 h-full shrink-0 hb-no-print',
+          'fixed inset-y-0 left-0 z-50 bg-[#122D2D] text-[#E2F1F0] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
           sidebarOpen ? 'translate-x-0' : '-translate-x-full',
-          sidebarCollapsed ? 'md:w-[68px] w-[232px]' : 'w-[232px]'
+          sidebarCollapsed ? 'lg:w-[68px] w-[232px]' : 'w-[232px]'
         )}
       >
         {/* Top Brand Block */}
         <div
           className={cn(
             'h-[58px] shrink-0 flex items-center justify-between px-3.5 border-b border-[#1D4040]',
-            sidebarCollapsed && 'md:justify-center md:px-2'
+            sidebarCollapsed && 'lg:justify-center lg:px-2'
           )}
         >
           <Link
@@ -393,7 +393,7 @@ export default function DashboardLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden p-1.5 rounded-md text-[#D1E5E4] hover:bg-[#1A3E3E] hover:text-white"
+            className="lg:hidden p-1.5 rounded-md text-[#D1E5E4] hover:bg-[#1A3E3E] hover:text-white"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
@@ -425,7 +425,7 @@ export default function DashboardLayout() {
                       title={sidebarCollapsed ? item.label : undefined}
                       className={cn(
                         'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[12.5px] font-medium transition-colors',
-                        sidebarCollapsed && 'md:justify-center md:px-0',
+                        sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
                           ? 'bg-[#147A6E] text-white shadow-sm'
                           : 'text-[#E2F1F0] hover:bg-[#1A3E3E] hover:text-white'
@@ -453,14 +453,17 @@ export default function DashboardLayout() {
           <div
             className={cn(
               'rounded-[10px] bg-[#183939] border border-[#244D4D] p-2.5 flex items-center gap-2.5',
-              sidebarCollapsed && 'md:justify-center md:p-2'
+              sidebarCollapsed && 'lg:flex-col lg:items-center lg:gap-2 lg:p-2'
             )}
           >
             <Link
               to="/profile"
               onClick={() => setSidebarOpen(false)}
               title="Open My Profile"
-              className="flex items-center gap-2.5 min-w-0 flex-1 hover:opacity-90 transition-opacity"
+              className={cn(
+                'flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity',
+                !sidebarCollapsed && 'flex-1'
+              )}
             >
               {showAvatarImg ? (
                 <img
@@ -485,16 +488,15 @@ export default function DashboardLayout() {
                 </div>
               )}
             </Link>
-            {!sidebarCollapsed && (
-              <button
-                type="button"
-                onClick={handleLogout}
-                title="Sign Out"
-                className="h-7 w-7 rounded-md border border-[#244D4D] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
-              >
-                <LogOut className="h-3.5 w-3.5" />
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={handleLogout}
+              title="Sign Out"
+              aria-label="Sign Out"
+              className="h-7 w-7 rounded-md border border-[#244D4D] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
+            >
+              <LogOut className="h-3.5 w-3.5" />
+            </button>
           </div>
         </div>
       </aside>

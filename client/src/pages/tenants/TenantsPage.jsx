@@ -222,8 +222,6 @@ export default function TenantsPage() {
 
       {/* Tenants Table */}
       <DataTableShell
-        title="Tenants"
-        subtitle="Click a row to inspect NID documents, invite to portal or manage lease"
         primaryAction={{
           label: 'New tenant',
           icon: UserPlus,

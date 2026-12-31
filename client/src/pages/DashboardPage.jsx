@@ -455,6 +455,36 @@ export default function DashboardPage() {
         </section>
       )}
 
+      {/* 2B. Quick Actions Bar (Near Top) */}
+      {quickActions.length > 0 && (
+        <section className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[14px] font-bold text-[#0F172A]">Quick Actions</h2>
+          </div>
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+            {quickActions.map((act) => {
+              const Icon = act.icon;
+              return (
+                <Link
+                  key={act.to}
+                  to={act.to}
+                  className="group rounded-xl border border-[#EEF2F6] hover:border-[#147A6E]/40 hover:bg-[#F4F7FA] px-3 py-3 flex items-center gap-2.5 transition-all"
+                >
+                  <div
+                    className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${act.chip}`}
+                  >
+                    <Icon className="h-4 w-4" />
+                  </div>
+                  <span className="text-[12px] font-semibold text-[#0F172A] group-hover:text-[#147A6E] leading-tight truncate">
+                    {act.label}
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
       {/* 3. 8/4 Analytics & Live Action Alerts Split */}
       <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
         {/* Left: Rent Collection Analytics */}
@@ -762,34 +792,6 @@ export default function DashboardPage() {
           </div>
         </div>
       </section>
-
-      {/* 5. Bottom 6-Tile Quick Actions Row */}
-      {quickActions.length > 0 && (
-        <section className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
-          <h2 className="text-[15px] font-bold text-[#0F172A]">Quick Actions</h2>
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
-            {quickActions.map((act) => {
-              const Icon = act.icon;
-              return (
-                <Link
-                  key={act.to}
-                  to={act.to}
-                  className="group rounded-2xl border border-[#EEF2F6] hover:border-[#147A6E]/40 hover:bg-[#F4F7FA] p-4 flex flex-col items-center justify-center gap-2.5 text-center transition-all"
-                >
-                  <div
-                    className={`h-10 w-10 rounded-xl flex items-center justify-center ${act.chip}`}
-                  >
-                    <Icon className="h-5 w-5" />
-                  </div>
-                  <span className="text-[12.5px] font-semibold text-[#0F172A] group-hover:text-[#147A6E] leading-tight">
-                    {act.label}
-                  </span>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      )}
     </div>
   );
 }

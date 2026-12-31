@@ -12,6 +12,30 @@ import { Badge } from '@/components/ui/badge';
 import { Bell, CheckCheck, Clock, ExternalLink } from 'lucide-react';
 import { cn, formatDate } from '@/lib/utils';
 
+const NOTIFICATION_TOKEN_MAP = {
+  HIGH: 'High',
+  URGENT: 'Emergency',
+  EMERGENCY: 'Emergency',
+  MEDIUM: 'Normal',
+  LOW: 'Low',
+  BKASH: 'bKash',
+  NAGAD: 'Nagad',
+  BANK: 'Bank Transfer',
+  CASH: 'Cash',
+  HALF_YEARLY: 'Half-Yearly',
+  YEARLY: 'Yearly',
+  UNPAID: 'Unpaid',
+  PARTIALLY_PAID: 'Partially Paid',
+};
+
+function humanizeNotificationText(text) {
+  if (!text) return '';
+  return String(text).replace(
+    /\b(HIGH|URGENT|EMERGENCY|MEDIUM|LOW|BKASH|NAGAD|BANK|CASH|HALF_YEARLY|YEARLY|UNPAID|PARTIALLY_PAID)\b/g,
+    (m) => NOTIFICATION_TOKEN_MAP[m] || m
+  );
+}
+
 function resolveNotificationLink(rawLink, userRole) {
   if (!rawLink) return null;
   if (userRole === 'TENANT') {
@@ -136,14 +160,14 @@ export function NotificationsDropdown({ iconClassName = 'text-muted-foreground',
                 >
                   <div className="flex items-start justify-between gap-2">
                     <h5 className="text-xs font-semibold text-[#0F172A] line-clamp-1">
-                      {n.title}
+                      {humanizeNotificationText(n.title)}
                     </h5>
                     {!n.is_read && (
                       <span className="h-2 w-2 rounded-full bg-[#147A6E] flex-shrink-0 mt-1" />
                     )}
                   </div>
                   <p className="text-[11px] text-[#475569] mt-0.5 line-clamp-2">
-                    {n.message}
+                    {humanizeNotificationText(n.message)}
                   </p>
                   <div className="flex items-center justify-between mt-1.5 text-[10px] text-[#475569]">
                     <span className="flex items-center gap-1">

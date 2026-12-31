@@ -1228,7 +1228,7 @@ export function TopbarSearch({
           status: p.is_void ? 'VOID' : 'PAID',
           icon: CreditCard,
           iconClass: 'text-[#059669]',
-          onSelect: () => runAction(() => navigate('/billing/payments')),
+          onSelect: () => runAction(() => navigate(`/billing/payments?receipt=${p.id}`)),
         }));
       if (matchedPayments.length > 0) {
         groups.push({ label: 'Receipts & Payments', items: matchedPayments });
@@ -1449,7 +1449,7 @@ export function TopbarSearch({
       e.preventDefault();
       setOpen(true);
       setActiveIndex((prev) => (prev - 1 + flatItems.length) % flatItems.length);
-    } else if (e.key === 'Enter' && open && flatItems[activeIndex]) {
+    } else if (e.key === 'Enter' && open && !loading && flatItems[activeIndex]) {
       e.preventDefault();
       flatItems[activeIndex].onSelect();
     }

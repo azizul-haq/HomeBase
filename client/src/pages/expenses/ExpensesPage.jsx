@@ -303,8 +303,6 @@ export default function ExpensesPage() {
 
       {/* Expenses Table */}
       <DataTableShell
-        title="Expenses"
-        subtitle="Track building operational overheads, utility bills, repairs and corporate spending"
         primaryAction={{
           label: 'Record expense',
           icon: Plus,

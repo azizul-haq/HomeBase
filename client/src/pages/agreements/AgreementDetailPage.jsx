@@ -36,7 +36,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatMoney, formatEntityId, getTodayDhaka } from '@/lib/utils';
+import { formatDate, formatMoney, formatEntityId, formatHumanLabel, getTodayDhaka } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
   FileText,
@@ -465,7 +465,7 @@ export default function AgreementDetailPage() {
                     : 'destructive'
                 }
               >
-                {agreement.status}
+                {formatHumanLabel(agreement.status)}
               </Badge>
             </div>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -590,7 +590,7 @@ export default function AgreementDetailPage() {
               <span>
                 {agreement.late_fee_type === 'NONE'
                   ? 'No late fee'
-                  : `${agreement.late_fee_type}: ${formatMoney(agreement.late_fee_value)}`}
+                  : `${formatHumanLabel(agreement.late_fee_type)}: ${formatMoney(agreement.late_fee_value)}`}
               </span>
             </div>
             <div className="flex justify-between py-1.5">
@@ -768,7 +768,7 @@ export default function AgreementDetailPage() {
                               ) : (
                                 <ArrowUpRight className="h-3 w-3" />
                               )}
-                              {txn.txn}
+                              {formatHumanLabel(txn.txn)}
                             </Badge>
                           </TableCell>
                           <TableCell className="text-right font-bold text-xs font-mono">

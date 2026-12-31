@@ -167,8 +167,6 @@ export default function AgreementsPage() {
 
       {/* Agreements Table */}
       <DataTableShell
-        title="Lease agreements"
-        subtitle="Click a row to inspect lease terms, deposit ledger and move-out settlement"
         primaryAction={{
           label: 'Move-In wizard',
           icon: UserCheck,

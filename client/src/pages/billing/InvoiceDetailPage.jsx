@@ -23,7 +23,7 @@ import {
   TableHeader,
   TableRow,
 } from '@/components/ui/table';
-import { formatDate, formatMoney, formatPaymentMethod, formatEntityId } from '@/lib/utils';
+import { formatDate, formatMoney, formatPaymentMethod, formatEntityId, formatHumanLabel } from '@/lib/utils';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { toast } from 'sonner';
 import {
@@ -171,7 +171,7 @@ export default function InvoiceDetailPage() {
                     : 'destructive'
                 }
               >
-                {invoice.status}
+                {formatHumanLabel(invoice.status)}
               </Badge>
               {invoice.is_overdue && (
                 <Badge variant="destructive" className="text-xs">
@@ -309,7 +309,7 @@ export default function InvoiceDetailPage() {
             </div>
             <div className="flex justify-between py-1">
               <span className="text-muted-foreground">Late Fee Rule</span>
-              <span>{invoice.late_fee_type === 'NONE' ? 'None' : invoice.late_fee_type}</span>
+              <span>{invoice.late_fee_type === 'NONE' ? 'None' : formatHumanLabel(invoice.late_fee_type)}</span>
             </div>
           </CardContent>
         </Card>
@@ -342,7 +342,7 @@ export default function InvoiceDetailPage() {
                   </TableCell>
                   <TableCell>
                     <Badge variant="outline" className="text-[10px]">
-                      {item.item_type}
+                      {item.item_type === 'BILL' ? 'Utility Bill' : formatHumanLabel(item.item_type)}
                     </Badge>
                   </TableCell>
                   <TableCell className="font-medium text-xs text-foreground">

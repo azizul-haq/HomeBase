@@ -25,8 +25,9 @@ const isServerless = Boolean(process.env.VERCEL);
 const pool = new Pool({
   connectionString: resolveConnectionString(DATABASE_URL),
   max: Number(process.env.DB_POOL_MAX) || (isServerless ? 3 : 5),
-  idleTimeoutMillis: isServerless ? 5000 : 15000,
+  idleTimeoutMillis: isServerless ? 5000 : 30000,
   connectionTimeoutMillis: 10000,
+  keepAlive: true,
   allowExitOnIdle: true,
   ssl:
     (DATABASE_URL && (DATABASE_URL.includes('supabase.co') || DATABASE_URL.includes('sslmode=require'))) ||
@@ -44,9 +45,16 @@ function isTransientPoolError(err) {
   const msg = String(err.message || '');
   return (
     err.code === 'XX000' ||
+    err.code === '57P01' ||
+    err.code === '57P02' ||
+    err.code === '57P03' ||
+    err.code === 'ECONNRESET' ||
+    err.code === 'ETIMEDOUT' ||
+    err.code === 'EPIPE' ||
     msg.includes('EMAXCONNSESSION') ||
     msg.includes('ECONNRESET') ||
-    msg.includes('Connection terminated unexpectedly')
+    msg.includes('ETIMEDOUT') ||
+    msg.includes('Connection terminated')
   );
 }
 

@@ -304,7 +304,7 @@ export default function MoveInWizardPage() {
               <Home className="h-5 w-5 text-primary" /> Step 1: Select Vacant Apartment
             </CardTitle>
             <CardDescription>
-              Choose from available units with a VACANT status ready for lease assignment.
+              Choose from available vacant units ready for lease assignment.
             </CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">

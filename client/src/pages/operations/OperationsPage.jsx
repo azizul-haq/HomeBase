@@ -456,58 +456,39 @@ export default function OperationsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Personalized Maintenance & Operations Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5 min-w-0">
-          <div className="h-12 w-12 rounded-full bg-[#E6F4F2] border border-[#147A6E]/20 text-[#0F766E] font-bold text-base flex items-center justify-center shrink-0">
-            {userInitials}
-          </div>
-          <div className="min-w-0">
-            <h1 className="text-[20px] sm:text-[22px] font-bold text-[#0F172A] tracking-tight truncate">
-              Welcome, {user?.name || 'Operations Team'}
-            </h1>
-            <p className="text-[12.5px] text-[#475569] truncate">
-              Maintenance &amp; Operations · Manage work orders, complaints, notices &amp; mechanics
-            </p>
-          </div>
+      {canMaint && (
+        <div className="flex flex-wrap items-center justify-end gap-2.5">
+          <button
+            type="button"
+            onClick={() => {
+              setActiveTab('maintenance');
+              setMaintStatusFilter('OPEN');
+            }}
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/35"
+          >
+            <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
+            {openMaintCount} Open Tickets
+          </button>
+          <Button
+            size="sm"
+            onClick={() => {
+              setActiveTab('maintenance');
+              setMaintForm({
+                building_id: buildings[0]?.id ? String(buildings[0].id) : '',
+                unit_id: '',
+                title: '',
+                description: '',
+                category: 'Plumbing',
+                priority: 'MEDIUM',
+              });
+              setMaintModalOpen(true);
+            }}
+            className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5"
+          >
+            <PlusCircle className="h-4 w-4" /> New Work Order
+          </Button>
         </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          {canMaint && (
-            <>
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveTab('maintenance');
-                  setMaintStatusFilter('OPEN');
-                }}
-                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/35"
-              >
-                <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
-                {openMaintCount} Open Tickets
-              </button>
-              <Button
-                size="sm"
-                onClick={() => {
-                  setActiveTab('maintenance');
-                  setMaintForm({
-                    building_id: buildings[0]?.id ? String(buildings[0].id) : '',
-                    unit_id: '',
-                    title: '',
-                    description: '',
-                    category: 'Plumbing',
-                    priority: 'MEDIUM',
-                  });
-                  setMaintModalOpen(true);
-                }}
-                className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5"
-              >
-                <PlusCircle className="h-4 w-4" /> New Work Order
-              </Button>
-            </>
-          )}
-        </div>
-      </div>
+      )}
 
       {/* 4 Top KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -582,8 +563,6 @@ export default function OperationsPage() {
           {/* Desktop Table */}
           <div className="hidden md:block">
             <DataTableShell
-              title="Work orders"
-              subtitle="Resolving with a cost automatically creates a linked property expense"
               primaryAction={{
                 label: 'New work order',
                 icon: PlusCircle,
@@ -999,8 +978,6 @@ export default function OperationsPage() {
 
             return (
               <DataTableShell
-                title="Resident complaints"
-                subtitle="Review grievances, escalate priorities and publish official management responses"
                 primaryAction={{
                   label: 'Log complaint',
                   icon: PlusCircle,
@@ -1228,8 +1205,6 @@ export default function OperationsPage() {
             );
             return (
               <DataTableShell
-                title="Service Technicians Directory"
-                subtitle="On-call plumbers, electricians, lift and HVAC technicians"
                 primaryAction={{
                   label: 'Add mechanic',
                   icon: PlusCircle,

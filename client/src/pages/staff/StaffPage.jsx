@@ -359,8 +359,6 @@ export default function StaffPage() {
 
       {/* Workspace Staff Table */}
       <DataTableShell
-        title="Workspace staff"
-        subtitle="Toggle active status or customize any Manager's permission checkboxes"
         primaryAction={{
           label: 'New manager',
           icon: UserPlus,

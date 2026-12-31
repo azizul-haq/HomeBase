@@ -152,6 +152,8 @@ export default function LicensePage() {
     }
   };
 
+  const license = data?.license || {};
+
   const halfYearlyAmount =
     license?.half_yearly_fee != null && Number(license.half_yearly_fee) > 0
       ? Number(license.half_yearly_fee)
@@ -211,7 +213,6 @@ export default function LicensePage() {
     );
   }
 
-  const license = data?.license || {};
   const usage = data?.usage || { units_used: 0, max_units: null };
   const payments = data?.payments || [];
 

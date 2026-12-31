@@ -350,8 +350,6 @@ export default function ActivityLogsPage() {
 
       {activeTab === 'all' ? (
         <DataTableShell
-          title="System activity log"
-          subtitle="Immutable audit record of leasing, billing, voids and workspace modifications"
           secondaryActions={[
             {
               label: 'Refresh',
@@ -377,7 +375,7 @@ export default function ActivityLogsPage() {
               <option value="ALL">All entities</option>
               {knownEntities.map((ent) => (
                 <option key={ent} value={ent}>
-                  {ent}
+                  {formatHumanLabel(ent)}
                 </option>
               ))}
             </select>
@@ -418,13 +416,13 @@ export default function ActivityLogsPage() {
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-[#0F172A]">{log.user_name || 'System'}</div>
-                  <div className="text-[11px] text-[#475569]">{log.user_role || 'ADMIN'}</div>
+                  <div className="text-[11px] text-[#475569]">{formatHumanLabel(log.user_role || 'ADMIN')}</div>
                 </td>
                 <td className="px-5 py-3.5">
                   <StatusBadge status={getActionStatus(log.action)} label={formatActionLabel(log.action)} />
                 </td>
                 <td className="px-5 py-3.5 font-medium text-[#334155] tabular-nums">
-                  {log.entity}{' '}
+                  {formatHumanLabel(log.entity)}{' '}
                   {log.entity_id ? (
                     <span className="font-mono text-[11.5px] text-[#0F766E]">
                       {formatActivityEntityId(log.entity, log.entity_id)}
@@ -491,8 +489,6 @@ export default function ActivityLogsPage() {
           )}
 
           <DataTableShell
-            title="Deletions & Voids"
-            subtitle="Pre-deletion snapshots captured automatically for every delete, void, and invoice cancellation"
             secondaryActions={[
               {
                 label: 'Refresh',

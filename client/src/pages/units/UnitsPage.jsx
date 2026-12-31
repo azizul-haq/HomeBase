@@ -351,8 +351,6 @@ export default function UnitsPage() {
       {/* Units View: Table / Cards Toggle */}
       {viewMode === 'table' ? (
       <DataTableShell
-        title="Units"
-        subtitle="Click an action to edit unit specs or start the Move-In wizard"
         primaryAction={{
           label: 'New unit',
           icon: Plus,

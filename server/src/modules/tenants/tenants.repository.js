@@ -44,7 +44,13 @@ async function listTenants(ownerId, queryParams = {}) {
   const fromClause = `
     FROM tenants t
     LEFT JOIN users u_ver ON u_ver.id = t.nid_verified_by
-    LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
+    LEFT JOIN LATERAL (
+      SELECT id, unit_id, monthly_rent
+      FROM agreements
+      WHERE tenant_id = t.id AND status = 'ACTIVE'
+      ORDER BY id DESC
+      LIMIT 1
+    ) a ON true
     LEFT JOIN units un ON un.id = a.unit_id
     LEFT JOIN buildings b ON b.id = un.building_id
     LEFT JOIN buildings app_b ON app_b.id = t.applied_building_id
