@@ -88,29 +88,29 @@ export default function PublicLayout() {
   const navLinkClass = ({ isActive }) =>
     `text-[14px] px-3.5 py-2 rounded-xl transition-all duration-150 ${
       isActive
-        ? 'bg-emerald-50 text-[#0B221C] font-semibold ring-1 ring-emerald-200/80'
-        : 'text-slate-600 font-medium hover:text-[#0B221C] hover:bg-slate-100/80'
+        ? 'bg-[#E4EEEA] text-[#123B36] font-semibold ring-1 ring-[#A9CDB8]'
+        : 'text-[#425B57] font-medium hover:text-[#123B36] hover:bg-[#F2F7F5]'
     }`;
 
   const mobileLinkClass = ({ isActive }) =>
     `px-3.5 py-2.5 rounded-xl text-[14px] transition-colors ${
       isActive
-        ? 'bg-emerald-50 text-[#0B221C] font-semibold ring-1 ring-emerald-200/80'
-        : 'text-slate-800 font-medium hover:bg-slate-50'
+        ? 'bg-[#E4EEEA] text-[#123B36] font-semibold ring-1 ring-[#A9CDB8]'
+        : 'text-[#123B36] font-medium hover:bg-[#F2F7F5]'
     }`;
 
   return (
     <div
-      className={`min-h-screen flex flex-col bg-white text-slate-900 overflow-x-clip ${
+      className={`min-h-screen flex flex-col bg-white text-[#0C2522] overflow-x-clip ${
         lang === 'bn' ? "font-['Hind_Siliguri',sans-serif]" : ''
       }`}
     >
       {/* Sticky Translucent Topbar */}
-      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-slate-200/80 supports-[backdrop-filter]:bg-white/80">
+      <header className="sticky top-0 z-40 bg-white/90 backdrop-blur-md border-b border-[#D8E5DF] supports-[backdrop-filter]:bg-white/85">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 h-[68px] flex items-center justify-between gap-4">
           <Link to="/" className="flex items-center gap-2.5 shrink-0 group">
             <HomeBaseIcon size={30} />
-            <span className="text-[18px] font-bold font-display tracking-[-0.02em] text-[#0B221C] group-hover:text-[#0F766E] transition-colors">
+            <span className="text-[18px] font-bold font-display tracking-[-0.02em] text-[#123B36] group-hover:text-[#3E8E7E] transition-colors">
               HomeBase
             </span>
           </Link>
@@ -132,7 +132,7 @@ export default function PublicLayout() {
 
           <div className="flex items-center gap-2.5 shrink-0">
             <div
-              className="inline-flex items-center rounded-full border border-slate-200 bg-slate-50 p-0.5 text-[12px] font-semibold"
+              className="inline-flex items-center rounded-full border border-[#D8E5DF] bg-[#F7FAF8] p-0.5 text-[12px] font-semibold"
               role="group"
               aria-label="Language switcher"
             >
@@ -141,8 +141,8 @@ export default function PublicLayout() {
                 onClick={() => setLang('bn')}
                 className={`px-2.5 py-1 rounded-full transition-all ${
                   lang === 'bn'
-                    ? 'bg-[#0B221C] text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#123B36] text-white shadow-sm'
+                    : 'text-[#425B57] hover:text-[#123B36]'
                 }`}
               >
                 বাং
@@ -152,8 +152,8 @@ export default function PublicLayout() {
                 onClick={() => setLang('en')}
                 className={`px-2.5 py-1 rounded-full transition-all ${
                   lang === 'en'
-                    ? 'bg-[#0B221C] text-white shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#123B36] text-white shadow-sm'
+                    : 'text-[#425B57] hover:text-[#123B36]'
                 }`}
               >
                 EN
@@ -163,7 +163,7 @@ export default function PublicLayout() {
             {isAuthenticated ? (
               <Link
                 to={workspaceRoute}
-                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[13.5px] font-semibold shadow-sm transition-all active:scale-[0.99]"
+                className="hidden sm:inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13.5px] font-semibold shadow-sm transition-all active:scale-[0.99]"
               >
                 {t.openWorkspace}
                 <ArrowRight className="h-3.5 w-3.5" />
@@ -171,7 +171,7 @@ export default function PublicLayout() {
             ) : (
               <Link
                 to="/login"
-                className="hidden sm:inline-flex items-center h-10 px-4 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[13.5px] font-semibold shadow-sm transition-all active:scale-[0.99]"
+                className="hidden sm:inline-flex items-center h-10 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13.5px] font-semibold shadow-sm transition-all active:scale-[0.99]"
               >
                 {t.login}
               </Link>
@@ -181,7 +181,7 @@ export default function PublicLayout() {
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
               aria-label="Toggle menu"
-              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-slate-200 bg-white text-slate-800 hover:bg-slate-50 transition-colors"
+              className="md:hidden inline-flex h-9 w-9 items-center justify-center rounded-xl border border-[#D8E5DF] bg-white text-[#123B36] hover:bg-[#F2F7F5] transition-colors"
             >
               {mobileMenuOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
@@ -189,7 +189,7 @@ export default function PublicLayout() {
         </div>
 
         {mobileMenuOpen && (
-          <div className="md:hidden border-t border-slate-200/80 bg-white px-4 py-4 space-y-3 shadow-lg">
+          <div className="md:hidden border-t border-[#D8E5DF] bg-white px-4 py-4 space-y-3 shadow-lg">
             <div className="flex flex-col gap-1">
               <NavLink to="/features" className={mobileLinkClass}>
                 {t.features}
@@ -204,11 +204,11 @@ export default function PublicLayout() {
                 {t.contact}
               </NavLink>
             </div>
-            <div className="pt-2 border-t border-slate-200/80">
+            <div className="pt-2 border-t border-[#D8E5DF]">
               {isAuthenticated ? (
                 <Link
                   to={workspaceRoute}
-                  className="w-full inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[13.5px] font-semibold transition-colors"
+                  className="w-full inline-flex items-center justify-center gap-1.5 h-10 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13.5px] font-semibold transition-colors"
                 >
                   {t.openWorkspace}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -216,7 +216,7 @@ export default function PublicLayout() {
               ) : (
                 <Link
                   to="/login"
-                  className="w-full inline-flex items-center justify-center h-10 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[13.5px] font-semibold transition-colors"
+                  className="w-full inline-flex items-center justify-center h-10 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13.5px] font-semibold transition-colors"
                 >
                   {t.login}
                 </Link>
@@ -231,8 +231,8 @@ export default function PublicLayout() {
         <Outlet context={{ lang, setLang }} />
       </main>
 
-      {/* Dark Architectural Forest Footer */}
-      <footer className="bg-[#081A15] text-white pt-16 pb-10 mt-auto border-t border-white/[0.08]">
+      {/* Dark Architectural Forest Footer (#123B36) */}
+      <footer className="bg-[#123B36] text-white pt-16 pb-10 mt-auto border-t border-[#A9CDB8]/15">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10">
           <div className="space-y-3.5">
             <Link to="/" className="inline-flex items-center gap-2.5">
@@ -241,16 +241,16 @@ export default function PublicLayout() {
                 HomeBase
               </span>
             </Link>
-            <p className="text-[13.5px] text-[#A8C6BC] leading-relaxed">
+            <p className="text-[13.5px] text-[#C8DFD6] leading-relaxed">
               {t.footerTagline}
             </p>
           </div>
 
           <div className="space-y-3.5">
-            <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#7FA69A]">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
               {t.companyHeading}
             </div>
-            <ul className="space-y-2.5 text-[13.5px] text-[#CBE0D9]">
+            <ul className="space-y-2.5 text-[13.5px] text-[#E4EEEA]">
               <li>
                 <Link to="/about" className="hover:text-white transition-colors">
                   {t.aboutUs}
@@ -270,10 +270,10 @@ export default function PublicLayout() {
           </div>
 
           <div className="space-y-3.5">
-            <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#7FA69A]">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
               {t.platformHeading}
             </div>
-            <ul className="space-y-2.5 text-[13.5px] text-[#CBE0D9]">
+            <ul className="space-y-2.5 text-[13.5px] text-[#E4EEEA]">
               <li>
                 <Link
                   to="/w/md-azizul-haques-workspace/register"
@@ -296,20 +296,20 @@ export default function PublicLayout() {
           </div>
 
           <div className="space-y-3.5">
-            <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#7FA69A]">
+            <div className="text-[12px] font-semibold uppercase tracking-[0.08em] text-[#A9CDB8]">
               {t.contactHeading}
             </div>
-            <ul className="space-y-2.5 text-[13.5px] text-[#CBE0D9]">
+            <ul className="space-y-2.5 text-[13.5px] text-[#E4EEEA]">
               <li className="flex items-center gap-2.5">
-                <MapPin className="h-3.5 w-3.5 text-[#17CF97] shrink-0" />
+                <MapPin className="h-3.5 w-3.5 text-[#A9CDB8] shrink-0" />
                 <span>{t.location}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Clock className="h-3.5 w-3.5 text-[#17CF97] shrink-0" />
+                <Clock className="h-3.5 w-3.5 text-[#A9CDB8] shrink-0" />
                 <span>{t.hours}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="h-3.5 w-3.5 text-[#17CF97] shrink-0" />
+                <Mail className="h-3.5 w-3.5 text-[#A9CDB8] shrink-0" />
                 <a href={`mailto:${t.email}`} className="hover:text-white transition-colors">
                   {t.email}
                 </a>
@@ -317,7 +317,7 @@ export default function PublicLayout() {
               <li className="pt-1">
                 <Link
                   to="/contact"
-                  className="inline-flex items-center gap-1.5 text-[#17CF97] hover:text-[#4AE3B5] font-semibold transition-colors"
+                  className="inline-flex items-center gap-1.5 text-[#A9CDB8] hover:text-white font-semibold transition-colors"
                 >
                   {t.contactLink}
                   <ArrowRight className="h-3.5 w-3.5" />
@@ -326,7 +326,7 @@ export default function PublicLayout() {
             </ul>
           </div>
         </div>
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12.5px] text-[#8AAEA2]">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 mt-12 pt-6 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[12.5px] text-[#A9CDB8]">
           <span>{t.copyright}</span>
           <span className="text-[12px]">Built for modern residential buildings in Bangladesh</span>
         </div>

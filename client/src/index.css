@@ -5,63 +5,64 @@
 @layer base {
   :root,
   .dark {
-    /* HomeBase Executive Emerald Design System */
-    --background: 210 40% 98%; /* #F8FAFC */
-    --foreground: 222 47% 11%; /* #0F172A */
+    /* HomeBase Executive Forest & Sage — ColorHunt (#123B36 · #3E8E7E · #A9CDB8 · #E4EEEA) */
+    --background: 150 25% 97.5%; /* #F7FAF8 */
+    --foreground: 173 53% 10%; /* #0C2522 */
 
     --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 222 47% 11%; /* #0F172A */
+    --card-foreground: 173 53% 10%; /* #0C2522 */
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 173 53% 10%;
 
-    --primary: 164 51% 9%; /* #0B221C */
+    --primary: 173 53% 15%; /* #123B36 */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 210 40% 96.1%; /* #F1F5F9 */
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 156 26% 91.5%; /* #E4EEEA */
+    --secondary-foreground: 173 53% 15%; /* #123B36 */
 
-    --muted: 210 40% 96.5%; /* #F4F7FA */
-    --muted-foreground: 215 16% 45%; /* #64748B */
+    --muted: 156 24% 95%; /* #EFF5F2 */
+    --muted-foreground: 171 14% 39%; /* #55706C */
 
-    --accent: 158 64% 94%; /* Soft emerald tint #ECFDF5 */
-    --accent-foreground: 164 51% 9%; /* #0B221C */
+    --accent: 156 26% 91.5%; /* #E4EEEA */
+    --accent-foreground: 173 53% 15%; /* #123B36 */
 
     --destructive: 0 72% 51%; /* #DC2626 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 214 32% 91%; /* #E2E8F0 */
-    --input: 214 32% 88%; /* #CBD5E1 */
-    --ring: 175 77% 26%; /* #0F766E */
+    --border: 154 21% 87%; /* #D8E5DF */
+    --input: 154 20% 82%; /* #C7D9D1 */
+    --ring: 168 39% 40%; /* #3E8E7E */
 
     --radius: 0.75rem;
 
     /* HomeBase Semantic Tokens */
-    --hb-canvas-bg: #F8FAFC;
+    --hb-canvas-bg: #F7FAF8;
     --hb-card-surface: #FFFFFF;
-    --hb-tint-surface: #ECFDF5;
-    --hb-border-subtle: #E2E8F0;
-    --hb-input-border: #CBD5E1;
-    --hb-table-header-bg: #F8FAFC;
+    --hb-tint-surface: #E4EEEA;
+    --hb-sage-accent: #A9CDB8;
+    --hb-border-subtle: #D8E5DF;
+    --hb-input-border: #C7D9D1;
+    --hb-table-header-bg: #F2F7F5;
 
-    --hb-sidebar-bg: #0B221C;
-    --hb-sidebar-hover: #13332A;
-    --hb-sidebar-active: #17CF97;
-    --hb-sidebar-section: #7CA196;
-    --hb-sidebar-text: #B7D0C7;
-    --hb-sidebar-user-bg: rgba(255, 255, 255, 0.05);
-    --hb-sidebar-user-border: rgba(255, 255, 255, 0.10);
+    --hb-sidebar-bg: #123B36;
+    --hb-sidebar-hover: #194D47;
+    --hb-sidebar-active: #3E8E7E;
+    --hb-sidebar-section: #8BB5A7;
+    --hb-sidebar-text: #C8DFD6;
+    --hb-sidebar-user-bg: rgba(255, 255, 255, 0.06);
+    --hb-sidebar-user-border: rgba(169, 205, 184, 0.22);
 
-    --hb-hero-bg: #0B221C;
-    --hb-hero-divider: rgba(255, 255, 255, 0.12);
+    --hb-hero-bg: #123B36;
+    --hb-hero-divider: rgba(169, 205, 184, 0.2);
 
-    --hb-primary: #0B221C;
-    --hb-primary-hover: #13382E;
+    --hb-primary: #123B36;
+    --hb-primary-hover: #194E47;
     --hb-brand-orange: #DF7B22;
 
     /* Semantic accents */
-    --hb-teal: #0F766E;
-    --hb-emerald: #059669;
+    --hb-teal: #3E8E7E;
+    --hb-emerald: #2E7D6D;
     --hb-blue: #2563EB;
     --hb-sky: #0284C7;
     --hb-indigo: #4F46E5;
@@ -83,7 +84,7 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-[#17CF97]/25 selection:text-[#0B221C];
+    @apply bg-background text-foreground antialiased selection:bg-[#A9CDB8]/45 selection:text-[#123B36];
     font-family: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   }
