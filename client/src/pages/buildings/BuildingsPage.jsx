@@ -636,10 +636,10 @@ export default function BuildingsPage() {
         <DialogContent className="max-w-xl p-0 overflow-hidden">
           <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
             <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
-              Register new building
+              Add new building
             </DialogTitle>
             <DialogDescription className="text-[12px] text-[#55706C]">
-              Enter property details to establish a new building record.
+              Enter the building name, address, and floor count to get started.
             </DialogDescription>
           </DialogHeader>
 

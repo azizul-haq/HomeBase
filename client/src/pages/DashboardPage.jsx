@@ -400,7 +400,7 @@ export default function DashboardPage() {
           <div>
             <div className="flex flex-wrap items-center gap-2">
               <h2 className="text-[19px] sm:text-[21px] font-bold font-display tracking-[-0.02em] text-white">
-                Executive Portfolio Overview
+                Building &amp; Rent Summary
               </h2>
               {scopedBuilding && (
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-[#3E8E7E]/30 border border-[#A9CDB8]/35 px-2.5 py-0.5 text-[11px] font-semibold text-[#E4EEEA]">
@@ -410,7 +410,7 @@ export default function DashboardPage() {
               )}
             </div>
             <p className="text-[12.5px] text-[#C8DFD6] mt-0.5">
-              Live occupancy, monthly collections, overdue dues, and net operating income
+              Occupied flats, rent collected this month, unpaid dues, and net balance
             </p>
           </div>
           <div className="flex items-center gap-2.5">

@@ -349,28 +349,28 @@ export default function UnitsPage() {
         <KpiCard
           label="OCCUPANCY"
           value={`${kpis.occRate}%`}
-          subtitle={`${kpis.occupied} of ${kpis.total} units occupied`}
+          subtitle={`${kpis.occupied} of ${kpis.total} flats occupied`}
           icon={Home}
           highlight
         />
         <KpiCard
-          label="VACANT UNITS"
+          label="VACANT FLATS"
           value={kpis.vacant}
           subtitle={`Potential loss ${formatMoney(kpis.vacantLoss)} / mo`}
           icon={DoorOpen}
-          accent="blue"
+          accent="teal"
         />
         <KpiCard
-          label="OCCUPIED UNITS"
+          label="OCCUPIED FLATS"
           value={kpis.occupied}
-          subtitle="Active lease contracts"
+          subtitle="Active rental agreements"
           icon={CheckCircle2}
-          accent="amber"
+          accent="emerald"
         />
         <KpiCard
           label="MAINTENANCE"
           value={kpis.maintenanceCount}
-          subtitle="Temporarily off-market for repair"
+          subtitle="Closed for repair"
           icon={Wrench}
           accent="purple"
         />
@@ -378,201 +378,201 @@ export default function UnitsPage() {
 
       {/* Units View: Table / Cards Toggle */}
       {viewMode === 'table' ? (
-      <DataTableShell
-        primaryAction={{
-          label: 'New Unit',
-          icon: Plus,
-          onClick: () => {
-            setModalError('');
-            setSingleModalOpen(true);
-          },
-        }}
-        secondaryActions={[
-          {
-            label: 'Bulk Generator',
-            icon: Wand2,
+        <DataTableShell
+          primaryAction={{
+            label: 'New Unit',
+            icon: Plus,
             onClick: () => {
               setModalError('');
-              setBulkModalOpen(true);
+              setSingleModalOpen(true);
             },
-          },
-          {
-            label: 'Refresh',
-            icon: RefreshCw,
-            onClick: fetchUnits,
-          },
-        ]}
-        searchValue={search}
-        onSearchChange={(val) => updateParam('search', val)}
-        searchPlaceholder="Search unit #, tenant, building..."
-        filters={
-          <select
-            value={statusFilter}
-            onChange={(e) => updateParam('status', e.target.value)}
-            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
-          >
-            <option value="ALL">All statuses</option>
-            <option value="VACANT">Vacant</option>
-            <option value="OCCUPIED">Occupied</option>
-            <option value="MAINTENANCE">Maintenance</option>
-          </select>
-        }
-        toolbarRight={
-          <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-0.5">
-            <button
-              type="button"
-              onClick={() => setViewMode('table')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm"
+          }}
+          secondaryActions={[
+            {
+              label: 'Bulk Generator',
+              icon: Wand2,
+              onClick: () => {
+                setModalError('');
+                setBulkModalOpen(true);
+              },
+            },
+            {
+              label: 'Refresh',
+              icon: RefreshCw,
+              onClick: fetchUnits,
+            },
+          ]}
+          searchValue={search}
+          onSearchChange={(val) => updateParam('search', val)}
+          searchPlaceholder="Search flat #, tenant, building..."
+          filters={
+            <select
+              value={statusFilter}
+              onChange={(e) => updateParam('status', e.target.value)}
+              className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
             >
-              <List className="h-3.5 w-3.5" /> Table
-            </button>
-            <button
-              type="button"
-              onClick={() => setViewMode('cards')}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#475569] hover:text-[#0F172A]"
-            >
-              <LayoutGrid className="h-3.5 w-3.5" /> Cards
-            </button>
-          </div>
-        }
-        columns={columns}
-        isEmpty={!loading && units.length === 0}
-        emptyState={
-          <div className="py-6">
-            <p className="font-semibold text-[#0F172A]">No units found</p>
-            <p className="text-[11px] text-[#475569] mt-1">
-              No apartment units match your current filter criteria.
-            </p>
-          </div>
-        }
-        pagination={{
-          from: meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1,
-          to: Math.min(meta.page * meta.limit, meta.total),
-          total: meta.total,
-          page: meta.page,
-          totalPages: meta.totalPages || 1,
-          onPageChange: (p) => updateParam('page', String(p)),
-        }}
-      >
-        {loading ? (
-          <tr>
-            <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
-              Loading units...
-            </td>
-          </tr>
-        ) : (
-          units.map((unit) => {
-            const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
-            return (
-              <tr key={unit.id} className="hover:bg-[#F9FAFB] transition-colors">
-                <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
-                  {unitCode}
-                </td>
-                <td className="px-5 py-3.5">
-                  <div className="font-semibold text-[#0F172A]">
-                    #{unit.unit_no}
-                  </div>
-                  <div className="text-[11.5px] text-slate-500 mt-0.5 tabular-nums">
-                    {buildingFilter === 'ALL' && unit.building_name ? `${unit.building_name} · ` : ''}
-                    {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
-                    {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
-                  </div>
-                </td>
-                <td className="px-5 py-3.5">
-                  {unit.status === 'OCCUPIED' ? (
-                    <div className="font-medium text-[#0F172A]">
-                      {unit.tenant_name || 'Active Resident'}
+              <option value="ALL">All statuses</option>
+              <option value="VACANT">Vacant</option>
+              <option value="OCCUPIED">Occupied</option>
+              <option value="MAINTENANCE">Maintenance</option>
+            </select>
+          }
+          toolbarRight={
+            <div className="inline-flex rounded-xl border border-[#D8E5DF] bg-[#E4EEEA]/75 p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('table')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#123B36] shadow-sm ring-1 ring-[#A9CDB8]/60"
+              >
+                <List className="h-3.5 w-3.5" /> Table
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('cards')}
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#55706C] hover:text-[#123B36]"
+              >
+                <LayoutGrid className="h-3.5 w-3.5" /> Cards
+              </button>
+            </div>
+          }
+          columns={columns}
+          isEmpty={!loading && units.length === 0}
+          emptyState={
+            <div className="py-6">
+              <p className="font-semibold text-[#0C2522]">No flats found</p>
+              <p className="text-[11.5px] text-[#55706C] mt-1">
+                No flats match your search or status filter.
+              </p>
+            </div>
+          }
+          pagination={{
+            from: meta.total === 0 ? 0 : (meta.page - 1) * meta.limit + 1,
+            to: Math.min(meta.page * meta.limit, meta.total),
+            total: meta.total,
+            page: meta.page,
+            totalPages: meta.totalPages || 1,
+            onPageChange: (p) => updateParam('page', String(p)),
+          }}
+        >
+          {loading ? (
+            <tr>
+              <td colSpan={7} className="px-5 py-8 text-center text-[#55706C]">
+                Loading flats...
+              </td>
+            </tr>
+          ) : (
+            units.map((unit) => {
+              const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
+              return (
+                <tr key={unit.id} className="transition-colors">
+                  <td className="px-5 py-3.5 font-mono text-[11.5px] font-semibold text-[#3E8E7E] tabular-nums whitespace-nowrap">
+                    {unitCode}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <div className="font-semibold text-[#0C2522]">
+                      Flat #{unit.unit_no}
                     </div>
-                  ) : (
-                    <div>
-                      <div className="text-[#475569]">—</div>
-                      <div className="text-[11.5px] text-[#475569]">
-                        {unit.status === 'MAINTENANCE'
-                          ? 'Under maintenance'
-                          : `Vacant ${unit.vacant_days ?? 0} days`}
+                    <div className="text-[11.5px] text-[#55706C] mt-0.5 tabular-nums">
+                      {buildingFilter === 'ALL' && unit.building_name ? `${unit.building_name} · ` : ''}
+                      {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
+                      {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
+                    </div>
+                  </td>
+                  <td className="px-5 py-3.5">
+                    {unit.status === 'OCCUPIED' ? (
+                      <div className="font-medium text-[#0C2522]">
+                        {unit.tenant_name || 'Active Resident'}
                       </div>
+                    ) : (
+                      <div>
+                        <div className="text-[#55706C]">—</div>
+                        <div className="text-[11.5px] text-[#55706C]">
+                          {unit.status === 'MAINTENANCE'
+                            ? 'Under repair'
+                            : `Vacant ${unit.vacant_days ?? 0} days`}
+                        </div>
+                      </div>
+                    )}
+                  </td>
+                  <td className="px-5 py-3.5 font-bold text-[#0C2522] tabular-nums whitespace-nowrap">
+                    {formatMoney(unit.base_rent)}
+                  </td>
+                  <td className="px-5 py-3.5">
+                    <StatusBadge status={unit.status} />
+                  </td>
+                  <td className="px-5 py-3.5 text-[11.5px] text-[#55706C] tabular-nums">
+                    Floor {unit.floor_no}
+                  </td>
+                  <td className="px-5 py-3.5 text-right">
+                    <div className="inline-flex items-center justify-end gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => openEditModal(unit)}
+                        title="Edit flat details"
+                        className="h-7 w-7 rounded-lg border border-[#D8E5DF] bg-white hover:bg-[#E4EEEA]/60 hover:border-[#A9CDB8] flex items-center justify-center text-[#123B36] transition-colors"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <button
+                            type="button"
+                            title="More actions"
+                            className="h-7 w-7 rounded-lg border border-[#D8E5DF] bg-white hover:bg-[#E4EEEA]/60 hover:border-[#A9CDB8] flex items-center justify-center text-[#123B36] transition-colors"
+                          >
+                            <MoreHorizontal className="h-3.5 w-3.5" />
+                          </button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end" className="rounded-xl border-[#D8E5DF]">
+                          {unit.status === 'VACANT' && (
+                            <DropdownMenuItem
+                              onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
+                              className="gap-2 cursor-pointer text-xs font-medium text-[#2E7D6D] focus:bg-[#E4EEEA] focus:text-[#123B36]"
+                            >
+                              <Home className="h-3.5 w-3.5" /> Move-In Tenant
+                            </DropdownMenuItem>
+                          )}
+                          <DropdownMenuItem
+                            onClick={() => openEditModal(unit)}
+                            className="gap-2 cursor-pointer text-xs focus:bg-[#E4EEEA] focus:text-[#123B36]"
+                          >
+                            <Pencil className="h-3.5 w-3.5" /> Edit Details
+                          </DropdownMenuItem>
+                          {canDeleteUnit && (
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setDeletingUnit(unit);
+                                setDeleteAlertOpen(true);
+                              }}
+                              className="gap-2 cursor-pointer text-xs text-[#D63333] focus:bg-rose-50 focus:text-[#D63333]"
+                            >
+                              <Trash2 className="h-3.5 w-3.5" /> Delete Unit
+                            </DropdownMenuItem>
+                          )}
+                        </DropdownMenuContent>
+                      </DropdownMenu>
                     </div>
-                  )}
-                </td>
-                <td className="px-5 py-3.5 font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
-                  {formatMoney(unit.base_rent)}
-                </td>
-                <td className="px-5 py-3.5">
-                  <StatusBadge status={unit.status} />
-                </td>
-                <td className="px-5 py-3.5 text-[11.5px] text-[#475569] tabular-nums">
-                  Floor {unit.floor_no}
-                </td>
-                <td className="px-5 py-3.5 text-right">
-                  <div className="inline-flex items-center justify-end gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => openEditModal(unit)}
-                      title="Edit unit specs"
-                      className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#475569] transition-colors"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          type="button"
-                          title="More actions"
-                          className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#475569] transition-colors"
-                        >
-                          <MoreHorizontal className="h-3.5 w-3.5" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        {unit.status === 'VACANT' && (
-                          <DropdownMenuItem
-                            onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
-                            className="gap-2 cursor-pointer text-xs font-medium text-[#059669]"
-                          >
-                            <Home className="h-3.5 w-3.5" /> Move-In Tenant
-                          </DropdownMenuItem>
-                        )}
-                        <DropdownMenuItem
-                          onClick={() => openEditModal(unit)}
-                          className="gap-2 cursor-pointer text-xs"
-                        >
-                          <Pencil className="h-3.5 w-3.5" /> Edit Specs
-                        </DropdownMenuItem>
-                        {canDeleteUnit && (
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setDeletingUnit(unit);
-                              setDeleteAlertOpen(true);
-                            }}
-                            className="gap-2 cursor-pointer text-xs text-[#D63333]"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" /> Delete Unit
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
-                  </div>
-                </td>
-              </tr>
-            );
-          })
-        )}
-      </DataTableShell>
+                  </td>
+                </tr>
+              );
+            })
+          )}
+        </DataTableShell>
       ) : (
         <div className="space-y-4">
           {/* Card View Toolbar */}
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <Input
                 value={search}
                 onChange={(e) => updateParam('search', e.target.value)}
-                placeholder="Search unit #, tenant, building..."
-                className="w-full sm:w-60 h-9 rounded-xl border-[#D4DCDF]"
+                placeholder="Search flat #, tenant, building..."
+                className="w-full sm:w-60 h-9 rounded-xl"
               />
               <select
                 value={statusFilter}
                 onChange={(e) => updateParam('status', e.target.value)}
-                className="h-9 rounded-xl border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155]"
+                className="h-9 rounded-xl border border-[#C7D9D1] bg-white px-3 text-[12px] text-[#0C2522] focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
               >
                 <option value="ALL">All statuses</option>
                 <option value="VACANT">Vacant</option>
@@ -582,18 +582,18 @@ export default function UnitsPage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border border-[#E5E7EB] bg-[#F3F4F6] p-0.5">
+              <div className="inline-flex rounded-xl border border-[#D8E5DF] bg-[#E4EEEA]/75 p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#475569] hover:text-[#0F172A]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold text-[#55706C] hover:text-[#123B36]"
                 >
                   <List className="h-3.5 w-3.5" /> Table
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('cards')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-[11.5px] font-semibold bg-white text-[#123B36] shadow-sm ring-1 ring-[#A9CDB8]/60"
                 >
                   <LayoutGrid className="h-3.5 w-3.5" /> Cards
                 </button>
@@ -604,7 +604,7 @@ export default function UnitsPage() {
                   setModalError('');
                   setSingleModalOpen(true);
                 }}
-                className="h-9 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5"
+                className="h-9 rounded-xl gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" /> New Unit
               </Button>
@@ -619,8 +619,8 @@ export default function UnitsPage() {
               ))}
             </div>
           ) : units.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-10 text-center text-sm text-[#475569]">
-              No units match your current filter criteria.
+            <div className="bg-white rounded-2xl border border-[#D8E5DF] p-10 text-center text-sm text-[#55706C]">
+              No flats match your search or status filter.
             </div>
           ) : (
             <div className="space-y-6">
@@ -651,78 +651,77 @@ export default function UnitsPage() {
                         >
                           {gStyle.monogram}
                         </span>
-                        <h3 className="text-[13.5px] font-bold text-[#0F172A]">
+                        <h3 className="text-[13.5px] font-bold font-display text-[#0C2522]">
                           {group.building_name}
                         </h3>
-                        <span className="text-[12px] text-[#475569]">
-                          — {group.items.length} units on page
+                        <span className="text-[12px] text-[#55706C]">
+                          — {group.items.length} flats on page
                         </span>
                       </div>
                     )}
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
                       {group.items.map((unit) => {
                         const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
-                        const uStyle = getBuildingBadgeStyle(unit.building_id, unit.building_name);
                         const dotClass =
                           unit.status === 'OCCUPIED'
-                            ? 'bg-[#10B981]'
+                            ? 'bg-[#3E8E7E]'
                             : unit.status === 'MAINTENANCE'
                               ? 'bg-[#F59E0B]'
                               : 'bg-[#0284C7]';
                         return (
                           <div
                             key={unit.id}
-                            className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
+                            className="bg-white rounded-2xl border border-[#D8E5DF] shadow-[0_1px_2px_rgba(18,59,54,0.04),0_4px_14px_-2px_rgba(18,59,54,0.05)] hover:border-[#A9CDB8] hover:shadow-[0_12px_28px_-6px_rgba(18,59,54,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
                           >
                             <div className="space-y-3">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <span className={`h-2 w-2 rounded-full ${dotClass}`} />
-                                    <span className="font-mono text-[10.5px] font-bold text-[#0F766E]">
+                                    <span className="font-mono text-[10.5px] font-bold text-[#3E8E7E]">
                                       {unitCode}
                                     </span>
                                     {buildingFilter === 'ALL' && unit.building_name && (
-                                      <span className="text-[11px] font-medium text-slate-500">
+                                      <span className="text-[11px] font-medium text-[#55706C]">
                                         · {unit.building_name}
                                       </span>
                                     )}
                                   </div>
-                                  <h3 className="text-[15.5px] font-bold text-[#0F172A] mt-1 truncate">
+                                  <h3 className="text-[15.5px] font-bold font-display text-[#0C2522] mt-1 truncate">
                                     Flat #{unit.unit_no}
                                   </h3>
                                 </div>
                                 <StatusBadge status={unit.status} />
                               </div>
 
-                              <div className="text-[12px] text-[#475569]">
+                              <div className="text-[12px] text-[#55706C]">
                                 Floor {unit.floor_no} · {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
                                 {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
                               </div>
 
-                              <div className="rounded-xl bg-[#F3F4F6] px-3 py-2 text-[12px]">
+                              <div className="rounded-xl bg-[#F7FAF8] border border-[#E4EEEA] px-3 py-2 text-[12px]">
                                 {unit.status === 'OCCUPIED' ? (
-                                  <span className="text-[#0F172A] font-medium">
+                                  <span className="text-[#0C2522] font-medium">
                                     Resident: {unit.tenant_name || 'Active Resident'}
                                   </span>
                                 ) : unit.status === 'MAINTENANCE' ? (
-                                  <span className="text-[#B45309] font-medium">
-                                    Under maintenance turnaround
+                                  <span className="text-amber-700 font-medium">
+                                    Under repair
                                   </span>
                                 ) : (
-                                  <span className="text-[#0284C7] font-medium">
+                                  <span className="text-[#3E8E7E] font-medium">
                                     Vacant {unit.vacant_days ?? 0} day(s)
                                   </span>
                                 )}
                               </div>
                             </div>
 
-                            <div className="pt-3 border-t border-[#E5E7EB] flex items-center justify-between gap-2">
+                            <div className="pt-3 border-t border-[#E4EEEA] flex items-center justify-between gap-2">
                               <div>
-                                <div className="text-[11px] font-semibold uppercase tracking-wide text-[#334155]">
+                                <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#55706C]">
                                   Base Rent
                                 </div>
-                                <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
+                                <div className="text-[15px] font-bold text-[#0C2522] tabular-nums">
                                   {formatMoney(unit.base_rent)}
                                 </div>
                               </div>
@@ -730,7 +729,7 @@ export default function UnitsPage() {
                                 <Button
                                   size="sm"
                                   onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
-                                  className="h-8 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-xs"
+                                  className="h-8 rounded-xl text-xs"
                                 >
                                   Start Move-In
                                 </Button>
@@ -739,9 +738,9 @@ export default function UnitsPage() {
                                   size="sm"
                                   variant="outline"
                                   onClick={() => openEditModal(unit)}
-                                  className="h-8 rounded-xl border-[#D4DCDF] text-[#334155] text-xs"
+                                  className="h-8 rounded-xl text-xs"
                                 >
-                                  Edit Specs
+                                  Edit Details
                                 </Button>
                               )}
                             </div>
@@ -757,7 +756,7 @@ export default function UnitsPage() {
 
           {/* Pagination */}
           {meta.totalPages > 1 && (
-            <div className="flex items-center justify-between text-xs text-[#475569] px-1">
+            <div className="flex items-center justify-between text-xs text-[#55706C] px-1">
               <span>
                 Page {meta.page} of {meta.totalPages} ({meta.total} units)
               </span>
@@ -789,18 +788,18 @@ export default function UnitsPage() {
       {/* 1. Add Single Unit Modal */}
       <Dialog open={singleModalOpen} onOpenChange={setSingleModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
-            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
-              Add single unit
+          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
+            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
+              Add single flat
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#475569]">
-              Assign a new unit to an existing building and floor level.
+            <DialogDescription className="text-[12px] text-[#55706C]">
+              Add a new flat to an existing building and floor.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateSingle} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
-              UNIT LOCATION & SPECS
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
+              FLAT LOCATION &amp; DETAILS
             </div>
 
             {modalError && (
@@ -811,7 +810,7 @@ export default function UnitsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="single_b" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="single_b" className="text-[12px] font-semibold text-[#0C2522]">
                   Building *
                 </Label>
                 <Select
@@ -821,7 +820,7 @@ export default function UnitsPage() {
                   }
                   required
                 >
-                  <SelectTrigger id="single_b" className="border-[#D4DCDF]">
+                  <SelectTrigger id="single_b">
                     <SelectValue placeholder="Choose building" />
                   </SelectTrigger>
                   <SelectContent>
@@ -835,7 +834,7 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="single_f" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="single_f" className="text-[12px] font-semibold text-[#0C2522]">
                   Floor *
                 </Label>
                 <Select
@@ -844,7 +843,7 @@ export default function UnitsPage() {
                   disabled={!singleForm.building_id || floors.length === 0}
                   required
                 >
-                  <SelectTrigger id="single_f" className="border-[#D4DCDF]">
+                  <SelectTrigger id="single_f">
                     <SelectValue
                       placeholder={floors.length === 0 ? 'No floors available' : 'Choose floor'}
                     />
@@ -860,13 +859,12 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="unit_no" className="text-[12px] font-semibold text-[#0F172A]">
-                  Unit Number *
+                <Label htmlFor="unit_no" className="text-[12px] font-semibold text-[#0C2522]">
+                  Flat / Unit Number *
                 </Label>
                 <Input
                   id="unit_no"
                   placeholder="e.g. 3A or 302"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={singleForm.unit_no}
                   onChange={(e) => setSingleForm({ ...singleForm, unit_no: e.target.value })}
                   required
@@ -874,14 +872,14 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="base_rent" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="base_rent" className="text-[12px] font-semibold text-[#0C2522]">
                   Monthly Base Rent (BDT ৳) *
                 </Label>
                 <Input
                   id="base_rent"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={singleForm.base_rent}
                   onChange={(e) => setSingleForm({ ...singleForm, base_rent: e.target.value })}
                   required
@@ -891,63 +889,62 @@ export default function UnitsPage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="bedrooms" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="bedrooms" className="text-[12px] font-semibold text-[#0C2522]">
                   Bedrooms
                 </Label>
                 <Input
                   id="bedrooms"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={singleForm.bedrooms}
                   onChange={(e) => setSingleForm({ ...singleForm, bedrooms: e.target.value })}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="bathrooms" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="bathrooms" className="text-[12px] font-semibold text-[#0C2522]">
                   Bathrooms
                 </Label>
                 <Input
                   id="bathrooms"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={singleForm.bathrooms}
                   onChange={(e) => setSingleForm({ ...singleForm, bathrooms: e.target.value })}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="sqft" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="sqft" className="text-[12px] font-semibold text-[#0C2522]">
                   Area (sqft)
                 </Label>
                 <Input
                   id="sqft"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={singleForm.area_sqft}
                   onChange={(e) => setSingleForm({ ...singleForm, area_sqft: e.target.value })}
                 />
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setSingleModalOpen(false)}
                 disabled={saving}
-                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
+                className="gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save Unit
+                Save Flat
               </Button>
             </DialogFooter>
           </form>
@@ -957,18 +954,18 @@ export default function UnitsPage() {
       {/* 2. Bulk Unit Generator Modal */}
       <Dialog open={bulkModalOpen} onOpenChange={setBulkModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
-            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
-              Bulk unit generator
+          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
+            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
+              Bulk flat generator
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#475569]">
-              Automatically create floors and generate apartment units in one transaction.
+            <DialogDescription className="text-[12px] text-[#55706C]">
+              Create multiple floors and flat numbers together (for example 1A, 1B or 101, 102).
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleBulkGenerate} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
-              GENERATION PARAMETERS
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
+              FLOOR &amp; FLAT SETTINGS
             </div>
 
             {modalError && (
@@ -978,7 +975,7 @@ export default function UnitsPage() {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="bulk_b" className="text-[12px] font-semibold text-[#0F172A]">
+              <Label htmlFor="bulk_b" className="text-[12px] font-semibold text-[#0C2522]">
                 Target Building *
               </Label>
               <Select
@@ -986,7 +983,7 @@ export default function UnitsPage() {
                 onValueChange={(val) => setBulkForm({ ...bulkForm, building_id: val })}
                 required
               >
-                <SelectTrigger id="bulk_b" className="border-[#D4DCDF]">
+                <SelectTrigger id="bulk_b">
                   <SelectValue placeholder="Choose building" />
                 </SelectTrigger>
                 <SelectContent>
@@ -1001,14 +998,14 @@ export default function UnitsPage() {
 
             <div className="grid grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="start_floor" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="start_floor" className="text-[12px] font-semibold text-[#0C2522]">
                   Starting Floor
                 </Label>
                 <Input
                   id="start_floor"
                   type="number"
                   min="1"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={bulkForm.start_floor}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, start_floor: Number(e.target.value) })
@@ -1018,15 +1015,15 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="total_floors" className="text-[12px] font-semibold text-[#0F172A]">
-                  Floors to Generate
+                <Label htmlFor="total_floors" className="text-[12px] font-semibold text-[#0C2522]">
+                  Floors to Create
                 </Label>
                 <Input
                   id="total_floors"
                   type="number"
                   min="1"
                   max="50"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={bulkForm.total_floors}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, total_floors: Number(e.target.value) })
@@ -1036,15 +1033,15 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="units_per_f" className="text-[12px] font-semibold text-[#0F172A]">
-                  Units per Floor
+                <Label htmlFor="units_per_f" className="text-[12px] font-semibold text-[#0C2522]">
+                  Flats per Floor
                 </Label>
                 <Input
                   id="units_per_f"
                   type="number"
                   min="1"
                   max="12"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={bulkForm.units_per_floor}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, units_per_floor: Number(e.target.value) })
@@ -1054,14 +1051,14 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="naming_p" className="text-[12px] font-semibold text-[#0F172A]">
-                  Naming Convention
+                <Label htmlFor="naming_p" className="text-[12px] font-semibold text-[#0C2522]">
+                  Flat Numbering Style
                 </Label>
                 <Select
                   value={bulkForm.naming_pattern}
                   onValueChange={(val) => setBulkForm({ ...bulkForm, naming_pattern: val })}
                 >
-                  <SelectTrigger id="naming_p" className="border-[#D4DCDF]">
+                  <SelectTrigger id="naming_p">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1072,14 +1069,14 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="bulk_rent" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="bulk_rent" className="text-[12px] font-semibold text-[#0C2522]">
                   Default Rent (BDT ৳)
                 </Label>
                 <Input
                   id="bulk_rent"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={bulkForm.base_rent}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, base_rent: Number(e.target.value) })
@@ -1089,14 +1086,14 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="bulk_sqft" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="bulk_sqft" className="text-[12px] font-semibold text-[#0C2522]">
                   Area (sqft)
                 </Label>
                 <Input
                   id="bulk_sqft"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={bulkForm.area_sqft}
                   onChange={(e) =>
                     setBulkForm({ ...bulkForm, area_sqft: Number(e.target.value) })
@@ -1106,31 +1103,30 @@ export default function UnitsPage() {
             </div>
 
             <InfoCallout
-              title={`Preview: ${bulkForm.total_floors * bulkForm.units_per_floor} total units`}
-              description={`Creates ${bulkForm.total_floors} floors × ${bulkForm.units_per_floor} units (${
+              title={`Preview: ${bulkForm.total_floors * bulkForm.units_per_floor} total flats`}
+              description={`Creates ${bulkForm.total_floors} floors × ${bulkForm.units_per_floor} flats (${
                 bulkForm.naming_pattern === 'letter'
                   ? '1A, 1B, 2A, 2B...'
                   : '101, 102, 201, 202...'
               }).`}
             />
 
-            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setBulkModalOpen(false)}
                 disabled={saving}
-                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving || !bulkForm.building_id}
-                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
+                className="gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
-                Generate Units
+                Create Flats
               </Button>
             </DialogFooter>
           </form>
@@ -1140,18 +1136,18 @@ export default function UnitsPage() {
       {/* 3. Edit Unit Specs Modal */}
       <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
-            <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
-              Edit unit {selectedUnit?.unit_no}
+          <DialogHeader className="px-6 py-4 border-b border-[#D8E5DF] bg-[#F7FAF8]">
+            <DialogTitle className="text-[16px] font-bold text-[#0C2522]">
+              Edit flat {selectedUnit?.unit_no}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#475569]">
-              Update unit dimensions, room specs, and base rent.
+            <DialogDescription className="text-[12px] text-[#55706C]">
+              Update flat size, rooms, status, and monthly rent.
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleUpdateUnit} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#334155]">
-              UNIT SPECIFICATIONS
+            <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#425B57]">
+              FLAT DETAILS
             </div>
 
             {modalError && (
@@ -1162,12 +1158,11 @@ export default function UnitsPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5">
-                <Label htmlFor="edit_u" className="text-[12px] font-semibold text-[#0F172A]">
-                  Unit Number *
+                <Label htmlFor="edit_u" className="text-[12px] font-semibold text-[#0C2522]">
+                  Flat Number *
                 </Label>
                 <Input
                   id="edit_u"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20"
                   value={editForm.unit_no}
                   onChange={(e) => setEditForm({ ...editForm, unit_no: e.target.value })}
                   required
@@ -1175,14 +1170,14 @@ export default function UnitsPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_r" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="edit_r" className="text-[12px] font-semibold text-[#0C2522]">
                   Monthly Base Rent (BDT ৳) *
                 </Label>
                 <Input
                   id="edit_r"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={editForm.base_rent}
                   onChange={(e) => setEditForm({ ...editForm, base_rent: e.target.value })}
                   required
@@ -1192,40 +1187,40 @@ export default function UnitsPage() {
 
             <div className="grid grid-cols-3 gap-3">
               <div className="space-y-1.5">
-                <Label htmlFor="edit_bed" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="edit_bed" className="text-[12px] font-semibold text-[#0C2522]">
                   Bedrooms
                 </Label>
                 <Input
                   id="edit_bed"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={editForm.bedrooms}
                   onChange={(e) => setEditForm({ ...editForm, bedrooms: e.target.value })}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="edit_bath" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="edit_bath" className="text-[12px] font-semibold text-[#0C2522]">
                   Bathrooms
                 </Label>
                 <Input
                   id="edit_bath"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={editForm.bathrooms}
                   onChange={(e) => setEditForm({ ...editForm, bathrooms: e.target.value })}
                 />
               </div>
               <div className="space-y-1.5">
-                <Label htmlFor="edit_sqft" className="text-[12px] font-semibold text-[#0F172A]">
+                <Label htmlFor="edit_sqft" className="text-[12px] font-semibold text-[#0C2522]">
                   Area (sqft)
                 </Label>
                 <Input
                   id="edit_sqft"
                   type="number"
                   min="0"
-                  className="border-[#D4DCDF] focus:border-[#0E2620] focus:ring-[#0F766E]/20 tabular-nums"
+                  className="tabular-nums"
                   value={editForm.area_sqft}
                   onChange={(e) => setEditForm({ ...editForm, area_sqft: e.target.value })}
                 />
@@ -1234,14 +1229,14 @@ export default function UnitsPage() {
 
             {selectedUnit?.status !== 'OCCUPIED' && (
               <div className="space-y-1.5">
-                <Label htmlFor="edit_status" className="text-[12px] font-semibold text-[#0F172A]">
-                  Operational Status
+                <Label htmlFor="edit_status" className="text-[12px] font-semibold text-[#0C2522]">
+                  Flat Status
                 </Label>
                 <Select
                   value={editForm.status}
                   onValueChange={(val) => setEditForm({ ...editForm, status: val })}
                 >
-                  <SelectTrigger id="edit_status" className="border-[#D4DCDF]">
+                  <SelectTrigger id="edit_status">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -1252,20 +1247,19 @@ export default function UnitsPage() {
               </div>
             )}
 
-            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#D8E5DF] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setEditModalOpen(false)}
                 disabled={saving}
-                className="border-[#E5E7EB] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
+                className="gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Changes
@@ -1278,11 +1272,11 @@ export default function UnitsPage() {
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Unit Record?</AlertDialogTitle>
+            <AlertDialogTitle>Delete Flat Record?</AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to permanently delete Unit{' '}
+              Are you sure you want to permanently delete Flat{' '}
               <span className="font-semibold text-foreground">{deletingUnit?.unit_no}</span> (
-              {deletingUnit?.building_name})? This action cannot be undone.
+              {deletingUnit?.building_name})? This cannot be undone.
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
@@ -1292,7 +1286,7 @@ export default function UnitsPage() {
               disabled={deleting}
               className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
             >
-              {deleting ? 'Deleting...' : 'Delete Unit'}
+              {deleting ? 'Deleting...' : 'Delete Flat'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
