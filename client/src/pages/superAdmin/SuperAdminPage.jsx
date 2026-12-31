@@ -855,16 +855,12 @@ export default function SuperAdminPage() {
                   sidebarCollapsed ? 'md:justify-center md:px-0' : ''
                 } ${
                   isActive
-                    ? 'bg-[#D9F99D] text-[#0E2620] font-semibold shadow-sm'
-                    : 'text-[#B8CFC7] hover:bg-[#163830] hover:text-white'
+                    ? 'bg-[#D9F99D] text-[#0E2620] [&_svg]:text-[#0E2620] font-semibold shadow-sm hover:bg-[#CEEE8A] hover:text-[#0E2620] hover:[&_svg]:text-[#0E2620]'
+                    : 'text-[#B8CFC7] [&_svg]:text-[#8FAEA4] hover:bg-white/10 hover:text-white hover:[&_svg]:text-[#D9F99D]'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
-                  <Icon
-                    className={`h-4 w-4 shrink-0 ${
-                      isActive ? 'text-white' : item.iconColor
-                    }`}
-                  />
+                  <Icon className="h-4 w-4 shrink-0 transition-colors" />
                   {!sidebarCollapsed && <span className="truncate">{item.label}</span>}
                 </span>
                 {!sidebarCollapsed && item.badge !== null && item.badge !== undefined && (
@@ -873,7 +869,7 @@ export default function SuperAdminPage() {
                       item.alert
                         ? 'bg-rose-500 text-white'
                         : isActive
-                        ? 'bg-white/20 text-white'
+                        ? 'bg-[#0E2620]/15 text-[#0E2620]'
                         : 'bg-white/10 text-[#B8CFC7]'
                     }`}
                   >

@@ -3,7 +3,8 @@ import { cn } from '@/lib/utils';
 
 /**
  * Wise x Figma PropTech KPI Card:
- * - Default: crisp white card (#FFFFFF), subtle #E5E7EB border, #0F172A tabular figure.
+ * - Default: cohesive warm-sage tint (#F4F7EE), #E2E8D8 border, #FFFFFF icon container,
+ *   #0F172A tabular figure, #4B5563 label/subtext.
  * - Highlight (`highlight={true}`): borderless editorial lime (#E4FA94) with #0B0F19 ink
  *   and #0E2620 / #D9F99D focal icon badge.
  */
@@ -20,14 +21,14 @@ export function KpiCard({
     <div
       onClick={onClick}
       className={cn(
-        'rounded-2xl px-5 py-4 transition-all shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
+        'rounded-2xl px-5 py-4 transition-colors shadow-[0_1px_2px_rgba(15,23,42,0.04)]',
         highlight
           ? 'bg-[#E4FA94] border-0'
-          : 'bg-white border border-[#E5E7EB]',
+          : 'bg-[#F4F7EE] border border-[#E2E8D8] hover:bg-[#EEF3E4]',
         onClick &&
           (highlight
             ? 'cursor-pointer hover:brightness-[0.98] hover:shadow-[0_4px_12px_rgba(14,38,32,0.08)]'
-            : 'cursor-pointer hover:border-[#0F766E]/50 hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)]'),
+            : 'cursor-pointer hover:border-[#C5D1B4] hover:shadow-[0_4px_12px_rgba(15,23,42,0.06)]'),
         className
       )}
     >
@@ -35,7 +36,7 @@ export function KpiCard({
         <span
           className={cn(
             'text-[11px] font-semibold uppercase tracking-wider leading-tight pt-0.5',
-            highlight ? 'text-[#1F2937]' : 'text-[#6B7280]'
+            highlight ? 'text-[#1F2937]' : 'text-[#4B5563]'
           )}
         >
           {label}
@@ -46,7 +47,7 @@ export function KpiCard({
               'h-8 w-8 rounded-lg flex items-center justify-center shrink-0',
               highlight
                 ? 'bg-[#0E2620] text-[#D9F99D]'
-                : 'bg-[#F3F4F6] text-[#0F172A]'
+                : 'bg-white border border-[#E2E8D8] text-[#0E2620]'
             )}
           >
             <Icon className="h-4 w-4" strokeWidth={2} />
@@ -67,7 +68,7 @@ export function KpiCard({
         <p
           className={cn(
             'mt-1 text-[12px] font-medium leading-snug truncate',
-            highlight ? 'text-[#1F2937]' : 'text-[#6B7280]'
+            highlight ? 'text-[#1F2937]' : 'text-[#4B5563]'
           )}
         >
           {subtitle}

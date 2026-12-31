@@ -407,16 +407,11 @@ export default function TenantLayout() {
                       'relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[12.5px] font-medium transition-colors',
                       sidebarCollapsed && 'lg:justify-center lg:px-0',
                       isActive
-                        ? 'bg-[#D9F99D] text-[#0E2620] font-semibold shadow-sm'
-                        : 'text-[#B8CFC7] hover:bg-[#163830] hover:text-white'
+                        ? 'bg-[#D9F99D] text-[#0E2620] [&_svg]:text-[#0E2620] font-semibold shadow-sm hover:bg-[#CEEE8A] hover:text-[#0E2620] hover:[&_svg]:text-[#0E2620]'
+                        : 'text-[#B8CFC7] [&_svg]:text-[#8FAEA4] hover:bg-white/10 hover:text-white hover:[&_svg]:text-[#D9F99D]'
                     )}
                   >
-                    <Icon
-                      className={cn(
-                        'h-4 w-4 shrink-0',
-                        isActive ? 'text-white' : item.iconColor
-                      )}
-                    />
+                    <Icon className="h-4 w-4 shrink-0 transition-colors" />
                     <span
                       className={cn(
                         'truncate flex-1',
