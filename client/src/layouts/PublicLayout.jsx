@@ -16,7 +16,7 @@ const LAYOUT_COPY = {
     login: 'Login',
     openWorkspace: 'Open Workspace',
     footerTagline:
-      'Your building’s digital co-pilot. Manage monthly rent, utility meters, repairs, and residents in one calm workspace.',
+      'Apartment management software for landlords and building committees in Bangladesh. Track flat rent, DESCO/DPDC meter bills, repairs, and tenant records in one place.',
     companyHeading: 'Company',
     platformHeading: 'Platform',
     contactHeading: 'Contact',
@@ -38,7 +38,7 @@ const LAYOUT_COPY = {
     login: 'লগইন',
     openWorkspace: 'ড্যাশবোর্ডে যান',
     footerTagline:
-      'আপনার ভবনের ডিজিটাল সহযোগী। মাসিক ভাড়া, মিটার বিল, মেরামত ও ভাড়াটিয়া পরিচালনা করুন এক জায়গায়।',
+      'বাংলাদেশের বাড়িওয়ালা ও ফ্ল্যাট মালিকদের জন্য অ্যাপার্টমেন্ট ম্যানেজমেন্ট সফটওয়্যার। মাসিক ভাড়া, বিদ্যুৎ মিটার বিল, মেরামত ও ভাড়াটিয়ার হিসাব রাখুন সহজেই।',
     companyHeading: 'প্রতিষ্ঠান',
     platformHeading: 'প্ল্যাটফর্ম',
     contactHeading: 'যোগাযোগ',
