@@ -350,9 +350,13 @@ async function getExpenseSummary(ownerId, { from, to, building_id } = {}) {
     }
   }
 
-  // 1. Total summary
+  // 1. Total summary + linked maintenance repairs
   const totalRes = await query(
-    `SELECT COUNT(*) as total_count, COALESCE(SUM(amount), 0) as total_amount
+    `SELECT
+       COUNT(*) as total_count,
+       COALESCE(SUM(amount), 0) as total_amount,
+       COUNT(*) FILTER (WHERE e.maintenance_request_id IS NOT NULL) as linked_repairs_count,
+       COALESCE(SUM(e.amount) FILTER (WHERE e.maintenance_request_id IS NOT NULL), 0) as linked_repairs_amount
      FROM expenses e ${where}`,
     params
   );
@@ -390,6 +394,8 @@ async function getExpenseSummary(ownerId, { from, to, building_id } = {}) {
   return {
     total_amount: Number(totalRes.rows[0]?.total_amount || 0),
     total_count: parseInt(totalRes.rows[0]?.total_count || 0, 10),
+    linked_repairs_count: parseInt(totalRes.rows[0]?.linked_repairs_count || 0, 10),
+    linked_repairs_amount: Number(totalRes.rows[0]?.linked_repairs_amount || 0),
     by_category: catRes.rows.map((r) => ({
       category_id: r.category_id,
       category_name: r.category_name,

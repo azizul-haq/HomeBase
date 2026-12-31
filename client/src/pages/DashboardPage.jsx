@@ -365,9 +365,9 @@ export default function DashboardPage() {
       <section className="bg-[#122E2E] rounded-2xl p-5 text-white shadow-[0_4px_20px_-2px_rgba(18,45,45,0.2)]">
         <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-[#234949]">
           <div>
-            <h1 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-white">
+            <h2 className="text-[18px] sm:text-[20px] font-bold tracking-tight text-white">
               Executive Portfolio Overview
-            </h1>
+            </h2>
             <p className="text-[12.5px] text-[#D1E5E4]">
               Live occupancy, monthly collections, overdue dues, and net operating income
             </p>

@@ -185,15 +185,19 @@ export function AuthProvider({ children }) {
   };
 
   const logout = async () => {
-    try {
-      await supabase.auth.signOut();
-    } catch (e) {
-      // ignore
-    }
     setUser(null);
     setToken(null);
     localStorage.removeItem('ams-user');
     localStorage.removeItem('ams-token');
+    try {
+      Object.keys(localStorage).forEach((key) => {
+        if (key.startsWith('sb-')) {
+          localStorage.removeItem(key);
+        }
+      });
+    } catch (_) {
+      // ignore storage errors
+    }
   };
 
   const changePassword = async (current_password, new_password) => {

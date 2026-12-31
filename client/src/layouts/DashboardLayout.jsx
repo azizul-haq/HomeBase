@@ -271,6 +271,10 @@ export default function DashboardLayout() {
   const { user, logout, hasPermission } = useAuth();
 
   useEffect(() => {
+    setSidebarOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
     setAvatarFailed(false);
   }, [user?.photo_url]);
 

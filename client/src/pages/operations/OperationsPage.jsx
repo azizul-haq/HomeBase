@@ -456,44 +456,44 @@ export default function OperationsPage() {
 
   return (
     <div className="space-y-5">
-      {canMaint && (
-        <div className="flex flex-wrap items-center justify-end gap-2.5">
-          <button
-            type="button"
-            onClick={() => {
-              setActiveTab('maintenance');
-              setMaintStatusFilter('OPEN');
-            }}
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/35"
-          >
-            <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
-            {openMaintCount} Open Tickets
-          </button>
-          <Button
-            size="sm"
-            onClick={() => {
-              setActiveTab('maintenance');
-              setMaintForm({
-                building_id: buildings[0]?.id ? String(buildings[0].id) : '',
-                unit_id: '',
-                title: '',
-                description: '',
-                category: 'Plumbing',
-                priority: 'MEDIUM',
-              });
-              setMaintModalOpen(true);
-            }}
-            className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5"
-          >
-            <PlusCircle className="h-4 w-4" /> New Work Order
-          </Button>
-        </div>
-      )}
+      {activeTab === 'maintenance' && canMaint && (
+        <>
+          <div className="flex flex-wrap items-center justify-end gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveTab('maintenance');
+                setMaintStatusFilter('OPEN');
+              }}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#147A6E]/35"
+            >
+              <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
+              {openMaintCount} Open Tickets
+            </button>
+            <Button
+              size="sm"
+              onClick={() => {
+                setActiveTab('maintenance');
+                setMaintForm({
+                  building_id: buildings[0]?.id ? String(buildings[0].id) : '',
+                  unit_id: '',
+                  title: '',
+                  description: '',
+                  category: 'Plumbing',
+                  priority: 'MEDIUM',
+                });
+                setMaintModalOpen(true);
+              }}
+              className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5"
+            >
+              <PlusCircle className="h-4 w-4" /> New Work Order
+            </Button>
+          </div>
 
-      {/* 4 Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <KpiCard
-          label="OPEN WORK ORDERS"
+          {/* 4 Top KPI Cards */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+            <KpiCard
+              label="OPEN WORK ORDERS"
           value={openMaintCount}
           subtitle={`${maintenance.filter((t) => ['URGENT', 'EMERGENCY'].includes(String(t.priority || '').toUpperCase())).length} emergency · ${inProgressMaintCount} in progress`}
           icon={Wrench}
@@ -513,14 +513,16 @@ export default function OperationsPage() {
           icon={CheckCircle2}
           accent="emerald"
         />
-        <KpiCard
-          label="MAINTENANCE SPEND"
-          value={formatMoney(maintSpend)}
-          subtitle="Auto-linked to property expenses"
-          icon={Receipt}
-          accent="purple"
-        />
-      </div>
+            <KpiCard
+              label="MAINTENANCE SPEND"
+              value={formatMoney(maintSpend)}
+              subtitle="Auto-linked to property expenses"
+              icon={Receipt}
+              accent="purple"
+            />
+          </div>
+        </>
+      )}
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
         <TabsList className="bg-white border border-[#E5EAEB] p-1 rounded-[10px] flex flex-wrap sm:inline-flex w-full sm:w-auto gap-1 h-auto">
@@ -564,7 +566,7 @@ export default function OperationsPage() {
           <div className="hidden md:block">
             <DataTableShell
               primaryAction={{
-                label: 'New work order',
+                label: 'New Work Order',
                 icon: PlusCircle,
                 onClick: () => {
                   setMaintForm({

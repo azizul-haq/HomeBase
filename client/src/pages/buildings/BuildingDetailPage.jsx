@@ -254,7 +254,11 @@ export default function BuildingDetailPage() {
               />
             </div>
             <p className="text-[11px] text-[#475569] flex items-center gap-1 mt-0.5">
-              <MapPin className="h-3 w-3" /> {building.address || 'Address'}, {building.district}
+              <MapPin className="h-3 w-3" />{' '}
+              {building.address && building.district &&
+              building.address.toLowerCase().includes(building.district.toLowerCase())
+                ? building.address
+                : [building.address || 'Address', building.district].filter(Boolean).join(', ')}
             </p>
           </div>
         </div>

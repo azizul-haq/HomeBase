@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '@/api/axios';
+import { useAuth } from '@/context/AuthContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -43,6 +44,8 @@ import {
 } from 'lucide-react';
 
 export default function PaymentsPage() {
+  const { hasPermission } = useAuth();
+  const canVoidPayment = hasPermission('payment.void');
   const [searchParams, setSearchParams] = useSearchParams();
   const [payments, setPayments] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -509,7 +512,7 @@ export default function PaymentsPage() {
                   >
                     <Printer className="h-3.5 w-3.5" />
                   </button>
-                  {!p.is_void && (
+                  {!p.is_void && canVoidPayment && (
                     <button
                       type="button"
                       onClick={() => {

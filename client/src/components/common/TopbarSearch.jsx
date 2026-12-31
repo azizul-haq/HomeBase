@@ -1379,6 +1379,25 @@ export function TopbarSearch({
       groups.push({ label: 'Pages & Actions', items: matchedPages.slice(0, 5) });
     }
 
+    // Prioritize exact/prefix entity ID matches (e.g. TEN-, BLD-, UNT-, INV-, REC-, AGR-)
+    const upperQuery = trimmed.toUpperCase();
+    const idPrefixMatch = upperQuery.match(/^(TEN|BLD|UNT|INV|REC|AGR|MNT|EXP|STF|CMP|NTC)-/);
+    if (idPrefixMatch) {
+      const prefix = idPrefixMatch[0];
+      groups.forEach((g) => {
+        g.items.sort((a, b) => {
+          const aMatch = String(a.code || '').toUpperCase().startsWith(prefix) ? 0 : 1;
+          const bMatch = String(b.code || '').toUpperCase().startsWith(prefix) ? 0 : 1;
+          return aMatch - bMatch;
+        });
+      });
+      groups.sort((a, b) => {
+        const aHas = a.items.some((it) => String(it.code || '').toUpperCase().startsWith(prefix)) ? 0 : 1;
+        const bHas = b.items.some((it) => String(it.code || '').toUpperCase().startsWith(prefix)) ? 0 : 1;
+        return aHas - bHas;
+      });
+    }
+
     return groups;
   }, [
     trimmed,

@@ -552,9 +552,6 @@ export default function AgreementDetailPage() {
                 </p>
               </div>
             </div>
-            <Button size="sm" onClick={handleOpenRenewModal} className="text-xs gap-1.5 bg-amber-600 hover:bg-amber-700 text-white">
-              <RefreshCw className="h-3.5 w-3.5" /> Renew Agreement
-            </Button>
           </CardContent>
         </Card>
       )}

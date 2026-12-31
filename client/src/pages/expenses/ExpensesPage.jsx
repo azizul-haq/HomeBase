@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import api from '@/api/axios';
+import { useAuth } from '@/context/AuthContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -46,6 +47,8 @@ import {
 } from 'lucide-react';
 
 export default function ExpensesPage() {
+  const { user } = useAuth();
+  const isOwner = user?.role === 'OWNER';
   const [expenses, setExpenses] = useState([]);
   const [categories, setCategories] = useState([]);
   const [buildings, setBuildings] = useState([]);
@@ -246,13 +249,19 @@ export default function ExpensesPage() {
       .filter((e) => String(e.expense_date || '').startsWith(currentMonthPrefix))
       .reduce((s, e) => s + (Number(e.amount) || 0), 0);
     const linkedRepairs = expenses.filter((e) => Boolean(e.maintenance_request_id));
-    const linkedRepairsAmount = linkedRepairs.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+    const linkedRepairsAmount = Number(
+      summary?.linked_repairs_amount ??
+        linkedRepairs.reduce((s, e) => s + (Number(e.amount) || 0), 0)
+    );
+    const linkedRepairsCount = Number(
+      summary?.linked_repairs_count ?? linkedRepairs.length
+    );
     return {
       totalAmount,
       totalCount: summary?.total_count ?? expenses.length,
       thisMonthAmount,
       categoriesCount: categories.length,
-      linkedRepairsCount: linkedRepairs.length,
+      linkedRepairsCount,
       linkedRepairsAmount,
     };
   }, [summary, expenses, categories.length]);
@@ -452,14 +461,16 @@ export default function ExpensesPage() {
                   >
                     <Pencil className="h-3.5 w-3.5" />
                   </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteExpense(exp.id)}
-                    title="Delete expense"
-                    className="h-7 w-7 rounded-md border border-[#FECACA] bg-white hover:bg-[#FEF2F2] inline-flex items-center justify-center text-[#D63333] transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  {isOwner && (
+                    <button
+                      type="button"
+                      onClick={() => handleDeleteExpense(exp.id)}
+                      title="Delete expense"
+                      className="h-7 w-7 rounded-md border border-[#FECACA] bg-white hover:bg-[#FEF2F2] inline-flex items-center justify-center text-[#D63333] transition-colors"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  )}
                 </div>
               </td>
             </tr>
