@@ -307,7 +307,7 @@ export default function TenantLayout() {
     : '/portal/invoices';
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-[#F4F7FA]">
+    <div className="h-screen w-full flex overflow-hidden bg-[#F7FAF8]">
       {/* Mobile Drawer Backdrop */}
       {mobileDrawerOpen && (
         <div
@@ -320,13 +320,13 @@ export default function TenantLayout() {
       {/* Left Dark-Teal Persistent Sidebar */}
       <aside
         className={cn(
-          'fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0 bg-[#122D2D] text-white border-r border-[#1F4242] transition-all duration-200',
+          'fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0 bg-[#123B36] text-white border-r border-[#265E56] transition-all duration-200',
           sidebarCollapsed ? 'lg:w-[68px]' : 'lg:w-[236px]',
           mobileDrawerOpen ? 'translate-x-0 w-[252px]' : '-translate-x-full lg:translate-x-0'
         )}
       >
         {/* Brand Header */}
-        <div className="h-[58px] shrink-0 px-3.5 flex items-center justify-between gap-2 border-b border-[#1F4242]">
+        <div className="h-[58px] shrink-0 px-3.5 flex items-center justify-between gap-2 border-b border-[#265E56]">
           <Link
             to={isVerified ? '/portal/dashboard' : '/portal/onboarding'}
             className={cn(
@@ -348,7 +348,7 @@ export default function TenantLayout() {
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(false)}
-            className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center text-[#D1E5E4] hover:bg-[#1A3E3E]"
+            className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center text-[#D1E5E4] hover:bg-[#1F5850]"
             aria-label="Close navigation menu"
           >
             <X className="h-4 w-4" />
@@ -360,7 +360,7 @@ export default function TenantLayout() {
           <div className={cn('px-3 pt-3', sidebarCollapsed && 'lg:hidden')}>
             <Link
               to="/portal/lease"
-              className="block rounded-xl bg-[#183939] border border-[#244E4E] hover:border-[#17CF97]/40 px-3 py-2.5 transition-colors"
+              className="block rounded-xl bg-[#184741] border border-[#265E56] hover:border-[#17CF97]/40 px-3 py-2.5 transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[#17CF97]">
@@ -407,8 +407,8 @@ export default function TenantLayout() {
                       'relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[12.5px] font-medium transition-colors',
                       sidebarCollapsed && 'lg:justify-center lg:px-0',
                       isActive
-                        ? 'bg-[#147A6E] text-white shadow-sm'
-                        : 'text-[#E2F1F0] hover:bg-[#1A3E3E] hover:text-white'
+                        ? 'bg-[#3E8E7E] text-white shadow-sm'
+                        : 'text-[#E2F1F0] hover:bg-[#1F5850] hover:text-white'
                     )}
                   >
                     <Icon
@@ -446,12 +446,12 @@ export default function TenantLayout() {
           ))}
 
           {user?.role === 'OWNER' && (
-            <div className="pt-2 border-t border-[#1F4242]">
+            <div className="pt-2 border-t border-[#265E56]">
               <Link
                 to="/dashboard"
                 title={sidebarCollapsed ? 'Owner Dashboard' : undefined}
                 className={cn(
-                  'flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[12.5px] font-medium text-[#D1E5E4] hover:bg-[#1A3E3E] hover:text-white transition-colors',
+                  'flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[12.5px] font-medium text-[#D1E5E4] hover:bg-[#1F5850] hover:text-white transition-colors',
                   sidebarCollapsed && 'lg:justify-center lg:px-0'
                 )}
               >
@@ -465,7 +465,7 @@ export default function TenantLayout() {
         </nav>
 
         {/* Sidebar Footer User Card */}
-        <div className="shrink-0 border-t border-[#1F4242] p-3">
+        <div className="shrink-0 border-t border-[#265E56] p-3">
           <div
             className={cn(
               'flex items-center gap-2.5',
@@ -475,7 +475,7 @@ export default function TenantLayout() {
             <Link
               to={isVerified ? '/portal/profile' : '/portal/onboarding'}
               className={cn(
-                'flex items-center gap-2.5 min-w-0 flex-1 rounded-lg p-1 hover:bg-[#1A3E3E] transition-colors',
+                'flex items-center gap-2.5 min-w-0 flex-1 rounded-lg p-1 hover:bg-[#1F5850] transition-colors',
                 sidebarCollapsed && 'lg:flex-none lg:justify-center'
               )}
               title={displayName}
@@ -488,7 +488,7 @@ export default function TenantLayout() {
                   className="h-8 w-8 rounded-full object-cover border border-[#17CF97]/40 shrink-0"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white font-bold flex items-center justify-center text-xs shrink-0">
+                <div className="h-8 w-8 rounded-full bg-[#3E8E7E] text-white font-bold flex items-center justify-center text-xs shrink-0">
                   {initials}
                 </div>
               )}
@@ -508,7 +508,7 @@ export default function TenantLayout() {
               type="button"
               onClick={handleLogout}
               title="Sign Out"
-              className="h-8 w-8 rounded-lg border border-[#244D4D] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
+              className="h-8 w-8 rounded-lg border border-[#265E56] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1F5850] transition-colors shrink-0"
               aria-label="Sign Out"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -560,7 +560,7 @@ export default function TenantLayout() {
               location.pathname !== '/portal/invoices' && (
                 <Link
                   to={payDeepLink}
-                  className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold transition-colors whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#3E8E7E] hover:bg-[#2F7466] text-white text-[12px] font-semibold transition-colors whitespace-nowrap"
                 >
                   <CreditCard className="h-3.5 w-3.5" />
                   Pay {formatMoney(totalDue)}
@@ -643,7 +643,7 @@ export default function TenantLayout() {
         </header>
 
         {/* Full-Width Fluid Main Canvas */}
-        <main className="flex-1 overflow-y-auto bg-[#F4F7FA] p-4 sm:p-5 lg:p-6 pb-20 md:pb-6">
+        <main className="flex-1 overflow-y-auto bg-[#F7FAF8] p-4 sm:p-5 lg:p-6 pb-20 md:pb-6">
           <div className="w-full max-w-[1600px] mx-auto">
             <Outlet context={outletContext} />
           </div>
@@ -669,7 +669,7 @@ export default function TenantLayout() {
                 )}
               >
                 {isActive && (
-                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#147A6E]" />
+                  <span className="absolute top-0 inset-x-3 h-0.5 rounded-full bg-[#3E8E7E]" />
                 )}
                 <div className="relative">
                   <Icon className="h-5 w-5" />
@@ -728,7 +728,7 @@ export default function TenantLayout() {
             <Button
               type="button"
               onClick={() => setSelectedNotice(null)}
-              className="bg-[#147A6E] hover:bg-[#0F5E55] text-white rounded-lg"
+              className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white rounded-lg"
             >
               Close
             </Button>

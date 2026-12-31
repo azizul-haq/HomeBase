@@ -288,7 +288,7 @@ export default function BuildingsPage() {
               setStatusFilter(e.target.value);
               setPage(1);
             }}
-            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+            className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#3E8E7E] focus:border-[#3E8E7E]"
           >
             <option value="ALL">All statuses</option>
             <option value="ACTIVE">Active</option>
@@ -296,7 +296,7 @@ export default function BuildingsPage() {
           </select>
         }
         toolbarRight={
-          <div className="inline-flex rounded-xl border border-[#EEF2F6] bg-[#F4F7FA] p-0.5">
+          <div className="inline-flex rounded-xl border border-[#A9CDB8] bg-[#E4EEEA] p-0.5">
             <button
               type="button"
               onClick={() => setViewMode('table')}
@@ -370,7 +370,7 @@ export default function BuildingsPage() {
                       <div className="font-semibold text-[#0F172A] flex items-center gap-1.5">
                         <span>{b.name}</span>
                         {isSelected && (
-                          <span className="rounded-full bg-[#147A6E] text-white text-[9.5px] font-bold px-1.5 py-0.5">
+                          <span className="rounded-full bg-[#3E8E7E] text-white text-[9.5px] font-bold px-1.5 py-0.5">
                             Selected
                           </span>
                         )}
@@ -427,7 +427,7 @@ export default function BuildingsPage() {
                         setSelectedBuildingId(String(b.id));
                         navigate('/units');
                       }}
-                      className="h-7 px-2.5 text-[11px] border-[#E5EAEB] text-[#147A6E] hover:bg-[#F0FDFA]"
+                      className="h-7 px-2.5 text-[11px] border-[#A9CDB8] text-[#3E8E7E] hover:bg-[#F0FDFA]"
                     >
                       View Units
                     </Button>
@@ -436,7 +436,7 @@ export default function BuildingsPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => navigate(`/buildings/${b.id}`)}
-                      className="h-7 px-2.5 text-[11px] border-[#E5EAEB] text-[#334155]"
+                      className="h-7 px-2.5 text-[11px] border-[#A9CDB8] text-[#334155]"
                     >
                       Details
                     </Button>
@@ -445,7 +445,7 @@ export default function BuildingsPage() {
                       size="sm"
                       variant="outline"
                       onClick={() => navigate(`/buildings/${b.id}`)}
-                      className="h-7 px-2.5 text-[11px] border-[#E5EAEB] text-[#334155]"
+                      className="h-7 px-2.5 text-[11px] border-[#A9CDB8] text-[#334155]"
                     >
                       Edit
                     </Button>
@@ -459,7 +459,7 @@ export default function BuildingsPage() {
       ) : (
         <div className="space-y-4">
           {/* Card View Toolbar */}
-          <div className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-2xl border border-[#A9CDB8] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <Input
                 value={search}
@@ -484,7 +484,7 @@ export default function BuildingsPage() {
               </select>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <div className="inline-flex rounded-xl border border-[#EEF2F6] bg-[#F4F7FA] p-0.5">
+              <div className="inline-flex rounded-xl border border-[#A9CDB8] bg-[#E4EEEA] p-0.5">
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
@@ -503,7 +503,7 @@ export default function BuildingsPage() {
               <Button
                 size="sm"
                 onClick={() => setModalOpen(true)}
-                className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-1.5"
+                className="h-9 rounded-xl bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-1.5"
               >
                 <Plus className="h-3.5 w-3.5" /> New building
               </Button>
@@ -512,7 +512,7 @@ export default function BuildingsPage() {
 
           {/* 3-Column Building Cards Grid */}
           {pagedBuildings.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#EEF2F6] p-10 text-center text-sm text-[#475569]">
+            <div className="bg-white rounded-2xl border border-[#A9CDB8] p-10 text-center text-sm text-[#475569]">
               No buildings found.
             </div>
           ) : (
@@ -529,7 +529,7 @@ export default function BuildingsPage() {
                   <div
                     key={b.id}
                     className={`bg-white rounded-2xl border shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all ${
-                      isSelected ? 'border-[#147A6E] ring-1 ring-[#147A6E]/30' : 'border-[#EEF2F6]'
+                      isSelected ? 'border-[#147A6E] ring-1 ring-[#147A6E]/30' : 'border-[#A9CDB8]'
                     }`}
                   >
                     <div className="space-y-3">
@@ -578,14 +578,14 @@ export default function BuildingsPage() {
                         </div>
                         <div className="h-2 rounded-full bg-[#EEF2F6] overflow-hidden">
                           <div
-                            className="h-full rounded-full bg-[#147A6E]"
+                            className="h-full rounded-full bg-[#3E8E7E]"
                             style={{ width: `${occupancyPct}%` }}
                           />
                         </div>
                       </div>
                     </div>
 
-                    <div className="pt-3 border-t border-[#EEF2F6] flex items-center justify-between gap-2">
+                    <div className="pt-3 border-t border-[#A9CDB8] flex items-center justify-between gap-2">
                       <div>
                         <div className="text-[11px] font-semibold uppercase tracking-wide text-[#334155]">
                           Rent Roll
@@ -597,7 +597,7 @@ export default function BuildingsPage() {
                       <Button
                         size="sm"
                         onClick={() => navigate(`/buildings/${b.id}`)}
-                        className="h-8 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs"
+                        className="h-8 rounded-xl bg-[#3E8E7E] hover:bg-[#2F7466] text-white text-xs"
                       >
                         View Details
                       </Button>
@@ -613,7 +613,7 @@ export default function BuildingsPage() {
       {/* Add Building Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>
         <DialogContent className="max-w-xl p-0 overflow-hidden">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5EAEB]">
+          <DialogHeader className="px-6 py-4 border-b border-[#A9CDB8]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
               Register new building
             </DialogTitle>
@@ -641,7 +641,7 @@ export default function BuildingsPage() {
                 <Input
                   id="building_name"
                   placeholder="e.g. Greenwood Tower"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20"
                   value={formData.name}
                   onChange={(e) => setFormData({ ...formData, name: e.target.value })}
                   required
@@ -655,7 +655,7 @@ export default function BuildingsPage() {
                 <Input
                   id="address"
                   placeholder="e.g. House 14, Road 7, Gulshan-1"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20"
                   value={formData.address}
                   onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                 />
@@ -668,7 +668,7 @@ export default function BuildingsPage() {
                 <Input
                   id="district"
                   placeholder="Dhaka"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20"
+                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20"
                   value={formData.district}
                   onChange={(e) => setFormData({ ...formData, district: e.target.value })}
                 />
@@ -683,7 +683,7 @@ export default function BuildingsPage() {
                   type="number"
                   min="1"
                   max="100"
-                  className="border-[#D4DCDF] focus:border-[#147A6E] focus:ring-[#147A6E]/20 tabular-nums"
+                  className="border-[#D4DCDF] focus:border-[#3E8E7E] focus:ring-[#3E8E7E]/20 tabular-nums"
                   value={formData.total_floors}
                   onChange={(e) => setFormData({ ...formData, total_floors: e.target.value })}
                   required
@@ -691,20 +691,20 @@ export default function BuildingsPage() {
               </div>
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5EAEB] gap-2">
+            <DialogFooter className="pt-3 border-t border-[#A9CDB8] gap-2">
               <Button
                 type="button"
                 variant="outline"
                 onClick={() => setModalOpen(false)}
                 disabled={saving}
-                className="border-[#E5EAEB] text-[#334155]"
+                className="border-[#A9CDB8] text-[#334155]"
               >
                 Cancel
               </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save Building

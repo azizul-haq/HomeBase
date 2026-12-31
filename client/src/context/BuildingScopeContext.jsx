@@ -5,9 +5,9 @@ import { useAuth } from '@/context/AuthContext';
 const STORAGE_KEY = 'hb-selected-building-id';
 
 const NEUTRAL_BUILDING_STYLE = {
-  pill: 'bg-slate-100 text-slate-700 border-slate-200',
-  avatar: 'bg-slate-100 text-slate-700 border border-slate-200',
-  dot: 'bg-slate-500',
+  pill: 'bg-[#E4EEEA] text-[#123B36] border-[#A9CDB8]',
+  avatar: 'bg-[#E4EEEA] text-[#123B36] border border-[#A9CDB8]',
+  dot: 'bg-[#3E8E7E]',
 };
 
 export function getBuildingMonogram(name) {

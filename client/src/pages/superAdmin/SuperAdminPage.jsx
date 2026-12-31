@@ -783,7 +783,7 @@ export default function SuperAdminPage() {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-[#F4F6F8]">
+    <div className="h-screen flex overflow-hidden bg-[#F7FAF8]">
       {sidebarOpen && (
         <div
           className="fixed inset-0 z-40 bg-black/50 md:hidden"
@@ -793,12 +793,12 @@ export default function SuperAdminPage() {
 
       {/* Left Dark Executive Teal Sidebar */}
       <aside
-        className={`fixed inset-y-0 left-0 z-50 bg-[#122D2D] text-[#E2F1F0] flex flex-col transition-all duration-200 md:static md:translate-x-0 h-full shrink-0 ${
+        className={`fixed inset-y-0 left-0 z-50 bg-[#123B36] text-[#E2F1F0] flex flex-col transition-all duration-200 md:static md:translate-x-0 h-full shrink-0 ${
           sidebarOpen ? 'translate-x-0' : '-translate-x-full'
         } ${sidebarCollapsed ? 'md:w-[68px] w-[236px]' : 'w-[236px]'}`}
       >
         <div
-          className={`h-[58px] shrink-0 flex items-center justify-between px-3.5 border-b border-[#1D4040] ${
+          className={`h-[58px] shrink-0 flex items-center justify-between px-3.5 border-b border-[#265E56] ${
             sidebarCollapsed ? 'md:justify-center md:px-2' : ''
           }`}
         >
@@ -826,7 +826,7 @@ export default function SuperAdminPage() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="md:hidden p-1.5 rounded-md text-[#D1E5E4] hover:bg-[#1A3E3E] hover:text-white"
+            className="md:hidden p-1.5 rounded-md text-[#D1E5E4] hover:bg-[#1F5850] hover:text-white"
             aria-label="Close sidebar"
           >
             <X className="h-4 w-4" />
@@ -855,8 +855,8 @@ export default function SuperAdminPage() {
                   sidebarCollapsed ? 'md:justify-center md:px-0' : ''
                 } ${
                   isActive
-                    ? 'bg-[#147A6E] text-white shadow-sm'
-                    : 'text-[#E2F1F0] hover:bg-[#1A3E3E] hover:text-white'
+                    ? 'bg-[#3E8E7E] text-white shadow-sm'
+                    : 'text-[#E2F1F0] hover:bg-[#1F5850] hover:text-white'
                 }`}
               >
                 <span className="flex items-center gap-2.5 min-w-0">
@@ -874,7 +874,7 @@ export default function SuperAdminPage() {
                         ? 'bg-rose-500 text-white'
                         : isActive
                         ? 'bg-white/20 text-white'
-                        : 'bg-[#1A3E3E] text-[#D1E5E4]'
+                        : 'bg-[#1F5850] text-[#D1E5E4]'
                     }`}
                   >
                     {item.badge}
@@ -887,11 +887,11 @@ export default function SuperAdminPage() {
 
         <div className="p-2.5 shrink-0">
           <div
-            className={`rounded-[10px] bg-[#183939] border border-[#244D4D] p-2.5 flex ${
+            className={`rounded-[10px] bg-[#184741] border border-[#265E56] p-2.5 flex ${
               sidebarCollapsed ? 'flex-col items-center gap-2 p-2' : 'items-center gap-2.5'
             }`}
           >
-            <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+            <div className="h-8 w-8 rounded-full bg-[#3E8E7E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
               SA
             </div>
             {!sidebarCollapsed && (
@@ -909,7 +909,7 @@ export default function SuperAdminPage() {
               onClick={handleLogout}
               title="Sign Out"
               aria-label="Sign Out"
-              className="h-7 w-7 rounded-md border border-[#244D4D] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
+              className="h-7 w-7 rounded-md border border-[#265E56] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1F5850] transition-colors shrink-0"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -980,7 +980,7 @@ export default function SuperAdminPage() {
             <Button
               size="sm"
               onClick={openOnboardFresh}
-              className="h-9 gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+              className="h-9 gap-1.5 bg-[#3E8E7E] hover:bg-[#2F7466] text-white"
             >
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Add Client</span>
@@ -1054,8 +1054,8 @@ export default function SuperAdminPage() {
                         Setup Fees: <strong className="text-[#0F172A] tabular-nums">{formatMoney(overview?.total_setup_revenue ?? 0)}</strong>
                       </span>
                       <span className="inline-flex items-center gap-1.5 text-[#334155]">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[#147A6E]" />
-                        Renewals: <strong className="text-[#147A6E] tabular-nums">{formatMoney(overview?.total_maintenance_revenue ?? 0)}</strong>
+                        <span className="h-2.5 w-2.5 rounded-full bg-[#3E8E7E]" />
+                        Renewals: <strong className="text-[#3E8E7E] tabular-nums">{formatMoney(overview?.total_maintenance_revenue ?? 0)}</strong>
                       </span>
                     </div>
                   </div>
@@ -1120,7 +1120,7 @@ export default function SuperAdminPage() {
                           </div>
                           <div className="h-2 rounded-full bg-[#F1F5F9] overflow-hidden">
                             <div
-                              className="h-full rounded-full bg-[#147A6E]"
+                              className="h-full rounded-full bg-[#3E8E7E]"
                               style={{ width: `${pct}%` }}
                             />
                           </div>
@@ -1146,7 +1146,7 @@ export default function SuperAdminPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('renewals')}
-                      className="text-[12px] font-semibold text-[#147A6E] hover:underline inline-flex items-center gap-1"
+                      className="text-[12px] font-semibold text-[#3E8E7E] hover:underline inline-flex items-center gap-1"
                     >
                       View all <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -1177,7 +1177,7 @@ export default function SuperAdminPage() {
                               setReviewAction('APPROVE');
                               setReviewNote('');
                             }}
-                            className="h-7 px-2.5 text-[11px] bg-[#147A6E] hover:bg-[#0F5E55] text-white shrink-0"
+                            className="h-7 px-2.5 text-[11px] bg-[#3E8E7E] hover:bg-[#2F7466] text-white shrink-0"
                           >
                             Review
                           </Button>
@@ -1200,7 +1200,7 @@ export default function SuperAdminPage() {
                     <button
                       type="button"
                       onClick={() => setActiveTab('leads')}
-                      className="text-[12px] font-semibold text-[#147A6E] hover:underline inline-flex items-center gap-1"
+                      className="text-[12px] font-semibold text-[#3E8E7E] hover:underline inline-flex items-center gap-1"
                     >
                       View all <ArrowRight className="h-3.5 w-3.5" />
                     </button>
@@ -1230,7 +1230,7 @@ export default function SuperAdminPage() {
                             size="sm"
                             variant="outline"
                             onClick={() => handleConvertInquiry(inq)}
-                            className="h-7 px-2.5 text-[11px] border-[#147A6E]/40 text-[#147A6E] hover:bg-[#E6F4F2] shrink-0"
+                            className="h-7 px-2.5 text-[11px] border-[#3E8E7E]/40 text-[#3E8E7E] hover:bg-[#E6F4F2] shrink-0"
                           >
                             Convert
                           </Button>
@@ -1346,7 +1346,7 @@ export default function SuperAdminPage() {
                           variant={isSuspended ? 'default' : 'outline'}
                           className={
                             isSuspended
-                              ? 'h-7 px-2.5 text-[11px] gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white'
+                              ? 'h-7 px-2.5 text-[11px] gap-1 bg-[#3E8E7E] hover:bg-[#2F7466] text-white'
                               : 'h-7 px-2.5 text-[11px] gap-1 border-[#FECACA] text-[#D63333] hover:bg-[#FEF2F2]'
                           }
                           onClick={() =>
@@ -1390,7 +1390,7 @@ export default function SuperAdminPage() {
                     setPaymentStatusFilter(e.target.value);
                     setPaymentPage(1);
                   }}
-                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#3E8E7E] focus:border-[#3E8E7E]"
                 >
                   <option value="ALL">All statuses</option>
                   <option value="PENDING">Pending</option>
@@ -1465,7 +1465,7 @@ export default function SuperAdminPage() {
                       <div className="inline-flex items-center justify-end gap-1.5">
                         <Button
                           size="sm"
-                          className="h-7 px-2.5 text-[11px] gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                          className="h-7 px-2.5 text-[11px] gap-1 bg-[#3E8E7E] hover:bg-[#2F7466] text-white"
                           onClick={() => {
                             setReviewPayment(p);
                             setReviewAction('APPROVE');
@@ -1493,7 +1493,7 @@ export default function SuperAdminPage() {
                       <button
                         type="button"
                         onClick={() => setDetailRenewal(p)}
-                        className="text-[11.5px] font-medium text-[#475569] hover:text-[#147A6E]"
+                        className="text-[11.5px] font-medium text-[#475569] hover:text-[#3E8E7E]"
                       >
                         {p.admin_note || 'View details'}
                       </button>
@@ -1512,12 +1512,12 @@ export default function SuperAdminPage() {
                   key={plan.id}
                   className={`rounded-2xl bg-white p-6 flex flex-col justify-between ${
                     plan.is_popular
-                      ? 'border-2 border-[#147A6E] shadow-sm relative'
+                      ? 'border-2 border-[#3E8E7E] shadow-sm relative'
                       : 'border border-[#E5EAEB]'
                   }`}
                 >
                   {plan.is_popular && (
-                    <span className="absolute -top-3 right-5 rounded-full bg-[#147A6E] text-white text-[10.5px] font-bold px-3 py-0.5">
+                    <span className="absolute -top-3 right-5 rounded-full bg-[#3E8E7E] text-white text-[10.5px] font-bold px-3 py-0.5">
                       Most Popular
                     </span>
                   )}
@@ -1532,7 +1532,7 @@ export default function SuperAdminPage() {
                       </span>
                     </div>
 
-                    <div className="rounded-xl bg-[#F4F7FA] border border-[#E5EAEB] p-3.5 space-y-1.5 text-[12.5px]">
+                    <div className="rounded-xl bg-[#E4EEEA] border border-[#A9CDB8] p-3.5 space-y-1.5 text-[12.5px]">
                       <div className="flex justify-between">
                         <span className="text-[#475569]">One-time Setup</span>
                         <span className="font-bold text-[#0F172A] tabular-nums">
@@ -1541,13 +1541,13 @@ export default function SuperAdminPage() {
                       </div>
                       <div className="flex justify-between">
                         <span className="text-[#475569]">Half-Yearly</span>
-                        <span className="font-bold text-[#147A6E] tabular-nums">
+                        <span className="font-bold text-[#3E8E7E] tabular-nums">
                           {plan.is_custom ? 'Custom' : `${formatMoney(plan.half_yearly_fee)} / 6 mo`}
                         </span>
                       </div>
                       <div className="flex justify-between">
                         <span className="text-[#475569]">Yearly</span>
-                        <span className="font-bold text-[#147A6E] tabular-nums">
+                        <span className="font-bold text-[#3E8E7E] tabular-nums">
                           {plan.is_custom ? 'Custom' : `${formatMoney(plan.yearly_fee)} / yr`}
                         </span>
                       </div>
@@ -1579,7 +1579,7 @@ export default function SuperAdminPage() {
                     type="button"
                     variant="outline"
                     onClick={() => openPlanEditor(plan)}
-                    className="mt-5 w-full border-[#D4DCDF] text-[#0F172A] hover:border-[#147A6E] hover:text-[#147A6E] gap-1.5"
+                    className="mt-5 w-full border-[#D4DCDF] text-[#0F172A] hover:border-[#3E8E7E] hover:text-[#3E8E7E] gap-1.5"
                   >
                     <Pencil className="h-3.5 w-3.5" /> Edit Plan
                   </Button>
@@ -1604,7 +1604,7 @@ export default function SuperAdminPage() {
                     setInquiryStatusFilter(e.target.value);
                     setInquiryPage(1);
                   }}
-                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
+                  className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#3E8E7E] focus:border-[#3E8E7E]"
                 >
                   <option value="ALL">All statuses</option>
                   <option value="PENDING">Pending</option>
@@ -1716,7 +1716,7 @@ export default function SuperAdminPage() {
                         <Button
                           size="sm"
                           onClick={() => handleConvertInquiry(inq)}
-                          className="h-7 px-2.5 text-[11px] gap-1 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                          className="h-7 px-2.5 text-[11px] gap-1 bg-[#3E8E7E] hover:bg-[#2F7466] text-white"
                         >
                           <Plus className="h-3.5 w-3.5" />
                           Convert to Client
@@ -1726,7 +1726,7 @@ export default function SuperAdminPage() {
                           size="sm"
                           variant="outline"
                           onClick={() => setDetailOwner(matchedClient)}
-                          className="h-7 px-2.5 text-[11px] gap-1 border-[#147A6E]/40 text-[#147A6E] hover:bg-[#E6F4F2]"
+                          className="h-7 px-2.5 text-[11px] gap-1 border-[#3E8E7E]/40 text-[#3E8E7E] hover:bg-[#E6F4F2]"
                         >
                           <Eye className="h-3.5 w-3.5" />
                           View Client
@@ -1791,7 +1791,7 @@ export default function SuperAdminPage() {
                   {createdHandover.join_code && (
                     <div className="px-4 py-2.5 flex justify-between bg-[#F8FAFB] gap-2">
                       <span className="text-[#475569]">Join Code</span>
-                      <span className="font-mono font-bold text-[#147A6E]">
+                      <span className="font-mono font-bold text-[#3E8E7E]">
                         {createdHandover.join_code}
                       </span>
                     </div>
@@ -1800,7 +1800,7 @@ export default function SuperAdminPage() {
                     <>
                       <div className="px-4 py-2.5 flex justify-between bg-white gap-2">
                         <span className="text-[#475569] shrink-0">Owner Login URL</span>
-                        <span className="font-mono text-[#147A6E] break-all text-right">
+                        <span className="font-mono text-[#3E8E7E] break-all text-right">
                           /w/{createdHandover.workspace_slug}/login
                         </span>
                       </div>
@@ -1855,7 +1855,7 @@ export default function SuperAdminPage() {
                     setCreatedHandover(null);
                     setOnboardLead(null);
                   }}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white"
                 >
                   Done
                 </Button>
@@ -1942,7 +1942,7 @@ export default function SuperAdminPage() {
                         onClick={() =>
                           setOnboardForm((prev) => ({ ...prev, password: generateTempPassword() }))
                         }
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#147A6E] hover:underline"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#3E8E7E] hover:underline"
                       >
                         <KeyRound className="h-3 w-3" />
                         Generate
@@ -2094,7 +2094,7 @@ export default function SuperAdminPage() {
                   <Button
                     type="submit"
                     disabled={onboardSubmitting}
-                    className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                    className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2"
                   >
                     {onboardSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                     {onboardForm.inquiry_id ? 'Create Client' : 'Create Client & License'}
@@ -2127,25 +2127,25 @@ export default function SuperAdminPage() {
           {detailOwner && (
             <div className="space-y-4 text-[12.5px]">
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-                <div className="rounded-lg bg-[#F4F7FA] border border-[#E5EAEB] p-3 text-center">
+                <div className="rounded-lg bg-[#E4EEEA] border border-[#A9CDB8] p-3 text-center">
                   <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
                     {detailOwner.building_count}
                   </div>
                   <div className="text-[11px] text-[#475569]">Buildings</div>
                 </div>
-                <div className="rounded-lg bg-[#F4F7FA] border border-[#E5EAEB] p-3 text-center">
+                <div className="rounded-lg bg-[#E4EEEA] border border-[#A9CDB8] p-3 text-center">
                   <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
                     {detailOwner.unit_count}
                   </div>
                   <div className="text-[11px] text-[#475569]">Units</div>
                 </div>
-                <div className="rounded-lg bg-[#F4F7FA] border border-[#E5EAEB] p-3 text-center">
+                <div className="rounded-lg bg-[#E4EEEA] border border-[#A9CDB8] p-3 text-center">
                   <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
                     {detailOwner.tenant_count ?? 0}
                   </div>
                   <div className="text-[11px] text-[#475569]">Residents</div>
                 </div>
-                <div className="rounded-lg bg-[#F4F7FA] border border-[#E5EAEB] p-3 text-center">
+                <div className="rounded-lg bg-[#E4EEEA] border border-[#A9CDB8] p-3 text-center">
                   <div className="text-[18px] font-bold text-[#0F172A] tabular-nums">
                     {detailOwner.staff_count ?? 0}
                   </div>
@@ -2181,7 +2181,7 @@ export default function SuperAdminPage() {
                 </div>
                 <div className="px-4 py-2.5 flex justify-between bg-white">
                   <span className="text-[#475569]">Join Code</span>
-                  <span className="font-mono font-bold text-[#147A6E]">
+                  <span className="font-mono font-bold text-[#3E8E7E]">
                     {detailOwner.join_code || '—'}
                   </span>
                 </div>
@@ -2206,7 +2206,7 @@ export default function SuperAdminPage() {
                             toast.error('Could not copy URL');
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[#147A6E] hover:underline truncate max-w-[260px]"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[#3E8E7E] hover:underline truncate max-w-[260px]"
                         title="Click to copy Resident Signup URL"
                       >
                         <Copy className="h-3 w-3 shrink-0" />
@@ -2226,7 +2226,7 @@ export default function SuperAdminPage() {
                             toast.error('Could not copy URL');
                           }
                         }}
-                        className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[#334155] hover:text-[#147A6E] hover:underline truncate max-w-[260px]"
+                        className="inline-flex items-center gap-1.5 font-mono text-[11.5px] font-semibold text-[#334155] hover:text-[#3E8E7E] hover:underline truncate max-w-[260px]"
                         title="Click to copy Workspace Login URL"
                       >
                         <Copy className="h-3 w-3 shrink-0" />
@@ -2255,7 +2255,7 @@ export default function SuperAdminPage() {
                   }}
                   className={
                     detailOwner.effective_status === 'SUSPENDED'
-                      ? 'border-[#147A6E]/40 text-[#147A6E] hover:bg-[#E6F4F2]'
+                      ? 'border-[#3E8E7E]/40 text-[#3E8E7E] hover:bg-[#E6F4F2]'
                       : 'border-[#FECACA] text-[#D63333] hover:bg-[#FEF2F2]'
                   }
                 >
@@ -2271,7 +2271,7 @@ export default function SuperAdminPage() {
                   }}
                   className="gap-1.5"
                 >
-                  <CalendarPlus className="h-3.5 w-3.5 text-[#147A6E]" />
+                  <CalendarPlus className="h-3.5 w-3.5 text-[#3E8E7E]" />
                   Extend {detailOwner.billing_cycle === 'HALF_YEARLY' ? '+6M' : '+1Y'}
                 </Button>
                 <Button
@@ -2281,7 +2281,7 @@ export default function SuperAdminPage() {
                     setDetailOwner(null);
                     openEditModal(target);
                   }}
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white"
                 >
                   Edit License
                 </Button>
@@ -2370,7 +2370,7 @@ export default function SuperAdminPage() {
                   Reject
                 </Button>
                 <Button
-                  className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                  className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white"
                   onClick={() => {
                     const target = detailRenewal;
                     setDetailRenewal(null);
@@ -2448,7 +2448,7 @@ export default function SuperAdminPage() {
             </Button>
             {detailInquiry && detailInquiry.status !== 'CONVERTED' && (
               <Button
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white"
+                className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white"
                 onClick={() => {
                   const target = detailInquiry;
                   setDetailInquiry(null);
@@ -2607,7 +2607,7 @@ export default function SuperAdminPage() {
               <Button
                 type="submit"
                 disabled={editSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2"
               >
                 {editSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save License
@@ -2705,7 +2705,7 @@ export default function SuperAdminPage() {
               <Button
                 type="submit"
                 disabled={extendSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2"
               >
                 {extendSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Confirm Extension
@@ -2750,7 +2750,7 @@ export default function SuperAdminPage() {
                 disabled={reviewSubmitting}
                 className={
                   reviewAction === 'APPROVE'
-                    ? 'bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2'
+                    ? 'bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2'
                     : 'bg-[#D63333] hover:bg-[#B91C1C] text-white gap-2'
                 }
               >
@@ -2893,7 +2893,7 @@ export default function SuperAdminPage() {
               <Button
                 type="submit"
                 disabled={planSubmitting}
-                className="bg-[#147A6E] hover:bg-[#0F5E55] text-white gap-2"
+                className="bg-[#3E8E7E] hover:bg-[#2F7466] text-white gap-2"
               >
                 {planSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
                 Save &amp; Sync Plan
@@ -2929,7 +2929,7 @@ export default function SuperAdminPage() {
               className={
                 suspendTarget?.nextStatus === 'SUSPENDED'
                   ? 'bg-[#D63333] hover:bg-[#B91C1C] text-white'
-                  : 'bg-[#147A6E] hover:bg-[#0F5E55] text-white'
+                  : 'bg-[#3E8E7E] hover:bg-[#2F7466] text-white'
               }
             >
               {suspending

@@ -363,7 +363,7 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-[#F8FAFC]">
+    <div className="h-screen flex overflow-hidden bg-[#F7FAF8]">
       {/* Mobile / Tablet backdrop */}
       {sidebarOpen && (
         <div
@@ -375,7 +375,7 @@ export default function DashboardLayout() {
       {/* Left Dark Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 bg-[#122D2D] text-[#E2F1F0] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
+          'fixed inset-y-0 left-0 z-50 bg-[#123B36] text-[#E2F1F0] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
           sidebarOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none lg:pointer-events-auto',
           sidebarCollapsed ? 'lg:w-[68px] w-[232px]' : 'w-[232px]'
         )}
@@ -383,7 +383,7 @@ export default function DashboardLayout() {
         {/* Top Brand Block */}
         <div
           className={cn(
-            'h-[58px] shrink-0 flex items-center justify-between px-3.5 border-b border-[#1D4040]',
+            'h-[58px] shrink-0 flex items-center justify-between px-3.5 border-b border-[#265E56]',
             sidebarCollapsed && 'lg:justify-center lg:px-2'
           )}
         >
@@ -423,7 +423,7 @@ export default function DashboardLayout() {
                 <button
                   type="button"
                   aria-label="Switch building scope"
-                  className="w-full rounded-[10px] bg-[#183939] hover:bg-[#1F4747] border border-[#244D4D] px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors"
+                  className="w-full rounded-[10px] bg-[#184741] hover:bg-[#1F5850] border border-[#265E56] px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
                     <span className="h-6 w-6 rounded-md bg-white/10 border border-white/15 text-[#D1E5E4] flex items-center justify-center shrink-0">
@@ -558,7 +558,7 @@ export default function DashboardLayout() {
                         'flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-[12.5px] font-medium transition-colors',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
-                          ? 'bg-[#0F6E64] text-white shadow-sm'
+                          ? 'bg-[#3E8E7E] text-white shadow-sm'
                           : 'text-[#E2F1F0] hover:bg-[#1A3E3E] hover:text-white'
                       )}
                     >
@@ -583,7 +583,7 @@ export default function DashboardLayout() {
         <div className="p-2.5 shrink-0">
           <div
             className={cn(
-              'rounded-[10px] bg-[#183939] border border-[#244D4D] p-2.5 flex items-center gap-2.5',
+              'rounded-[10px] bg-[#184741] border border-[#265E56] p-2.5 flex items-center gap-2.5',
               sidebarCollapsed && 'lg:flex-col lg:items-center lg:gap-2 lg:p-2'
             )}
           >
@@ -604,7 +604,7 @@ export default function DashboardLayout() {
                   className="h-8 w-8 rounded-full object-cover border border-[#17CF97]/40 shrink-0"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-[#147A6E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                <div className="h-8 w-8 rounded-full bg-[#3E8E7E] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                   {getInitials(user?.name)}
                 </div>
               )}
@@ -624,7 +624,7 @@ export default function DashboardLayout() {
               onClick={handleLogout}
               title="Sign Out"
               aria-label="Sign Out"
-              className="h-7 w-7 rounded-md border border-[#244D4D] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
+              className="h-7 w-7 rounded-md border border-[#265E56] flex items-center justify-center text-[#FB7185] hover:text-white hover:bg-[#1A3E3E] transition-colors shrink-0"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -656,7 +656,7 @@ export default function DashboardLayout() {
                     type="button"
                     onClick={() => setSelectedBuildingId('ALL')}
                     title="Clear building filter (return to All Buildings)"
-                    className="inline-flex lg:hidden items-center gap-1 rounded-md border border-slate-200 bg-slate-100 text-slate-700 px-2 py-0.5 text-[11px] font-medium shrink-0 hover:bg-slate-200/70"
+                    className="inline-flex lg:hidden items-center gap-1 rounded-md border border-[#A9CDB8] bg-[#E4EEEA] text-[#123B36] px-2 py-0.5 text-[11px] font-medium shrink-0 hover:bg-slate-200/70"
                   >
                     <span className="truncate max-w-[110px]">{activeBuilding.name}</span>
                     <X className="h-3 w-3 shrink-0" />

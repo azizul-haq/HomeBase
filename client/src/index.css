@@ -5,61 +5,62 @@
 @layer base {
   :root,
   .dark {
-    /* Shadcn HSL tokens aligned to Executive Teal light canvas */
-    --background: 210 33% 97%; /* #F4F7FA */
-    --foreground: 222 47% 11%; /* #0F172A */
+    /* Shadcn HSL tokens aligned to HomeBase 4-color Brand Palette */
+    --background: 140 33% 97.5%; /* #F7FAF8 */
+    --foreground: 173 53% 15%; /* #123B36 */
 
     --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 222 47% 11%; /* #0F172A */
+    --card-foreground: 173 53% 15%; /* #123B36 */
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 173 53% 15%;
 
-    --primary: 173 72% 28%; /* #147A6E */
+    --primary: 168 39% 40%; /* #3E8E7E */
     --primary-foreground: 0 0% 100%;
 
-    --secondary: 204 20% 96%;
-    --secondary-foreground: 222 47% 11%;
+    --secondary: 156 24% 91%; /* #E4EEEA */
+    --secondary-foreground: 173 53% 15%;
 
-    --muted: 210 20% 96.5%; /* #F4F6F8 */
-    --muted-foreground: 215 19% 35%; /* #475569 */
+    --muted: 150 23% 95%; /* #F2F7F5 */
+    --muted-foreground: 169 24% 26%; /* #33544E */
 
-    --accent: 200 20% 95%;
-    --accent-foreground: 222 47% 11%;
+    --accent: 156 24% 91%; /* #E4EEEA */
+    --accent-foreground: 173 53% 15%;
 
     --destructive: 0 67% 52%; /* #D63333 */
     --destructive-foreground: 0 0% 100%;
 
-    --border: 190 14% 91%; /* #E5EAEB */
-    --input: 196 18% 85%; /* #D4DCDF */
-    --ring: 173 72% 28%; /* #147A6E */
+    --border: 145 27% 73%; /* #A9CDB8 */
+    --input: 145 27% 73%; /* #A9CDB8 */
+    --ring: 168 39% 40%; /* #3E8E7E */
 
     --radius: 0.625rem;
 
-    /* HomeBase Executive Teal Design System Tokens */
-    --hb-canvas-bg: #F4F7FA;
+    /* HomeBase 4-Color Brand System Tokens */
+    --hb-canvas-bg: #F7FAF8;
     --hb-card-surface: #FFFFFF;
-    --hb-border-subtle: #EEF2F6;
-    --hb-input-border: #D4DCDF;
-    --hb-table-header-bg: #F4F7FA;
+    --hb-tint-surface: #E4EEEA;
+    --hb-border-subtle: #A9CDB8;
+    --hb-input-border: #A9CDB8;
+    --hb-table-header-bg: #E4EEEA;
 
-    --hb-sidebar-bg: #122D2D;
-    --hb-sidebar-hover: #1A3E3E;
-    --hb-sidebar-active: #147A6E;
-    --hb-sidebar-section: #A9C9C7;
-    --hb-sidebar-text: #E2F1F0;
-    --hb-sidebar-user-bg: #183939;
-    --hb-sidebar-user-border: #244D4D;
+    --hb-sidebar-bg: #123B36;
+    --hb-sidebar-hover: #1A4E47;
+    --hb-sidebar-active: #3E8E7E;
+    --hb-sidebar-section: #A9CDB8;
+    --hb-sidebar-text: #E4EEEA;
+    --hb-sidebar-user-bg: #184741;
+    --hb-sidebar-user-border: #265E56;
 
-    --hb-hero-bg: #122E2E;
-    --hb-hero-divider: #234949;
+    --hb-hero-bg: #123B36;
+    --hb-hero-divider: #265E56;
 
-    --hb-primary: #147A6E;
-    --hb-primary-hover: #0F5E55;
+    --hb-primary: #3E8E7E;
+    --hb-primary-hover: #2F7466;
     --hb-brand-orange: #DF7B22;
 
     /* Semantic accents */
-    --hb-teal: #0F766E;
+    --hb-teal: #3E8E7E;
     --hb-emerald: #059669;
     --hb-blue: #2563EB;
     --hb-sky: #4B9CD3;
