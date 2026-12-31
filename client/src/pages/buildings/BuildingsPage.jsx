@@ -33,6 +33,7 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope, getBuildingBadgeStyle } from '@/context/BuildingScopeContext';
 import { formatMoney } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -62,6 +63,7 @@ const PORTFOLIO_BANNER_IMAGE =
 export default function BuildingsPage() {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const { selectedBuildingId, setSelectedBuildingId } = useBuildingScope();
   const canDeleteBuilding = user?.role === 'OWNER' || hasPermission('building.manage');
 
   const [buildings, setBuildings] = useState([]);
@@ -262,7 +264,7 @@ export default function BuildingsPage() {
       {viewMode === 'table' ? (
       <DataTableShell
         primaryAction={{
-          label: 'New building',
+          label: 'New Building',
           icon: Plus,
           onClick: () => setModalOpen(true),
         }}
@@ -343,20 +345,40 @@ export default function BuildingsPage() {
             const occupancyPct = total > 0 ? Math.round((occupied / total) * 100) : 0;
             const rentRoll = Number(b.monthly_rent_roll ?? b.rent_roll ?? 0) || 0;
             const code = `BLD-${String(b.id).padStart(3, '0')}`;
+            const bStyle = getBuildingBadgeStyle(b);
+            const isSelected = String(selectedBuildingId) === String(b.id);
 
             return (
               <tr
                 key={b.id}
                 onClick={() => navigate(`/buildings/${b.id}`)}
-                className="hover:bg-[#F8FAFB] transition-colors cursor-pointer"
+                className={`hover:bg-[#F8FAFB] transition-colors cursor-pointer ${
+                  isSelected ? 'bg-[#F0FDFA]/70' : ''
+                }`}
               >
                 <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
                   {code}
                 </td>
                 <td className="px-5 py-3.5">
-                  <div className="font-semibold text-[#0F172A]">{b.name}</div>
-                  <div className="text-[11px] text-[#475569] mt-0.5">
-                    {b.address || 'Address not specified'}
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className={`h-8 w-8 rounded-lg text-[11px] font-bold flex items-center justify-center shrink-0 ${bStyle.avatar}`}
+                    >
+                      {bStyle.monogram}
+                    </span>
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[#0F172A] flex items-center gap-1.5">
+                        <span>{b.name}</span>
+                        {isSelected && (
+                          <span className="rounded-full bg-[#147A6E] text-white text-[9.5px] font-bold px-1.5 py-0.5">
+                            Selected
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-[11px] text-[#475569] mt-0.5">
+                        {b.address || 'Address not specified'}
+                      </div>
+                    </div>
                   </div>
                 </td>
                 <td className="px-5 py-3.5 text-[#334155]">
@@ -393,48 +415,40 @@ export default function BuildingsPage() {
                   />
                 </td>
                 <td
-                  className="px-5 py-3.5 text-right"
+                  className="px-5 py-3.5 text-right whitespace-nowrap"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="inline-flex items-center justify-end gap-1.5">
-                    <button
+                    <Button
                       type="button"
-                      onClick={() => navigate(`/buildings/${b.id}`)}
-                      title="Manage Building"
-                      className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] flex items-center justify-center text-[#0284C7] transition-colors"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setSelectedBuildingId(String(b.id));
+                        navigate(`/units?building_id=${b.id}`);
+                      }}
+                      className="h-7 px-2.5 text-[11px] border-[#E5EAEB] text-[#147A6E] hover:bg-[#F0FDFA]"
                     >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <button
-                          type="button"
-                          title="More actions"
-                          className="h-7 w-7 rounded-md border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] flex items-center justify-center text-[#475569] transition-colors"
-                        >
-                          <MoreHorizontal className="h-3.5 w-3.5" />
-                        </button>
-                      </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
-                        <DropdownMenuItem
-                          onClick={() => navigate(`/buildings/${b.id}`)}
-                          className="gap-2 cursor-pointer text-xs"
-                        >
-                          <ExternalLink className="h-3.5 w-3.5" /> Manage Floors & Units
-                        </DropdownMenuItem>
-                        {canDeleteBuilding && (
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setDeletingBuilding(b);
-                              setDeleteAlertOpen(true);
-                            }}
-                            className="gap-2 cursor-pointer text-xs text-[#D63333]"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" /> Delete Building
-                          </DropdownMenuItem>
-                        )}
-                      </DropdownMenuContent>
-                    </DropdownMenu>
+                      View Units
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => navigate(`/buildings/${b.id}`)}
+                      className="h-7 px-2.5 text-[11px] border-[#E5EAEB] text-[#334155]"
+                    >
+                      Details
+                    </Button>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => navigate(`/buildings/${b.id}`)}
+                      className="h-7 px-2.5 text-[11px] border-[#E5EAEB] text-[#334155]"
+                    >
+                      Edit
+                    </Button>
                   </div>
                 </td>
               </tr>
@@ -509,16 +523,20 @@ export default function BuildingsPage() {
                 const occupancyPct = total > 0 ? Math.round((occupied / total) * 100) : 0;
                 const rentRoll = Number(b.monthly_rent_roll ?? b.rent_roll ?? 0) || 0;
                 const code = `BLD-${String(b.id).padStart(3, '0')}`;
+                const bStyle = getBuildingBadgeStyle(b);
+                const isSelected = String(selectedBuildingId) === String(b.id);
                 return (
                   <div
                     key={b.id}
-                    className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
+                    className={`bg-white rounded-2xl border shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all ${
+                      isSelected ? 'border-[#147A6E] ring-1 ring-[#147A6E]/30' : 'border-[#EEF2F6]'
+                    }`}
                   >
                     <div className="space-y-3">
                       <div className="flex items-start justify-between gap-2">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="h-11 w-11 rounded-xl bg-[#E6F4F2] text-[#147A6E] flex items-center justify-center shrink-0">
-                            <Building2 className="h-5 w-5" />
+                          <div className={`h-11 w-11 rounded-xl text-[13px] font-bold flex items-center justify-center shrink-0 ${bStyle.avatar}`}>
+                            {bStyle.monogram}
                           </div>
                           <div className="min-w-0">
                             <span className="font-mono text-[10.5px] font-bold text-[#0F766E]">
@@ -591,57 +609,6 @@ export default function BuildingsPage() {
           )}
         </div>
       )}
-
-      {/* 3-Card Bottom Quick-Link Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Link
-          to="/units"
-          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#EFF6FF] text-[#2563EB] flex items-center justify-center shrink-0">
-              <DoorOpen className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-[13.5px] font-bold text-[#0F172A]">Units &amp; Occupancy</div>
-              <div className="text-[11.5px] text-[#475569]">
-                {stats.totalUnits} total · {stats.vacantUnits} vacant
-              </div>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
-        </Link>
-        <Link
-          to="/move-in"
-          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
-              <UserPlus className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-[13.5px] font-bold text-[#0F172A]">Move-In Wizard</div>
-              <div className="text-[11.5px] text-[#475569]">Assign vacant flats &amp; deposits</div>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
-        </Link>
-        <Link
-          to="/expenses"
-          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#F5F3FF] text-[#7C3AED] flex items-center justify-center shrink-0">
-              <Wallet className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-[13.5px] font-bold text-[#0F172A]">Property Expenses</div>
-              <div className="text-[11.5px] text-[#475569]">Track repairs &amp; operating spend</div>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
-        </Link>
-      </div>
 
       {/* Add Building Modal */}
       <Dialog open={modalOpen} onOpenChange={setModalOpen}>

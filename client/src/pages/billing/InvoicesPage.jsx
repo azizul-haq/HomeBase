@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -32,12 +33,20 @@ import {
 
 export default function InvoicesPage() {
   const navigate = useNavigate();
+  const { selectedBuildingId: scopeBuildingId } = useBuildingScope();
   const [invoices, setInvoices] = useState([]);
   const [loading, setLoading] = useState(true);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
-  const [buildingFilter, setBuildingFilter] = useState('');
+  const [buildingFilter, setBuildingFilter] = useState(
+    scopeBuildingId !== 'ALL' ? scopeBuildingId : ''
+  );
+
+  useEffect(() => {
+    setBuildingFilter(scopeBuildingId !== 'ALL' ? scopeBuildingId : '');
+    setPage(1);
+  }, [scopeBuildingId]);
   const [buildings, setBuildings] = useState([]);
   const [page, setPage] = useState(1);
   const [meta, setMeta] = useState({ page: 1, limit: 10, total: 0, totalPages: 1 });

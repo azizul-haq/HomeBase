@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import api from '@/api/axios';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -31,6 +32,7 @@ import {
 } from 'lucide-react';
 
 export default function MeterReadingsPage() {
+  const { selectedBuildingId: scopeBuildingId } = useBuildingScope();
   const [buildings, setBuildings] = useState([]);
   const [billTypes, setBillTypes] = useState([]);
   const [loadingInitial, setLoadingInitial] = useState(true);
@@ -44,6 +46,12 @@ export default function MeterReadingsPage() {
     const m = String(now.getMonth() + 1).padStart(2, '0');
     return `${y}-${m}`;
   });
+
+  useEffect(() => {
+    if (scopeBuildingId !== 'ALL' && buildings.some((b) => String(b.id) === String(scopeBuildingId))) {
+      setSelectedBuildingId(String(scopeBuildingId));
+    }
+  }, [scopeBuildingId, buildings]);
 
   // Grid Data
   const [gridData, setGridData] = useState([]);
@@ -62,7 +70,11 @@ export default function MeterReadingsPage() {
 
         const bList = bRes.data || [];
         setBuildings(bList);
-        if (bList.length > 0) setSelectedBuildingId(String(bList[0].id));
+        if (scopeBuildingId !== 'ALL' && bList.some((b) => String(b.id) === String(scopeBuildingId))) {
+          setSelectedBuildingId(String(scopeBuildingId));
+        } else if (bList.length > 0) {
+          setSelectedBuildingId(String(bList[0].id));
+        }
 
         const metered = (btRes.data || []).filter((b) => b.calc === 'METERED' && b.is_active);
         setBillTypes(metered);

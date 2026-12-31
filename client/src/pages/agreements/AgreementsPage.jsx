@@ -21,6 +21,7 @@ import {
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { formatDate, formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -39,6 +40,7 @@ import {
 export default function AgreementsPage() {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const { selectedBuildingId } = useBuildingScope();
   const canDeleteAgreement = user?.role === 'OWNER' || hasPermission('agreement.manage');
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -61,6 +63,7 @@ export default function AgreementsPage() {
         limit: 10,
         search: search || undefined,
         status: statusFilter !== 'ALL' ? statusFilter : undefined,
+        building_id: selectedBuildingId !== 'ALL' ? selectedBuildingId : undefined,
       };
 
       const res = await api.get('/agreements', { params });
@@ -75,7 +78,7 @@ export default function AgreementsPage() {
 
   useEffect(() => {
     fetchAgreements();
-  }, [search, statusFilter, page]);
+  }, [search, statusFilter, page, selectedBuildingId]);
 
   const updateParam = (key, val) => {
     const next = new URLSearchParams(searchParams);

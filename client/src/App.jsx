@@ -2,6 +2,7 @@ import React from 'react';
 import { BrowserRouter } from 'react-router-dom';
 import { ThemeProvider } from '@/context/ThemeContext';
 import { AuthProvider } from '@/context/AuthContext';
+import { BuildingScopeProvider } from '@/context/BuildingScopeContext';
 import ErrorBoundary from '@/components/common/ErrorBoundary';
 import AppRoutes from '@/routes/AppRoutes';
 
@@ -11,12 +12,14 @@ export default function App() {
   return (
     <ThemeProvider>
       <AuthProvider>
-        <BrowserRouter>
-          <ErrorBoundary>
-            <AppRoutes />
-          </ErrorBoundary>
-          <Toaster richColors position="top-right" />
-        </BrowserRouter>
+        <BuildingScopeProvider>
+          <BrowserRouter>
+            <ErrorBoundary>
+              <AppRoutes />
+            </ErrorBoundary>
+            <Toaster richColors position="top-right" />
+          </BrowserRouter>
+        </BuildingScopeProvider>
       </AuthProvider>
     </ThemeProvider>
   );

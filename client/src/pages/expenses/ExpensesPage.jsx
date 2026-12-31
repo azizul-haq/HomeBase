@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -48,6 +49,7 @@ import {
 
 export default function ExpensesPage() {
   const { user } = useAuth();
+  const { selectedBuildingId: scopeBuildingId } = useBuildingScope();
   const isOwner = user?.role === 'OWNER';
   const [expenses, setExpenses] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -57,7 +59,14 @@ export default function ExpensesPage() {
 
   const [search, setSearch] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('ALL');
-  const [selectedBuilding, setSelectedBuilding] = useState('ALL');
+  const [selectedBuilding, setSelectedBuilding] = useState(
+    scopeBuildingId !== 'ALL' ? scopeBuildingId : 'ALL'
+  );
+
+  useEffect(() => {
+    setSelectedBuilding(scopeBuildingId !== 'ALL' ? scopeBuildingId : 'ALL');
+    setPage(1);
+  }, [scopeBuildingId]);
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
   const [page, setPage] = useState(1);

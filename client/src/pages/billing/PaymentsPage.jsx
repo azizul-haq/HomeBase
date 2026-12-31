@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -45,6 +46,7 @@ import {
 
 export default function PaymentsPage() {
   const { hasPermission } = useAuth();
+  const { selectedBuildingId } = useBuildingScope();
   const canVoidPayment = hasPermission('payment.void');
   const [searchParams, setSearchParams] = useSearchParams();
   const [payments, setPayments] = useState([]);
@@ -101,7 +103,12 @@ export default function PaymentsPage() {
       if (voidFilter !== '') params.is_void = voidFilter;
 
       const res = await api.get('/payments', { params });
-      setPayments(res.data?.data || res.data || []);
+      const rawList = res.data?.data || res.data || [];
+      setPayments(
+        selectedBuildingId !== 'ALL'
+          ? rawList.filter((p) => String(p.building_id) === String(selectedBuildingId))
+          : rawList
+      );
       if (res.meta) {
         setMeta(res.meta);
       }
@@ -158,7 +165,7 @@ export default function PaymentsPage() {
       fetchPayments();
     }, 300);
     return () => clearTimeout(timer);
-  }, [searchTerm, methodFilter, voidFilter, page]);
+  }, [searchTerm, methodFilter, voidFilter, page, selectedBuildingId]);
 
   const handleCollectSubmit = async (e) => {
     e.preventDefault();

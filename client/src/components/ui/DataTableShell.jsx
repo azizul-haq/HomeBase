@@ -23,6 +23,8 @@ export function DataTableShell({
   pagination,
   className,
 }) {
+  const hasTitleBlock = Boolean(title || subtitle);
+
   return (
     <div
       className={cn(
@@ -30,8 +32,8 @@ export function DataTableShell({
         className
       )}
     >
-      {/* Card Header */}
-      {(title || subtitle || primaryAction || secondaryActions) && (
+      {/* Card Header (only when title/subtitle exist) */}
+      {hasTitleBlock && (
         <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
             {title && (
@@ -44,53 +46,55 @@ export function DataTableShell({
             )}
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
-            {primaryAction && (
-              <button
-                type="button"
-                onClick={primaryAction.onClick}
-                disabled={primaryAction.disabled}
-                className={cn(
-                  'inline-flex items-center gap-1.5 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
-                  primaryAction.className
-                )}
-              >
-                {primaryAction.icon && <primaryAction.icon className="h-3.5 w-3.5" />}
-                <span>{primaryAction.label}</span>
-              </button>
-            )}
+          {(primaryAction || secondaryActions) && (
+            <div className="flex flex-wrap items-center gap-2">
+              {primaryAction && (
+                <button
+                  type="button"
+                  onClick={primaryAction.onClick}
+                  disabled={primaryAction.disabled}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                    primaryAction.className
+                  )}
+                >
+                  {primaryAction.icon && <primaryAction.icon className="h-3.5 w-3.5" />}
+                  <span>{primaryAction.label}</span>
+                </button>
+              )}
 
-            {Array.isArray(secondaryActions)
-              ? secondaryActions.map((action, idx) => (
-                  <button
-                    key={action.key || idx}
-                    type="button"
-                    onClick={action.onClick}
-                    disabled={action.disabled}
-                    className={cn(
-                      'inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[#334155] text-[12px] font-medium px-3 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
-                      action.className
-                    )}
-                  >
-                    {action.icon && (
-                      <action.icon
-                        className={cn('h-3.5 w-3.5', action.iconClassName || 'text-[#475569]')}
-                      />
-                    )}
-                    <span>{action.label}</span>
-                  </button>
-                ))
-              : secondaryActions}
-          </div>
+              {Array.isArray(secondaryActions)
+                ? secondaryActions.map((action, idx) => (
+                    <button
+                      key={action.key || idx}
+                      type="button"
+                      onClick={action.onClick}
+                      disabled={action.disabled}
+                      className={cn(
+                        'inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[#334155] text-[12px] font-medium px-3 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                        action.className
+                      )}
+                    >
+                      {action.icon && (
+                        <action.icon
+                          className={cn('h-3.5 w-3.5', action.iconClassName || 'text-[#475569]')}
+                        />
+                      )}
+                      <span>{action.label}</span>
+                    </button>
+                  ))
+                : secondaryActions}
+            </div>
+          )}
         </div>
       )}
 
-      {/* Search & Filter Toolbar */}
-      {(onSearchChange || filters || toolbarRight) && (
+      {/* Unified Search, Filter & Actions Toolbar */}
+      {(onSearchChange || filters || toolbarRight || (!hasTitleBlock && (primaryAction || secondaryActions))) && (
         <div
           className={cn(
             'px-5 pb-4 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2.5',
-            !(title || subtitle || primaryAction || secondaryActions) && 'pt-4'
+            !hasTitleBlock && 'pt-4'
           )}
         >
           <div className="flex flex-wrap items-center gap-2.5 flex-1">
@@ -108,8 +112,46 @@ export function DataTableShell({
             )}
             {filters}
           </div>
-          {toolbarRight && (
-            <div className="flex items-center gap-2 shrink-0">{toolbarRight}</div>
+          {(toolbarRight || (!hasTitleBlock && (primaryAction || secondaryActions))) && (
+            <div className="flex flex-wrap items-center gap-2 shrink-0">
+              {toolbarRight}
+              {!hasTitleBlock &&
+                (Array.isArray(secondaryActions)
+                  ? secondaryActions.map((action, idx) => (
+                      <button
+                        key={action.key || idx}
+                        type="button"
+                        onClick={action.onClick}
+                        disabled={action.disabled}
+                        className={cn(
+                          'inline-flex items-center gap-1.5 rounded-lg border border-[#E5EAEB] bg-white hover:bg-[#F8FAFB] text-[#334155] text-[12px] font-medium px-3 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                          action.className
+                        )}
+                      >
+                        {action.icon && (
+                          <action.icon
+                            className={cn('h-3.5 w-3.5', action.iconClassName || 'text-[#475569]')}
+                          />
+                        )}
+                        <span>{action.label}</span>
+                      </button>
+                    ))
+                  : secondaryActions)}
+              {!hasTitleBlock && primaryAction && (
+                <button
+                  type="button"
+                  onClick={primaryAction.onClick}
+                  disabled={primaryAction.disabled}
+                  className={cn(
+                    'inline-flex items-center gap-1.5 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12px] font-semibold px-3.5 py-2 transition-colors disabled:opacity-50 disabled:pointer-events-none',
+                    primaryAction.className
+                  )}
+                >
+                  {primaryAction.icon && <primaryAction.icon className="h-3.5 w-3.5" />}
+                  <span>{primaryAction.label}</span>
+                </button>
+              )}
+            </div>
           )}
         </div>
       )}

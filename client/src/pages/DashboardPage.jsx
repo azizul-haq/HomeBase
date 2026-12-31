@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useMemo } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -90,6 +91,7 @@ const AVATAR_TONES = [
 
 export default function DashboardPage() {
   const { user, hasPermission } = useAuth();
+  const { selectedBuildingId, activeBuilding } = useBuildingScope();
   const isOwner = user?.role === 'OWNER';
   const canViewReports = isOwner || hasPermission('report.view');
   const canViewDues = canViewReports || hasPermission('invoice.manage');
@@ -121,16 +123,19 @@ export default function DashboardPage() {
         if (isRefresh) setRefreshing(true);
         else setLoading(true);
 
+        const bParam = selectedBuildingId !== 'ALL' ? `&building_id=${selectedBuildingId}` : '';
+        const bQuery = selectedBuildingId !== 'ALL' ? `?building_id=${selectedBuildingId}` : '';
+
         const [sumRes, chartRes, duesRes, expRes, maintRes, tenantsRes, bldRes] =
           await Promise.allSettled([
-            canViewReports ? api.get('/dashboard/summary') : Promise.resolve(null),
-            canViewReports ? api.get('/dashboard/charts') : Promise.resolve(null),
-            canViewDues ? api.get('/invoices/dues') : Promise.resolve(null),
+            canViewReports ? api.get(`/dashboard/summary${bQuery}`) : Promise.resolve(null),
+            canViewReports ? api.get(`/dashboard/charts${bQuery}`) : Promise.resolve(null),
+            canViewDues ? api.get(`/invoices/dues${bQuery}`) : Promise.resolve(null),
             canViewAgreements
-              ? api.get('/agreements?expiring_within=60&limit=100')
+              ? api.get(`/agreements?expiring_within=60&limit=100${bParam}`)
               : Promise.resolve(null),
-            canViewMaintenance ? api.get('/maintenance?limit=100') : Promise.resolve(null),
-            canViewTenants ? api.get('/tenants?limit=100') : Promise.resolve(null),
+            canViewMaintenance ? api.get(`/maintenance?limit=100${bParam}`) : Promise.resolve(null),
+            canViewTenants ? api.get(`/tenants?limit=100${bParam}`) : Promise.resolve(null),
             canViewBuildings ? api.get('/buildings?limit=20') : Promise.resolve(null),
           ]);
 
@@ -177,7 +182,12 @@ export default function DashboardPage() {
         }
         if (bldRes.status === 'fulfilled' && bldRes.value) {
           const rows = bldRes.value?.data?.data || bldRes.value?.data || [];
-          setBuildings(Array.isArray(rows) ? rows : []);
+          const allBlds = Array.isArray(rows) ? rows : [];
+          setBuildings(
+            selectedBuildingId !== 'ALL'
+              ? allBlds.filter((b) => String(b.id) === String(selectedBuildingId))
+              : allBlds
+          );
         }
 
         setLoadedAt(new Date());
@@ -195,6 +205,7 @@ export default function DashboardPage() {
       canViewMaintenance,
       canViewTenants,
       canViewBuildings,
+      selectedBuildingId,
     ]
   );
 
@@ -204,10 +215,20 @@ export default function DashboardPage() {
 
   const portfolio = summary?.portfolio || {};
   const financials = summary?.financials || {};
-  const totalBuildings = Number(portfolio.total_buildings || buildings.length || 0);
-  const totalUnits = Number(portfolio.total_units || 0);
-  const occupiedUnits = Number(portfolio.occupied_units || 0);
-  const vacantUnits = Number(portfolio.vacant_units || 0);
+  const scopedBuilding =
+    selectedBuildingId !== 'ALL'
+      ? activeBuilding || buildings.find((b) => String(b.id) === String(selectedBuildingId))
+      : null;
+  const totalBuildings = scopedBuilding ? 1 : Number(portfolio.total_buildings || buildings.length || 0);
+  const totalUnits = scopedBuilding
+    ? Number(scopedBuilding.total_units || 0)
+    : Number(portfolio.total_units || 0);
+  const occupiedUnits = scopedBuilding
+    ? Number(scopedBuilding.occupied_units || 0)
+    : Number(portfolio.occupied_units || 0);
+  const vacantUnits = scopedBuilding
+    ? Math.max(0, totalUnits - occupiedUnits)
+    : Number(portfolio.vacant_units || 0);
   const occupancyRate = Number(portfolio.occupancy_rate || 0);
   const activeTenants = Number(portfolio.active_tenants || 0);
   const monthBilled = Number(financials.current_month_billed || 0);

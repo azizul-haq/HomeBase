@@ -28,6 +28,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
 import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
 import WorkspaceJoinShare from '@/components/common/WorkspaceJoinShare';
@@ -52,6 +53,7 @@ import {
 export default function TenantsPage() {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const { selectedBuildingId } = useBuildingScope();
   const canDeleteTenant = user?.role === 'OWNER' || hasPermission('tenant.manage');
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -98,17 +100,19 @@ export default function TenantsPage() {
   const fetchTenants = async () => {
     try {
       setLoading(true);
+      const bId = selectedBuildingId !== 'ALL' ? selectedBuildingId : undefined;
       const params = {
         page,
         limit: 10,
         search: search || undefined,
         status: statusFilter !== 'ALL' ? statusFilter : undefined,
         nid_verified: verifiedFilter !== 'ALL' ? verifiedFilter : undefined,
+        building_id: bId,
       };
 
       const [res, kpiRes] = await Promise.allSettled([
         api.get('/tenants', { params }),
-        api.get('/tenants', { params: { page: 1, limit: 200 } }),
+        api.get('/tenants', { params: { page: 1, limit: 200, building_id: bId } }),
       ]);
 
       if (res.status === 'fulfilled') {
@@ -127,7 +131,7 @@ export default function TenantsPage() {
 
   useEffect(() => {
     fetchTenants();
-  }, [search, statusFilter, verifiedFilter, page]);
+  }, [search, statusFilter, verifiedFilter, page, selectedBuildingId]);
 
   const handleDeleteTenant = async () => {
     if (!deletingTenant) return;

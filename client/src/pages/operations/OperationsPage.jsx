@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
@@ -113,12 +114,22 @@ export default function OperationsPage() {
   const [tenants, setTenants] = useState([]);
   const [mechanics, setMechanics] = useState([]);
 
+  const { selectedBuildingId: scopeBuildingId, canUseBuildingScope } = useBuildingScope();
+
   // Maintenance state
   const [maintenance, setMaintenance] = useState([]);
   const [loadingMaint, setLoadingMaint] = useState(false);
   const [maintSearch, setMaintSearch] = useState('');
   const [maintStatusFilter, setMaintStatusFilter] = useState('ALL');
-  const [maintBuildingFilter, setMaintBuildingFilter] = useState('ALL');
+  const [maintBuildingFilter, setMaintBuildingFilter] = useState(
+    canUseBuildingScope && scopeBuildingId !== 'ALL' ? scopeBuildingId : 'ALL'
+  );
+
+  useEffect(() => {
+    if (canUseBuildingScope) {
+      setMaintBuildingFilter(scopeBuildingId !== 'ALL' ? scopeBuildingId : 'ALL');
+    }
+  }, [scopeBuildingId, canUseBuildingScope]);
   const [maintModalOpen, setMaintModalOpen] = useState(false);
   const [maintSubmitting, setMaintSubmitting] = useState(false);
   const [maintForm, setMaintForm] = useState({

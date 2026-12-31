@@ -43,6 +43,7 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope, getBuildingBadgeStyle } from '@/context/BuildingScopeContext';
 import {
   Home,
   Plus,
@@ -66,6 +67,11 @@ import {
 export default function UnitsPage() {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const {
+    buildings: scopeBuildings,
+    selectedBuildingId,
+    setSelectedBuildingId,
+  } = useBuildingScope();
   const canDeleteUnit = user?.role === 'OWNER' || hasPermission('unit.manage');
   const [searchParams, setSearchParams] = useSearchParams();
 
@@ -81,7 +87,8 @@ export default function UnitsPage() {
   const [summaryStats, setSummaryStats] = useState(null);
 
   const search = searchParams.get('search') || '';
-  const buildingFilter = searchParams.get('building_id') || 'ALL';
+  const urlBuildingId = searchParams.get('building_id');
+  const buildingFilter = urlBuildingId || selectedBuildingId || 'ALL';
   const statusFilter = searchParams.get('status') || 'ALL';
   const page = parseInt(searchParams.get('page') || '1', 10);
 
@@ -314,6 +321,24 @@ export default function UnitsPage() {
     { key: 'actions', label: 'ACTIONS', align: 'right' },
   ];
 
+  const displayBuildings = scopeBuildings.length > 0 ? scopeBuildings : buildings;
+  const totalPortfolioUnits = displayBuildings.reduce(
+    (sum, b) => sum + (Number(b.total_units ?? b.unit_count) || 0),
+    0
+  );
+
+  const handleSelectBuildingTab = (nextId) => {
+    setSelectedBuildingId(nextId);
+    const next = new URLSearchParams(searchParams);
+    if (nextId === 'ALL') {
+      next.delete('building_id');
+    } else {
+      next.set('building_id', String(nextId));
+    }
+    next.set('page', '1');
+    setSearchParams(next, { replace: true });
+  };
+
   return (
     <div className="space-y-4">
       {/* 4 Top KPI Cards */}
@@ -347,6 +372,52 @@ export default function UnitsPage() {
           accent="purple"
         />
       </div>
+
+      {/* Building Filter Tabs */}
+      {displayBuildings.length > 0 && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => handleSelectBuildingTab('ALL')}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3.5 py-2 text-[12px] font-semibold transition-colors ${
+              buildingFilter === 'ALL'
+                ? 'bg-[#147A6E] text-white border-[#147A6E] shadow-sm'
+                : 'bg-white text-[#334155] border-[#E5EAEB] hover:border-[#147A6E]/40'
+            }`}
+          >
+            <Building2 className="h-3.5 w-3.5" />
+            All Buildings ({totalPortfolioUnits || meta.total})
+          </button>
+          {displayBuildings.map((b) => {
+            const isActive = String(buildingFilter) === String(b.id);
+            const bStyle = getBuildingBadgeStyle(b);
+            const bCount = Number(b.total_units ?? b.unit_count) || 0;
+            return (
+              <button
+                key={b.id}
+                type="button"
+                onClick={() => handleSelectBuildingTab(String(b.id))}
+                className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-[12px] font-semibold transition-colors ${
+                  isActive
+                    ? 'bg-[#147A6E] text-white border-[#147A6E] shadow-sm'
+                    : 'bg-white text-[#334155] border-[#E5EAEB] hover:border-[#147A6E]/40'
+                }`}
+              >
+                <span
+                  className={`h-5 w-5 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0 ${
+                    isActive ? 'bg-white/20 text-white' : bStyle.avatar
+                  }`}
+                >
+                  {bStyle.monogram}
+                </span>
+                <span>
+                  {b.name} ({bCount})
+                </span>
+              </button>
+            );
+          })}
+        </div>
+      )}
 
       {/* Units View: Table / Cards Toggle */}
       {viewMode === 'table' ? (
@@ -392,7 +463,7 @@ export default function UnitsPage() {
 
             <select
               value={buildingFilter}
-              onChange={(e) => updateParam('building_id', e.target.value)}
+              onChange={(e) => handleSelectBuildingTab(e.target.value)}
               className="h-9 rounded-lg border border-[#D4DCDF] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#147A6E] focus:border-[#147A6E]"
             >
               <option value="ALL">All buildings</option>
@@ -456,8 +527,20 @@ export default function UnitsPage() {
                   {unitCode}
                 </td>
                 <td className="px-5 py-3.5">
-                  <div className="font-semibold text-[#0F172A]">
-                    {unit.building_name} #{unit.unit_no}
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <span className="font-semibold text-[#0F172A]">
+                      #{unit.unit_no}
+                    </span>
+                    <span
+                      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10.5px] font-semibold ${
+                        getBuildingBadgeStyle(unit.building_id, unit.building_name).pill
+                      }`}
+                    >
+                      <span className="font-bold">
+                        {getBuildingBadgeStyle(unit.building_id, unit.building_name).monogram}
+                      </span>
+                      <span>{unit.building_name}</span>
+                    </span>
                   </div>
                   <div className="text-[11px] text-[#475569] mt-0.5 tabular-nums">
                     {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
@@ -621,85 +704,131 @@ export default function UnitsPage() {
               No units match your current filter criteria.
             </div>
           ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-              {units.map((unit) => {
-                const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
-                const dotClass =
-                  unit.status === 'OCCUPIED'
-                    ? 'bg-[#10B981]'
-                    : unit.status === 'MAINTENANCE'
-                      ? 'bg-[#F59E0B]'
-                      : 'bg-[#0284C7]';
+            <div className="space-y-6">
+              {(buildingFilter === 'ALL'
+                ? Object.values(
+                    units.reduce((acc, u) => {
+                      const key = String(u.building_id || u.building_name || 'other');
+                      if (!acc[key]) {
+                        acc[key] = {
+                          building_id: u.building_id,
+                          building_name: u.building_name || 'Building',
+                          items: [],
+                        };
+                      }
+                      acc[key].items.push(u);
+                      return acc;
+                    }, {})
+                  )
+                : [{ building_id: buildingFilter, building_name: units[0]?.building_name || '', items: units }]
+              ).map((group) => {
+                const gStyle = getBuildingBadgeStyle(group.building_id, group.building_name);
                 return (
-                  <div
-                    key={unit.id}
-                    className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
-                  >
-                    <div className="space-y-3">
-                      <div className="flex items-start justify-between gap-2">
-                        <div className="min-w-0">
-                          <div className="flex items-center gap-2">
-                            <span className={`h-2 w-2 rounded-full ${dotClass}`} />
-                            <span className="font-mono text-[10.5px] font-bold text-[#0F766E]">
-                              {unitCode}
-                            </span>
+                  <div key={String(group.building_id)} className="space-y-3">
+                    {buildingFilter === 'ALL' && (
+                      <div className="flex items-center gap-2.5 px-1">
+                        <span
+                          className={`h-6 w-6 rounded-md text-[10px] font-bold flex items-center justify-center ${gStyle.avatar}`}
+                        >
+                          {gStyle.monogram}
+                        </span>
+                        <h3 className="text-[13.5px] font-bold text-[#0F172A]">
+                          {group.building_name}
+                        </h3>
+                        <span className="text-[12px] text-[#475569]">
+                          — {group.items.length} units on page
+                        </span>
+                      </div>
+                    )}
+                    <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+                      {group.items.map((unit) => {
+                        const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
+                        const uStyle = getBuildingBadgeStyle(unit.building_id, unit.building_name);
+                        const dotClass =
+                          unit.status === 'OCCUPIED'
+                            ? 'bg-[#10B981]'
+                            : unit.status === 'MAINTENANCE'
+                              ? 'bg-[#F59E0B]'
+                              : 'bg-[#0284C7]';
+                        return (
+                          <div
+                            key={unit.id}
+                            className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:shadow-[0_12px_28px_-6px_rgba(18,45,45,0.12)] p-5 flex flex-col justify-between gap-4 transition-all"
+                          >
+                            <div className="space-y-3">
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="flex items-center gap-2 flex-wrap">
+                                    <span className={`h-2 w-2 rounded-full ${dotClass}`} />
+                                    <span className="font-mono text-[10.5px] font-bold text-[#0F766E]">
+                                      {unitCode}
+                                    </span>
+                                    <span
+                                      className={`inline-flex items-center gap-1 rounded-md border px-1.5 py-0.5 text-[10px] font-semibold ${uStyle.pill}`}
+                                    >
+                                      {uStyle.monogram} · {unit.building_name}
+                                    </span>
+                                  </div>
+                                  <h3 className="text-[15.5px] font-bold text-[#0F172A] mt-1 truncate">
+                                    Flat #{unit.unit_no}
+                                  </h3>
+                                </div>
+                                <StatusBadge status={unit.status} />
+                              </div>
+
+                              <div className="text-[12px] text-[#475569]">
+                                Floor {unit.floor_no} · {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
+                                {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
+                              </div>
+
+                              <div className="rounded-xl bg-[#F4F7FA] px-3 py-2 text-[12px]">
+                                {unit.status === 'OCCUPIED' ? (
+                                  <span className="text-[#0F172A] font-medium">
+                                    Resident: {unit.tenant_name || 'Active Resident'}
+                                  </span>
+                                ) : unit.status === 'MAINTENANCE' ? (
+                                  <span className="text-[#B45309] font-medium">
+                                    Under maintenance turnaround
+                                  </span>
+                                ) : (
+                                  <span className="text-[#0284C7] font-medium">
+                                    Vacant {unit.vacant_days ?? 0} day(s)
+                                  </span>
+                                )}
+                              </div>
+                            </div>
+
+                            <div className="pt-3 border-t border-[#EEF2F6] flex items-center justify-between gap-2">
+                              <div>
+                                <div className="text-[11px] font-semibold uppercase tracking-wide text-[#334155]">
+                                  Base Rent
+                                </div>
+                                <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
+                                  {formatMoney(unit.base_rent)}
+                                </div>
+                              </div>
+                              {unit.status === 'VACANT' ? (
+                                <Button
+                                  size="sm"
+                                  onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
+                                  className="h-8 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs"
+                                >
+                                  Start Move-In
+                                </Button>
+                              ) : (
+                                <Button
+                                  size="sm"
+                                  variant="outline"
+                                  onClick={() => openEditModal(unit)}
+                                  className="h-8 rounded-xl border-[#D4DCDF] text-[#334155] text-xs"
+                                >
+                                  Edit Specs
+                                </Button>
+                              )}
+                            </div>
                           </div>
-                          <h3 className="text-[15.5px] font-bold text-[#0F172A] mt-0.5 truncate">
-                            {unit.building_name} #{unit.unit_no}
-                          </h3>
-                        </div>
-                        <StatusBadge status={unit.status} />
-                      </div>
-
-                      <div className="text-[12px] text-[#475569]">
-                        Floor {unit.floor_no} · {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
-                        {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
-                      </div>
-
-                      <div className="rounded-xl bg-[#F4F7FA] px-3 py-2 text-[12px]">
-                        {unit.status === 'OCCUPIED' ? (
-                          <span className="text-[#0F172A] font-medium">
-                            Resident: {unit.tenant_name || 'Active Resident'}
-                          </span>
-                        ) : unit.status === 'MAINTENANCE' ? (
-                          <span className="text-[#B45309] font-medium">
-                            Under maintenance turnaround
-                          </span>
-                        ) : (
-                          <span className="text-[#0284C7] font-medium">
-                            Vacant {unit.vacant_days ?? 0} day(s)
-                          </span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="pt-3 border-t border-[#EEF2F6] flex items-center justify-between gap-2">
-                      <div>
-                        <div className="text-[11px] font-semibold uppercase tracking-wide text-[#334155]">
-                          Base Rent
-                        </div>
-                        <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
-                          {formatMoney(unit.base_rent)}
-                        </div>
-                      </div>
-                      {unit.status === 'VACANT' ? (
-                        <Button
-                          size="sm"
-                          onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
-                          className="h-8 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-xs"
-                        >
-                          Start Move-In
-                        </Button>
-                      ) : (
-                        <Button
-                          size="sm"
-                          variant="outline"
-                          onClick={() => openEditModal(unit)}
-                          className="h-8 rounded-xl border-[#D4DCDF] text-[#334155] text-xs"
-                        >
-                          Edit Specs
-                        </Button>
-                      )}
+                        );
+                      })}
                     </div>
                   </div>
                 );
@@ -737,55 +866,6 @@ export default function UnitsPage() {
           )}
         </div>
       )}
-
-      {/* 3-Card Bottom Quick-Link Row */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Link
-          to="/buildings"
-          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#E6F4F2] text-[#147A6E] flex items-center justify-center shrink-0">
-              <Building2 className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-[13.5px] font-bold text-[#0F172A]">Buildings Portfolio</div>
-              <div className="text-[11.5px] text-[#475569]">View towers &amp; floor maps</div>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
-        </Link>
-        <Link
-          to="/billing/meter-readings"
-          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#F5F3FF] text-[#7C3AED] flex items-center justify-center shrink-0">
-              <Gauge className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-[13.5px] font-bold text-[#0F172A]">Meter Readings</div>
-              <div className="text-[11.5px] text-[#475569]">Batch enter utility consumption</div>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
-        </Link>
-        <Link
-          to="/agreements"
-          className="bg-white rounded-2xl border border-[#EEF2F6] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] hover:border-[#147A6E]/35 p-4 flex items-center justify-between gap-3 transition-colors"
-        >
-          <div className="flex items-center gap-3">
-            <div className="h-10 w-10 rounded-xl bg-[#ECFDF5] text-[#059669] flex items-center justify-center shrink-0">
-              <FileText className="h-5 w-5" />
-            </div>
-            <div>
-              <div className="text-[13.5px] font-bold text-[#0F172A]">Lease Agreements</div>
-              <div className="text-[11.5px] text-[#475569]">Renewals, PDFs &amp; settlements</div>
-            </div>
-          </div>
-          <ArrowRight className="h-4 w-4 text-[#94A3B8]" />
-        </Link>
-      </div>
 
       {/* 1. Add Single Unit Modal */}
       <Dialog open={singleModalOpen} onOpenChange={setSingleModalOpen}>

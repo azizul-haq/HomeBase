@@ -31,8 +31,11 @@ import {
   Printer,
   User,
   BarChart3,
+  ChevronsUpDown,
+  Check,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useBuildingScope, getBuildingBadgeStyle } from '@/context/BuildingScopeContext';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -269,6 +272,13 @@ export default function DashboardLayout() {
   const location = useLocation();
   const navigate = useNavigate();
   const { user, logout, hasPermission } = useAuth();
+  const {
+    buildings,
+    selectedBuildingId,
+    setSelectedBuildingId,
+    activeBuilding,
+    canUseBuildingScope,
+  } = useBuildingScope();
 
   useEffect(() => {
     setSidebarOpen(false);
@@ -404,6 +414,116 @@ export default function DashboardLayout() {
           </button>
         </div>
 
+        {/* Building Scope Switcher */}
+        {canUseBuildingScope && buildings.length > 0 && !sidebarCollapsed && (
+          <div className="px-2.5 pt-3 pb-1 shrink-0">
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button
+                  type="button"
+                  aria-label="Switch building scope"
+                  className="w-full rounded-[10px] bg-[#183939] hover:bg-[#1F4747] border border-[#244D4D] px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    {activeBuilding ? (
+                      <span
+                        className={cn(
+                          'h-6 w-6 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0',
+                          getBuildingBadgeStyle(activeBuilding).avatar
+                        )}
+                      >
+                        {getBuildingBadgeStyle(activeBuilding).monogram}
+                      </span>
+                    ) : (
+                      <span className="h-6 w-6 rounded-md bg-[#147A6E]/30 border border-[#2DD4BF]/30 text-[#2DD4BF] flex items-center justify-center shrink-0">
+                        <Building2 className="h-3.5 w-3.5" />
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <div className="text-[10px] font-semibold uppercase tracking-wider text-[#A9C9C7] leading-none">
+                        Building Scope
+                      </div>
+                      <div className="text-[12px] font-semibold text-white truncate mt-0.5 leading-tight">
+                        {activeBuilding
+                          ? activeBuilding.name
+                          : `All Buildings (${buildings.length})`}
+                      </div>
+                    </div>
+                  </div>
+                  <ChevronsUpDown className="h-3.5 w-3.5 text-[#A9C9C7] shrink-0" />
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="start" className="w-64">
+                <DropdownMenuLabel className="text-[11px] uppercase tracking-wider text-[#475569]">
+                  Filter Workspace by Building
+                </DropdownMenuLabel>
+                <DropdownMenuSeparator />
+                <DropdownMenuItem
+                  onClick={() => {
+                    setSelectedBuildingId('ALL');
+                    setSidebarOpen(false);
+                  }}
+                  className="flex items-center justify-between gap-2 cursor-pointer"
+                >
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="h-6 w-6 rounded-md bg-[#E6F4F1] text-[#0F766E] flex items-center justify-center shrink-0">
+                      <Building2 className="h-3.5 w-3.5" />
+                    </span>
+                    <div className="min-w-0">
+                      <div className="text-[12.5px] font-semibold text-[#0F172A]">
+                        All Buildings ({buildings.length})
+                      </div>
+                      <div className="text-[11px] text-[#475569]">Full portfolio view</div>
+                    </div>
+                  </div>
+                  {selectedBuildingId === 'ALL' && (
+                    <Check className="h-4 w-4 text-[#147A6E] shrink-0" />
+                  )}
+                </DropdownMenuItem>
+                <DropdownMenuSeparator />
+                {buildings.map((b) => {
+                  const style = getBuildingBadgeStyle(b);
+                  const isSelected = String(selectedBuildingId) === String(b.id);
+                  const areaOrDist = b.district || b.city || '';
+                  const unitTotal = b.total_units ?? b.unit_count ?? 0;
+                  return (
+                    <DropdownMenuItem
+                      key={b.id}
+                      onClick={() => {
+                        setSelectedBuildingId(String(b.id));
+                        setSidebarOpen(false);
+                      }}
+                      className="flex items-center justify-between gap-2 cursor-pointer"
+                    >
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span
+                          className={cn(
+                            'h-6 w-6 rounded-md text-[10px] font-bold flex items-center justify-center shrink-0',
+                            style.avatar
+                          )}
+                        >
+                          {style.monogram}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="text-[12.5px] font-semibold text-[#0F172A] truncate">
+                            {b.name}
+                          </div>
+                          <div className="text-[11px] text-[#475569] truncate">
+                            {[areaOrDist, `${unitTotal} units`].filter(Boolean).join(' · ')}
+                          </div>
+                        </div>
+                      </div>
+                      {isSelected && (
+                        <Check className="h-4 w-4 text-[#147A6E] shrink-0" />
+                      )}
+                    </DropdownMenuItem>
+                  );
+                })}
+              </DropdownMenuContent>
+            </DropdownMenu>
+          </div>
+        )}
+
         {/* Grouped Navigation */}
         <nav className="flex-1 overflow-y-auto px-2.5 py-3 space-y-4 hb-sidebar-scroll">
           {visibleSections.map((section) => (
@@ -520,9 +640,30 @@ export default function DashboardLayout() {
             </button>
 
             <div className="min-w-0">
-              <h1 className="text-[16px] font-bold text-[#0F172A] leading-tight truncate">
-                {pageMeta.title}
-              </h1>
+              <div className="flex items-center gap-2 min-w-0">
+                <h1 className="text-[16px] font-bold text-[#0F172A] leading-tight truncate">
+                  {pageMeta.title}
+                </h1>
+                {canUseBuildingScope && activeBuilding && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedBuildingId('ALL')}
+                    title="Clear building filter (return to All Buildings)"
+                    className={cn(
+                      'hidden sm:inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[11px] font-semibold shrink-0 transition-opacity hover:opacity-85',
+                      getBuildingBadgeStyle(activeBuilding).pill
+                    )}
+                  >
+                    <span className="font-bold">
+                      {getBuildingBadgeStyle(activeBuilding).monogram}
+                    </span>
+                    <span className="truncate max-w-[140px]">
+                      Viewing: {activeBuilding.name}
+                    </span>
+                    <X className="h-3 w-3 shrink-0" />
+                  </button>
+                )}
+              </div>
               <p className="text-[11.5px] text-[#475569] leading-tight truncate hidden sm:block mt-0.5">
                 {pageMeta.subtitle}
               </p>

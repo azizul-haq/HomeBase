@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -31,10 +32,18 @@ import {
 
 export default function DuesPage() {
   const navigate = useNavigate();
+  const { selectedBuildingId: scopeBuildingId } = useBuildingScope();
   const [duesData, setDuesData] = useState(null);
   const [loading, setLoading] = useState(true);
   const [buildings, setBuildings] = useState([]);
-  const [selectedBuilding, setSelectedBuilding] = useState('');
+  const [selectedBuilding, setSelectedBuilding] = useState(
+    scopeBuildingId !== 'ALL' ? scopeBuildingId : ''
+  );
+
+  useEffect(() => {
+    setSelectedBuilding(scopeBuildingId !== 'ALL' ? scopeBuildingId : '');
+    setPage(1);
+  }, [scopeBuildingId]);
   const [searchTerm, setSearchTerm] = useState('');
   const [page, setPage] = useState(1);
   const pageSize = 10;
