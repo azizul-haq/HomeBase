@@ -1,7 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/context/AuthContext';
-import { AlertCircle, Loader2, Lock, Mail } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Loader2, Lock, Mail } from 'lucide-react';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
@@ -14,6 +14,7 @@ export default function SuperAdminLoginPage() {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [bgFailed, setBgFailed] = useState(false);
   const submittingRef = useRef(false);
 
   useEffect(() => {
@@ -46,60 +47,61 @@ export default function SuperAdminLoginPage() {
   };
 
   return (
-    <div className="relative min-h-screen bg-[#081515] flex flex-col items-center justify-center p-4 overflow-x-clip">
-      {/* Subtle Dot-Grid Pattern */}
+    <div className="relative min-h-screen bg-[#0E2620] flex flex-col items-center justify-center p-4 overflow-x-clip">
+      {/* Full-Bleed Apartment Building Backdrop */}
+      {!bgFailed && (
+        <img
+          src="/images/hero-dhaka-skyline.jpg"
+          alt="Dhaka residential apartment buildings"
+          onError={() => setBgFailed(true)}
+          className="absolute inset-0 w-full h-full object-cover object-center opacity-100"
+        />
+      )}
       <div
         aria-hidden="true"
-        className="absolute inset-0 opacity-25 pointer-events-none"
-        style={{
-          backgroundImage: 'radial-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px)',
-          backgroundSize: '24px 24px',
-        }}
-      />
-      {/* Soft Centered Emerald Radial Glow */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          background:
-            'radial-gradient(circle at 50% 42%, rgba(20, 122, 110, 0.22) 0%, rgba(8, 21, 21, 0) 62%)',
-        }}
+        className="absolute inset-0 bg-[#0E2620]/70 backdrop-blur-[2px]"
       />
 
       <div className="relative z-10 w-full max-w-[420px] space-y-5">
-        {/* Elevated Dark Admin Card */}
-        <div className="bg-[#0E2620]/90 backdrop-blur-md border border-white/10 rounded-2xl shadow-2xl p-8">
-          <div className="space-y-3 text-center mb-7">
-            <div className="mx-auto inline-flex items-center justify-center h-12 w-12 rounded-xl bg-white/5 border border-white/10">
-              <HomeBaseIcon size={30} />
-            </div>
-            <div>
-              <span className="inline-flex items-center rounded-full bg-[#D9F99D]/10 text-[#D9F99D] border border-[#D9F99D]/20 px-3 py-1 text-[11px] font-semibold tracking-wider uppercase">
-                RESTRICTED · PLATFORM OPS
+        {/* Crisp Elevated White Card */}
+        <div className="bg-white rounded-2xl shadow-2xl border border-white/20 p-8">
+          <div className="space-y-3 mb-7">
+            <div className="flex items-center justify-between gap-2">
+              <div className="inline-flex items-center gap-2.5">
+                <HomeBaseIcon size={32} />
+                <span className="text-[20px] font-bold tracking-tight text-[#0F172A]">
+                  HomeBase
+                </span>
+              </div>
+              <span className="inline-flex items-center rounded-full bg-[#F3F4F6] border border-[#E5E7EB] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5563]">
+                Admin
               </span>
             </div>
-            <h1 className="text-2xl font-bold text-white tracking-tight">
-              Super Admin Sign In
-            </h1>
-            <p className="text-sm text-[#A7C4C2] leading-relaxed">
-              Sign in to manage workspaces, billing plans, and onboarding leads.
-            </p>
+
+            <div className="pt-1">
+              <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+                Admin Sign In
+              </h1>
+              <p className="text-sm text-[#4B5563] mt-1 leading-relaxed">
+                Manage client workspaces and subscriptions.
+              </p>
+            </div>
           </div>
 
           <form onSubmit={handleSubmit} className="space-y-4">
             {error && (
-              <div className="flex items-start gap-2 p-3 text-sm rounded-xl bg-red-500/10 border border-red-400/30 text-red-200">
+              <div className="flex items-start gap-2 p-3 text-sm rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#B91C1C]">
                 <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
                 <span>{error}</span>
               </div>
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="sa-email" className="text-xs font-medium text-[#D1E5E4]">
-                Administrator Email
+              <Label htmlFor="sa-email" className="text-xs font-medium text-[#374151]">
+                Email address
               </Label>
               <div className="relative">
-                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#89AAA8] pointer-events-none" />
+                <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280] pointer-events-none" />
                 <Input
                   id="sa-email"
                   type="email"
@@ -108,17 +110,17 @@ export default function SuperAdminLoginPage() {
                   onChange={(e) => setEmail(e.target.value)}
                   required
                   autoComplete="email"
-                  className="h-11 pl-10 bg-[#081515]/80 border border-white/15 focus:border-[#D9F99D] focus-visible:ring-2 focus-visible:ring-[#17CF97]/20 focus-visible:ring-offset-0 text-white placeholder:text-[#6F8F8D] rounded-xl"
+                  className="h-11 pl-10 bg-white border border-[#E5E7EB] focus:border-[#0E2620] focus-visible:ring-1 focus-visible:ring-[#0E2620] text-[#0F172A] placeholder:text-[#9CA3AF] rounded-xl"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="sa-password" className="text-xs font-medium text-[#D1E5E4]">
+              <Label htmlFor="sa-password" className="text-xs font-medium text-[#374151]">
                 Password
               </Label>
               <div className="relative">
-                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#89AAA8] z-10 pointer-events-none" />
+                <Lock className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280] z-10 pointer-events-none" />
                 <Input
                   id="sa-password"
                   type="password"
@@ -127,8 +129,7 @@ export default function SuperAdminLoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   required
                   autoComplete="current-password"
-                  passwordToggleClassName="text-[#89AAA8] hover:text-white"
-                  className="h-11 pl-10 pr-10 bg-[#081515]/80 border border-white/15 focus:border-[#D9F99D] focus-visible:ring-2 focus-visible:ring-[#17CF97]/20 focus-visible:ring-offset-0 text-white placeholder:text-[#6F8F8D] rounded-xl"
+                  className="h-11 pl-10 pr-10 bg-white border border-[#E5E7EB] focus:border-[#0E2620] focus-visible:ring-1 focus-visible:ring-[#0E2620] text-[#0F172A] placeholder:text-[#9CA3AF] rounded-xl"
                 />
               </div>
             </div>
@@ -136,7 +137,7 @@ export default function SuperAdminLoginPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#D9F99D] hover:bg-[#BEF264] text-[#0E2620] font-bold rounded-xl py-3 text-sm transition-colors disabled:opacity-60 mt-2"
+              className="w-full inline-flex items-center justify-center gap-2 bg-[#0E2620] hover:bg-[#193B32] text-white font-semibold rounded-xl h-11 text-sm transition-colors disabled:opacity-60 mt-2"
             >
               {loading && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>Sign In</span>
@@ -144,11 +145,16 @@ export default function SuperAdminLoginPage() {
           </form>
         </div>
 
-        {/* Minimal Security Footer */}
-        <p className="flex items-center justify-center gap-1.5 text-xs text-[#89AAA8] text-center">
-          <Lock className="h-3.5 w-3.5 shrink-0" />
-          <span>Authorized operators only · All administrative sessions are audited</span>
-        </p>
+        {/* Subtle Back Link */}
+        <div className="text-center">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-white/85 hover:text-white transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span>Back to HomeBase</span>
+          </Link>
+        </div>
       </div>
     </div>
   );

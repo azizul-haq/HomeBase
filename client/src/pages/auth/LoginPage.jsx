@@ -7,12 +7,22 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from '@/components/ui/dialog';
+import {
   AlertCircle,
   ArrowRight,
   Building2,
+  CheckCircle2,
   ChevronDown,
   ChevronUp,
   Loader2,
+  Mail,
 } from 'lucide-react';
 import { getDefaultRouteForUser } from '@/lib/utils';
 
@@ -28,18 +38,17 @@ const DEMO_ACCOUNTS = [
 
 const LOGIN_COPY = {
   en: {
-    caption: 'One calm workspace for your buildings, rent bills, and residents.',
+    caption: 'Manage your buildings in one place.',
     workspaceLeftSub: 'Authorized building portal for owners, staff, and residents.',
     copyright: '© 2026 HomeBase · Dhaka',
     portalBadge: 'Building Portal',
     switchBuilding: 'Not your building? Switch',
     invalidSlugNote: 'We could not find an active building for that link. Sign in below or switch buildings.',
     useStandardLogin: 'Use standard sign in',
-    titleDefault: 'Sign in to your workspace',
+    titleDefault: 'Sign in',
     titleBrandedPrefix: 'Sign in to ',
-    subtitleDefault:
-      "For Property Owners, Managers, Maintenance Staff & Residents — we'll open your portal automatically.",
-    subtitleBrandedPrefix: 'For Owner, Manager, Maintenance & Residents of ',
+    subtitleDefault: 'Enter your email and password to continue.',
+    subtitleBrandedPrefix: 'Enter your email and password for ',
     expired: 'Your session has expired. Please sign in again.',
     emailLabel: 'Email address',
     emailPlaceholder: 'name@example.com',
@@ -47,28 +56,32 @@ const LOGIN_COPY = {
     passwordPlaceholder: 'Enter your password',
     rememberEmail: 'Remember my email',
     forgotLink: 'Forgot password?',
-    forgotHelp:
-      'Tenants & staff: ask your Building Owner to reset your access. Property Owners: email support@homebase.com.bd',
+    resetTitle: 'Reset password',
+    resetSubtitle: 'Enter your account email and we will send a password reset link.',
+    resetSendBtn: 'Send Reset Link',
+    resetSendingBtn: 'Sending...',
+    resetSuccessFallback:
+      'If an account exists for that email, a password reset link has been sent. Tenants and staff can also ask their building owner to reset access.',
+    resetCancel: 'Close',
     signIn: 'Sign in',
     signingIn: 'Signing in...',
     residentPrompt: 'New resident moving in?',
     residentLinkDefault: 'Join with Building Code',
     residentLinkBrandedPrefix: 'Register for ',
-    demoToggle: 'Reviewer / Live Demo Accounts',
+    demoToggle: 'Demo Accounts',
   },
   bn: {
-    caption: 'ভবন, মাসিক ভাড়া ও ভাড়াটিয়াদের হিসাব—সব এক শান্ত প্ল্যাটফর্মে।',
+    caption: 'এক জায়গায় আপনার সব ভবন পরিচালনা করুন।',
     workspaceLeftSub: 'ভবন মালিক, স্টাফ ও ভাড়াটিয়াদের জন্য অনুমোদিত পোর্টাল।',
     copyright: '© ২০২৬ HomeBase · ঢাকা',
     portalBadge: 'ভবন পোর্টাল',
     switchBuilding: 'আপনার ভবন নয়? পরিবর্তন করুন',
     invalidSlugNote: 'এই লিংকের জন্য কোনো সক্রিয় ভবন পাওয়া যায়নি। নিচে সাইন ইন করুন।',
     useStandardLogin: 'সাধারণ লগইন ব্যবহার করুন',
-    titleDefault: 'আপনার ওয়ার্কস্পেসে সাইন ইন করুন',
-    titleBrandedSuffix: '-এ সাইন ইন করুন',
-    subtitleDefault:
-      'ভবন মালিক, ম্যানেজার, মেইনটেন্যান্স স্টাফ ও ভাড়াটিয়াদের জন্য — স্বয়ংক্রিয়ভাবে আপনার পোর্টাল খুলে যাবে।',
-    subtitleBrandedSuffix: '-এর মালিক, ম্যানেজার, স্টাফ ও ভাড়াটিয়াদের জন্য।',
+    titleDefault: 'সাইন ইন',
+    titleBrandedSuffix: '-এ সাইন ইন',
+    subtitleDefault: 'চালিয়ে যেতে আপনার ইমেইল ও পাসওয়ার্ড দিন।',
+    subtitleBrandedSuffix: '-এ প্রবেশ করতে ইমেইল ও পাসওয়ার্ড দিন।',
     expired: 'আপনার সেশনের মেয়াদ শেষ হয়েছে। অনুগ্রহ করে আবার সাইন ইন করুন।',
     emailLabel: 'ইমেইল ঠিকানা',
     emailPlaceholder: 'name@example.com',
@@ -76,14 +89,19 @@ const LOGIN_COPY = {
     passwordPlaceholder: 'আপনার পাসওয়ার্ড লিখুন',
     rememberEmail: 'আমার ইমেইল মনে রাখুন',
     forgotLink: 'পাসওয়ার্ড ভুলে গেছেন?',
-    forgotHelp:
-      'ভাড়াটিয়া ও স্টাফ: আপনার ভবন মালিককে পাসওয়ার্ড রিসেট করতে বলুন। ভবন মালিক: support@homebase.com.bd-এ ইমেইল করুন।',
+    resetTitle: 'পাসওয়ার্ড রিসেট করুন',
+    resetSubtitle: 'আপনার অ্যাকাউন্টের ইমেইল দিন, আমরা পাসওয়ার্ড রিসেট লিংক পাঠিয়ে দেব।',
+    resetSendBtn: 'রিসেট লিংক পাঠান',
+    resetSendingBtn: 'পাঠানো হচ্ছে...',
+    resetSuccessFallback:
+      'এই ইমেইলে কোনো অ্যাকাউন্ট থাকলে রিসেট লিংক পাঠানো হয়েছে। ভাড়াটিয়া ও স্টাফরা ভবন মালিকের মাধ্যমেও পাসওয়ার্ড রিসেট করতে পারবেন।',
+    resetCancel: 'বন্ধ করুন',
     signIn: 'সাইন ইন',
     signingIn: 'সাইন ইন হচ্ছে...',
     residentPrompt: 'নতুন ভাড়াটিয়া হিসেবে উঠছেন?',
     residentLinkDefault: 'ভবন কোড দিয়ে যুক্ত হন',
     residentLinkBrandedSuffix: '-এ নিবন্ধন করুন',
-    demoToggle: 'রিভিউয়ার / লাইভ ডেমো অ্যাকাউন্ট',
+    demoToggle: 'ডেমো অ্যাকাউন্ট',
   },
 };
 
@@ -121,7 +139,11 @@ export default function LoginPage() {
     }
   });
   const [password, setPassword] = useState('');
-  const [showForgotHelp, setShowForgotHelp] = useState(false);
+  const [forgotOpen, setForgotOpen] = useState(false);
+  const [resetEmail, setResetEmail] = useState('');
+  const [resetLoading, setResetLoading] = useState(false);
+  const [resetSuccess, setResetSuccess] = useState('');
+  const [resetError, setResetError] = useState('');
   const [showDemos, setShowDemos] = useState(false);
   const [bgFailed, setBgFailed] = useState(false);
   const [workspace, setWorkspace] = useState(null);
@@ -320,7 +342,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setLang('bn')}
-              className={`px-2.5 py-1 rounded-full transition-colors ${
+              className={`px-3 py-1 rounded-full transition-colors ${
                 lang === 'bn'
                   ? 'bg-[#0E2620] text-white'
                   : 'text-[#334155] hover:text-[#0F172A]'
@@ -331,7 +353,7 @@ export default function LoginPage() {
             <button
               type="button"
               onClick={() => setLang('en')}
-              className={`px-2.5 py-1 rounded-full transition-colors ${
+              className={`px-3 py-1 rounded-full transition-colors ${
                 lang === 'en'
                   ? 'bg-[#0E2620] text-white'
                   : 'text-[#334155] hover:text-[#0F172A]'
@@ -442,22 +464,21 @@ export default function LoginPage() {
 
                 <button
                   type="button"
-                  onClick={() => setShowForgotHelp((v) => !v)}
+                  onClick={() => {
+                    setResetEmail(email || '');
+                    setResetError('');
+                    setResetSuccess('');
+                    setForgotOpen(true);
+                  }}
                   className="font-medium text-[#0F766E] hover:underline"
                 >
                   {t.forgotLink}
                 </button>
               </div>
 
-              {showForgotHelp && (
-                <div className="rounded-lg border border-[#E5E7EB] bg-[#F8FAFC] p-3 text-[12.5px] text-[#334155] leading-relaxed">
-                  {t.forgotHelp}
-                </div>
-              )}
-
               <Button
                 type="submit"
-                className="w-full h-11 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white font-semibold text-[14px] mt-1"
+                className="w-full h-11 rounded-xl bg-[#0E2620] hover:bg-[#193B32] text-white font-semibold text-[14px] mt-1"
                 disabled={loading}
               >
                 {loading ? (
@@ -525,6 +546,104 @@ export default function LoginPage() {
           </div>
         </main>
       </div>
+
+      {/* Reset Password Modal */}
+      <Dialog open={forgotOpen} onOpenChange={setForgotOpen}>
+        <DialogContent className="max-w-md rounded-2xl border border-[#E5E7EB] bg-white p-6">
+          <DialogHeader>
+            <DialogTitle className="text-lg font-bold text-[#0F172A]">
+              {t.resetTitle}
+            </DialogTitle>
+            <DialogDescription className="text-sm text-[#4B5563]">
+              {t.resetSubtitle}
+            </DialogDescription>
+          </DialogHeader>
+
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              setResetError('');
+              setResetSuccess('');
+              const trimmed = resetEmail.trim();
+              if (!trimmed || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+                setResetError('Please enter a valid email address.');
+                return;
+              }
+              setResetLoading(true);
+              try {
+                const res = await api.post('/auth/forgot-password', { email: trimmed });
+                setResetSuccess(res.data?.message || t.resetSuccessFallback);
+              } catch (err) {
+                setResetError(
+                  err.response?.data?.message || 'Unable to send reset link. Please try again.'
+                );
+              } finally {
+                setResetLoading(false);
+              }
+            }}
+            className="space-y-4 mt-2"
+          >
+            {resetError && (
+              <div className="flex items-start gap-2 p-3 text-[13px] rounded-xl bg-[#FEF2F2] text-[#B91C1C] border border-[#FECACA]">
+                <AlertCircle className="h-4 w-4 shrink-0 mt-0.5" />
+                <span>{resetError}</span>
+              </div>
+            )}
+
+            {resetSuccess ? (
+              <div className="flex items-start gap-2.5 p-3.5 text-[13px] rounded-xl bg-[#F4F7EE] text-[#0F172A] border border-[#E2E8D8]">
+                <CheckCircle2 className="h-4 w-4 shrink-0 mt-0.5 text-[#0E2620]" />
+                <span>{resetSuccess}</span>
+              </div>
+            ) : (
+              <div className="space-y-1.5">
+                <Label htmlFor="reset-email" className="text-[13px] font-medium text-[#374151]">
+                  {t.emailLabel}
+                </Label>
+                <div className="relative">
+                  <Mail className="absolute left-3.5 top-1/2 -translate-y-1/2 h-4 w-4 text-[#6B7280] pointer-events-none" />
+                  <Input
+                    id="reset-email"
+                    type="email"
+                    placeholder={t.emailPlaceholder}
+                    value={resetEmail}
+                    onChange={(e) => setResetEmail(e.target.value)}
+                    required
+                    className="h-11 pl-10 rounded-xl border-[#E5E7EB] bg-white text-[#0F172A] focus:border-[#0E2620]"
+                  />
+                </div>
+              </div>
+            )}
+
+            <DialogFooter className="gap-2 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setForgotOpen(false)}
+                className="rounded-xl"
+              >
+                {t.resetCancel}
+              </Button>
+              {!resetSuccess && (
+                <Button
+                  type="submit"
+                  disabled={resetLoading}
+                  className="rounded-xl bg-[#0E2620] hover:bg-[#193B32] text-white"
+                >
+                  {resetLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                      {t.resetSendingBtn}
+                    </>
+                  ) : (
+                    t.resetSendBtn
+                  )}
+                </Button>
+              )}
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

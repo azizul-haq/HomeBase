@@ -23,6 +23,10 @@ const loginSchema = z.object({
   password: z.string().min(1, 'Password is required'),
 });
 
+const forgotPasswordSchema = z.object({
+  email: z.string().trim().email('Please enter a valid email address'),
+});
+
 const changePasswordSchema = z.object({
   current_password: z.string().min(1, 'Current password is required'),
   new_password: z
@@ -60,6 +64,7 @@ module.exports = {
   registerSchema,
   registerTenantSchema,
   loginSchema,
+  forgotPasswordSchema,
   changePasswordSchema,
   acceptTenantInviteSchema,
   updateProfileSchema,

@@ -671,10 +671,41 @@ async function uploadProfilePhoto(userId, file) {
   };
 }
 
+async function forgotPassword({ email }) {
+  const normalizedEmail = String(email || '').trim().toLowerCase();
+  if (!normalizedEmail) {
+    throw new AppError('Please enter a valid email address', 400);
+  }
+
+  try {
+    if (supabase?.auth?.resetPasswordForEmail) {
+      const { CLIENT_URL } = require('../../config/env');
+      const primaryClientUrl = (CLIENT_URL || 'http://localhost:5173')
+        .split(',')[0]
+        .trim()
+        .replace(/\/$/, '');
+      const { error } = await supabase.auth.resetPasswordForEmail(normalizedEmail, {
+        redirectTo: `${primaryClientUrl}/login`,
+      });
+      if (error) {
+        console.warn('[Auth] resetPasswordForEmail notice:', error.message);
+      }
+    }
+  } catch (err) {
+    console.warn('[Auth] forgotPassword fallback:', err.message);
+  }
+
+  return {
+    message:
+      'If an account exists for that email, a password reset link has been sent. Tenants and staff can also ask their building owner to reset access.',
+  };
+}
+
 module.exports = {
   registerOwner,
   registerTenant,
   login,
+  forgotPassword,
   getMe,
   getProfile,
   updateProfile,

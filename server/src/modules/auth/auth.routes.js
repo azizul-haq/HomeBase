@@ -8,6 +8,7 @@ const {
   registerSchema,
   registerTenantSchema,
   loginSchema,
+  forgotPasswordSchema,
   changePasswordSchema,
   acceptTenantInviteSchema,
   updateProfileSchema,
@@ -43,6 +44,7 @@ router.get('/config', authController.getPublicConfig);
 router.post('/register', authRateLimiter, validate(registerSchema), authController.register);
 router.post('/register-tenant', authRateLimiter, validate(registerTenantSchema), authController.registerTenant);
 router.post('/login', authRateLimiter, validate(loginSchema), authController.login);
+router.post('/forgot-password', authRateLimiter, validate(forgotPasswordSchema), authController.forgotPassword);
 router.get('/invite/:token', inviteLookupRateLimiter, authController.getInvite);
 router.post('/accept-invite', authRateLimiter, validate(acceptTenantInviteSchema), authController.acceptInvite);
 

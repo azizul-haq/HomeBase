@@ -216,7 +216,7 @@ export default function LandingPage() {
             <div className="mt-8 flex flex-wrap items-center gap-3.5">
               <Link
                 to="/contact"
-                className="inline-flex items-center gap-2 bg-[#D9F99D] hover:bg-[#BEF264] text-[#0E2620] font-bold px-6 py-3.5 rounded-xl shadow-lg transition-colors text-[14.5px]"
+                className="inline-flex items-center gap-2 bg-[#0E2620] hover:bg-[#193B32] text-white border border-white/25 font-bold px-6 py-3.5 rounded-xl shadow-lg transition-colors text-[14.5px]"
               >
                 {t.heroPrimary}
                 <ArrowRight className="h-4 w-4" />

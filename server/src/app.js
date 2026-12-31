@@ -28,11 +28,18 @@ const allowedOrigins = (CLIENT_URL || '')
   .map((o) => o.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
+const LOCAL_DEV_ORIGIN_RE =
+  /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d{1,3}\.\d{1,3}|10\.\d{1,3}\.\d{1,3}\.\d{1,3})(:\d+)?$/i;
+
 app.use(cors({
   origin: (origin, callback) => {
     if (!origin) return callback(null, true);
     const cleanOrigin = origin.replace(/\/$/, '');
-    if (allowedOrigins.length === 0 || allowedOrigins.includes(cleanOrigin)) {
+    if (
+      allowedOrigins.length === 0 ||
+      allowedOrigins.includes(cleanOrigin) ||
+      (process.env.NODE_ENV !== 'production' && LOCAL_DEV_ORIGIN_RE.test(cleanOrigin))
+    ) {
       return callback(null, true);
     }
     return callback(new Error(`CORS policy: origin ${origin} not allowed`));
