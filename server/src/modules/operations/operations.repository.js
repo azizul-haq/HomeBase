@@ -786,7 +786,13 @@ async function listComplaintTargets(ownerId) {
       u.unit_no,
       b.name AS building_name
     FROM tenants t
-    LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
+    LEFT JOIN LATERAL (
+      SELECT id, unit_id
+      FROM agreements
+      WHERE tenant_id = t.id AND status = 'ACTIVE'
+      ORDER BY id DESC
+      LIMIT 1
+    ) a ON true
     LEFT JOIN units u ON u.id = a.unit_id
     LEFT JOIN buildings b ON b.id = u.building_id
     WHERE t.owner_id = $1 AND t.status = 'ACTIVE'

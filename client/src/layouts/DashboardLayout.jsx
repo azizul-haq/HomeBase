@@ -272,7 +272,7 @@ export default function DashboardLayout() {
 
   useEffect(() => {
     setSidebarOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
 
   useEffect(() => {
     setAvatarFailed(false);
@@ -365,7 +365,7 @@ export default function DashboardLayout() {
       <aside
         className={cn(
           'fixed inset-y-0 left-0 z-50 bg-[#122D2D] text-[#E2F1F0] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
-          sidebarOpen ? 'translate-x-0' : '-translate-x-full',
+          sidebarOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none lg:pointer-events-auto',
           sidebarCollapsed ? 'lg:w-[68px] w-[232px]' : 'w-[232px]'
         )}
       >

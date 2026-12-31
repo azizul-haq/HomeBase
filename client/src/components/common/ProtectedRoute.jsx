@@ -7,6 +7,22 @@ import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter }
 import { Skeleton } from '@/components/ui/skeleton';
 import { getDefaultRouteForUser } from '@/lib/utils';
 
+function getHumanRoleLabel(user) {
+  if (!user) return 'Member';
+  if (user.role === 'SUPER_ADMIN') return 'Super Admin';
+  if (user.role === 'OWNER') return 'Property Owner';
+  if (user.role === 'TENANT') return 'Resident';
+  if (user.role === 'MANAGER') {
+    const perms = Array.isArray(user.permissions) ? user.permissions : [];
+    const opsOnly = ['maintenance.manage', 'complaint.manage', 'notice.manage'];
+    if (perms.length > 0 && perms.every((p) => opsOnly.includes(p))) {
+      return 'Maintenance Staff';
+    }
+    return 'Property Manager';
+  }
+  return user.role;
+}
+
 export function ProtectedRoute({ roles, permission, children }) {
   const { user, isAuthenticated, loading, hasPermission } = useAuth();
   const location = useLocation();
@@ -39,7 +55,7 @@ export function ProtectedRoute({ roles, permission, children }) {
               <CardTitle>403 Access Denied</CardTitle>
             </div>
             <CardDescription>
-              Your current role (<strong>{user.role}</strong>) does not have access to this page.
+              Your current role (<strong>{getHumanRoleLabel(user)}</strong>) does not have access to this page.
             </CardDescription>
           </CardHeader>
           <CardContent>

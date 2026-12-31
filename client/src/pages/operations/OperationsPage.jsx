@@ -470,24 +470,6 @@ export default function OperationsPage() {
               <Bell className="h-3.5 w-3.5 text-[#147A6E]" />
               {openMaintCount} Open Tickets
             </button>
-            <Button
-              size="sm"
-              onClick={() => {
-                setActiveTab('maintenance');
-                setMaintForm({
-                  building_id: buildings[0]?.id ? String(buildings[0].id) : '',
-                  unit_id: '',
-                  title: '',
-                  description: '',
-                  category: 'Plumbing',
-                  priority: 'MEDIUM',
-                });
-                setMaintModalOpen(true);
-              }}
-              className="h-9 rounded-xl bg-[#147A6E] hover:bg-[#0F5E55] text-white text-[12.5px] font-semibold gap-1.5"
-            >
-              <PlusCircle className="h-4 w-4" /> New Work Order
-            </Button>
           </div>
 
           {/* 4 Top KPI Cards */}
@@ -981,7 +963,7 @@ export default function OperationsPage() {
             return (
               <DataTableShell
                 primaryAction={{
-                  label: 'Log complaint',
+                  label: 'Log Complaint',
                   icon: PlusCircle,
                   onClick: () => {
                     setComplaintForm({
@@ -1133,7 +1115,7 @@ export default function OperationsPage() {
                 }}
                 className="gap-1.5 bg-[#147A6E] hover:bg-[#0F5E55] text-white"
               >
-                <PlusCircle className="h-3.5 w-3.5" /> Post notice
+                <PlusCircle className="h-3.5 w-3.5" /> Post Notice
               </Button>
             </div>
           </div>
@@ -1208,7 +1190,7 @@ export default function OperationsPage() {
             return (
               <DataTableShell
                 primaryAction={{
-                  label: 'Add mechanic',
+                  label: 'Add Mechanic',
                   icon: PlusCircle,
                   onClick: () => {
                     setMechForm({

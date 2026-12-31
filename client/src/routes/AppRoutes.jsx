@@ -70,6 +70,14 @@ function WorkspaceRootRedirect() {
   return <Navigate to={`/w/${encodeURIComponent(slug || '')}/login`} replace />;
 }
 
+function DashboardRoute() {
+  const { user, hasPermission } = useAuth();
+  if (user?.role === 'MANAGER' && !hasPermission('report.view')) {
+    return <Navigate to={getDefaultRouteForUser(user)} replace />;
+  }
+  return <DashboardPage />;
+}
+
 function RootRedirect() {
   const { user, isAuthenticated, loading } = useAuth();
   if (loading) {
@@ -110,7 +118,7 @@ export default function AppRoutes() {
             </ProtectedRoute>
           }
         >
-          <Route path="/dashboard" element={<DashboardPage />} />
+          <Route path="/dashboard" element={<DashboardRoute />} />
           <Route path="/profile" element={<ProfilePage />} />
           <Route
             path="/buildings"

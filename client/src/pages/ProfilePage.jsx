@@ -388,23 +388,10 @@ export default function ProfilePage() {
                 </button>
               </div>
 
-              <button
-                type="button"
-                disabled={uploadingPhoto}
-                onClick={() => photoInputRef.current?.click()}
-                className="text-[12px] font-semibold text-[#147A6E] hover:underline block"
-              >
-                {uploadingPhoto
-                  ? 'Uploading photo...'
-                  : activePhoto
-                    ? 'Change photo'
-                    : 'Upload photo'}
-              </button>
-
               <div>
-                <h1 className="text-[22px] font-bold text-[#0F172A] leading-tight">
+                <h2 className="text-[22px] font-bold text-[#0F172A] leading-tight">
                   {displayName}
-                </h1>
+                </h2>
                 <p className="text-[13px] text-[#475569] mt-0.5">
                   {profile?.workspace_name || 'HomeBase Workspace'}
                 </p>
