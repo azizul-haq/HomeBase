@@ -1552,22 +1552,22 @@ export function TopbarSearch({
                     aria-selected={isActive}
                     className={cn(
                       'w-full flex items-center justify-between gap-2.5 px-2.5 py-2 rounded-lg cursor-pointer transition-colors',
-                      isActive ? 'bg-teal-50' : 'hover:bg-[#F8FAFC]'
+                      isActive ? 'bg-[#E4EEEA]/70' : 'hover:bg-[#F5F7F6]'
                     )}
                   >
                     <div className="flex items-center gap-2.5 min-w-0 flex-1">
                       <Icon className={cn('h-4 w-4 shrink-0', item.iconClass)} />
                       <div className="min-w-0">
-                        <div className="text-[13px] font-bold text-[#0F172A] flex items-center gap-1.5 truncate">
+                        <div className="text-[13px] font-semibold text-[#0C2522] flex items-center gap-1.5 truncate">
                           {item.code && (
-                            <span className="font-mono text-[11.5px] font-bold text-[#0F766E] shrink-0">
+                            <span className="font-mono text-[11.5px] font-semibold text-[#3E8E7E] shrink-0">
                               {item.code}
                             </span>
                           )}
                           <span className="truncate">{item.title}</span>
                         </div>
                         {item.subtitle && (
-                          <div className="text-[11.5px] text-[#475569] truncate">
+                          <div className="text-[11.5px] text-[#55706C] truncate">
                             {item.subtitle}
                           </div>
                         )}
@@ -1588,8 +1588,8 @@ export function TopbarSearch({
                               className={cn(
                                 'h-7 px-2 rounded-md text-[11px] font-semibold inline-flex items-center gap-1 transition-colors',
                                 act.primary
-                                  ? 'bg-[#0E2620] hover:bg-[#173B32] text-white'
-                                  : 'border border-[#CBD5E1] bg-white hover:bg-[#ECFDF5] text-[#059669]'
+                                  ? 'bg-[#123B36] hover:bg-[#194D47] text-white'
+                                  : 'border border-[#DCE5E1] bg-white hover:bg-[#E4EEEA] text-[#123B36]'
                               )}
                             >
                               {act.loading ? (
@@ -1605,7 +1605,7 @@ export function TopbarSearch({
                         <ChevronRight
                           className={cn(
                             'h-3.5 w-3.5 shrink-0',
-                            isActive ? 'text-[#0F766E]' : 'text-[#475569]'
+                            isActive ? 'text-[#3E8E7E]' : 'text-[#55706C]'
                           )}
                         />
                       )}
@@ -1623,19 +1623,19 @@ export function TopbarSearch({
   return (
     <div ref={containerRef} className="relative">
       {/* Desktop Real Inline Topbar Search Input */}
-      <div className="hidden lg:block relative w-[280px] xl:w-[360px]">
+      <div className="hidden lg:block relative w-[260px] xl:w-[340px]">
         <div
           className={cn(
-            'flex items-center gap-2 h-9 px-3 rounded-xl border transition-colors',
+            'flex items-center gap-2 h-9 px-3 rounded-lg border transition-colors',
             isDark
               ? 'bg-[#184741] border-[#265E56] focus-within:border-[#17CF97]'
-              : 'bg-[#F7F8FA] border-[#E5E7EB] focus-within:bg-white focus-within:border-[#0F766E] focus-within:ring-2 focus-within:ring-[#0F766E]/15'
+              : 'bg-[#F5F7F6] border-[#DCE5E1] focus-within:bg-white focus-within:border-[#3E8E7E] focus-within:ring-2 focus-within:ring-[#3E8E7E]/15'
           )}
         >
           <Search
             className={cn(
-              'h-4 w-4 shrink-0',
-              isDark ? 'text-[#A9C9C7]' : 'text-[#64748B]'
+              'h-3.5 w-3.5 shrink-0',
+              isDark ? 'text-[#A9C9C7]' : 'text-[#55706C]'
             )}
           />
           <input
@@ -1652,17 +1652,17 @@ export function TopbarSearch({
             placeholder={placeholder}
             aria-label="Global search"
             className={cn(
-              'flex-1 bg-transparent text-[13px] outline-none min-w-0',
+              'flex-1 bg-transparent text-[12.5px] outline-none min-w-0',
               isDark
                 ? 'text-white placeholder:text-[#A9C9C7]'
-                : 'text-[#0F172A] placeholder:text-[#64748B]'
+                : 'text-[#0C2522] placeholder:text-[#55706C]'
             )}
           />
           {loading ? (
             <Loader2
               className={cn(
                 'h-3.5 w-3.5 animate-spin shrink-0',
-                isDark ? 'text-[#17CF97]' : 'text-[#0F766E]'
+                isDark ? 'text-[#17CF97]' : 'text-[#3E8E7E]'
               )}
             />
           ) : (
@@ -1678,7 +1678,7 @@ export function TopbarSearch({
                   'h-5 w-5 rounded flex items-center justify-center shrink-0',
                   isDark
                     ? 'text-[#D1E5E4] hover:bg-[#244D4D]'
-                    : 'text-[#475569] hover:bg-[#E2E8F0]'
+                    : 'text-[#55706C] hover:bg-[#E4EEEA]'
                 )}
               >
                 <X className="h-3.5 w-3.5" />
@@ -1691,7 +1691,7 @@ export function TopbarSearch({
         {open && (
           <div
             role="listbox"
-            className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-white text-[#0F172A] rounded-xl border border-[#E2E8F0] shadow-[0_16px_40px_-10px_rgba(15,23,42,0.18)] max-h-[420px] overflow-y-auto"
+            className="absolute top-full left-0 right-0 mt-1.5 z-50 bg-white text-[#0C2522] rounded-xl border border-[#DCE5E1] shadow-[0_14px_34px_-10px_rgba(18,59,54,0.18)] max-h-[420px] overflow-y-auto"
           >
             {renderDropdownBody()}
           </div>

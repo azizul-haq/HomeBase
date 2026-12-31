@@ -54,55 +54,55 @@ const NAV_SECTIONS = [
   {
     title: 'OVERVIEW',
     items: [
-      { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard, iconColor: 'text-[#2DD4BF]' },
+      { label: 'Dashboard', path: '/dashboard', icon: LayoutDashboard },
     ],
   },
   {
-    title: 'PORTFOLIO',
+    title: 'PROPERTIES',
     items: [
-      { label: 'Buildings', path: '/buildings', icon: Building2, permission: 'building.manage', iconColor: 'text-[#2DD4BF]' },
-      { label: 'Units & Occupancy', path: '/units', icon: DoorOpen, permission: 'unit.manage', iconColor: 'text-[#2DD4BF]' },
+      { label: 'Buildings', path: '/buildings', icon: Building2, permission: 'building.manage' },
+      { label: 'Flats & Units', path: '/units', icon: DoorOpen, permission: 'unit.manage' },
     ],
   },
   {
-    title: 'LEASING',
+    title: 'TENANTS',
     items: [
-      { label: 'Tenants', path: '/tenants', icon: Users, permission: 'tenant.manage', iconColor: 'text-[#38BDF8]' },
-      { label: 'Agreements', path: '/agreements', icon: FileText, permission: 'agreement.manage', iconColor: 'text-[#38BDF8]' },
-      { label: 'Move-In Wizard', path: '/move-in', icon: UserPlus, permission: 'agreement.manage', iconColor: 'text-[#38BDF8]' },
+      { label: 'Tenants', path: '/tenants', icon: Users, permission: 'tenant.manage' },
+      { label: 'Agreements', path: '/agreements', icon: FileText, permission: 'agreement.manage' },
+      { label: 'New Move-In', path: '/move-in', icon: UserPlus, permission: 'agreement.manage' },
     ],
   },
   {
     title: 'BILLING',
     items: [
-      { label: 'Meter Readings', path: '/billing/meter-readings', icon: Gauge, permission: 'meter.enter', iconColor: 'text-[#FBBF24]' },
-      { label: 'Invoices', path: '/billing/invoices', icon: Receipt, permission: 'invoice.manage', iconColor: 'text-[#34D399]' },
-      { label: 'Payments', path: '/billing/payments', icon: CreditCard, permission: 'payment.collect', iconColor: 'text-[#34D399]' },
-      { label: 'Dues & Aging', path: '/billing/dues', icon: Clock, permission: 'invoice.manage', iconColor: 'text-[#FB7185]' },
-      { label: 'Bill Types', path: '/billing/bill-types', icon: SlidersHorizontal, ownerOnly: true, iconColor: 'text-[#34D399]' },
+      { label: 'Meter Readings', path: '/billing/meter-readings', icon: Gauge, permission: 'meter.enter' },
+      { label: 'Monthly Bills', path: '/billing/invoices', icon: Receipt, permission: 'invoice.manage' },
+      { label: 'Payments', path: '/billing/payments', icon: CreditCard, permission: 'payment.collect' },
+      { label: 'Due List', path: '/billing/dues', icon: Clock, permission: 'invoice.manage' },
+      { label: 'Bill Types', path: '/billing/bill-types', icon: SlidersHorizontal, ownerOnly: true },
     ],
   },
   {
     title: 'OPERATIONS',
     items: [
-      { label: 'Maintenance', path: '/operations/maintenance', icon: Wrench, permission: 'maintenance.manage', iconColor: 'text-[#FBBF24]' },
-      { label: 'Complaints', path: '/operations/complaints', icon: MessageSquareWarning, permission: 'complaint.manage', iconColor: 'text-[#FB7185]' },
-      { label: 'Notices', path: '/operations/notices', icon: Megaphone, permission: 'notice.manage', iconColor: 'text-[#FBBF24]' },
-      { label: 'Expenses', path: '/expenses', icon: Wallet, permission: 'expense.manage', iconColor: 'text-[#34D399]' },
+      { label: 'Repairs', path: '/operations/maintenance', icon: Wrench, permission: 'maintenance.manage' },
+      { label: 'Complaints', path: '/operations/complaints', icon: MessageSquareWarning, permission: 'complaint.manage' },
+      { label: 'Notices', path: '/operations/notices', icon: Megaphone, permission: 'notice.manage' },
+      { label: 'Expenses', path: '/expenses', icon: Wallet, permission: 'expense.manage' },
     ],
   },
   {
-    title: 'INSIGHT',
+    title: 'REPORTS',
     items: [
-      { label: 'Reports', path: '/reports', icon: BarChart3, permission: 'report.view', iconColor: 'text-[#A78BFA]' },
+      { label: 'Reports', path: '/reports', icon: BarChart3, permission: 'report.view' },
     ],
   },
   {
-    title: 'ADMINISTRATION',
+    title: 'ADMIN',
     items: [
-      { label: 'Staff & Roles', path: '/staff', icon: ShieldCheck, ownerOnly: true, iconColor: 'text-[#38BDF8]' },
-      { label: 'Activity Log', path: '/activity-log', icon: History, ownerOnly: true, iconColor: 'text-[#A78BFA]' },
-      { label: 'License & Settings', path: '/settings/license', icon: BadgeCheck, ownerOnly: true, iconColor: 'text-[#A78BFA]' },
+      { label: 'Staff & Access', path: '/staff', icon: ShieldCheck, ownerOnly: true },
+      { label: 'Activity Log', path: '/activity-log', icon: History, ownerOnly: true },
+      { label: 'Plan & Billing', path: '/settings/license', icon: BadgeCheck, ownerOnly: true },
     ],
   },
 ];
@@ -111,127 +111,127 @@ const PAGE_META = [
   {
     match: (p) => p === '/profile',
     title: 'My Profile',
-    subtitle: 'Manage your photo, contact details, password, and access.',
+    subtitle: 'Photo, contact details, and password.',
   },
   {
     match: (p) => p === '/dashboard',
     title: 'Dashboard',
-    subtitle: 'Overview of your buildings, rent collections, and residents.',
+    subtitle: 'Rent collection, occupancy, and pending tasks.',
   },
   {
     match: (p) => p === '/buildings',
-    title: 'Buildings & Properties',
-    subtitle: 'Manage portfolio buildings, floors, and units.',
+    title: 'Buildings',
+    subtitle: 'Your buildings, floors, and total flats.',
   },
   {
     match: (p) => p.startsWith('/buildings/'),
     title: 'Building Details',
-    subtitle: 'Floors, unit distribution, utilities, and expenses.',
+    subtitle: 'Floors, flats, tenants, and utility setup.',
   },
   {
     match: (p) => p === '/units',
-    title: 'Units & Occupancy',
-    subtitle: 'Track unit specs, occupancy status, and base rent.',
+    title: 'Flats & Units',
+    subtitle: 'Flat status, room details, and monthly rent.',
   },
   {
     match: (p) => p === '/tenants/new',
-    title: 'New Tenant',
-    subtitle: 'Register a resident profile and verify identity documents.',
+    title: 'Add Tenant',
+    subtitle: 'Save resident details and NID verification.',
   },
   {
     match: (p) => p.startsWith('/tenants/'),
-    title: 'Tenant Profile',
-    subtitle: 'KYC verification, lease history, ledger, and portal access.',
+    title: 'Tenant Details',
+    subtitle: 'NID status, lease history, bills, and portal access.',
   },
   {
     match: (p) => p === '/tenants',
-    title: 'Tenants & KYC',
-    subtitle: 'Manage current residents, applicants, and former tenants.',
+    title: 'Tenants',
+    subtitle: 'Current residents, applicants, and past tenants.',
   },
   {
     match: (p) => p.startsWith('/agreements/'),
     title: 'Agreement Details',
-    subtitle: 'Lease terms, deposit ledger, and move-out settlement.',
+    subtitle: 'Lease terms, security deposit, and move-out settlement.',
   },
   {
     match: (p) => p === '/agreements',
-    title: 'Lease Agreements',
-    subtitle: 'Active, notice-given, and archived rental contracts.',
+    title: 'Agreements',
+    subtitle: 'Active, notice-given, and closed rental agreements.',
   },
   {
     match: (p) => p === '/move-in',
-    title: 'Move-In Wizard',
-    subtitle: 'Create a lease, assign a unit, and record initial deposit.',
+    title: 'New Move-In',
+    subtitle: 'Assign a flat, set lease dates, and record deposit.',
   },
   {
     match: (p) => p === '/billing/meter-readings',
     title: 'Meter Readings',
-    subtitle: 'Record monthly electricity, water, and gas sub-meter readings.',
+    subtitle: 'Monthly electricity, gas, and water sub-meter entries.',
   },
   {
     match: (p) => p.startsWith('/billing/invoices/'),
-    title: 'Invoice Details',
-    subtitle: 'Itemized monthly charges, payments applied, and PDF statement.',
+    title: 'Bill Details',
+    subtitle: 'Monthly charges, payments received, and printable copy.',
   },
   {
     match: (p) => p === '/billing/invoices',
-    title: 'Invoices & Rent Roll',
-    subtitle: 'Monthly invoices, utility charges, and rent billing runs.',
+    title: 'Monthly Bills',
+    subtitle: 'Generate and review rent and utility bills.',
   },
   {
     match: (p) => p === '/billing/payments',
     title: 'Payments',
-    subtitle: 'Collected payments, money receipts, and void history.',
+    subtitle: 'Rent payments received and money receipts.',
   },
   {
     match: (p) => p === '/billing/dues',
-    title: 'Dues & Aging',
-    subtitle: 'Past-due balances, aging buckets, and overdue follow-ups.',
+    title: 'Due List',
+    subtitle: 'Unpaid balances, overdue bills, and follow-ups.',
   },
   {
     match: (p) => p === '/billing/bill-types',
-    title: 'Bill Types & Rates',
-    subtitle: 'Configure recurring service charges and utility rates.',
+    title: 'Bill Types',
+    subtitle: 'Service charges and utility rates per month.',
   },
   {
     match: (p) => p === '/expenses',
-    title: 'Property Expenses',
-    subtitle: 'Operating costs, repairs, and maintenance expenses by building.',
+    title: 'Expenses',
+    subtitle: 'Repairs, bills, and day-to-day building costs.',
   },
   {
     match: (p) => p.startsWith('/operations/complaints'),
-    title: 'Resident Complaints',
-    subtitle: 'Track tenant grievances, priority, and resolution status.',
+    title: 'Complaints',
+    subtitle: 'Tenant complaints, replies, and resolution status.',
   },
   {
     match: (p) => p.startsWith('/operations/notices'),
-    title: 'Notices & Announcements',
-    subtitle: 'Publish building-wide bulletins and resident advisories.',
+    title: 'Notices',
+    subtitle: 'Building announcements for your residents.',
   },
   {
     match: (p) => p.startsWith('/operations'),
-    title: 'Maintenance & Work Orders',
-    subtitle: 'Track repair tickets, mechanics, and linked expenses.',
+    title: 'Repairs & Maintenance',
+    subtitle: 'Work orders, technicians, and repair costs.',
   },
   {
     match: (p) => p === '/reports',
     title: 'Reports',
-    subtitle: 'Financial, collection, occupancy, and audit reports.',
+    subtitle: 'Rent collection, dues, occupancy, and expense reports.',
   },
   {
     match: (p) => p === '/staff',
-    title: 'Staff & Roles',
-    subtitle: 'Manage property managers, maintenance staff, and permissions.',
+    title: 'Staff & Access',
+    subtitle: 'Managers, caretakers, and what each person can access.',
   },
   {
     match: (p) => p === '/activity-log' || p === '/activity-logs',
     title: 'Activity Log',
-    subtitle: 'Audit trail of leasing, billing, deletions, and voids.',
+    subtitle: 'History of bills, payments, edits, and deletions.',
   },
   {
     match: (p) => p === '/settings/license',
-    title: 'License & Settings',
-    subtitle: 'Subscription status, maintenance renewals, and workspace branding.',
+    title: 'Plan & Billing',
+    subtitle: 'Subscription status, renewals, and workspace join code.',
   },
 ];
 
@@ -251,13 +251,12 @@ function getInitials(name) {
 }
 
 function formatTopbarDate(date) {
-  const weekday = date.toLocaleDateString('en-US', { weekday: 'long' });
+  const weekday = date.toLocaleDateString('en-US', { weekday: 'short' });
   const day = date.getDate();
   const month = date.toLocaleDateString('en-US', { month: 'short' });
-  const year = date.getFullYear();
   const hours = String(date.getHours()).padStart(2, '0');
   const mins = String(date.getMinutes()).padStart(2, '0');
-  return `${weekday}, ${day} ${month} ${year} ${hours}:${mins}`;
+  return `${weekday}, ${day} ${month} · ${hours}:${mins}`;
 }
 
 export default function DashboardLayout() {
@@ -363,27 +362,27 @@ export default function DashboardLayout() {
   };
 
   return (
-    <div className="h-screen flex overflow-hidden bg-[#F7FAF8]">
+    <div className="h-screen flex overflow-hidden bg-[#F6F8F7]">
       {/* Mobile / Tablet backdrop */}
       {sidebarOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#0C2522]/60 backdrop-blur-[2px] lg:hidden hb-no-print"
+          className="fixed inset-0 z-40 bg-[#0C2522]/55 backdrop-blur-[2px] lg:hidden hb-no-print"
           onClick={() => setSidebarOpen(false)}
         />
       )}
 
-      {/* Left Dark Executive Forest Sidebar */}
+      {/* Left Sidebar */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 bg-[#123B36] text-[#C8DFD6] border-r border-[#A9CDB8]/15 flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
+          'fixed inset-y-0 left-0 z-50 bg-[#123B36] text-[#C8DFD6] border-r border-white/10 flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
           sidebarOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none lg:pointer-events-auto',
-          sidebarCollapsed ? 'lg:w-[70px] w-[248px]' : 'w-[248px]'
+          sidebarCollapsed ? 'lg:w-[68px] w-[232px]' : 'w-[232px]'
         )}
       >
         {/* Top Brand Block */}
         <div
           className={cn(
-            'h-[64px] shrink-0 flex items-center justify-between px-4 border-b border-[#A9CDB8]/15',
+            'h-[56px] shrink-0 flex items-center justify-between px-4 border-b border-white/10',
             sidebarCollapsed && 'lg:justify-center lg:px-2'
           )}
         >
@@ -392,13 +391,13 @@ export default function DashboardLayout() {
             className="flex items-center gap-2.5 min-w-0 group"
             onClick={() => setSidebarOpen(false)}
           >
-            <HomeBaseIcon size={30} />
+            <HomeBaseIcon size={28} />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="text-[15.5px] font-bold font-display text-white leading-tight tracking-[-0.02em] truncate group-hover:text-[#E4EEEA] transition-colors">
+                <div className="text-[15px] font-bold font-display text-white leading-tight tracking-[-0.02em] truncate group-hover:text-[#E4EEEA] transition-colors">
                   HomeBase
                 </div>
-                <div className="text-[10.5px] text-[#A9CDB8] leading-tight truncate mt-0.5">
+                <div className="text-[10.5px] text-[#A9CDB8]/90 leading-tight truncate mt-0.5">
                   {licenseInfo?.workspace_name || user?.workspace_name || 'Property Management'}
                 </div>
               </div>
@@ -408,7 +407,7 @@ export default function DashboardLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-[#C8DFD6] hover:bg-[#194D47] hover:text-white transition-colors"
+            className="lg:hidden p-1.5 rounded-lg text-[#C8DFD6] hover:bg-white/10 hover:text-white transition-colors"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
@@ -417,35 +416,33 @@ export default function DashboardLayout() {
 
         {/* Building Scope Switcher */}
         {canUseBuildingScope && buildings.length > 0 && !sidebarCollapsed && (
-          <div className="px-3 pt-3.5 pb-1 shrink-0">
+          <div className="px-3 pt-3 pb-1 shrink-0">
             <DropdownMenu onOpenChange={(open) => !open && setBuildingSearch('')}>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   aria-label="Switch building scope"
-                  className="w-full rounded-xl bg-white/[0.06] hover:bg-[#194D47] border border-[#A9CDB8]/22 px-3 py-2 flex items-center justify-between gap-2 text-left transition-colors"
+                  className="w-full rounded-lg bg-white/[0.06] hover:bg-white/[0.1] border border-white/10 px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors"
                 >
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="h-7 w-7 rounded-lg bg-[#3E8E7E]/25 border border-[#A9CDB8]/30 text-[#E4EEEA] flex items-center justify-center shrink-0">
-                      <Building2 className="h-3.5 w-3.5" />
-                    </span>
+                  <div className="flex items-center gap-2 min-w-0">
+                    <Building2 className="h-4 w-4 text-[#A9CDB8] shrink-0" />
                     <div className="min-w-0">
-                      <div className="text-[9.5px] font-semibold uppercase tracking-[0.08em] text-[#8BB5A7] leading-none">
-                        Building Scope
+                      <div className="text-[9.5px] font-medium uppercase tracking-[0.07em] text-[#8BB5A7] leading-none">
+                        Building
                       </div>
-                      <div className="text-[12.5px] font-semibold text-white truncate mt-1 leading-tight">
+                      <div className="text-[12.5px] font-medium text-white truncate mt-1 leading-tight">
                         {activeBuilding
                           ? activeBuilding.name
                           : `All Buildings (${buildings.length})`}
                       </div>
                     </div>
                   </div>
-                  <ChevronsUpDown className="h-3.5 w-3.5 text-[#A9CDB8] shrink-0" />
+                  <ChevronsUpDown className="h-3.5 w-3.5 text-[#A9CDB8]/80 shrink-0" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-64 p-0 rounded-xl border-[#D8E5DF] shadow-[0_14px_32px_-8px_rgba(18,59,54,0.2)]">
+              <DropdownMenuContent align="start" className="w-60 p-0 rounded-xl border-[#DCE5E1] shadow-[0_14px_32px_-8px_rgba(18,59,54,0.18)]">
                 <DropdownMenuLabel className="px-3 py-2 text-[11px] uppercase tracking-wider text-[#55706C]">
-                  Building Scope
+                  Switch building
                 </DropdownMenuLabel>
                 {buildings.length > 5 && (
                   <div className="px-2.5 pb-2">
@@ -455,7 +452,7 @@ export default function DashboardLayout() {
                       onChange={(e) => setBuildingSearch(e.target.value)}
                       onKeyDown={(e) => e.stopPropagation()}
                       placeholder="Filter buildings..."
-                      className="w-full h-8 px-2.5 rounded-lg border border-[#C7D9D1] bg-[#F7FAF8] text-[12px] text-[#0C2522] placeholder:text-[#55706C]/70 focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
+                      className="w-full h-8 px-2.5 rounded-lg border border-[#C7D9D1] bg-[#F5F7F6] text-[12px] text-[#0C2522] placeholder:text-[#55706C]/70 focus:outline-none focus:ring-2 focus:ring-[#3E8E7E]/25 focus:border-[#3E8E7E]"
                     />
                   </div>
                 )}
@@ -469,14 +466,14 @@ export default function DashboardLayout() {
                     className="flex items-center justify-between gap-2 cursor-pointer rounded-lg focus:bg-[#E4EEEA] focus:text-[#123B36]"
                   >
                     <div className="flex items-center gap-2 min-w-0">
-                      <span className="h-6 w-6 rounded-md bg-[#E4EEEA] text-[#123B36] border border-[#A9CDB8]/70 flex items-center justify-center shrink-0">
+                      <span className="h-6 w-6 rounded-md bg-[#E4EEEA] text-[#123B36] flex items-center justify-center shrink-0">
                         <Building2 className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[12.5px] font-semibold text-[#0C2522]">
+                        <div className="text-[12.5px] font-medium text-[#0C2522]">
                           All Buildings ({buildings.length})
                         </div>
-                        <div className="text-[11px] text-[#55706C]">Full portfolio view</div>
+                        <div className="text-[11px] text-[#55706C]">Combined view</div>
                       </div>
                     </div>
                     {selectedBuildingId === 'ALL' && (
@@ -507,15 +504,15 @@ export default function DashboardLayout() {
                           className="flex items-center justify-between gap-2 cursor-pointer rounded-lg focus:bg-[#E4EEEA] focus:text-[#123B36]"
                         >
                           <div className="flex items-center gap-2 min-w-0">
-                            <span className="h-6 w-6 rounded-md bg-[#F2F7F5] text-[#123B36] border border-[#D8E5DF] flex items-center justify-center shrink-0">
+                            <span className="h-6 w-6 rounded-md bg-[#F2F7F5] text-[#123B36] flex items-center justify-center shrink-0">
                               <Building2 className="h-3.5 w-3.5" />
                             </span>
                             <div className="min-w-0">
-                              <div className="text-[12.5px] font-semibold text-[#0C2522] truncate">
+                              <div className="text-[12.5px] font-medium text-[#0C2522] truncate">
                                 {b.name}
                               </div>
                               <div className="text-[11px] text-[#55706C] truncate">
-                                {[areaOrDist, `${unitTotal} units`].filter(Boolean).join(' · ')}
+                                {[areaOrDist, `${unitTotal} flats`].filter(Boolean).join(' · ')}
                               </div>
                             </div>
                           </div>
@@ -532,11 +529,11 @@ export default function DashboardLayout() {
         )}
 
         {/* Grouped Navigation */}
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 hb-sidebar-scroll">
+        <nav className="flex-1 overflow-y-auto px-2.5 py-3.5 space-y-4 hb-sidebar-scroll">
           {visibleSections.map((section) => (
             <div key={section.title}>
               {!sidebarCollapsed && (
-                <div className="px-2.5 mb-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#8BB5A7]">
+                <div className="px-2.5 mb-1 text-[10px] font-semibold uppercase tracking-[0.09em] text-[#8BB5A7]/85">
                   {section.title}
                 </div>
               )}
@@ -555,14 +552,14 @@ export default function DashboardLayout() {
                       onClick={() => setSidebarOpen(false)}
                       title={sidebarCollapsed ? item.label : undefined}
                       className={cn(
-                        'relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-all duration-150',
+                        'relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors duration-150',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
-                          ? 'bg-[#3E8E7E] text-white border border-[#A9CDB8]/35 [&_svg]:text-white font-semibold shadow-sm'
-                          : 'text-[#C8DFD6] border border-transparent [&_svg]:text-[#8BB5A7] hover:bg-[#194D47] hover:text-white hover:[&_svg]:text-[#E4EEEA]'
+                          ? 'bg-white/[0.13] text-white font-medium [&_svg]:text-[#E4EEEA] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-[#A9CDB8]'
+                          : 'text-[#C8DFD6] font-normal [&_svg]:text-[#8BB5A7] hover:bg-white/[0.07] hover:text-white hover:[&_svg]:text-[#E4EEEA]'
                       )}
                     >
-                      <Icon className="h-4 w-4 shrink-0 transition-colors" />
+                      <Icon className="h-[15px] w-[15px] shrink-0 transition-colors" />
                       {!sidebarCollapsed && (
                         <span className="truncate">{item.label}</span>
                       )}
@@ -575,11 +572,11 @@ export default function DashboardLayout() {
         </nav>
 
         {/* Bottom Pinned User Card */}
-        <div className="p-3 border-t border-[#A9CDB8]/15 shrink-0">
+        <div className="p-2.5 border-t border-white/10 shrink-0">
           <div
             className={cn(
-              'rounded-xl bg-white/[0.06] border border-[#A9CDB8]/22 p-2.5 flex items-center gap-2.5',
-              sidebarCollapsed && 'lg:flex-col lg:items-center lg:gap-2 lg:p-2'
+              'rounded-lg bg-white/[0.05] border border-white/10 p-2 flex items-center gap-2',
+              sidebarCollapsed && 'lg:flex-col lg:items-center lg:gap-2 lg:p-1.5'
             )}
           >
             <Link
@@ -587,7 +584,7 @@ export default function DashboardLayout() {
               onClick={() => setSidebarOpen(false)}
               title="Open My Profile"
               className={cn(
-                'flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity',
+                'flex items-center gap-2 min-w-0 hover:opacity-90 transition-opacity',
                 !sidebarCollapsed && 'flex-1'
               )}
             >
@@ -596,16 +593,16 @@ export default function DashboardLayout() {
                   src={getDocumentUrl(user.photo_url)}
                   alt={user?.name || 'User'}
                   onError={() => setAvatarFailed(true)}
-                  className="h-8 w-8 rounded-full object-cover ring-1 ring-[#A9CDB8]/50 shrink-0"
+                  className="h-7 w-7 rounded-full object-cover ring-1 ring-white/25 shrink-0"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-[#3E8E7E]/30 border border-[#A9CDB8]/40 text-[#E4EEEA] text-[11px] font-bold flex items-center justify-center shrink-0">
+                <div className="h-7 w-7 rounded-full bg-white/15 text-[#E4EEEA] text-[10.5px] font-semibold flex items-center justify-center shrink-0">
                   {getInitials(user?.name)}
                 </div>
               )}
               {!sidebarCollapsed && (
                 <div className="min-w-0 flex-1">
-                  <div className="text-[12.5px] font-semibold text-white truncate leading-tight">
+                  <div className="text-[12.5px] font-medium text-white truncate leading-tight">
                     {user?.name || 'Workspace User'}
                   </div>
                   <div className="text-[10.5px] text-[#A9CDB8] truncate leading-tight mt-0.5">
@@ -619,7 +616,7 @@ export default function DashboardLayout() {
               onClick={handleLogout}
               title="Sign Out"
               aria-label="Sign Out"
-              className="h-8 w-8 rounded-lg border border-[#A9CDB8]/20 flex items-center justify-center text-rose-300 hover:text-white hover:bg-rose-500/25 hover:border-rose-400/40 transition-colors shrink-0"
+              className="h-7 w-7 rounded-md flex items-center justify-center text-[#A9CDB8] hover:text-white hover:bg-rose-500/25 transition-colors shrink-0"
             >
               <LogOut className="h-3.5 w-3.5" />
             </button>
@@ -629,21 +626,21 @@ export default function DashboardLayout() {
 
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
-        {/* Sticky Translucent White Topbar */}
-        <header className="h-[64px] shrink-0 sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-[#D8E5DF] px-4 sm:px-6 flex items-center justify-between gap-4 hb-no-print">
-          <div className="flex items-center gap-3 min-w-0">
+        {/* Sticky White Topbar */}
+        <header className="h-[56px] shrink-0 sticky top-0 z-30 bg-white border-b border-[#DCE5E1] px-4 sm:px-6 flex items-center justify-between gap-3 hb-no-print">
+          <div className="flex items-center gap-2.5 min-w-0">
             <button
               type="button"
               onClick={handleSidebarToggle}
               title="Toggle sidebar"
-              className="h-9 w-9 rounded-xl border border-[#D8E5DF] bg-white hover:bg-[#F2F7F5] hover:border-[#A9CDB8] flex items-center justify-center text-[#123B36] shrink-0 transition-colors"
+              className="h-8 w-8 rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F5F7F6] flex items-center justify-center text-[#123B36] shrink-0 transition-colors"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <div className="min-w-0">
               <div className="flex items-center gap-2 min-w-0">
-                <h1 className="text-[16px] font-bold font-display text-[#0C2522] tracking-[-0.015em] leading-tight truncate">
+                <h1 className="text-[15.5px] font-semibold font-display text-[#0C2522] tracking-[-0.015em] leading-tight truncate">
                   {pageMeta.title}
                 </h1>
                 {canUseBuildingScope && activeBuilding && (
@@ -651,30 +648,33 @@ export default function DashboardLayout() {
                     type="button"
                     onClick={() => setSelectedBuildingId('ALL')}
                     title="Clear building filter (return to All Buildings)"
-                    className="inline-flex lg:hidden items-center gap-1 rounded-lg border border-[#A9CDB8] bg-[#E4EEEA] text-[#123B36] px-2 py-0.5 text-[11px] font-semibold shrink-0 hover:bg-[#A9CDB8]/45 transition-colors"
+                    className="inline-flex lg:hidden items-center gap-1 rounded-md border border-[#A9CDB8] bg-[#E4EEEA] text-[#123B36] px-2 py-0.5 text-[11px] font-medium shrink-0 hover:bg-[#A9CDB8]/45 transition-colors"
                   >
                     <span className="truncate max-w-[110px]">{activeBuilding.name}</span>
                     <X className="h-3 w-3 shrink-0" />
                   </button>
                 )}
               </div>
-              <p className="text-[11.5px] text-[#55706C] leading-tight truncate hidden sm:block mt-0.5">
+              <p className="text-[11px] text-[#55706C] leading-tight truncate hidden sm:block">
                 {pageMeta.subtitle}
               </p>
             </div>
           </div>
 
-          {/* Inline Topbar Search + Anchored Dropdown */}
+          {/* Inline Topbar Search */}
           <TopbarSearch mode="workspace" theme="light" />
 
-          <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden xl:inline-block text-[12px] font-medium text-[#55706C] tabular-nums mr-1">
+          <div className="flex items-center gap-1.5 shrink-0">
+            <span className="hidden xl:inline-block text-[11.5px] font-medium text-[#55706C] tabular-nums mr-1.5">
               {formatTopbarDate(now)}
             </span>
 
             {/* Notifications Dropdown */}
-            <div className="rounded-xl border border-[#D8E5DF] bg-white hover:border-[#A9CDB8] shadow-[0_1px_2px_rgba(18,59,54,0.02)] transition-colors">
-              <NotificationsDropdown iconClassName="text-amber-600" />
+            <div className="rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F5F7F6] transition-colors">
+              <NotificationsDropdown
+                iconClassName="h-4 w-4 text-[#425B57]"
+                triggerClassName="h-8 w-8 rounded-lg hover:bg-transparent"
+              />
             </div>
 
             {/* Print Button */}
@@ -682,9 +682,9 @@ export default function DashboardLayout() {
               type="button"
               onClick={() => window.print()}
               title="Print current view"
-              className="h-9 w-9 rounded-xl border border-[#D8E5DF] bg-white hover:bg-[#F2F7F5] hover:border-[#A9CDB8] flex items-center justify-center text-[#425B57] hover:text-[#123B36] shadow-[0_1px_2px_rgba(18,59,54,0.02)] transition-colors"
+              className="h-8 w-8 rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F5F7F6] flex items-center justify-center text-[#425B57] hover:text-[#123B36] transition-colors"
             >
-              <Printer className="h-4 w-4" />
+              <Printer className="h-3.5 w-3.5" />
             </button>
 
             {/* Profile Trigger */}
@@ -693,7 +693,7 @@ export default function DashboardLayout() {
                 <button
                   type="button"
                   title="Account & Profile"
-                  className="h-9 w-9 rounded-xl border border-[#D8E5DF] bg-white hover:bg-[#F2F7F5] hover:border-[#A9CDB8] flex items-center justify-center text-[#123B36] overflow-hidden shadow-[0_1px_2px_rgba(18,59,54,0.02)] transition-colors"
+                  className="h-8 w-8 rounded-lg border border-[#DCE5E1] bg-white hover:bg-[#F5F7F6] flex items-center justify-center text-[#123B36] overflow-hidden transition-colors"
                 >
                   {showAvatarImg ? (
                     <img
@@ -703,11 +703,11 @@ export default function DashboardLayout() {
                       className="h-full w-full object-cover"
                     />
                   ) : (
-                    <User className="h-4 w-4" />
+                    <User className="h-3.5 w-3.5" />
                   )}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 rounded-xl border-[#D8E5DF] shadow-[0_14px_32px_-8px_rgba(18,59,54,0.2)]">
+              <DropdownMenuContent align="end" className="w-56 rounded-xl border-[#DCE5E1] shadow-[0_14px_32px_-8px_rgba(18,59,54,0.18)]">
                 <DropdownMenuLabel>
                   <p className="text-sm font-semibold text-[#0C2522]">{user?.name}</p>
                   <p className="text-xs text-[#55706C] truncate">{user?.email}</p>
@@ -796,8 +796,10 @@ export default function DashboardLayout() {
           )}
 
         {/* Page Content */}
-        <main className="flex-1 p-5 sm:p-6 overflow-y-auto bg-[#F7FAF8]">
-          <Outlet />
+        <main className="flex-1 p-4 sm:p-6 overflow-y-auto bg-[#F6F8F7]">
+          <div className="max-w-[1440px] mx-auto">
+            <Outlet />
+          </div>
         </main>
       </div>
 
