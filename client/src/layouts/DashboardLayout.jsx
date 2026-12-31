@@ -376,28 +376,28 @@ export default function DashboardLayout() {
         className={cn(
           'fixed inset-y-0 left-0 z-50 bg-white text-[#475569] border-r border-[#E2E8F0] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
           sidebarOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none lg:pointer-events-auto',
-          sidebarCollapsed ? 'lg:w-[68px] w-[236px]' : 'w-[236px]'
+          sidebarCollapsed ? 'lg:w-[72px] w-[250px]' : 'w-[250px]'
         )}
       >
         {/* Top Brand Block */}
         <div
           className={cn(
-            'h-[56px] shrink-0 flex items-center justify-between px-4 border-b border-[#E2E8F0]',
+            'h-[64px] shrink-0 flex items-center justify-between px-4 border-b border-[#E2E8F0]',
             sidebarCollapsed && 'lg:justify-center lg:px-2'
           )}
         >
           <Link
             to={getDefaultRouteForUser(user)}
-            className="flex items-center gap-2.5 min-w-0 group"
+            className="flex items-center gap-3 min-w-0 group"
             onClick={() => setSidebarOpen(false)}
           >
-            <HomeBaseIcon size={28} />
+            <HomeBaseIcon size={30} />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="text-[15px] font-bold font-display text-[#0F172A] leading-tight tracking-[-0.02em] truncate group-hover:text-[#0F766E] transition-colors">
+                <div className="text-[16px] font-bold font-display text-[#0F172A] leading-tight tracking-[-0.02em] truncate group-hover:text-[#0F766E] transition-colors">
                   HomeBase
                 </div>
-                <div className="text-[11px] text-[#64748B] leading-tight truncate mt-0.5">
+                <div className="text-[11.5px] text-[#64748B] leading-tight truncate mt-0.5">
                   {licenseInfo?.workspace_name || user?.workspace_name || 'Property Management'}
                 </div>
               </div>
@@ -416,28 +416,30 @@ export default function DashboardLayout() {
 
         {/* Building Scope Switcher */}
         {canUseBuildingScope && buildings.length > 0 && !sidebarCollapsed && (
-          <div className="px-3 pt-3 pb-1 shrink-0">
+          <div className="px-3.5 pt-3.5 pb-1 shrink-0">
             <DropdownMenu onOpenChange={(open) => !open && setBuildingSearch('')}>
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
                   aria-label="Switch building scope"
-                  className="w-full rounded-lg bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] px-2.5 py-2 flex items-center justify-between gap-2 text-left transition-colors"
+                  className="w-full rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors"
                 >
-                  <div className="flex items-center gap-2 min-w-0">
-                    <Building2 className="h-4 w-4 text-[#0F766E] shrink-0" />
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="h-8 w-8 rounded-lg bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] flex items-center justify-center shrink-0">
+                      <Building2 className="h-4 w-4" />
+                    </span>
                     <div className="min-w-0">
-                      <div className="text-[9.5px] font-medium uppercase tracking-[0.07em] text-[#64748B] leading-none">
+                      <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#64748B] leading-none">
                         Building
                       </div>
-                      <div className="text-[12.5px] font-semibold text-[#0F172A] truncate mt-1 leading-tight">
+                      <div className="text-[13px] font-semibold text-[#0F172A] truncate mt-1 leading-tight">
                         {activeBuilding
                           ? activeBuilding.name
                           : `All Buildings (${buildings.length})`}
                       </div>
                     </div>
                   </div>
-                  <ChevronsUpDown className="h-3.5 w-3.5 text-[#64748B] shrink-0" />
+                  <ChevronsUpDown className="h-4 w-4 text-[#64748B] shrink-0" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-60 p-0 rounded-xl border-[#E2E8F0] shadow-lg">
@@ -452,7 +454,7 @@ export default function DashboardLayout() {
                       onChange={(e) => setBuildingSearch(e.target.value)}
                       onKeyDown={(e) => e.stopPropagation()}
                       placeholder="Filter buildings..."
-                      className="w-full h-8 px-2.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] text-[12px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
+                      className="w-full h-8 px-2.5 rounded-lg border border-[#CBD5E1] bg-[#F8FAFC] text-[12.5px] text-[#0F172A] placeholder:text-[#64748B] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
                     />
                   </div>
                 )}
@@ -470,7 +472,7 @@ export default function DashboardLayout() {
                         <Building2 className="h-3.5 w-3.5" />
                       </span>
                       <div className="min-w-0">
-                        <div className="text-[12.5px] font-medium text-[#0F172A]">
+                        <div className="text-[13px] font-medium text-[#0F172A]">
                           All Buildings ({buildings.length})
                         </div>
                         <div className="text-[11px] text-[#64748B]">Combined view</div>
@@ -508,7 +510,7 @@ export default function DashboardLayout() {
                               <Building2 className="h-3.5 w-3.5" />
                             </span>
                             <div className="min-w-0">
-                              <div className="text-[12.5px] font-medium text-[#0F172A] truncate">
+                              <div className="text-[13px] font-medium text-[#0F172A] truncate">
                                 {b.name}
                               </div>
                               <div className="text-[11px] text-[#64748B] truncate">
@@ -529,15 +531,15 @@ export default function DashboardLayout() {
         )}
 
         {/* Grouped Navigation */}
-        <nav className="flex-1 overflow-y-auto px-2.5 py-3.5 space-y-4 hb-sidebar-scroll">
+        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 hb-sidebar-scroll">
           {visibleSections.map((section) => (
             <div key={section.title}>
               {!sidebarCollapsed && (
-                <div className="px-2.5 mb-1 text-[10px] font-semibold uppercase tracking-[0.08em] text-[#94A3B8]">
+                <div className="px-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#94A3B8]">
                   {section.title}
                 </div>
               )}
-              <div className="space-y-0.5">
+              <div className="space-y-1">
                 {section.items.map((item) => {
                   const Icon = item.icon;
                   const isActive =
@@ -552,14 +554,14 @@ export default function DashboardLayout() {
                       onClick={() => setSidebarOpen(false)}
                       title={sidebarCollapsed ? item.label : undefined}
                       className={cn(
-                        'relative flex items-center gap-2.5 px-2.5 py-1.5 rounded-lg text-[13px] transition-colors duration-150',
+                        'relative flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] transition-colors duration-150',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
-                          ? 'bg-[#F0FDFA] text-[#0F766E] font-semibold [&_svg]:text-[#0F766E] before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-[3px] before:rounded-r-full before:bg-[#0F766E]'
-                          : 'text-[#475569] font-medium [&_svg]:text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] hover:[&_svg]:text-[#0F172A]'
+                          ? 'bg-[#F0FDFA] text-[#0F766E] font-semibold [&_svg]:text-[#0F766E] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-[#0F766E]'
+                          : 'text-[#334155] font-medium [&_svg]:text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] hover:[&_svg]:text-[#0F172A]'
                       )}
                     >
-                      <Icon className="h-[15px] w-[15px] shrink-0 transition-colors" />
+                      <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" strokeWidth={isActive ? 2.1 : 1.85} />
                       {!sidebarCollapsed && (
                         <span className="truncate">{item.label}</span>
                       )}
@@ -572,10 +574,10 @@ export default function DashboardLayout() {
         </nav>
 
         {/* Bottom Pinned User Card */}
-        <div className="p-2.5 border-t border-[#E2E8F0] shrink-0">
+        <div className="p-3 border-t border-[#E2E8F0] shrink-0">
           <div
             className={cn(
-              'rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] p-2 flex items-center gap-2',
+              'rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 flex items-center gap-2.5',
               sidebarCollapsed && 'lg:flex-col lg:items-center lg:gap-2 lg:p-1.5'
             )}
           >
@@ -584,7 +586,7 @@ export default function DashboardLayout() {
               onClick={() => setSidebarOpen(false)}
               title="Open My Profile"
               className={cn(
-                'flex items-center gap-2 min-w-0 hover:opacity-90 transition-opacity',
+                'flex items-center gap-2.5 min-w-0 hover:opacity-90 transition-opacity',
                 !sidebarCollapsed && 'flex-1'
               )}
             >
@@ -593,19 +595,19 @@ export default function DashboardLayout() {
                   src={getDocumentUrl(user.photo_url)}
                   alt={user?.name || 'User'}
                   onError={() => setAvatarFailed(true)}
-                  className="h-7 w-7 rounded-full object-cover ring-1 ring-[#E2E8F0] shrink-0"
+                  className="h-8 w-8 rounded-full object-cover ring-1 ring-[#E2E8F0] shrink-0"
                 />
               ) : (
-                <div className="h-7 w-7 rounded-full bg-[#123B36] text-white text-[10.5px] font-semibold flex items-center justify-center shrink-0">
+                <div className="h-8 w-8 rounded-full bg-[#123B36] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
                   {getInitials(user?.name)}
                 </div>
               )}
               {!sidebarCollapsed && (
                 <div className="min-w-0 flex-1">
-                  <div className="text-[12.5px] font-semibold text-[#0F172A] truncate leading-tight">
+                  <div className="text-[13px] font-semibold text-[#0F172A] truncate leading-tight">
                     {user?.name || 'Workspace User'}
                   </div>
-                  <div className="text-[10.5px] text-[#64748B] truncate leading-tight mt-0.5">
+                  <div className="text-[11px] text-[#64748B] truncate leading-tight mt-0.5">
                     {roleLabel}
                   </div>
                 </div>
@@ -616,9 +618,9 @@ export default function DashboardLayout() {
               onClick={handleLogout}
               title="Sign Out"
               aria-label="Sign Out"
-              className="h-7 w-7 rounded-md flex items-center justify-center text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
             >
-              <LogOut className="h-3.5 w-3.5" />
+              <LogOut className="h-4 w-4" />
             </button>
           </div>
         </div>
@@ -627,20 +629,20 @@ export default function DashboardLayout() {
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* Sticky White Topbar */}
-        <header className="h-[56px] shrink-0 sticky top-0 z-30 bg-white border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-3 hb-no-print">
-          <div className="flex items-center gap-2.5 min-w-0">
+        <header className="h-[64px] shrink-0 sticky top-0 z-30 bg-white border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-3 hb-no-print">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={handleSidebarToggle}
               title="Toggle sidebar"
-              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] shrink-0 transition-colors"
+              className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] shrink-0 transition-colors"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <div className="min-w-0">
               <div className="flex items-center gap-2 min-w-0">
-                <h1 className="text-[15.5px] font-semibold font-display text-[#0F172A] tracking-[-0.015em] leading-tight truncate">
+                <h1 className="text-[17px] font-bold font-display text-[#0F172A] tracking-[-0.02em] leading-tight truncate">
                   {pageMeta.title}
                 </h1>
                 {canUseBuildingScope && activeBuilding && (
@@ -648,14 +650,14 @@ export default function DashboardLayout() {
                     type="button"
                     onClick={() => setSelectedBuildingId('ALL')}
                     title="Clear building filter (return to All Buildings)"
-                    className="inline-flex lg:hidden items-center gap-1 rounded-md border border-[#CCFBF1] bg-[#F0FDFA] text-[#0F766E] px-2 py-0.5 text-[11px] font-medium shrink-0 hover:bg-[#CCFBF1]/60 transition-colors"
+                    className="inline-flex lg:hidden items-center gap-1 rounded-md border border-[#CCFBF1] bg-[#F0FDFA] text-[#0F766E] px-2 py-0.5 text-[11px] font-semibold shrink-0 hover:bg-[#CCFBF1]/60 transition-colors"
                   >
                     <span className="truncate max-w-[110px]">{activeBuilding.name}</span>
                     <X className="h-3 w-3 shrink-0" />
                   </button>
                 )}
               </div>
-              <p className="text-[11px] text-[#64748B] leading-tight truncate hidden sm:block">
+              <p className="text-[12px] text-[#64748B] leading-tight truncate hidden sm:block mt-0.5">
                 {pageMeta.subtitle}
               </p>
             </div>
@@ -664,16 +666,16 @@ export default function DashboardLayout() {
           {/* Inline Topbar Search */}
           <TopbarSearch mode="workspace" theme="light" />
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <span className="hidden xl:inline-block text-[11.5px] font-medium text-[#64748B] tabular-nums mr-1.5">
+          <div className="flex items-center gap-2 shrink-0">
+            <span className="hidden xl:inline-block text-[12px] font-medium text-[#64748B] tabular-nums mr-1">
               {formatTopbarDate(now)}
             </span>
 
             {/* Notifications Dropdown */}
-            <div className="rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] transition-colors">
+            <div className="rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] transition-colors">
               <NotificationsDropdown
                 iconClassName="h-4 w-4 text-[#475569]"
-                triggerClassName="h-8 w-8 rounded-lg hover:bg-transparent"
+                triggerClassName="h-9 w-9 rounded-xl hover:bg-transparent"
               />
             </div>
 
@@ -682,9 +684,9 @@ export default function DashboardLayout() {
               type="button"
               onClick={() => window.print()}
               title="Print current view"
-              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
+              className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
             >
-              <Printer className="h-3.5 w-3.5" />
+              <Printer className="h-4 w-4" />
             </button>
 
             {/* Profile Trigger */}
@@ -693,7 +695,7 @@ export default function DashboardLayout() {
                 <button
                   type="button"
                   title="Account & Profile"
-                  className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] overflow-hidden transition-colors"
+                  className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] overflow-hidden transition-colors"
                 >
                   {showAvatarImg ? (
                     <img
