@@ -6,22 +6,22 @@
   :root {
     /* HomeBase Neutral Slate + Brand Teal (Strict 2-Color System) */
     --background: 210 40% 98%; /* #F8FAFC */
-    --foreground: 222 47% 11%; /* #0F172A */
+    --foreground: 216 51% 10%; /* #0D1828 */
 
     --card: 0 0% 100%; /* #FFFFFF */
-    --card-foreground: 222 47% 11%; /* #0F172A */
+    --card-foreground: 216 51% 10%; /* #0D1828 */
 
     --popover: 0 0% 100%;
-    --popover-foreground: 222 47% 11%;
+    --popover-foreground: 216 51% 10%;
 
     --primary: 173 53% 15%; /* #123B36 */
     --primary-foreground: 0 0% 100%;
 
     --secondary: 210 40% 96.1%; /* #F1F5F9 */
-    --secondary-foreground: 222 47% 11%; /* #0F172A */
+    --secondary-foreground: 216 51% 10%; /* #0D1828 */
 
     --muted: 210 40% 96.1%; /* #F1F5F9 */
-    --muted-foreground: 215 16% 47%; /* #64748B */
+    --muted-foreground: 217 11% 46%; /* #687282 */
 
     --accent: 210 40% 96.1%; /* #F1F5F9 */
     --accent-foreground: 222 47% 11%; /* #0F172A */
@@ -113,13 +113,13 @@
   }
 
   body {
-    @apply bg-background text-foreground antialiased selection:bg-[#CCFBF1] selection:text-[#0F172A];
-    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    @apply bg-background text-foreground antialiased selection:bg-[#CCFBF1] selection:text-[#0D1828];
+    font-family: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     text-rendering: optimizeLegibility;
   }
 
   h1, h2, h3, h4, h5, h6 {
-    font-family: 'Plus Jakarta Sans', 'Hind Siliguri', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    font-family: 'Inter', 'Hind Siliguri', -apple-system, BlinkMacSystemFont, sans-serif;
   }
 }
 
@@ -210,23 +210,29 @@
 }
 
 .dark .hb-workspace-shell .text-\[\#0F172A\],
+.dark .hb-workspace-shell .text-\[\#0D1828\],
 .dark .hb-workspace-shell .text-slate-900,
 .dark [role="dialog"] .text-\[\#0F172A\],
+.dark [role="dialog"] .text-\[\#0D1828\],
 .dark [role="menu"] .text-\[\#0F172A\] {
-  color: #F8FAFC !important;
+  color: #FAFAFA !important;
 }
 
 .dark .hb-workspace-shell .text-\[\#334155\],
+.dark .hb-workspace-shell .text-\[\#334153\],
 .dark .hb-workspace-shell .text-slate-700,
 .dark [role="dialog"] .text-\[\#334155\] {
   color: #CBD5E1 !important;
 }
 
 .dark .hb-workspace-shell .text-\[\#475569\],
+.dark .hb-workspace-shell .text-\[\#475565\],
 .dark .hb-workspace-shell .text-\[\#64748B\],
+.dark .hb-workspace-shell .text-\[\#687282\],
 .dark .hb-workspace-shell .text-slate-500,
 .dark [role="dialog"] .text-\[\#475569\],
-.dark [role="dialog"] .text-\[\#64748B\] {
+.dark [role="dialog"] .text-\[\#64748B\],
+.dark [role="dialog"] .text-\[\#687282\] {
   color: #94A3B8 !important;
 }
 

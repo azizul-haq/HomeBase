@@ -437,7 +437,7 @@ export default function DashboardLayout() {
     <div
       className={cn(
         'hb-workspace-shell h-screen flex overflow-hidden bg-[#F8FAFC]',
-        isBn && "font-['Hind_Siliguri','Plus_Jakarta_Sans',sans-serif]"
+        isBn && "font-['Hind_Siliguri','Inter',sans-serif]"
       )}
     >
       {/* Mobile / Tablet backdrop */}
@@ -639,8 +639,8 @@ export default function DashboardLayout() {
                         'relative flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] transition-colors duration-150',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
-                          ? 'bg-[#14B8A6] text-[#0F172A] font-bold shadow-xs [&_svg]:text-[#0F172A]'
-                          : 'text-slate-300 font-medium [&_svg]:text-slate-400 hover:bg-white/[0.07] hover:text-white hover:[&_svg]:text-slate-200'
+                          ? 'bg-[#14B8A6] text-[#09090B] font-semibold shadow-xs [&_svg]:text-[#09090B]'
+                          : 'text-[#FAFAFA]/85 font-normal [&_svg]:text-slate-400 hover:bg-white/[0.07] hover:text-[#FAFAFA] hover:[&_svg]:text-[#FAFAFA]'
                       )}
                     >
                       <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" strokeWidth={isActive ? 2.1 : 1.85} />

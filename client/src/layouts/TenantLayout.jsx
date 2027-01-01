@@ -322,7 +322,7 @@ export default function TenantLayout() {
     <div
       className={cn(
         'hb-workspace-shell h-screen w-full flex overflow-hidden bg-[#F8FAFC]',
-        isBn && "font-['Hind_Siliguri','Plus_Jakarta_Sans',sans-serif]"
+        isBn && "font-['Hind_Siliguri','Inter',sans-serif]"
       )}
     >
       {/* Mobile Drawer Backdrop */}
@@ -424,8 +424,8 @@ export default function TenantLayout() {
                       'relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition-all duration-150',
                       sidebarCollapsed && 'lg:justify-center lg:px-0',
                       isActive
-                        ? 'bg-[#14B8A6] text-[#0F172A] font-bold shadow-xs [&_svg]:text-[#0F172A]'
-                        : 'text-slate-300 [&_svg]:text-slate-400 hover:bg-white/[0.07] hover:text-white hover:[&_svg]:text-slate-200'
+                        ? 'bg-[#14B8A6] text-[#09090B] font-semibold shadow-xs [&_svg]:text-[#09090B]'
+                        : 'text-[#FAFAFA]/85 font-normal [&_svg]:text-slate-400 hover:bg-white/[0.07] hover:text-[#FAFAFA] hover:[&_svg]:text-[#FAFAFA]'
                     )}
                   >
                     <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" />
