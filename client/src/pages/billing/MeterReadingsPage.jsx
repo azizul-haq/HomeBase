@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import api from '@/api/axios';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -33,6 +34,7 @@ import {
 
 export default function MeterReadingsPage() {
   const { selectedBuildingId: scopeBuildingId } = useBuildingScope();
+  const { isBn } = useWorkspaceLang();
   const [buildings, setBuildings] = useState([]);
   const [billTypes, setBillTypes] = useState([]);
   const [loadingInitial, setLoadingInitial] = useState(true);
@@ -213,51 +215,56 @@ export default function MeterReadingsPage() {
   }, 0);
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Top Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-          <h2 className="text-[16px] font-bold text-[#0F172A]">Meter Readings Entry Grid</h2>
-          <p className="text-[11px] text-[#475569] mt-0.5">
-            Capture monthly utility readings with automatic previous-month continuity.
+          <h2 className="text-[18px] font-bold font-display text-[#0F172A]">
+            {isBn ? 'মিটার রিডিং এন্ট্রি' : 'Meter Readings Entry'}
+          </h2>
+          <p className="text-[13px] text-[#64748B] mt-0.5">
+            {isBn
+              ? 'বিদ্যুৎ, গ্যাস বা পানির চলতি মাসের রিডিং লিখুন — আগের মাসের রিডিং স্বয়ংক্রিয়ভাবে বসবে।'
+              : 'Enter monthly meter readings — previous month values carry forward automatically.'}
           </p>
         </div>
 
         <Button
           onClick={handleSaveAll}
           disabled={saving || gridData.length === 0}
-          className="gap-2 bg-[#0E2620] hover:bg-[#173B32] text-white"
+          className="h-10 rounded-xl gap-2 bg-[#123B36] hover:bg-[#194E47] text-white"
         >
           {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          Save All Readings
+          {isBn ? 'সব রিডিং সেভ করুন' : 'Save All Readings'}
         </Button>
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <KpiCard
-          label="ACTIVE UNITS"
+          label={isBn ? 'সচল ফ্ল্যাট' : 'Active Flats'}
           value={gridData.length}
-          subtitle="Metered leases in selected building"
+          subtitle={isBn ? 'নির্বাচিত ভবনের মিটারযুক্ত ফ্ল্যাট' : 'Metered flats in scope'}
           icon={Building2}
           accent="teal"
+          highlight
         />
         <KpiCard
-          label="READINGS SAVED"
+          label={isBn ? 'রিডিং সেভ হয়েছে' : 'Readings Saved'}
           value={enteredCount}
-          subtitle={`Recorded for ${selectedMonth}`}
+          subtitle={isBn ? `${selectedMonth} মাসের জন্য` : `Recorded for ${selectedMonth}`}
           icon={CheckCircle2}
           accent="emerald"
         />
         <KpiCard
-          label="LOCKED UNITS"
+          label={isBn ? 'লক করা ফ্ল্যাট' : 'Locked Flats'}
           value={lockedCount}
-          subtitle="Invoice already has payments"
+          subtitle={isBn ? 'বিল ইতিমধ্যে পরিশোধিত' : 'Bill already has payments'}
           icon={Lock}
           accent="amber"
         />
         <KpiCard
-          label="ESTIMATED BILL"
+          label={isBn ? 'আনুমানিক বিল' : 'Estimated Bill'}
           value={formatMoney(totalEstimatedBill)}
           subtitle={`Rate ${formatMoney(ratePerUnit)} / unit`}
           icon={Zap}

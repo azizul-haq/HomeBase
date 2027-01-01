@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -47,6 +48,7 @@ import {
 export default function PaymentsPage() {
   const { hasPermission } = useAuth();
   const { selectedBuildingId } = useBuildingScope();
+  const { isBn } = useWorkspaceLang();
   const canVoidPayment = hasPermission('payment.void');
   const [searchParams, setSearchParams] = useSearchParams();
   const [payments, setPayments] = useState([]);
@@ -321,46 +323,53 @@ export default function PaymentsPage() {
   }, [payments]);
 
   const columns = [
-    { key: 'receipt_no', label: 'RECEIPT NO' },
-    { key: 'tenant', label: 'TENANT & UNIT' },
-    { key: 'invoice', label: 'INVOICE' },
-    { key: 'paid_on', label: 'DATE PAID' },
-    { key: 'method', label: 'METHOD' },
-    { key: 'reference', label: 'REFERENCE' },
-    { key: 'amount', label: 'AMOUNT', align: 'right' },
-    { key: 'status', label: 'STATUS' },
-    { key: 'actions', label: 'ACTIONS', align: 'right' },
+    { key: 'receipt_no', label: isBn ? 'রসিদ নম্বর' : 'Receipt No.' },
+    { key: 'tenant', label: isBn ? 'ভাড়াটিয়া ও ফ্ল্যাট' : 'Tenant & Flat' },
+    { key: 'invoice', label: isBn ? 'বিল' : 'Bill' },
+    { key: 'paid_on', label: isBn ? 'তারিখ' : 'Date Paid' },
+    { key: 'method', label: isBn ? 'মাধ্যম' : 'Method' },
+    { key: 'reference', label: isBn ? 'রেফারেন্স' : 'Reference' },
+    { key: 'amount', label: isBn ? 'টাকা' : 'Amount', align: 'right' },
+    { key: 'status', label: isBn ? 'স্ট্যাটাস' : 'Status' },
+    { key: 'actions', label: isBn ? 'অ্যাকশন' : 'Actions', align: 'right' },
   ];
 
   return (
-    <div className="space-y-4">
-      {/* 4 Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+    <div className="space-y-5">
+      {/* 4 Clean KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard
-          label="COLLECTED IN VIEW"
+          label={isBn ? 'মোট আদায়' : 'Total Collected'}
           value={formatMoney(kpis.totalCollected)}
-          subtitle={`${kpis.clearedCount} cleared receipts`}
+          subtitle={
+            isBn ? `${kpis.clearedCount}টি নিশ্চিত রসিদ` : `${kpis.clearedCount} confirmed receipts`
+          }
           icon={CheckCircle2}
           accent="emerald"
+          highlight
         />
         <KpiCard
-          label="BKASH / NAGAD"
+          label={isBn ? 'বিকাশ / নগদ' : 'bKash / Nagad'}
           value={formatMoney(kpis.mobileTotal)}
-          subtitle={`${kpis.mobileCount} mobile banking payments`}
+          subtitle={
+            isBn ? `${kpis.mobileCount}টি মোবাইল ব্যাংকিং` : `${kpis.mobileCount} mobile payments`
+          }
           icon={Smartphone}
           accent="blue"
         />
         <KpiCard
-          label="BANK / CASH"
+          label={isBn ? 'ব্যাংক / নগদ' : 'Bank / Cash'}
           value={formatMoney(kpis.bankCashTotal)}
-          subtitle={`${kpis.bankCashCount} bank & cash counter receipts`}
+          subtitle={
+            isBn ? `${kpis.bankCashCount}টি ক্যাশ ও ব্যাংক রসিদ` : `${kpis.bankCashCount} cash & bank receipts`
+          }
           icon={Banknote}
           accent="teal"
         />
         <KpiCard
-          label="VOIDED RECEIPTS"
+          label={isBn ? 'বাতিল রসিদ' : 'Voided Receipts'}
           value={kpis.voidCount}
-          subtitle="Audit-preserved immutable log"
+          subtitle={isBn ? 'হিসাব থেকে বাদ দেওয়া রসিদ' : 'Cancelled receipts'}
           icon={Ban}
           accent="red"
         />
@@ -369,18 +378,18 @@ export default function PaymentsPage() {
       {/* Payments Table */}
       <DataTableShell
         primaryAction={{
-          label: 'Record payment',
+          label: isBn ? 'পেমেন্ট গ্রহণ' : 'Record Payment',
           icon: Plus,
           onClick: () => setCollectModalOpen(true),
         }}
         secondaryActions={[
           {
-            label: 'FIFO Collect',
+            label: isBn ? 'একাধিক বিল আদায়' : 'Pay Multiple Bills',
             icon: Layers,
             onClick: () => setFifoModalOpen(true),
           },
           {
-            label: 'Refresh',
+            label: isBn ? 'রিফ্রেশ' : 'Refresh',
             icon: RefreshCw,
             onClick: fetchPayments,
           },
@@ -390,7 +399,9 @@ export default function PaymentsPage() {
           setSearchTerm(val);
           setPage(1);
         }}
-        searchPlaceholder="Search receipt #, invoice #, tenant..."
+        searchPlaceholder={
+          isBn ? 'রসিদ নম্বর, বিল বা ভাড়াটিয়া খুঁজুন...' : 'Search receipt #, bill #, tenant...'
+        }
         filters={
           <>
             <select
@@ -399,16 +410,16 @@ export default function PaymentsPage() {
                 setMethodFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
+              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[13px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
             >
-              <option value="">All methods</option>
-              <option value="CASH">Cash</option>
-              <option value="BANK">Bank Transfer</option>
-              <option value="BKASH">bKash</option>
-              <option value="NAGAD">Nagad</option>
-              <option value="CHEQUE">Cheque</option>
-              <option value="ONLINE_MOCK">Online Payment</option>
-              <option value="ADVANCE_ADJUST">Advance Adjusted</option>
+              <option value="">{isBn ? 'সব মাধ্যম' : 'All methods'}</option>
+              <option value="CASH">{isBn ? 'নগদ (Cash)' : 'Cash'}</option>
+              <option value="BANK">{isBn ? 'ব্যাংক ট্রান্সফার' : 'Bank Transfer'}</option>
+              <option value="BKASH">{isBn ? 'বিকাশ' : 'bKash'}</option>
+              <option value="NAGAD">{isBn ? 'নগদ' : 'Nagad'}</option>
+              <option value="CHEQUE">{isBn ? 'চেক' : 'Cheque'}</option>
+              <option value="ONLINE_MOCK">{isBn ? 'অনলাইন পেমেন্ট' : 'Online Payment'}</option>
+              <option value="ADVANCE_ADJUST">{isBn ? 'অ্যাডভান্স সমন্বয়' : 'Advance Adjusted'}</option>
             </select>
 
             <select
@@ -417,11 +428,11 @@ export default function PaymentsPage() {
                 setVoidFilter(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
+              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[13px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
             >
-              <option value="">All statuses</option>
-              <option value="false">Cleared</option>
-              <option value="true">Voided</option>
+              <option value="">{isBn ? 'সব স্ট্যাটাস' : 'All statuses'}</option>
+              <option value="false">{isBn ? 'নিশ্চিত' : 'Cleared'}</option>
+              <option value="true">{isBn ? 'বাতিল' : 'Voided'}</option>
             </select>
           </>
         }
