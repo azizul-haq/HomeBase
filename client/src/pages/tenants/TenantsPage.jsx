@@ -8,6 +8,7 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import {
@@ -29,6 +30,8 @@ import {
 } from '@/components/ui/dialog';
 import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
+import { getDocumentUrl } from '@/lib/utils';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
 import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
 import WorkspaceJoinShare from '@/components/common/WorkspaceJoinShare';
@@ -40,7 +43,6 @@ import {
   FileText,
   UserMinus,
   RefreshCw,
-  Pencil,
   MoreHorizontal,
   ExternalLink,
   ShieldCheck,
@@ -48,13 +50,37 @@ import {
   Trash2,
   QrCode,
   Loader2,
+  Phone,
+  MessageCircle,
+  ChevronRight,
+  Home,
 } from 'lucide-react';
+
+const AVATAR_TONES = [
+  'bg-teal-50 text-teal-700 border border-teal-200/70',
+  'bg-blue-50 text-blue-700 border border-blue-200/70',
+  'bg-emerald-50 text-emerald-700 border border-emerald-200/70',
+  'bg-amber-50 text-amber-800 border border-amber-200/70',
+  'bg-violet-50 text-violet-700 border border-violet-200/70',
+];
+
+function buildWhatsAppLink(phone) {
+  if (!phone) return null;
+  const digits = String(phone).replace(/\D/g, '');
+  if (!digits) return null;
+  let normalized = digits;
+  if (digits.startsWith('01') && digits.length === 11) normalized = `88${digits}`;
+  else if (digits.startsWith('1') && digits.length === 10) normalized = `880${digits}`;
+  return `https://wa.me/${normalized}`;
+}
 
 export default function TenantsPage() {
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
   const { selectedBuildingId } = useBuildingScope();
+  const { isBn } = useWorkspaceLang();
   const canDeleteTenant = user?.role === 'OWNER' || hasPermission('tenant.manage');
+  const canMoveIn = user?.role === 'OWNER' || hasPermission('agreement.manage');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [tenants, setTenants] = useState([]);
@@ -86,7 +112,7 @@ export default function TenantsPage() {
         workspace_name: res.data?.license?.workspace_name || '',
       });
     } catch (err) {
-      toast.error(err.message || 'Failed to load Workspace Join Code');
+      toast.error(err.message || (isBn ? 'জয়েন কোড লোড করা যায়নি' : 'Failed to load Join Code'));
     } finally {
       setLoadingJoinInfo(false);
     }
@@ -138,11 +164,16 @@ export default function TenantsPage() {
     setDeleting(true);
     try {
       await api.delete(`/tenants/${deletingTenant.id}`);
+      toast.success(isBn ? 'ভাড়াটিয়ার রেকর্ড ডিলিট হয়েছে' : 'Tenant record deleted');
       setDeleteAlertOpen(false);
       setDeletingTenant(null);
       fetchTenants();
     } catch (err) {
-      toast.error(err.response?.data?.message || err.message || 'Failed to delete tenant');
+      toast.error(
+        err.response?.data?.message ||
+          err.message ||
+          (isBn ? 'ভাড়াটিয়া ডিলিট করা যায়নি' : 'Failed to delete tenant')
+      );
     } finally {
       setDeleting(false);
     }
@@ -165,120 +196,187 @@ export default function TenantsPage() {
     } else {
       next.set(key, val);
     }
+    if (key !== 'page') next.set('page', '1');
+    setSearchParams(next);
+  };
+
+  const applyFilterTab = (tabKey) => {
+    const next = new URLSearchParams(searchParams);
+    next.delete('status');
+    next.delete('nid_verified');
+    if (tabKey === 'ACTIVE') next.set('status', 'ACTIVE');
+    else if (tabKey === 'PENDING') next.set('status', 'PENDING');
+    else if (tabKey === 'UNVERIFIED') next.set('nid_verified', 'false');
+    else if (tabKey === 'FORMER') next.set('status', 'FORMER');
     next.set('page', '1');
     setSearchParams(next);
   };
 
+  const activeTabKey = useMemo(() => {
+    if (verifiedFilter === 'false') return 'UNVERIFIED';
+    if (statusFilter === 'ACTIVE') return 'ACTIVE';
+    if (statusFilter === 'PENDING') return 'PENDING';
+    if (statusFilter === 'FORMER') return 'FORMER';
+    return 'ALL';
+  }, [statusFilter, verifiedFilter]);
+
   const kpis = useMemo(() => {
     const list = allTenantsForKpi;
+    const total = list.length;
     const active = list.filter((t) => String(t.status || '').toUpperCase() === 'ACTIVE').length;
-    const pendingKyc = list.filter(
-      (t) => String(t.status || '').toUpperCase() === 'PENDING'
+    const unverified = list.filter(
+      (t) =>
+        !t.nid_verified &&
+        !['REJECTED', 'FORMER'].includes(String(t.status || '').toUpperCase())
     ).length;
     const withUnits = list.filter((t) => Boolean(t.unit_no)).length;
     const former = list.filter((t) => String(t.status || '').toUpperCase() === 'FORMER').length;
-    return { active, pendingKyc, withUnits, former };
+    return { total, active, unverified, withUnits, former };
   }, [allTenantsForKpi]);
 
+  const filterTabs = [
+    {
+      key: 'ALL',
+      label: isBn ? 'সব ভাড়াটিয়া' : 'All',
+      count: kpis.total,
+      dot: 'bg-slate-400',
+      activeCls: 'bg-[#0F172A] text-white border-[#0F172A]',
+    },
+    {
+      key: 'ACTIVE',
+      label: isBn ? 'সচল' : 'Active',
+      count: kpis.active,
+      dot: 'bg-emerald-500',
+      activeCls: 'bg-emerald-600 text-white border-emerald-600',
+    },
+    {
+      key: 'UNVERIFIED',
+      label: isBn ? 'NID যাচাই বাকি' : 'NID Pending',
+      count: kpis.unverified,
+      dot: 'bg-amber-500',
+      activeCls: 'bg-amber-500 text-white border-amber-500',
+    },
+    {
+      key: 'FORMER',
+      label: isBn ? 'সাবেক' : 'Former',
+      count: kpis.former,
+      dot: 'bg-slate-400',
+      activeCls: 'bg-slate-600 text-white border-slate-600',
+    },
+  ];
+
   const columns = [
-    { key: 'id', label: 'ID' },
-    { key: 'tenant', label: 'TENANT & UNIT' },
-    { key: 'phone', label: 'PHONE' },
-    { key: 'nid_kyc', label: 'NID / KYC' },
-    { key: 'portal', label: 'PORTAL' },
-    { key: 'status', label: 'STATUS' },
-    { key: 'actions', label: 'ACTIONS', align: 'right' },
+    { key: 'tenant', label: isBn ? 'ভাড়াটিয়া ও ফ্ল্যাট' : 'Tenant & Flat' },
+    { key: 'phone', label: isBn ? 'মোবাইল' : 'Phone' },
+    { key: 'nid_check', label: isBn ? 'NID যাচাই' : 'NID Check' },
+    { key: 'portal', label: isBn ? 'পোর্টাল' : 'Portal' },
+    { key: 'status', label: isBn ? 'স্ট্যাটাস' : 'Status' },
+    { key: 'actions', label: isBn ? 'অ্যাকশন' : 'Actions', align: 'right' },
   ];
 
   return (
-    <div className="space-y-4">
-      {/* 4 Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+    <div className="space-y-5">
+      {/* 4 Clean Summary KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard
-          label="CURRENT RESIDENTS"
+          label={isBn ? 'সচল ভাড়াটিয়া' : 'Active Tenants'}
           value={kpis.active}
-          subtitle="Active verified tenants in portfolio"
+          subtitle={isBn ? `মোট ${kpis.total} জনের মধ্যে` : `of ${kpis.total} total records`}
           icon={Users}
           accent="emerald"
+          highlight
         />
         <KpiCard
-          label="PENDING KYC"
-          value={kpis.pendingKyc}
-          subtitle="Awaiting NID verification"
+          label={isBn ? 'NID যাচাই বাকি' : 'Pending NID Check'}
+          value={kpis.unverified}
+          subtitle={isBn ? 'NID অনুমোদন প্রয়োজন' : 'Needs ID verification'}
           icon={UserCheck}
           accent="amber"
         />
         <KpiCard
-          label="ACTIVE AGREEMENTS"
+          label={isBn ? 'বরাদ্দকৃত ফ্ল্যাট' : 'Assigned to Flats'}
           value={kpis.withUnits}
-          subtitle="Residents assigned to units"
+          subtitle={isBn ? 'সচল ভাড়া চুক্তিসহ' : 'With active leases'}
           icon={FileText}
           accent="blue"
         />
         <KpiCard
-          label="FORMER RESIDENTS"
+          label={isBn ? 'সাবেক ভাড়াটিয়া' : 'Former Tenants'}
           value={kpis.former}
-          subtitle="Archived records with ledger"
+          subtitle={isBn ? 'পুরনো রেকর্ড সংরক্ষিত' : 'Past residents'}
           icon={UserMinus}
-          accent="purple"
+          accent="teal"
         />
       </div>
 
       {/* Tenants Table */}
       <DataTableShell
         primaryAction={{
-          label: 'New tenant',
+          label: isBn ? 'নতুন ভাড়াটিয়া' : 'Add Tenant',
           icon: UserPlus,
           onClick: () => navigate('/tenants/new'),
         }}
         secondaryActions={[
+          ...(canMoveIn
+            ? [
+                {
+                  label: isBn ? 'নতুন মুভ-ইন' : 'New Move-In',
+                  icon: Home,
+                  onClick: () => navigate('/move-in'),
+                },
+              ]
+            : []),
           {
-            label: 'Share Join Link / QR',
+            label: isBn ? 'জয়েন QR শেয়ার' : 'Join Link / QR',
             icon: QrCode,
             iconClassName: 'text-[#0F766E]',
             onClick: handleOpenShareJoin,
           },
           {
-            label: 'Refresh',
+            label: isBn ? 'রিফ্রেশ' : 'Refresh',
             icon: RefreshCw,
             onClick: fetchTenants,
           },
         ]}
         searchValue={search}
         onSearchChange={(val) => updateParam('search', val)}
-        searchPlaceholder="Search by name, phone, NID..."
+        searchPlaceholder={
+          isBn ? 'নাম, মোবাইল বা NID নম্বর খুঁজুন...' : 'Search by name, phone, NID...'
+        }
         filters={
-          <>
-            <select
-              value={statusFilter}
-              onChange={(e) => updateParam('status', e.target.value)}
-              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
-            >
-              <option value="ALL">All statuses</option>
-              <option value="ACTIVE">Active</option>
-              <option value="PENDING">Pending Verification</option>
-              <option value="REJECTED">Rejected</option>
-              <option value="FORMER">Former</option>
-            </select>
-
-            <select
-              value={verifiedFilter}
-              onChange={(e) => updateParam('nid_verified', e.target.value)}
-              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
-            >
-              <option value="ALL">All verification</option>
-              <option value="true">NID Verified</option>
-              <option value="false">Pending KYC</option>
-            </select>
-          </>
+          <div className="flex flex-wrap items-center gap-1.5">
+            {filterTabs.map((tab) => {
+              const active = activeTabKey === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => applyFilterTab(tab.key)}
+                  className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12.5px] font-semibold border transition-colors ${
+                    active
+                      ? tab.activeCls
+                      : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+                  }`}
+                >
+                  <span className={`h-2 w-2 rounded-full ${active ? 'bg-white' : tab.dot}`} />
+                  <span>{tab.label}</span>
+                  <span className="tabular-nums opacity-85">({tab.count})</span>
+                </button>
+              );
+            })}
+          </div>
         }
         columns={columns}
         isEmpty={!loading && tenants.length === 0}
         emptyState={
-          <div className="py-6">
-            <p className="font-semibold text-[#0F172A]">No tenants found</p>
-            <p className="text-[11px] text-[#475569] mt-1">
-              No tenant profiles matched your search or filters.
+          <div className="py-8">
+            <p className="font-semibold text-[14px] text-[#0F172A]">
+              {isBn ? 'কোনো ভাড়াটিয়া পাওয়া যায়নি' : 'No tenants found'}
+            </p>
+            <p className="text-[13px] text-[#64748B] mt-1">
+              {isBn
+                ? 'আপনার সার্চ বা ফিল্টারের সাথে কোনো ভাড়াটিয়া মিলেনি।'
+                : 'No tenant profiles matched your search or filter.'}
             </p>
           </div>
         }
@@ -293,124 +391,217 @@ export default function TenantsPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={7} className="px-5 py-8 text-center text-[#475569]">
-              Loading tenants...
+            <td colSpan={6} className="px-5 py-8 text-center text-[13.5px] text-[#64748B]">
+              {isBn ? 'ভাড়াটিয়ার তালিকা লোড হচ্ছে...' : 'Loading tenants...'}
             </td>
           </tr>
         ) : (
-          tenants.map((t) => {
+          tenants.map((t, idx) => {
             const tenCode = `TEN-${String(t.id).padStart(4, '0')}`;
-            const kycStatus =
-              t.status === 'REJECTED'
-                ? 'REJECTED'
-                : t.nid_verified
-                  ? 'NID_VERIFIED'
-                  : 'PENDING_KYC';
+            const waUrl = buildWhatsAppLink(t.phone);
+            const initials = String(t.full_name || 'T')
+              .split(/\s+/)
+              .slice(0, 2)
+              .map((p) => p[0])
+              .join('')
+              .toUpperCase();
 
             return (
               <tr
                 key={t.id}
                 onClick={() => navigate(`/tenants/${t.id}`)}
-                className="hover:bg-[#F9FAFB] transition-colors cursor-pointer"
+                className="hover:bg-[#F8FAFC] transition-colors cursor-pointer text-[13.5px]"
               >
-                <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
-                  {tenCode}
-                </td>
                 <td className="px-5 py-3.5">
-                  <div className="font-semibold text-[#0F172A]">{t.full_name}</div>
-                  <div className="text-[11px] text-[#475569] mt-0.5">
-                    {t.unit_no
-                      ? `${t.building_name || ''} #${t.unit_no}`
-                      : t.building_name
-                        ? `Applied: ${t.building_name}`
-                        : t.email || 'No unit assigned'}
+                  <div className="flex items-center gap-3">
+                    {t.photo_url ? (
+                      <img
+                        src={getDocumentUrl(t.photo_url)}
+                        alt={t.full_name}
+                        className="h-9 w-9 rounded-full object-cover border border-[#E2E8F0] shrink-0"
+                      />
+                    ) : (
+                      <span
+                        className={`h-9 w-9 rounded-full text-[12px] font-bold flex items-center justify-center shrink-0 ${
+                          AVATAR_TONES[idx % AVATAR_TONES.length]
+                        }`}
+                      >
+                        {initials}
+                      </span>
+                    )}
+                    <div className="min-w-0">
+                      <div className="font-semibold text-[#0F172A] truncate">{t.full_name}</div>
+                      <div className="text-[12px] text-[#64748B] mt-0.5 truncate">
+                        {t.unit_no
+                          ? `${isBn ? 'ফ্ল্যাট' : 'Flat'} ${t.unit_no}${t.building_name ? ` · ${t.building_name}` : ''}`
+                          : t.building_name
+                            ? `${isBn ? 'আবেদন:' : 'Applied:'} ${t.building_name}`
+                            : tenCode}
+                      </div>
+                    </div>
                   </div>
                 </td>
-                <td className="px-5 py-3.5 text-[#334155] tabular-nums whitespace-nowrap">
+                <td className="px-5 py-3.5 text-[#334155] font-medium tabular-nums whitespace-nowrap">
                   {t.phone || '—'}
                 </td>
-                <td className="px-5 py-3.5">
-                  <StatusBadge status={kycStatus} />
+                <td className="px-5 py-3.5 whitespace-nowrap">
+                  <StatusBadge
+                    status={
+                      t.status === 'REJECTED'
+                        ? 'REJECTED'
+                        : t.nid_verified
+                          ? 'ACTIVE'
+                          : 'PENDING'
+                    }
+                    label={
+                      t.status === 'REJECTED'
+                        ? isBn
+                          ? 'বাতিল'
+                          : 'Rejected'
+                        : t.nid_verified
+                          ? isBn
+                            ? 'NID যাচাইকৃত'
+                            : 'NID Verified'
+                          : isBn
+                            ? 'যাচাই বাকি'
+                            : 'Pending'
+                    }
+                  />
                 </td>
-                <td className="px-5 py-3.5" onClick={(e) => e.stopPropagation()}>
+                <td className="px-5 py-3.5 whitespace-nowrap" onClick={(e) => e.stopPropagation()}>
                   {t.user_id ? (
-                    <StatusBadge status="ACTIVE" label="Portal Active" />
+                    <StatusBadge
+                      status="ACTIVE"
+                      label={isBn ? 'পোর্টাল চালু' : 'Active'}
+                    />
                   ) : t.invite_status === 'PENDING' ? (
                     <button
                       type="button"
                       onClick={() => handleOpenInvite(t)}
-                      className="text-[11px] font-semibold text-[#2563EB] hover:underline"
+                      className="text-[12.5px] font-semibold text-blue-600 hover:underline"
                     >
-                      Invited (View)
+                      {isBn ? 'আমন্ত্রণ পাঠানো' : 'Invited'}
                     </button>
                   ) : (
                     <button
                       type="button"
                       onClick={() => handleOpenInvite(t)}
-                      className="text-[11px] font-semibold text-[#0F172A] hover:underline"
+                      className="text-[12.5px] font-semibold text-[#0F766E] hover:underline"
                     >
-                      + Invite
+                      + {isBn ? 'আমন্ত্রণ' : 'Invite'}
                     </button>
                   )}
                 </td>
-                <td className="px-5 py-3.5">
-                  <StatusBadge status={t.status || 'ACTIVE'} />
+                <td className="px-5 py-3.5 whitespace-nowrap">
+                  <StatusBadge
+                    status={t.status || 'ACTIVE'}
+                    label={
+                      t.status === 'ACTIVE'
+                        ? isBn
+                          ? 'সচল'
+                          : 'Active'
+                        : t.status === 'PENDING'
+                          ? isBn
+                            ? 'অপেক্ষমাণ'
+                            : 'Pending'
+                          : t.status === 'FORMER'
+                            ? isBn
+                              ? 'সাবেক'
+                              : 'Former'
+                            : t.status === 'REJECTED'
+                              ? isBn
+                                ? 'বাতিল'
+                                : 'Rejected'
+                              : t.status
+                    }
+                  />
                 </td>
                 <td
-                  className="px-5 py-3.5 text-right"
+                  className="px-5 py-3.5 text-right whitespace-nowrap"
                   onClick={(e) => e.stopPropagation()}
                 >
                   <div className="inline-flex items-center justify-end gap-1.5">
+                    {t.phone && (
+                      <a
+                        href={`tel:${t.phone}`}
+                        title={isBn ? 'কল করুন' : 'Call'}
+                        className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
+                      >
+                        <Phone className="h-3.5 w-3.5" />
+                      </a>
+                    )}
+                    {waUrl && (
+                      <a
+                        href={waUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        title="WhatsApp"
+                        className="h-8 w-8 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 flex items-center justify-center text-emerald-700 transition-colors"
+                      >
+                        <MessageCircle className="h-3.5 w-3.5" />
+                      </a>
+                    )}
                     <button
                       type="button"
                       onClick={() => navigate(`/tenants/${t.id}`)}
-                      title="View tenant profile"
-                      className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F0F9FF] hover:border-[#BAE6FD] flex items-center justify-center text-[#0284C7] transition-colors"
+                      className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] text-[12.5px] font-semibold text-[#0F766E] transition-colors"
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      {isBn ? 'খুলুন' : 'Open'} <ChevronRight className="h-3.5 w-3.5" />
                     </button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <button
                           type="button"
-                          title="More actions"
-                          className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] flex items-center justify-center text-[#475569] transition-colors"
+                          title={isBn ? 'আরও অপশন' : 'More actions'}
+                          className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors"
                         >
-                          <MoreHorizontal className="h-3.5 w-3.5" />
+                          <MoreHorizontal className="h-4 w-4" />
                         </button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
+                      <DropdownMenuContent align="end" className="w-48 rounded-xl border-[#E2E8F0] shadow-lg">
                         <DropdownMenuItem
                           onClick={() => navigate(`/tenants/${t.id}`)}
-                          className="gap-2 cursor-pointer text-xs"
+                          className="gap-2 cursor-pointer text-[13px] rounded-lg"
                         >
-                          <ExternalLink className="h-3.5 w-3.5" /> View Full Profile
+                          <ExternalLink className="h-4 w-4 text-[#64748B]" />
+                          {isBn ? 'সম্পূর্ণ প্রোফাইল' : 'View Profile'}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => handleOpenVerification(t)}
-                          className="gap-2 cursor-pointer text-xs text-[#059669] font-medium"
+                          className="gap-2 cursor-pointer text-[13px] text-emerald-700 font-medium rounded-lg"
                         >
-                          <ShieldCheck className="h-3.5 w-3.5" /> Validate & Verify
+                          <ShieldCheck className="h-4 w-4" />
+                          {isBn ? 'NID যাচাই করুন' : 'Verify NID'}
                         </DropdownMenuItem>
                         {!t.user_id && (
                           <DropdownMenuItem
                             onClick={() => handleOpenInvite(t)}
-                            className="gap-2 cursor-pointer text-xs text-[#0F172A] font-medium"
+                            className="gap-2 cursor-pointer text-[13px] rounded-lg"
                           >
-                            <Mail className="h-3.5 w-3.5" />{' '}
-                            {t.invite_token ? 'Resend Portal Link' : 'Invite to Portal'}
+                            <Mail className="h-4 w-4 text-blue-600" />
+                            {t.invite_token
+                              ? isBn
+                                ? 'লিংক আবার পাঠান'
+                                : 'Resend Portal Link'
+                              : isBn
+                                ? 'পোর্টালে আমন্ত্রণ'
+                                : 'Invite to Portal'}
                           </DropdownMenuItem>
                         )}
                         {canDeleteTenant && (
-                          <DropdownMenuItem
-                            onClick={() => {
-                              setDeletingTenant(t);
-                              setDeleteAlertOpen(true);
-                            }}
-                            className="gap-2 cursor-pointer text-xs text-[#D63333] font-medium"
-                          >
-                            <Trash2 className="h-3.5 w-3.5" /> Delete Tenant
-                          </DropdownMenuItem>
+                          <>
+                            <DropdownMenuSeparator className="bg-[#E2E8F0]" />
+                            <DropdownMenuItem
+                              onClick={() => {
+                                setDeletingTenant(t);
+                                setDeleteAlertOpen(true);
+                              }}
+                              className="gap-2 cursor-pointer text-[13px] text-rose-600 focus:bg-rose-50 focus:text-rose-700 rounded-lg"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                              {isBn ? 'ডিলিট করুন' : 'Delete Tenant'}
+                            </DropdownMenuItem>
+                          </>
                         )}
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -437,20 +628,22 @@ export default function TenantsPage() {
       />
 
       <Dialog open={shareJoinOpen} onOpenChange={setShareJoinOpen}>
-        <DialogContent className="max-w-md rounded-[14px]">
+        <DialogContent className="max-w-md rounded-2xl">
           <DialogHeader>
             <DialogTitle className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
               <QrCode className="h-4 w-4 text-[#0F766E]" />
-              Share Resident Join Link / QR
+              {isBn ? 'ভাড়াটিয়া জয়েন লিংক / QR' : 'Share Tenant Join Link / QR'}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#475569]">
-              Prospective tenants scanning this code will only see buildings in your workspace.
+            <DialogDescription className="text-[12.5px] text-[#64748B]">
+              {isBn
+                ? 'এই কোড স্ক্যান করে নতুন ভাড়াটিয়া সরাসরি আপনার ভবনে আবেদন করতে পারবেন।'
+                : 'New tenants scanning this code will only see buildings in your workspace.'}
             </DialogDescription>
           </DialogHeader>
           {loadingJoinInfo ? (
-            <div className="py-10 flex items-center justify-center text-xs text-[#475569] gap-2">
+            <div className="py-10 flex items-center justify-center text-[13px] text-[#64748B] gap-2">
               <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
-              Loading workspace join code...
+              {isBn ? 'জয়েন কোড লোড হচ্ছে...' : 'Loading join code...'}
             </div>
           ) : (
             <WorkspaceJoinShare
@@ -465,21 +658,37 @@ export default function TenantsPage() {
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete Tenant Record?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {isBn ? 'ভাড়াটিয়ার রেকর্ড ডিলিট করবেন?' : 'Delete tenant record?'}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete{' '}
-              <span className="font-semibold text-foreground">{deletingTenant?.full_name}</span>?
-              If this tenant has existing tenancy or invoice records, their profile will be archived safely.
+              {isBn ? (
+                <>
+                  আপনি কি নিশ্চিত <span className="font-semibold text-foreground">{deletingTenant?.full_name}</span>-কে ডিলিট করতে চান? পুরনো বিল বা চুক্তি থাকলে রেকর্ড নিরাপদে আর্কাইভ হয়ে থাকবে।
+                </>
+              ) : (
+                <>
+                  Are you sure you want to delete{' '}
+                  <span className="font-semibold text-foreground">{deletingTenant?.full_name}</span>?
+                  If this tenant has existing leases or bills, their record will be archived safely.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{isBn ? 'বাতিল' : 'Cancel'}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteTenant}
               disabled={deleting}
-              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+              className="bg-rose-600 text-white hover:bg-rose-700"
             >
-              {deleting ? 'Deleting...' : 'Delete Tenant'}
+              {deleting
+                ? isBn
+                  ? 'ডিলিট হচ্ছে...'
+                  : 'Deleting...'
+                : isBn
+                  ? 'ডিলিট করুন'
+                  : 'Delete Tenant'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

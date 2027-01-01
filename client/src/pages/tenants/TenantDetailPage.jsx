@@ -26,6 +26,13 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Skeleton } from '@/components/ui/skeleton';
 import {
   formatDate,
@@ -35,6 +42,7 @@ import {
   getDocumentUrl,
 } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { toast } from 'sonner';
 import TenantInviteModal from '@/components/tenants/TenantInviteModal';
 import TenantVerificationModal from '@/components/tenants/TenantVerificationModal';
@@ -61,12 +69,25 @@ import {
   CreditCard,
   Download,
   History,
+  MessageCircle,
+  MoreHorizontal,
 } from 'lucide-react';
+
+function buildWhatsAppLink(phone) {
+  if (!phone) return null;
+  const digits = String(phone).replace(/\D/g, '');
+  if (!digits) return null;
+  let normalized = digits;
+  if (digits.startsWith('01') && digits.length === 11) normalized = `88${digits}`;
+  else if (digits.startsWith('1') && digits.length === 10) normalized = `880${digits}`;
+  return `https://wa.me/${normalized}`;
+}
 
 export default function TenantDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
+  const { isBn } = useWorkspaceLang();
   const canDeleteTenant = user?.role === 'OWNER' || hasPermission('tenant.manage');
 
   const [tenant, setTenant] = useState(null);
@@ -331,190 +352,270 @@ export default function TenantDetailPage() {
   }
 
   const pastAgreements = Array.isArray(tenant.past_agreements) ? tenant.past_agreements : [];
+  const waUrl = buildWhatsAppLink(tenant.phone);
 
   return (
-    <div className="space-y-4">
-      {/* Top Executive Teal Header */}
-      <div className="bg-white rounded-[10px] border border-[#E5E7EB] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
-        <div className="flex items-center gap-3 min-w-0">
+    <div className="space-y-5">
+      {/* Crisp White Profile Header Card */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
           <Button
             asChild
             variant="outline"
             size="icon"
-            className="h-8 w-8 shrink-0 border-[#E5E7EB] bg-white hover:bg-[#F9FAFB]"
+            className="h-9 w-9 shrink-0 rounded-xl border-[#E2E8F0] bg-white hover:bg-[#F8FAFC]"
           >
-            <Link to="/tenants">
-              <ArrowLeft className="h-4 w-4 text-[#334155]" />
+            <Link to="/tenants" aria-label={isBn ? 'ভাড়াটিয়া তালিকায় ফিরুন' : 'Back to tenants'}>
+              <ArrowLeft className="h-4 w-4 text-[#475569]" />
             </Link>
           </Button>
           {tenant.photo_url ? (
             <img
               src={getDocumentUrl(tenant.photo_url)}
               alt={tenant.full_name}
-              className="w-12 h-12 rounded-full object-cover border border-[#E5E7EB] shrink-0"
+              className="w-14 h-14 rounded-full object-cover border border-[#E2E8F0] shrink-0"
             />
           ) : (
-            <div className="w-12 h-12 rounded-full bg-[#F3F4F6] text-[#0F172A] font-bold flex items-center justify-center text-lg shrink-0 border border-[#0F766E]/20">
+            <div className="w-14 h-14 rounded-full bg-teal-50 text-[#0F766E] font-bold font-display flex items-center justify-center text-xl shrink-0 border border-teal-200/80">
               {tenant.full_name?.charAt(0)?.toUpperCase() || 'T'}
             </div>
           )}
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center rounded-md bg-[#F3F4F6] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F172A] border border-[#0F766E]/20">
+              <span className="inline-flex items-center rounded-md bg-[#F1F5F9] px-2 py-0.5 font-mono text-[11.5px] font-semibold text-[#0F766E] border border-[#E2E8F0]">
                 {formatEntityId('tenant', tenant.id)}
               </span>
-              <h2 className="text-[18px] font-bold text-[#0F172A] truncate">{tenant.full_name}</h2>
-              <StatusBadge status={tenant.status} />
+              <h2 className="text-[19px] sm:text-[20px] font-bold font-display text-[#0F172A] truncate">
+                {tenant.full_name}
+              </h2>
+              <StatusBadge
+                status={tenant.status}
+                label={
+                  tenant.status === 'ACTIVE'
+                    ? isBn
+                      ? 'সচল'
+                      : 'Active'
+                    : tenant.status === 'PENDING'
+                      ? isBn
+                        ? 'অপেক্ষমাণ'
+                        : 'Pending'
+                      : tenant.status === 'FORMER'
+                        ? isBn
+                          ? 'সাবেক'
+                          : 'Former'
+                        : tenant.status
+                }
+              />
+              <StatusBadge
+                status={tenant.nid_verified ? 'ACTIVE' : 'PENDING'}
+                label={
+                  tenant.nid_verified
+                    ? isBn
+                      ? 'NID যাচাইকৃত'
+                      : 'NID Verified'
+                    : isBn
+                      ? 'NID যাচাই বাকি'
+                      : 'NID Pending'
+                }
+              />
             </div>
-            <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[11.5px] text-[#475569] mt-0.5">
-              <span>Registered {formatDate(tenant.created_at)}</span>
+            <div className="flex items-center flex-wrap gap-x-2 gap-y-0.5 text-[12.5px] text-[#64748B] mt-1">
+              <span>
+                {isBn ? 'নিবন্ধন:' : 'Registered'} {formatDate(tenant.created_at)}
+              </span>
               {tenant.unit_no && (
                 <>
                   <span>·</span>
-                  <span className="font-medium text-[#0F172A]">
-                    {tenant.unit_id ? `${formatEntityId('unit', tenant.unit_id)} · ` : ''}Unit {tenant.unit_no} ({tenant.building_name})
+                  <span className="font-semibold text-[#0F172A]">
+                    {isBn ? `ফ্ল্যাট ${tenant.unit_no}` : `Flat ${tenant.unit_no}`}
+                    {tenant.building_name ? ` (${tenant.building_name})` : ''}
                   </span>
+                </>
+              )}
+              {tenant.phone && (
+                <>
+                  <span>·</span>
+                  <span className="font-mono text-[#334155]">{tenant.phone}</span>
                 </>
               )}
             </div>
           </div>
         </div>
 
-        {/* Mobile-friendly wrapping action buttons */}
-        <div className="flex items-center flex-wrap gap-2">
+        {/* Clean Action Bar: Call + WhatsApp + Primary CTA + More Menu */}
+        <div className="flex items-center flex-wrap gap-2 shrink-0">
           {tenant.phone && (
             <Button
               asChild
               variant="outline"
               size="sm"
-              className="gap-1.5 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F3F4F6]"
+              className="h-9 rounded-xl gap-1.5 border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC]"
             >
               <a href={`tel:${tenant.phone}`}>
-                <Phone className="h-3.5 w-3.5" /> Call
+                <Phone className="h-3.5 w-3.5 text-[#475569]" /> {isBn ? 'কল' : 'Call'}
               </a>
             </Button>
           )}
 
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={openEditModal}
-            className="gap-1.5 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F9FAFB]"
-          >
-            <Pencil className="h-3.5 w-3.5" /> Edit Profile
-          </Button>
+          {waUrl && (
+            <Button
+              asChild
+              variant="outline"
+              size="sm"
+              className="h-9 rounded-xl gap-1.5 border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100 hover:text-emerald-800"
+            >
+              <a href={waUrl} target="_blank" rel="noopener noreferrer">
+                <MessageCircle className="h-3.5 w-3.5" /> WhatsApp
+              </a>
+            </Button>
+          )}
 
-          {(tenant.active_agreement_id || invoices.length > 0) && (
+          {tenant.active_agreement_id || invoices.length > 0 ? (
             <Button
               asChild
               size="sm"
-              className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white"
+              className="h-9 rounded-xl gap-1.5 bg-[#123B36] hover:bg-[#194E47] text-white"
             >
               <Link to={`/billing/payments?tenant_id=${tenant.id}`}>
-                <CreditCard className="h-3.5 w-3.5" /> Collect Payment
+                <CreditCard className="h-3.5 w-3.5" /> {isBn ? 'ভাড়া আদায়' : 'Collect Rent'}
               </Link>
             </Button>
-          )}
-
-          {!tenant.user_id && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setInviteModalOpen(true)}
-              className="gap-1.5 border-[#0F766E]/30 text-[#0F172A] hover:bg-[#F3F4F6]"
-            >
-              <Mail className="h-3.5 w-3.5" /> {tenant.invite_token ? 'Resend Invite' : 'Invite to Portal'}
-            </Button>
-          )}
-
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setUploadType('photo');
-              setUploadModalOpen(true);
-            }}
-            className="gap-1.5 border-[#E5E7EB] text-[#334155]"
-          >
-            <Upload className="h-3.5 w-3.5" /> Photo
-          </Button>
-
-          {!tenant.active_agreement_id && (
+          ) : (
             <Button
               asChild
               size="sm"
-              className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white"
+              className="h-9 rounded-xl gap-1.5 bg-[#123B36] hover:bg-[#194E47] text-white"
             >
               <Link to={`/move-in?tenant_id=${tenant.id}`}>
-                <Home className="h-3.5 w-3.5" /> Start Move-In
+                <Home className="h-3.5 w-3.5" /> {isBn ? 'মুভ-ইন শুরু' : 'Start Move-In'}
               </Link>
             </Button>
           )}
 
-          {canDeleteTenant && (
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={() => setDeleteAlertOpen(true)}
-              className="gap-1.5 text-[#D63333] border-[#FECACA] bg-white hover:bg-[#FEF2F2] hover:text-[#D63333]"
-            >
-              <Trash2 className="h-3.5 w-3.5" /> Delete
-            </Button>
-          )}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button
+                type="button"
+                variant="outline"
+                size="icon"
+                className="h-9 w-9 rounded-xl border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[#475569]"
+                aria-label={isBn ? 'আরও অপশন' : 'More actions'}
+              >
+                <MoreHorizontal className="h-4 w-4" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="end" className="w-52 rounded-xl border-[#E2E8F0] shadow-lg">
+              <DropdownMenuItem onClick={openEditModal} className="gap-2 cursor-pointer text-[13px] rounded-lg">
+                <Pencil className="h-4 w-4 text-[#64748B]" /> {isBn ? 'প্রোফাইল এডিট' : 'Edit Profile'}
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  setUploadType('photo');
+                  setUploadModalOpen(true);
+                }}
+                className="gap-2 cursor-pointer text-[13px] rounded-lg"
+              >
+                <Upload className="h-4 w-4 text-[#64748B]" /> {isBn ? 'ছবি আপলোড' : 'Upload Photo'}
+              </DropdownMenuItem>
+              {!tenant.user_id && (
+                <DropdownMenuItem
+                  onClick={() => setInviteModalOpen(true)}
+                  className="gap-2 cursor-pointer text-[13px] rounded-lg"
+                >
+                  <Mail className="h-4 w-4 text-blue-600" />{' '}
+                  {tenant.invite_token
+                    ? isBn
+                      ? 'আমন্ত্রণ আবার পাঠান'
+                      : 'Resend Portal Invite'
+                    : isBn
+                      ? 'পোর্টালে আমন্ত্রণ'
+                      : 'Invite to Portal'}
+                </DropdownMenuItem>
+              )}
+              {!tenant.active_agreement_id && invoices.length > 0 && (
+                <DropdownMenuItem
+                  onClick={() => navigate(`/move-in?tenant_id=${tenant.id}`)}
+                  className="gap-2 cursor-pointer text-[13px] text-[#0F766E] font-medium rounded-lg"
+                >
+                  <Home className="h-4 w-4" /> {isBn ? 'নতুন মুভ-ইন' : 'Start Move-In'}
+                </DropdownMenuItem>
+              )}
+              {canDeleteTenant && (
+                <>
+                  <DropdownMenuSeparator className="bg-[#E2E8F0]" />
+                  <DropdownMenuItem
+                    onClick={() => setDeleteAlertOpen(true)}
+                    className="gap-2 cursor-pointer text-[13px] text-rose-600 focus:bg-rose-50 focus:text-rose-700 rounded-lg"
+                  >
+                    <Trash2 className="h-4 w-4" /> {isBn ? 'ভাড়াটিয়া ডিলিট' : 'Delete Tenant'}
+                  </DropdownMenuItem>
+                </>
+              )}
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </div>
 
       {/* Pending Self-Onboarding Banner */}
       {tenant.status === 'PENDING' && (
-        <div className="rounded-[10px] border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div className="flex items-start gap-3">
             <Clock className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
             <div>
-              <h4 className="font-semibold text-[13px] text-amber-900">
-                Resident Application Pending Validation
+              <h4 className="font-semibold text-[13.5px] text-amber-900">
+                {isBn ? 'আবেদনটি যাচাইয়ের অপেক্ষায় আছে' : 'Tenant Application Pending Review'}
               </h4>
-              <p className="text-[11.5px] text-amber-800/80 mt-0.5">
-                Review this applicant&apos;s submitted NID, photo, and preferred apartment unit.
+              <p className="text-[12.5px] text-amber-800/85 mt-0.5">
+                {isBn
+                  ? 'আবেদনকারীর NID, ছবি এবং পছন্দের ফ্ল্যাট দেখে অনুমোদন করুন।'
+                  : 'Review the submitted NID, photo, and preferred flat before approving.'}
               </p>
             </div>
           </div>
           <Button
-            className="bg-amber-600 hover:bg-amber-700 text-white gap-1.5 text-xs self-start sm:self-auto shrink-0"
+            className="bg-amber-600 hover:bg-amber-700 text-white gap-1.5 text-[12.5px] h-9 rounded-xl self-start sm:self-auto shrink-0"
             onClick={() => setVerificationModalOpen(true)}
           >
-            <ShieldCheck className="h-4 w-4" /> Review Application
+            <ShieldCheck className="h-4 w-4" /> {isBn ? 'আবেদন দেখুন' : 'Review Application'}
           </Button>
         </div>
       )}
 
-      {/* NID Verification Banner */}
+      {/* NID Verification Bar */}
       <div
-        className={`rounded-[10px] border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-l-4 ${
+        className={`rounded-2xl border p-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-l-4 ${
           tenant.nid_verified
-            ? 'border-[#E5E7EB] border-l-[#059669] bg-white'
-            : 'border-[#E5E7EB] border-l-amber-500 bg-white'
+            ? 'border-[#E2E8F0] border-l-emerald-500 bg-white'
+            : 'border-[#E2E8F0] border-l-amber-500 bg-white'
         }`}
       >
         <div className="flex items-start gap-3">
           {tenant.nid_verified ? (
-            <CheckCircle2 className="h-5 w-5 text-[#059669] shrink-0 mt-0.5" />
+            <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
           ) : (
             <AlertCircle className="h-5 w-5 text-amber-600 shrink-0 mt-0.5" />
           )}
           <div>
-            <h4 className="font-semibold text-[13px] text-[#0F172A]">
+            <h4 className="font-semibold text-[13.5px] text-[#0F172A]">
               {tenant.nid_verified
-                ? 'National Identity (NID) Verified'
-                : 'NID Document Pending Verification'}
+                ? isBn
+                  ? 'জাতীয় পরিচয়পত্র (NID) যাচাইকৃত'
+                  : 'National ID (NID) Verified'
+                : isBn
+                  ? 'NID ডকুমেন্ট যাচাই বাকি আছে'
+                  : 'NID Document Pending Check'}
             </h4>
-            <p className="text-[11.5px] text-[#475569] mt-0.5">
+            <p className="text-[12.5px] text-[#64748B] mt-0.5">
               {tenant.nid_verified ? (
                 <>
-                  Approved by <strong className="text-[#0F172A]">{tenant.verified_by_name || 'Administrator'}</strong> on{' '}
-                  {formatDate(tenant.nid_verified_at)}.
+                  {isBn ? 'অনুমোদনকারী:' : 'Approved by'}{' '}
+                  <strong className="text-[#0F172A]">{tenant.verified_by_name || 'Admin'}</strong> ·{' '}
+                  {formatDate(tenant.nid_verified_at)}
                 </>
+              ) : isBn ? (
+                'আপলোড করা NID কপি দেখে ভাড়াটিয়াকে যাচাইকৃত হিসেবে চিহ্নিত করুন।'
               ) : (
-                'Review the uploaded NID scan before marking this resident as verified.'
+                'Check the uploaded NID scan before marking this tenant as verified.'
               )}
             </p>
           </div>
@@ -522,9 +623,9 @@ export default function TenantDetailPage() {
 
         <div className="flex items-center flex-wrap gap-2">
           {tenant.nid_image_url ? (
-            <Button asChild variant="outline" size="sm" className="gap-1.5 border-[#E5E7EB]">
+            <Button asChild variant="outline" size="sm" className="h-9 rounded-xl gap-1.5 border-[#E2E8F0]">
               <a href={getDocumentUrl(tenant.nid_image_url)} target="_blank" rel="noopener noreferrer">
-                <ExternalLink className="h-3.5 w-3.5" /> View NID Scan
+                <ExternalLink className="h-3.5 w-3.5" /> {isBn ? 'NID কপি দেখুন' : 'View NID Scan'}
               </a>
             </Button>
           ) : (
@@ -535,9 +636,9 @@ export default function TenantDetailPage() {
                 setUploadType('nid');
                 setUploadModalOpen(true);
               }}
-              className="gap-1.5 border-[#E5E7EB]"
+              className="h-9 rounded-xl gap-1.5 border-[#E2E8F0]"
             >
-              <Upload className="h-3.5 w-3.5" /> Upload NID
+              <Upload className="h-3.5 w-3.5" /> {isBn ? 'NID আপলোড' : 'Upload NID'}
             </Button>
           )}
 
@@ -547,30 +648,37 @@ export default function TenantDetailPage() {
             onClick={() => setVerifyDialogOpen(true)}
             className={
               tenant.nid_verified
-                ? 'gap-1.5 border-[#E5E7EB] text-[#334155]'
-                : 'gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white'
+                ? 'h-9 rounded-xl gap-1.5 border-[#E2E8F0] text-[#334155]'
+                : 'h-9 rounded-xl gap-1.5 bg-[#123B36] hover:bg-[#194E47] text-white'
             }
           >
             <ShieldCheck className="h-3.5 w-3.5" />
-            {tenant.nid_verified ? 'Revoke Verification' : 'Verify NID'}
+            {tenant.nid_verified
+              ? isBn
+                ? 'যাচাই বাতিল'
+                : 'Revoke Check'
+              : isBn
+                ? 'NID যাচাই করুন'
+                : 'Verify NID'}
           </Button>
         </div>
       </div>
 
-      {/* Main Executive Teal Tabs */}
+      {/* Clean Tabs */}
       <Tabs defaultValue="overview" className="space-y-4">
-        <TabsList className="bg-white border border-[#E5E7EB] p-1 rounded-[10px]">
+        <TabsList className="bg-white border border-[#E2E8F0] p-1 rounded-xl">
           <TabsTrigger
             value="overview"
-            className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
+            className="gap-1.5 text-[13px] font-semibold data-[state=active]:bg-[#123B36] data-[state=active]:text-white rounded-lg px-3.5"
           >
-            <Users className="h-3.5 w-3.5" /> Overview &amp; Family
+            <Users className="h-3.5 w-3.5" /> {isBn ? 'প্রোফাইল ও পরিবার' : 'Overview & Family'}
           </TabsTrigger>
           <TabsTrigger
             value="ledger"
-            className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
+            className="gap-1.5 text-[13px] font-semibold data-[state=active]:bg-[#123B36] data-[state=active]:text-white rounded-lg px-3.5"
           >
-            <Receipt className="h-3.5 w-3.5" /> Invoices &amp; Payments ({invoices.length})
+            <Receipt className="h-3.5 w-3.5" />{' '}
+            {isBn ? `বিল ও পেমেন্ট (${invoices.length})` : `Bills & Payments (${invoices.length})`}
           </TabsTrigger>
         </TabsList>
 
