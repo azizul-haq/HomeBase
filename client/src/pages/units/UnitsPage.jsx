@@ -44,6 +44,7 @@ import { formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope, getBuildingBadgeStyle } from '@/context/BuildingScopeContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import {
   Home,
   Plus,
@@ -62,6 +63,7 @@ import {
   Gauge,
   FileText,
   ArrowRight,
+  UserPlus,
 } from 'lucide-react';
 
 export default function UnitsPage() {
@@ -72,7 +74,9 @@ export default function UnitsPage() {
     selectedBuildingId,
     setSelectedBuildingId,
   } = useBuildingScope();
+  const { isBn } = useWorkspaceLang();
   const canDeleteUnit = user?.role === 'OWNER' || hasPermission('unit.manage');
+  const canMoveIn = user?.role === 'OWNER' || hasPermission('agreement.manage');
   const [searchParams, setSearchParams] = useSearchParams();
 
   const [units, setUnits] = useState([]);
@@ -333,47 +337,110 @@ export default function UnitsPage() {
   }, [buildingFilter, scopedUnitsForKpi, summaryStats, vacantSummary, meta.total]);
 
   const columns = [
-    { key: 'id', label: 'ID' },
-    { key: 'unit', label: 'Flat & Size' },
-    { key: 'resident', label: 'Current Tenant' },
-    { key: 'base_rent', label: 'Monthly Rent' },
-    { key: 'status', label: 'Status' },
-    { key: 'vacancy', label: 'Floor' },
-    { key: 'actions', label: 'Actions', align: 'right' },
+    { key: 'id', label: isBn ? 'আইডি' : 'ID' },
+    { key: 'unit', label: isBn ? 'ফ্ল্যাট ও বিবরণ' : 'Flat & Size' },
+    { key: 'resident', label: isBn ? 'বর্তমান ভাড়াটিয়া' : 'Current Tenant' },
+    { key: 'base_rent', label: isBn ? 'মাসিক ভাড়া' : 'Monthly Rent' },
+    { key: 'status', label: isBn ? 'স্ট্যাটাস' : 'Status' },
+    { key: 'vacancy', label: isBn ? 'তলা' : 'Floor' },
+    { key: 'actions', label: isBn ? 'অ্যাকশন' : 'Actions', align: 'right' },
   ];
 
+  const statusTabs = [
+    {
+      key: 'ALL',
+      label: isBn ? 'সব ফ্ল্যাট' : 'All',
+      count: kpis.total,
+      dot: 'bg-slate-400',
+      activeCls: 'bg-[#0F172A] text-white border-[#0F172A]',
+    },
+    {
+      key: 'OCCUPIED',
+      label: isBn ? 'ভাড়া আছে' : 'Occupied',
+      count: kpis.occupied,
+      dot: 'bg-emerald-500',
+      activeCls: 'bg-emerald-600 text-white border-emerald-600',
+    },
+    {
+      key: 'VACANT',
+      label: isBn ? 'খালি' : 'Vacant',
+      count: kpis.vacant,
+      dot: 'bg-blue-500',
+      activeCls: 'bg-blue-600 text-white border-blue-600',
+    },
+    {
+      key: 'MAINTENANCE',
+      label: isBn ? 'মেরামত' : 'Under Repair',
+      count: kpis.maintenanceCount,
+      dot: 'bg-amber-500',
+      activeCls: 'bg-amber-500 text-white border-amber-500',
+    },
+  ];
+
+  const renderStatusTabs = () => (
+    <div className="flex flex-wrap items-center gap-1.5">
+      {statusTabs.map((tab) => {
+        const active = statusFilter === tab.key;
+        return (
+          <button
+            key={tab.key}
+            type="button"
+            onClick={() => updateParam('status', tab.key)}
+            className={`inline-flex items-center gap-1.5 h-8 px-3 rounded-full text-[12.5px] font-semibold border transition-colors ${
+              active
+                ? tab.activeCls
+                : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:bg-[#F1F5F9] hover:text-[#0F172A]'
+            }`}
+          >
+            <span className={`h-2 w-2 rounded-full ${active ? 'bg-white' : tab.dot}`} />
+            <span>{tab.label}</span>
+            <span className="tabular-nums opacity-85">({tab.count})</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* 4 Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard
-          label="Occupancy Rate"
+          label={isBn ? 'ভাড়ার হার' : 'Occupancy Rate'}
           value={`${kpis.occRate}%`}
-          subtitle={`${kpis.occupied} of ${kpis.total} flats occupied`}
+          subtitle={
+            isBn
+              ? `${kpis.total}টির মধ্যে ${kpis.occupied}টি ভাড়া আছে`
+              : `${kpis.occupied} of ${kpis.total} flats occupied`
+          }
           icon={Home}
           accent="teal"
           highlight
         />
         <KpiCard
-          label="Vacant Flats"
+          label={isBn ? 'খালি ফ্ল্যাট' : 'Vacant Flats'}
           value={kpis.vacant}
-          subtitle={`Potential loss ${formatMoney(kpis.vacantLoss)} / mo`}
+          subtitle={
+            isBn
+              ? `সম্ভাব্য ক্ষতি ${formatMoney(kpis.vacantLoss)}/মাস`
+              : `Potential loss ${formatMoney(kpis.vacantLoss)}/mo`
+          }
           icon={DoorOpen}
-          accent="amber"
+          accent="blue"
         />
         <KpiCard
-          label="Occupied Flats"
+          label={isBn ? 'ভাড়া আছে' : 'Occupied Flats'}
           value={kpis.occupied}
-          subtitle="Active rental agreements"
+          subtitle={isBn ? 'সচল ভাড়া চুক্তি' : 'Active leases'}
           icon={CheckCircle2}
           accent="emerald"
         />
         <KpiCard
-          label="Under Repair"
+          label={isBn ? 'মেরামত চলছে' : 'Under Repair'}
           value={kpis.maintenanceCount}
-          subtitle="Closed for maintenance"
+          subtitle={isBn ? 'রক্ষণাবেক্ষণের জন্য বন্ধ' : 'Paused for maintenance'}
           icon={Wrench}
-          accent="purple"
+          accent="amber"
         />
       </div>
 
@@ -381,7 +448,7 @@ export default function UnitsPage() {
       {viewMode === 'table' ? (
         <DataTableShell
           primaryAction={{
-            label: 'Add Flat',
+            label: isBn ? 'নতুন ফ্ল্যাট' : 'Add Flat',
             icon: Plus,
             onClick: () => {
               setModalError('');
@@ -390,7 +457,7 @@ export default function UnitsPage() {
           }}
           secondaryActions={[
             {
-              label: 'Add Multiple Flats',
+              label: isBn ? 'একসাথে অনেক ফ্ল্যাট' : 'Add Multiple Flats',
               icon: Wand2,
               onClick: () => {
                 setModalError('');
@@ -398,51 +465,46 @@ export default function UnitsPage() {
               },
             },
             {
-              label: 'Refresh',
+              label: isBn ? 'রিফ্রেশ' : 'Refresh',
               icon: RefreshCw,
               onClick: fetchUnits,
             },
           ]}
           searchValue={search}
           onSearchChange={(val) => updateParam('search', val)}
-          searchPlaceholder="Search flat #, tenant, building..."
-          filters={
-            <select
-              value={statusFilter}
-              onChange={(e) => updateParam('status', e.target.value)}
-              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[12.5px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
-            >
-              <option value="ALL">All statuses</option>
-              <option value="VACANT">Vacant</option>
-              <option value="OCCUPIED">Occupied</option>
-              <option value="MAINTENANCE">Maintenance</option>
-            </select>
+          searchPlaceholder={
+            isBn ? 'ফ্ল্যাট নম্বর, ভাড়াটিয়া বা ভবন খুঁজুন...' : 'Search flat #, tenant, building...'
           }
+          filters={renderStatusTabs()}
           toolbarRight={
             <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
               <button
                 type="button"
                 onClick={() => setViewMode('table')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[12px] font-semibold bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]"
               >
-                <List className="h-3.5 w-3.5" /> Table
+                <List className="h-3.5 w-3.5" /> {isBn ? 'টেবিল' : 'Table'}
               </button>
               <button
                 type="button"
                 onClick={() => setViewMode('cards')}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[12px] font-semibold text-[#64748B] hover:text-[#0F172A]"
               >
-                <LayoutGrid className="h-3.5 w-3.5" /> Cards
+                <LayoutGrid className="h-3.5 w-3.5" /> {isBn ? 'কার্ড' : 'Cards'}
               </button>
             </div>
           }
           columns={columns}
           isEmpty={!loading && units.length === 0}
           emptyState={
-            <div className="py-6">
-              <p className="font-semibold text-[#0F172A]">No flats found</p>
-              <p className="text-[12px] text-[#64748B] mt-1">
-                No flats match your search or status filter.
+            <div className="py-8">
+              <p className="font-semibold text-[14px] text-[#0F172A]">
+                {isBn ? 'কোনো ফ্ল্যাট পাওয়া যায়নি' : 'No flats found'}
+              </p>
+              <p className="text-[13px] text-[#64748B] mt-1">
+                {isBn
+                  ? 'আপনার সার্চ বা স্ট্যাটাস ফিল্টারের সাথে কোনো ফ্ল্যাট মিলেনি।'
+                  : 'No flats match your search or status filter.'}
               </p>
             </div>
           }
@@ -457,87 +519,120 @@ export default function UnitsPage() {
         >
           {loading ? (
             <tr>
-              <td colSpan={7} className="px-5 py-8 text-center text-[#64748B]">
-                Loading flats...
+              <td colSpan={7} className="px-5 py-8 text-center text-[13.5px] text-[#64748B]">
+                {isBn ? 'ফ্ল্যাট লোড হচ্ছে...' : 'Loading flats...'}
               </td>
             </tr>
           ) : (
             units.map((unit) => {
               const unitCode = `UNT-${String(unit.id).padStart(4, '0')}`;
+              const isVacant = unit.status === 'VACANT';
               return (
-                <tr key={unit.id} className="transition-colors">
-                  <td className="px-5 py-3.5 font-mono text-[11.5px] font-semibold text-[#0F766E] tabular-nums whitespace-nowrap">
+                <tr key={unit.id} className="transition-colors text-[13.5px]">
+                  <td className="px-5 py-3.5 font-mono text-[12px] font-semibold text-[#0F766E] tabular-nums whitespace-nowrap">
                     {unitCode}
                   </td>
                   <td className="px-5 py-3.5">
                     <div className="font-semibold text-[#0F172A]">
-                      Flat #{unit.unit_no}
+                      {isBn ? `ফ্ল্যাট ${unit.unit_no}` : `Flat ${unit.unit_no}`}
                     </div>
-                    <div className="text-[11.5px] text-[#64748B] mt-0.5 tabular-nums">
+                    <div className="text-[12px] text-[#64748B] mt-0.5 tabular-nums">
                       {buildingFilter === 'ALL' && unit.building_name ? `${unit.building_name} · ` : ''}
-                      {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
+                      {unit.bedrooms || 2} {isBn ? 'বেড' : 'bed'} · {unit.bathrooms || 2}{' '}
+                      {isBn ? 'বাথ' : 'bath'}
                       {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
                     </div>
                   </td>
                   <td className="px-5 py-3.5">
                     {unit.status === 'OCCUPIED' ? (
                       <div className="font-medium text-[#0F172A]">
-                        {unit.tenant_name || 'Active Resident'}
+                        {unit.tenant_name || (isBn ? 'সচল ভাড়াটিয়া' : 'Active Resident')}
                       </div>
+                    ) : unit.status === 'MAINTENANCE' ? (
+                      <span className="text-[12.5px] font-medium text-amber-700">
+                        {isBn ? 'মেরামতের কাজ চলছে' : 'Under repair'}
+                      </span>
                     ) : (
-                      <div>
-                        <div className="text-[#64748B]">—</div>
-                        <div className="text-[11.5px] text-[#64748B]">
-                          {unit.status === 'MAINTENANCE'
-                            ? 'Under repair'
-                            : `Vacant ${unit.vacant_days ?? 0} days`}
-                        </div>
-                      </div>
+                      <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200/70 text-[12px] font-medium tabular-nums">
+                        {unit.vacant_days > 0
+                          ? isBn
+                            ? `${unit.vacant_days} দিন ধরে খালি`
+                            : `Vacant ${unit.vacant_days}d`
+                          : isBn
+                            ? 'ভাড়ার জন্য প্রস্তুত'
+                            : 'Ready for move-in'}
+                      </span>
                     )}
                   </td>
                   <td className="px-5 py-3.5 font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
                     {formatMoney(unit.base_rent)}
                   </td>
                   <td className="px-5 py-3.5">
-                    <StatusBadge status={unit.status} />
+                    <StatusBadge
+                      status={unit.status}
+                      label={
+                        unit.status === 'OCCUPIED'
+                          ? isBn
+                            ? 'ভাড়া আছে'
+                            : 'Occupied'
+                          : unit.status === 'MAINTENANCE'
+                            ? isBn
+                              ? 'মেরামত'
+                              : 'Under Repair'
+                            : isBn
+                              ? 'খালি'
+                              : 'Vacant'
+                      }
+                    />
                   </td>
-                  <td className="px-5 py-3.5 text-[11.5px] text-[#64748B] tabular-nums">
-                    Floor {unit.floor_no}
+                  <td className="px-5 py-3.5 text-[12.5px] text-[#475569] tabular-nums whitespace-nowrap">
+                    {isBn ? `${unit.floor_no} তলা` : `Floor ${unit.floor_no}`}
                   </td>
-                  <td className="px-5 py-3.5 text-right">
+                  <td className="px-5 py-3.5 text-right whitespace-nowrap">
                     <div className="inline-flex items-center justify-end gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => openEditModal(unit)}
-                        title="Edit flat details"
-                        className="h-7 w-7 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
+                      {isVacant && canMoveIn ? (
+                        <button
+                          type="button"
+                          onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
+                          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold transition-colors"
+                        >
+                          <UserPlus className="h-3.5 w-3.5" />
+                          {isBn ? 'মুভ-ইন' : 'Move-In'}
+                        </button>
+                      ) : (
+                        <button
+                          type="button"
+                          onClick={() => openEditModal(unit)}
+                          className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] text-[12.5px] font-semibold text-[#334155] transition-colors"
+                        >
+                          <Pencil className="h-3.5 w-3.5 text-[#64748B]" />
+                          {isBn ? 'এডিট' : 'Edit'}
+                        </button>
+                      )}
                       <DropdownMenu>
                         <DropdownMenuTrigger asChild>
                           <button
                             type="button"
-                            title="More actions"
-                            className="h-7 w-7 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
+                            title={isBn ? 'আরও অপশন' : 'More actions'}
+                            className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] flex items-center justify-center text-[#64748B] hover:text-[#0F172A] transition-colors"
                           >
-                            <MoreHorizontal className="h-3.5 w-3.5" />
+                            <MoreHorizontal className="h-4 w-4" />
                           </button>
                         </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="rounded-xl border-[#E2E8F0]">
-                          {unit.status === 'VACANT' && (
+                        <DropdownMenuContent align="end" className="w-44 rounded-xl border-[#E2E8F0] shadow-lg">
+                          {isVacant && canMoveIn && (
                             <DropdownMenuItem
                               onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
-                              className="gap-2 cursor-pointer text-xs font-medium text-[#0F766E] focus:bg-[#F1F5F9] focus:text-[#0F172A]"
+                              className="gap-2 cursor-pointer text-[13px] font-medium text-[#0F766E] rounded-lg"
                             >
-                              <Home className="h-3.5 w-3.5" /> Move-In Tenant
+                              <UserPlus className="h-4 w-4" /> {isBn ? 'মুভ-ইন শুরু' : 'Start Move-In'}
                             </DropdownMenuItem>
                           )}
                           <DropdownMenuItem
                             onClick={() => openEditModal(unit)}
-                            className="gap-2 cursor-pointer text-xs focus:bg-[#F1F5F9] focus:text-[#0F172A]"
+                            className="gap-2 cursor-pointer text-[13px] rounded-lg"
                           >
-                            <Pencil className="h-3.5 w-3.5" /> Edit Details
+                            <Pencil className="h-4 w-4 text-[#64748B]" /> {isBn ? 'তথ্য এডিট' : 'Edit Details'}
                           </DropdownMenuItem>
                           {canDeleteUnit && (
                             <DropdownMenuItem
@@ -545,9 +640,9 @@ export default function UnitsPage() {
                                 setDeletingUnit(unit);
                                 setDeleteAlertOpen(true);
                               }}
-                              className="gap-2 cursor-pointer text-xs text-rose-600 focus:bg-rose-50 focus:text-rose-700"
+                              className="gap-2 cursor-pointer text-[13px] text-rose-600 focus:bg-rose-50 focus:text-rose-700 rounded-lg"
                             >
-                              <Trash2 className="h-3.5 w-3.5" /> Delete Flat
+                              <Trash2 className="h-4 w-4" /> {isBn ? 'ফ্ল্যাট ডিলিট' : 'Delete Flat'}
                             </DropdownMenuItem>
                           )}
                         </DropdownMenuContent>
@@ -562,24 +657,17 @@ export default function UnitsPage() {
       ) : (
         <div className="space-y-4">
           {/* Card View Toolbar */}
-          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] p-4 flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] p-4 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
             <div className="flex flex-wrap items-center gap-2.5 flex-1">
               <Input
                 value={search}
                 onChange={(e) => updateParam('search', e.target.value)}
-                placeholder="Search flat #, tenant, building..."
+                placeholder={
+                  isBn ? 'ফ্ল্যাট নম্বর, ভাড়াটিয়া বা ভবন খুঁজুন...' : 'Search flat #, tenant, building...'
+                }
                 className="w-full sm:w-60 h-9 rounded-lg"
               />
-              <select
-                value={statusFilter}
-                onChange={(e) => updateParam('status', e.target.value)}
-                className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[12.5px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
-              >
-                <option value="ALL">All statuses</option>
-                <option value="VACANT">Vacant</option>
-                <option value="OCCUPIED">Occupied</option>
-                <option value="MAINTENANCE">Maintenance</option>
-              </select>
+              {renderStatusTabs()}
             </div>
 
             <div className="flex flex-wrap items-center gap-2">
@@ -587,16 +675,16 @@ export default function UnitsPage() {
                 <button
                   type="button"
                   onClick={() => setViewMode('table')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold text-[#64748B] hover:text-[#0F172A]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[12px] font-semibold text-[#64748B] hover:text-[#0F172A]"
                 >
-                  <List className="h-3.5 w-3.5" /> Table
+                  <List className="h-3.5 w-3.5" /> {isBn ? 'টেবিল' : 'Table'}
                 </button>
                 <button
                   type="button"
                   onClick={() => setViewMode('cards')}
-                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[11.5px] font-semibold bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]"
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-[12px] font-semibold bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]"
                 >
-                  <LayoutGrid className="h-3.5 w-3.5" /> Cards
+                  <LayoutGrid className="h-3.5 w-3.5" /> {isBn ? 'কার্ড' : 'Cards'}
                 </button>
               </div>
               <Button
@@ -607,7 +695,7 @@ export default function UnitsPage() {
                 }}
                 className="h-9 rounded-lg gap-1.5"
               >
-                <Plus className="h-3.5 w-3.5" /> Add Flat
+                <Plus className="h-3.5 w-3.5" /> {isBn ? 'নতুন ফ্ল্যাট' : 'Add Flat'}
               </Button>
             </div>
           </div>
@@ -620,8 +708,10 @@ export default function UnitsPage() {
               ))}
             </div>
           ) : units.length === 0 ? (
-            <div className="bg-white rounded-xl border border-[#E2E8F0] p-10 text-center text-sm text-[#64748B]">
-              No flats match your search or status filter.
+            <div className="bg-white rounded-xl border border-[#E2E8F0] p-10 text-center text-[13.5px] text-[#64748B]">
+              {isBn
+                ? 'আপনার সার্চ বা স্ট্যাটাস ফিল্টারের সাথে কোনো ফ্ল্যাট মিলেনি।'
+                : 'No flats match your search or status filter.'}
             </div>
           ) : (
             <div className="space-y-6">
@@ -652,11 +742,11 @@ export default function UnitsPage() {
                         >
                           {gStyle.monogram}
                         </span>
-                        <h3 className="text-[13.5px] font-bold font-display text-[#0F172A]">
+                        <h3 className="text-[14px] font-bold font-display text-[#0F172A]">
                           {group.building_name}
                         </h3>
-                        <span className="text-[12px] text-[#64748B]">
-                          — {group.items.length} flats on page
+                        <span className="text-[12.5px] text-[#64748B]">
+                          · {group.items.length} {isBn ? 'টি ফ্ল্যাট' : 'flats'}
                         </span>
                       </div>
                     )}
@@ -668,50 +758,74 @@ export default function UnitsPage() {
                             ? 'bg-emerald-500'
                             : unit.status === 'MAINTENANCE'
                               ? 'bg-[#F59E0B]'
-                              : 'bg-sky-500';
+                              : 'bg-blue-500';
                         return (
                           <div
                             key={unit.id}
-                            className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:border-[#CBD5E1] hover:shadow-md p-5 flex flex-col justify-between gap-4 transition-all"
+                            className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-[#CBD5E1] hover:shadow-md p-5 flex flex-col justify-between gap-4 transition-all"
                           >
                             <div className="space-y-3">
                               <div className="flex items-start justify-between gap-2">
                                 <div className="min-w-0">
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <span className={`h-2 w-2 rounded-full ${dotClass}`} />
-                                    <span className="font-mono text-[10.5px] font-semibold text-[#0F766E]">
+                                    <span className="font-mono text-[11px] font-semibold text-[#0F766E]">
                                       {unitCode}
                                     </span>
                                     {buildingFilter === 'ALL' && unit.building_name && (
-                                      <span className="text-[11px] font-medium text-[#64748B]">
+                                      <span className="text-[11.5px] font-medium text-[#64748B]">
                                         · {unit.building_name}
                                       </span>
                                     )}
                                   </div>
-                                  <h3 className="text-[15.5px] font-bold font-display text-[#0F172A] mt-1 truncate">
-                                    Flat #{unit.unit_no}
+                                  <h3 className="text-[16px] font-bold font-display text-[#0F172A] mt-1 truncate">
+                                    {isBn ? `ফ্ল্যাট ${unit.unit_no}` : `Flat ${unit.unit_no}`}
                                   </h3>
                                 </div>
-                                <StatusBadge status={unit.status} />
+                                <StatusBadge
+                                  status={unit.status}
+                                  label={
+                                    unit.status === 'OCCUPIED'
+                                      ? isBn
+                                        ? 'ভাড়া আছে'
+                                        : 'Occupied'
+                                      : unit.status === 'MAINTENANCE'
+                                        ? isBn
+                                          ? 'মেরামত'
+                                          : 'Under Repair'
+                                        : isBn
+                                          ? 'খালি'
+                                          : 'Vacant'
+                                  }
+                                />
                               </div>
 
-                              <div className="text-[12px] text-[#64748B]">
-                                Floor {unit.floor_no} · {unit.bedrooms || 2} bed · {unit.bathrooms || 2} bath
+                              <div className="text-[12.5px] text-[#64748B]">
+                                {isBn ? `${unit.floor_no} তলা` : `Floor ${unit.floor_no}`} ·{' '}
+                                {unit.bedrooms || 2} {isBn ? 'বেড' : 'bed'} · {unit.bathrooms || 2}{' '}
+                                {isBn ? 'বাথ' : 'bath'}
                                 {unit.area_sqft ? ` · ${unit.area_sqft.toLocaleString()} sqft` : ''}
                               </div>
 
-                              <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-[12px]">
+                              <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 text-[12.5px]">
                                 {unit.status === 'OCCUPIED' ? (
                                   <span className="text-[#0F172A] font-medium">
-                                    Tenant: {unit.tenant_name || 'Active Resident'}
+                                    {isBn ? 'ভাড়াটিয়া' : 'Tenant'}:{' '}
+                                    {unit.tenant_name || (isBn ? 'সচল ভাড়াটিয়া' : 'Active Resident')}
                                   </span>
                                 ) : unit.status === 'MAINTENANCE' ? (
                                   <span className="text-amber-700 font-medium">
-                                    Under repair
+                                    {isBn ? 'মেরামতের কাজ চলছে' : 'Under repair'}
                                   </span>
                                 ) : (
-                                  <span className="text-[#0F766E] font-medium">
-                                    Vacant {unit.vacant_days ?? 0} day(s)
+                                  <span className="text-blue-700 font-medium">
+                                    {unit.vacant_days > 0
+                                      ? isBn
+                                        ? `${unit.vacant_days} দিন ধরে খালি`
+                                        : `Vacant ${unit.vacant_days} day(s)`
+                                      : isBn
+                                        ? 'ভাড়ার জন্য প্রস্তুত'
+                                        : 'Ready for move-in'}
                                   </span>
                                 )}
                               </div>
@@ -719,29 +833,30 @@ export default function UnitsPage() {
 
                             <div className="pt-3 border-t border-[#F1F5F9] flex items-center justify-between gap-2">
                               <div>
-                                <div className="text-[10.5px] font-semibold uppercase tracking-wide text-[#64748B]">
-                                  Monthly Rent
+                                <div className="text-[11px] font-semibold uppercase tracking-wide text-[#64748B]">
+                                  {isBn ? 'মাসিক ভাড়া' : 'Monthly Rent'}
                                 </div>
-                                <div className="text-[15px] font-bold text-[#0F172A] tabular-nums">
+                                <div className="text-[16px] font-bold text-[#0F172A] tabular-nums">
                                   {formatMoney(unit.base_rent)}
                                 </div>
                               </div>
-                              {unit.status === 'VACANT' ? (
+                              {unit.status === 'VACANT' && canMoveIn ? (
                                 <Button
                                   size="sm"
                                   onClick={() => navigate(`/move-in?unit_id=${unit.id}`)}
-                                  className="h-8 rounded-lg text-xs"
+                                  className="h-9 rounded-lg text-[12.5px] gap-1.5"
                                 >
-                                  Start Move-In
+                                  <UserPlus className="h-3.5 w-3.5" />
+                                  {isBn ? 'মুভ-ইন' : 'Move-In'}
                                 </Button>
                               ) : (
                                 <Button
                                   size="sm"
                                   variant="outline"
                                   onClick={() => openEditModal(unit)}
-                                  className="h-8 rounded-lg text-xs"
+                                  className="h-9 rounded-lg text-[12.5px]"
                                 >
-                                  Edit Details
+                                  {isBn ? 'এডিট' : 'Edit'}
                                 </Button>
                               )}
                             </div>
