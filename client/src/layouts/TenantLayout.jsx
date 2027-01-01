@@ -330,29 +330,29 @@ export default function TenantLayout() {
         />
       )}
 
-      {/* Left Clean White SaaS Sidebar */}
+      {/* Left Executive Deep Slate Navy (#0F172A) Sidebar */}
       <aside
         className={cn(
-          'fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0 bg-white text-[#334155] border-r border-[#E2E8F0] transition-all duration-200',
+          'fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0 bg-[#0F172A] text-slate-300 border-r border-white/[0.08] transition-all duration-200',
           sidebarCollapsed ? 'lg:w-[70px]' : 'lg:w-[244px]',
           mobileDrawerOpen ? 'translate-x-0 w-[256px] shadow-xl' : '-translate-x-full lg:translate-x-0'
         )}
       >
         {/* Brand Header */}
-        <div className="h-[62px] shrink-0 px-4 flex items-center justify-between gap-2 border-b border-[#E2E8F0]">
+        <div className="h-[62px] shrink-0 px-4 flex items-center justify-between gap-2 border-b border-white/[0.08]">
           <Link
             to={isVerified ? '/portal/dashboard' : '/portal/onboarding'}
             className={cn(
-              'flex items-center gap-2.5 min-w-0',
+              'flex items-center gap-2.5 min-w-0 group',
               sidebarCollapsed && 'lg:justify-center lg:w-full'
             )}
           >
             <HomeBaseIcon size={30} />
             <div className={cn('min-w-0', sidebarCollapsed && 'lg:hidden')}>
-              <div className="text-[15.5px] font-bold font-display text-[#0F172A] tracking-[-0.02em] leading-tight truncate">
+              <div className="text-[15.5px] font-bold font-display text-white tracking-[-0.02em] leading-tight truncate group-hover:text-teal-300 transition-colors">
                 HomeBase
               </div>
-              <div className="text-[11px] text-[#64748B] leading-tight truncate mt-0.5">
+              <div className="text-[11px] text-slate-400 leading-tight truncate mt-0.5">
                 {workspaceName}
               </div>
             </div>
@@ -361,7 +361,7 @@ export default function TenantLayout() {
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(false)}
-            className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center text-[#64748B] hover:bg-[#F8FAFC]"
+            className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center text-slate-400 hover:bg-white/10 hover:text-white"
             aria-label="Close navigation menu"
           >
             <X className="h-4 w-4" />
@@ -373,23 +373,23 @@ export default function TenantLayout() {
           <div className={cn('px-3 pt-3.5', sidebarCollapsed && 'lg:hidden')}>
             <Link
               to="/portal/lease"
-              className="block rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA]/50 px-3 py-2.5 transition-colors"
+              className="block rounded-xl bg-white/[0.05] border border-white/[0.08] hover:border-teal-400/35 hover:bg-white/[0.08] px-3 py-2.5 transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2DD4BF]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
                   {isBn ? 'বর্তমান ফ্ল্যাট' : 'Active Flat'}
                 </span>
                 {agreementCode && (
-                  <span className="font-mono text-[10.5px] font-semibold text-[#64748B]">
+                  <span className="font-mono text-[10.5px] font-semibold text-slate-400">
                     {agreementCode}
                   </span>
                 )}
               </div>
-              <div className="text-[13.5px] font-bold text-[#0F172A] truncate mt-1">
+              <div className="text-[13.5px] font-bold text-white truncate mt-1">
                 {isBn ? `ফ্ল্যাট ${lease.unit_no}` : `Flat ${lease.unit_no}`}
               </div>
-              <div className="text-[12px] text-[#64748B] truncate">
+              <div className="text-[12px] text-slate-400 truncate">
                 {lease.building_name}
               </div>
             </Link>
@@ -402,7 +402,7 @@ export default function TenantLayout() {
             <div key={section.title} className="space-y-1">
               <div
                 className={cn(
-                  'px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#94A3B8]',
+                  'px-2.5 pb-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-500',
                   sidebarCollapsed && 'lg:hidden'
                 )}
               >
@@ -420,12 +420,12 @@ export default function TenantLayout() {
                       'relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition-all duration-150',
                       sidebarCollapsed && 'lg:justify-center lg:px-0',
                       isActive
-                        ? 'bg-[#F0FDFA] text-[#0F766E] font-semibold [&_svg]:text-[#0F766E]'
-                        : 'text-[#334155] [&_svg]:text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A] hover:[&_svg]:text-[#334155]'
+                        ? 'bg-white/[0.10] text-white font-semibold [&_svg]:text-[#2DD4BF]'
+                        : 'text-slate-300 [&_svg]:text-slate-400 hover:bg-white/[0.06] hover:text-white hover:[&_svg]:text-slate-200'
                     )}
                   >
                     {isActive && !sidebarCollapsed && (
-                      <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#0F766E]" />
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#14B8A6]" />
                     )}
                     <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" />
                     <span
@@ -441,8 +441,8 @@ export default function TenantLayout() {
                         className={cn(
                           'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums',
                           item.badgeTone === 'rose'
-                            ? 'bg-rose-50 text-rose-600 border border-rose-200'
-                            : 'bg-amber-50 text-amber-700 border border-amber-200',
+                            ? 'bg-rose-500/20 text-rose-300 border border-rose-400/30'
+                            : 'bg-amber-500/20 text-amber-300 border border-amber-400/30',
                           sidebarCollapsed &&
                             'lg:absolute lg:top-1 lg:right-1 lg:min-w-[16px] lg:h-4 lg:px-1 lg:text-[9px]'
                         )}
@@ -457,16 +457,16 @@ export default function TenantLayout() {
           ))}
 
           {user?.role === 'OWNER' && (
-            <div className="pt-2 border-t border-[#E2E8F0]">
+            <div className="pt-2 border-t border-white/[0.08]">
               <Link
                 to="/dashboard"
                 title={sidebarCollapsed ? (isBn ? 'ওনার ড্যাশবোর্ড' : 'Owner Dashboard') : undefined}
                 className={cn(
-                  'flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition-colors',
+                  'flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium text-slate-300 hover:bg-white/[0.06] hover:text-white transition-colors',
                   sidebarCollapsed && 'lg:justify-center lg:px-0'
                 )}
               >
-                <ArrowLeft className="h-4 w-4 text-[#0F766E] shrink-0" />
+                <ArrowLeft className="h-4 w-4 text-[#2DD4BF] shrink-0" />
                 <span className={cn('truncate', sidebarCollapsed && 'lg:hidden')}>
                   {isBn ? 'ওনার ড্যাশবোর্ড' : 'Owner Dashboard'}
                 </span>
@@ -476,10 +476,10 @@ export default function TenantLayout() {
         </nav>
 
         {/* Sidebar Footer User Card */}
-        <div className="shrink-0 border-t border-[#E2E8F0] p-3">
+        <div className="shrink-0 border-t border-white/[0.08] p-3">
           <div
             className={cn(
-              'rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-2 flex items-center gap-2.5',
+              'rounded-xl bg-white/[0.04] border border-white/[0.08] p-2 flex items-center gap-2.5',
               sidebarCollapsed && 'lg:flex-col lg:gap-2'
             )}
           >
@@ -496,18 +496,18 @@ export default function TenantLayout() {
                   src={getDocumentUrl(avatarUrl)}
                   alt={displayName}
                   onError={() => setAvatarFailed(true)}
-                  className="h-8 w-8 rounded-full object-cover ring-1 ring-[#CBD5E1] shrink-0"
+                  className="h-8 w-8 rounded-full object-cover ring-1 ring-white/20 shrink-0"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] font-bold flex items-center justify-center text-xs shrink-0">
+                <div className="h-8 w-8 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 font-bold flex items-center justify-center text-xs shrink-0">
                   {initials}
                 </div>
               )}
               <div className={cn('min-w-0 flex-1', sidebarCollapsed && 'lg:hidden')}>
-                <div className="text-[13px] font-semibold text-[#0F172A] truncate leading-tight">
+                <div className="text-[13px] font-semibold text-white truncate leading-tight">
                   {displayName}
                 </div>
-                <div className="text-[11px] text-[#64748B] truncate leading-tight mt-0.5 font-mono">
+                <div className="text-[11px] text-slate-400 truncate leading-tight mt-0.5 font-mono">
                   {user?.role === 'OWNER'
                     ? isBn
                       ? 'ওনার প্রিভিউ'
@@ -521,7 +521,7 @@ export default function TenantLayout() {
               type="button"
               onClick={handleLogout}
               title={isBn ? 'লগআউট' : 'Sign Out'}
-              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white flex items-center justify-center text-rose-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors shrink-0"
+              className="h-8 w-8 rounded-lg border border-white/10 bg-white/[0.04] flex items-center justify-center text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 hover:border-rose-400/30 transition-colors shrink-0"
               aria-label="Sign Out"
             >
               <LogOut className="h-3.5 w-3.5" />

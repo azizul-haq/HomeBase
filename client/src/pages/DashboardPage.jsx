@@ -650,7 +650,7 @@ export default function DashboardPage() {
                     </span>
                   </div>
                 </div>
-                <div className="h-11 w-11 rounded-xl bg-teal-50 border border-teal-100 text-[#0F766E] flex items-center justify-center shrink-0">
+                <div className="h-11 w-11 rounded-xl bg-teal-50 border border-teal-100 text-[#0F766E] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E] flex items-center justify-center shrink-0 transition-colors duration-150">
                   <Home className="h-5 w-5" strokeWidth={2} />
                 </div>
               </div>
@@ -690,7 +690,7 @@ export default function DashboardPage() {
                     {formatMoney(monthCollected)}
                   </div>
                 </div>
-                <div className="h-11 w-11 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
+                <div className="h-11 w-11 rounded-xl bg-emerald-50 border border-emerald-100 text-emerald-600 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600 flex items-center justify-center shrink-0 transition-colors duration-150">
                   <Wallet className="h-5 w-5" strokeWidth={2} />
                 </div>
               </div>
@@ -741,7 +741,7 @@ export default function DashboardPage() {
                     {formatMoney(totalDues)}
                   </div>
                 </div>
-                <div className="h-11 w-11 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 flex items-center justify-center shrink-0">
+                <div className="h-11 w-11 rounded-xl bg-amber-50 border border-amber-200/80 text-amber-600 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500 flex items-center justify-center shrink-0 transition-colors duration-150">
                   <AlertCircle className="h-5 w-5" strokeWidth={2} />
                 </div>
               </div>
@@ -770,7 +770,7 @@ export default function DashboardPage() {
                     {formatMoney(noi)}
                   </div>
                 </div>
-                <div className="h-11 w-11 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 flex items-center justify-center shrink-0">
+                <div className="h-11 w-11 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 flex items-center justify-center shrink-0 transition-colors duration-150">
                   <TrendingUp className="h-5 w-5" strokeWidth={2} />
                 </div>
               </div>
@@ -788,7 +788,7 @@ export default function DashboardPage() {
         )
       )}
 
-      {/* Slim Executive Quick Actions Bar */}
+      {/* Slim Executive Quick Actions Bar with Hover Icon-Fill */}
       {quickTasks.length > 0 && (
         <section className="flex flex-wrap items-center gap-2">
           {quickTasks.map((task) => {
@@ -797,12 +797,11 @@ export default function DashboardPage() {
               <Link
                 key={task.to}
                 to={task.to}
-                className="group bg-white rounded-xl border border-[#E2E8F0] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA]/50 px-3.5 py-2 inline-flex items-center gap-2 transition-all"
+                className="group bg-white rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] hover:shadow-xs pl-2 pr-3.5 py-1.5 inline-flex items-center gap-2 transition-all"
               >
-                <Icon
-                  className="h-4 w-4 text-[#64748B] group-hover:text-[#0F766E] shrink-0 transition-colors"
-                  strokeWidth={2}
-                />
+                <span className="h-7 w-7 rounded-lg bg-[#F1F5F9] text-[#475569] group-hover:bg-[#0F766E] group-hover:text-white flex items-center justify-center shrink-0 transition-colors duration-150">
+                  <Icon className="h-3.5 w-3.5" strokeWidth={2} />
+                </span>
                 <span className="text-[13px] font-semibold text-[#334155] group-hover:text-[#0F172A] whitespace-nowrap">
                   {task.label}
                 </span>

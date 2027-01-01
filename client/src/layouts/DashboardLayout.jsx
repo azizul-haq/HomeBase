@@ -444,10 +444,10 @@ export default function DashboardLayout() {
         />
       )}
 
-      {/* Left Sidebar — Clean White Figma SaaS Sidebar */}
+      {/* Left Sidebar — Executive Deep Slate Navy (#0F172A) */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 bg-white text-[#475569] border-r border-[#E2E8F0] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
+          'fixed inset-y-0 left-0 z-50 bg-[#0F172A] text-slate-300 border-r border-white/[0.08] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
           sidebarOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none lg:pointer-events-auto',
           sidebarCollapsed ? 'lg:w-[72px] w-[250px]' : 'w-[250px]'
         )}
@@ -455,7 +455,7 @@ export default function DashboardLayout() {
         {/* Top Brand Block */}
         <div
           className={cn(
-            'h-[64px] shrink-0 flex items-center justify-between px-4 border-b border-[#E2E8F0]',
+            'h-[64px] shrink-0 flex items-center justify-between px-4 border-b border-white/[0.08]',
             sidebarCollapsed && 'lg:justify-center lg:px-2'
           )}
         >
@@ -467,10 +467,10 @@ export default function DashboardLayout() {
             <HomeBaseIcon size={30} />
             {!sidebarCollapsed && (
               <div className="min-w-0">
-                <div className="text-[16px] font-bold font-display text-[#0F172A] leading-tight tracking-[-0.02em] truncate group-hover:text-[#0F766E] transition-colors">
+                <div className="text-[16px] font-bold font-display text-white leading-tight tracking-[-0.02em] truncate group-hover:text-teal-300 transition-colors">
                   HomeBase
                 </div>
-                <div className="text-[11.5px] text-[#64748B] leading-tight truncate mt-0.5">
+                <div className="text-[11.5px] text-slate-400 leading-tight truncate mt-0.5">
                   {licenseInfo?.workspace_name || user?.workspace_name || 'Property Management'}
                 </div>
               </div>
@@ -480,7 +480,7 @@ export default function DashboardLayout() {
           <button
             type="button"
             onClick={() => setSidebarOpen(false)}
-            className="lg:hidden p-1.5 rounded-lg text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] transition-colors"
+            className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:bg-white/10 hover:text-white transition-colors"
             aria-label="Close navigation"
           >
             <X className="h-4 w-4" />
@@ -495,17 +495,17 @@ export default function DashboardLayout() {
                 <button
                   type="button"
                   aria-label="Switch building scope"
-                  className="w-full rounded-xl bg-[#F8FAFC] hover:bg-[#F1F5F9] border border-[#E2E8F0] px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors"
+                  className="w-full rounded-xl bg-white/[0.05] hover:bg-white/[0.09] border border-white/[0.08] px-3 py-2.5 flex items-center justify-between gap-2 text-left transition-colors"
                 >
                   <div className="flex items-center gap-2.5 min-w-0">
-                    <span className="h-8 w-8 rounded-lg bg-[#F0FDFA] border border-[#CCFBF1] text-[#0F766E] flex items-center justify-center shrink-0">
+                    <span className="h-8 w-8 rounded-lg bg-teal-500/15 border border-teal-400/25 text-[#2DD4BF] flex items-center justify-center shrink-0">
                       <Building2 className="h-4 w-4" />
                     </span>
                     <div className="min-w-0">
-                      <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#64748B] leading-none">
+                      <div className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-slate-400 leading-none">
                         {isBn ? 'ভবন' : 'Building'}
                       </div>
-                      <div className="text-[13px] font-semibold text-[#0F172A] truncate mt-1 leading-tight">
+                      <div className="text-[13px] font-semibold text-white truncate mt-1 leading-tight">
                         {activeBuilding
                           ? activeBuilding.name
                           : isBn
@@ -514,7 +514,7 @@ export default function DashboardLayout() {
                       </div>
                     </div>
                   </div>
-                  <ChevronsUpDown className="h-4 w-4 text-[#64748B] shrink-0" />
+                  <ChevronsUpDown className="h-4 w-4 text-slate-400 shrink-0" />
                 </button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="start" className="w-60 p-0 rounded-xl border-[#E2E8F0] shadow-lg">
@@ -612,7 +612,7 @@ export default function DashboardLayout() {
           {visibleSections.map((section) => (
             <div key={section.title}>
               {!sidebarCollapsed && (
-                <div className="px-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-[#94A3B8]">
+                <div className="px-3 mb-1.5 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-500">
                   {isBn ? section.titleBn || section.title : section.title}
                 </div>
               )}
@@ -635,8 +635,8 @@ export default function DashboardLayout() {
                         'relative flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] transition-colors duration-150',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
-                          ? 'bg-[#F0FDFA] text-[#0F766E] font-semibold [&_svg]:text-[#0F766E] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-[#0F766E]'
-                          : 'text-[#334155] font-medium [&_svg]:text-[#64748B] hover:bg-[#F1F5F9] hover:text-[#0F172A] hover:[&_svg]:text-[#0F172A]'
+                          ? 'bg-white/[0.10] text-white font-semibold [&_svg]:text-[#2DD4BF] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-[#14B8A6]'
+                          : 'text-slate-300 font-medium [&_svg]:text-slate-400 hover:bg-white/[0.06] hover:text-white hover:[&_svg]:text-slate-200'
                       )}
                     >
                       <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" strokeWidth={isActive ? 2.1 : 1.85} />
@@ -652,10 +652,10 @@ export default function DashboardLayout() {
         </nav>
 
         {/* Bottom Pinned User Card */}
-        <div className="p-3 border-t border-[#E2E8F0] shrink-0">
+        <div className="p-3 border-t border-white/[0.08] shrink-0">
           <div
             className={cn(
-              'rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-2.5 flex items-center gap-2.5',
+              'rounded-xl bg-white/[0.04] border border-white/[0.08] p-2.5 flex items-center gap-2.5',
               sidebarCollapsed && 'lg:flex-col lg:items-center lg:gap-2 lg:p-1.5'
             )}
           >
@@ -673,19 +673,19 @@ export default function DashboardLayout() {
                   src={getDocumentUrl(user.photo_url)}
                   alt={user?.name || 'User'}
                   onError={() => setAvatarFailed(true)}
-                  className="h-8 w-8 rounded-full object-cover ring-1 ring-[#E2E8F0] shrink-0"
+                  className="h-8 w-8 rounded-full object-cover ring-1 ring-white/20 shrink-0"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-[#123B36] text-white text-[11px] font-bold flex items-center justify-center shrink-0">
+                <div className="h-8 w-8 rounded-full bg-teal-500/20 border border-teal-400/30 text-teal-200 text-[11px] font-bold flex items-center justify-center shrink-0">
                   {getInitials(user?.name)}
                 </div>
               )}
               {!sidebarCollapsed && (
                 <div className="min-w-0 flex-1">
-                  <div className="text-[13px] font-semibold text-[#0F172A] truncate leading-tight">
+                  <div className="text-[13px] font-semibold text-white truncate leading-tight">
                     {user?.name || 'Workspace User'}
                   </div>
-                  <div className="text-[11px] text-[#64748B] truncate leading-tight mt-0.5">
+                  <div className="text-[11px] text-slate-400 truncate leading-tight mt-0.5">
                     {roleLabel}
                   </div>
                 </div>
@@ -696,7 +696,7 @@ export default function DashboardLayout() {
               onClick={handleLogout}
               title={isBn ? 'সাইন আউট' : 'Sign Out'}
               aria-label={isBn ? 'সাইন আউট' : 'Sign Out'}
-              className="h-8 w-8 rounded-lg flex items-center justify-center text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors shrink-0"
+              className="h-8 w-8 rounded-lg flex items-center justify-center text-slate-400 hover:text-rose-300 hover:bg-rose-500/15 transition-colors shrink-0"
             >
               <LogOut className="h-4 w-4" />
             </button>
