@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { toast } from 'sonner';
 import {
   BadgeCheck,
@@ -57,6 +58,7 @@ import {
 
 export default function LicensePage() {
   const { user } = useAuth();
+  const { isBn } = useWorkspaceLang();
   const isOwner = user?.role === 'OWNER';
 
   const [data, setData] = useState(null);
@@ -111,7 +113,7 @@ export default function LicensePage() {
         workspace_name: workspaceName,
         logo_url: logoUrl,
       });
-      toast.success('Workspace branding updated');
+      toast.success(isBn ? 'ওয়ার্কস্পেসের নাম ও লোগো আপডেট হয়েছে' : 'Workspace branding updated');
       fetchLicense();
     } catch (err) {
       toast.error(err.message || 'Failed to update branding');
@@ -183,7 +185,11 @@ export default function LicensePage() {
         trx_id: renewForm.trx_id,
         sender_phone: renewForm.sender_phone,
       });
-      toast.success('Renewal request submitted! Super Admin will verify your TrxID shortly.');
+      toast.success(
+        isBn
+          ? 'রিনিউ অনুরোধ জমা হয়েছে! অ্যাডমিন যাচাই করে সক্রিয় করবেন।'
+          : 'Renewal request submitted! Super Admin will verify your TrxID shortly.'
+      );
       setRenewOpen(false);
       setRenewForm({
         billing_cycle: 'YEARLY',
@@ -201,14 +207,14 @@ export default function LicensePage() {
 
   if (loading && !data) {
     return (
-      <div className="space-y-6 max-w-5xl mx-auto">
-        <Skeleton className="h-10 w-64" />
+      <div className="space-y-5 max-w-5xl mx-auto">
+        <Skeleton className="h-10 w-64 rounded-xl" />
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Skeleton className="h-36 w-full" />
-          <Skeleton className="h-36 w-full" />
-          <Skeleton className="h-36 w-full" />
+          <Skeleton className="h-32 w-full rounded-2xl" />
+          <Skeleton className="h-32 w-full rounded-2xl" />
+          <Skeleton className="h-32 w-full rounded-2xl" />
         </div>
-        <Skeleton className="h-64 w-full" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     );
   }
@@ -222,34 +228,36 @@ export default function LicensePage() {
       : 0;
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <h1 className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2 flex-wrap">
-            Workspace License &amp; Maintenance
+          <h1 className="text-[18px] font-bold text-[#0F172A] flex items-center gap-2 flex-wrap">
+            {isBn ? 'লাইসেন্স ও ওয়ার্কস্পেস সেটিংস' : 'Workspace License & Settings'}
             {license.id && (
-              <span className="inline-flex items-center rounded-md bg-[#F3F4F6] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F172A] border border-[#0F766E]/20">
+              <span className="inline-flex items-center rounded-lg bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[12px] font-semibold text-[#334155] border border-[#E2E8F0]">
                 {formatEntityId('license', license.id)}
               </span>
             )}
             {license.plan_name && (
-              <span className="inline-flex items-center rounded-full bg-teal-50 px-2.5 py-0.5 text-[11px] font-semibold text-teal-800 border border-teal-200">
-                {license.plan_name} Plan
+              <span className="inline-flex items-center rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F766E] border border-[#99F6E4]">
+                {license.plan_name} {isBn ? 'প্ল্যান' : 'Plan'}
               </span>
             )}
           </h1>
-          <p className="text-[11px] text-[#475569]">
-            View your maintenance subscription status, unit capacity, branding, and renewal history.
+          <p className="text-[13px] text-[#64748B] mt-0.5">
+            {isBn
+              ? 'মেয়াদ, ফ্ল্যাট লিমিট, ভাড়াটিয়া জয়েন কোড ও ওয়ার্কস্পেসের নাম পরিচালনা করুন।'
+              : 'Manage your subscription, flat capacity, tenant join code, and workspace name.'}
           </p>
         </div>
         {isOwner && (
           <Button
             onClick={() => setRenewOpen(true)}
-            className="gap-2 bg-[#0E2620] hover:bg-[#173B32] text-white"
+            className="gap-2 bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-10 px-4 text-[13.5px] font-semibold whitespace-nowrap shrink-0"
           >
             <CreditCard className="h-4 w-4" />
-            Renew Maintenance
+            {isBn ? 'প্ল্যান রিনিউ করুন' : 'Renew Plan'}
           </Button>
         )}
       </div>
@@ -257,43 +265,59 @@ export default function LicensePage() {
       {/* Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
         <KpiCard
-          label="LICENSE STATUS"
+          label={isBn ? 'লাইসেন্স স্ট্যাটাস' : 'LICENSE STATUS'}
           value={formatHumanLabel(license.effective_status || 'ACTIVE')}
-          subtitle={`Cycle: ${formatHumanLabel(license.billing_cycle || 'YEARLY')} (${formatMoney(license.maintenance_fee)})`}
+          subtitle={`${isBn ? 'চক্র' : 'Cycle'}: ${formatHumanLabel(license.billing_cycle || 'YEARLY')} (${formatMoney(license.maintenance_fee)})`}
           icon={CheckCircle2}
           accent={license.effective_status === 'ACTIVE' ? 'emerald' : 'amber'}
         />
         <KpiCard
-          label="EXPIRY DATE"
+          label={isBn ? 'মেয়াদ শেষের তারিখ' : 'EXPIRY DATE'}
           value={license.expires_at || '—'}
           subtitle={
             license.days_remaining !== null && license.days_remaining !== undefined
               ? license.days_remaining >= 0
-                ? `${license.days_remaining} day(s) remaining`
-                : `${Math.abs(license.days_remaining)} day(s) past expiry (Grace: ${license.grace_days ?? 7}d)`
-              : 'Active workspace'
+                ? isBn
+                  ? `${license.days_remaining} দিন বাকি আছে`
+                  : `${license.days_remaining} day(s) remaining`
+                : isBn
+                  ? `মেয়াদ শেষ হয়েছে ${Math.abs(license.days_remaining)} দিন আগে`
+                  : `${Math.abs(license.days_remaining)} day(s) past expiry (Grace: ${license.grace_days ?? 7}d)`
+              : isBn
+                ? 'সক্রিয় ওয়ার্কস্পেস'
+                : 'Active workspace'
           }
           icon={Calendar}
           accent="blue"
         />
         <KpiCard
-          label="UNIT USAGE"
-          value={`${usage.units_used} / ${usage.max_units ?? 'Unlimited'}`}
-          subtitle={usage.max_units ? `${usagePct}% capacity utilized` : 'No unit cap on your plan'}
+          label={isBn ? 'ফ্ল্যাট ব্যবহার' : 'FLAT CAPACITY'}
+          value={`${usage.units_used} / ${usage.max_units ?? (isBn ? 'আনলিমিটেড' : 'Unlimited')}`}
+          subtitle={
+            usage.max_units
+              ? isBn
+                ? `${usagePct}% ব্যবহার হয়েছে`
+                : `${usagePct}% capacity used`
+              : isBn
+                ? 'এই প্ল্যানে কোনো লিমিট নেই'
+                : 'No flat limit on your plan'
+          }
           icon={Building2}
           accent="teal"
         />
       </div>
 
       {/* Workspace Join Code & QR Sharing */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg flex items-center gap-2">
+      <Card className="rounded-2xl border-[#E2E8F0] shadow-xs">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
             <QrCode className="h-5 w-5 text-[#0F766E]" />
-            Workspace Join Code &amp; Resident Onboarding QR
+            {isBn ? 'ভাড়াটিয়া জয়েন কোড ও QR কোড' : 'Tenant Join Code & Onboarding QR'}
           </CardTitle>
-          <CardDescription>
-            Prospective tenants need this code (or your QR/signup link) to view your buildings and submit residency applications privately.
+          <CardDescription className="text-[13px] text-[#64748B]">
+            {isBn
+              ? 'নতুন ভাড়াটিয়ারা এই কোড বা QR স্ক্যান করে সরাসরি আপনার ভবনে অ্যাকাউন্ট খুলতে পারবে।'
+              : 'Share this code or QR with new tenants so they can register directly under your buildings.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-5">
@@ -306,10 +330,12 @@ export default function LicensePage() {
           {isOwner && (
             <form
               onSubmit={handleSaveJoinCode}
-              className="pt-4 border-t border-[#E5E7EB] flex flex-col sm:flex-row sm:items-end gap-3"
+              className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-end gap-3"
             >
               <div className="space-y-1.5 flex-1 max-w-xs">
-                <Label htmlFor="custom_join_code">Customize Join Code (4–20 chars)</Label>
+                <Label htmlFor="custom_join_code" className="text-[13px] font-semibold text-[#334155]">
+                  {isBn ? 'কাস্টম জয়েন কোড (৪–২০ অক্ষর)' : 'Custom Join Code (4–20 chars)'}
+                </Label>
                 <Input
                   id="custom_join_code"
                   value={joinCodeInput}
@@ -318,27 +344,27 @@ export default function LicensePage() {
                   }
                   placeholder="HB-AZIZUL"
                   maxLength={20}
-                  className="font-mono uppercase tracking-wider"
+                  className="font-mono uppercase tracking-wider border-[#CBD5E1] rounded-xl h-10"
                 />
               </div>
               <div className="flex items-center gap-2">
                 <Button
                   type="submit"
                   disabled={savingJoinCode || !joinCodeInput.trim()}
-                  className="bg-[#0E2620] hover:bg-[#173B32] text-white"
+                  className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-10 px-4 text-[13px] font-semibold whitespace-nowrap"
                 >
                   {savingJoinCode && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  Save Code
+                  {isBn ? 'কোড সেভ করুন' : 'Save Code'}
                 </Button>
                 <Button
                   type="button"
                   variant="outline"
                   disabled={regeneratingCode}
                   onClick={handleRegenerateJoinCode}
-                  className="gap-1.5 border-[#E5E7EB]"
+                  className="gap-1.5 border-[#CBD5E1] rounded-xl h-10 px-4 text-[13px] font-semibold text-[#334155] whitespace-nowrap"
                 >
                   <RefreshCw className={`h-3.5 w-3.5 ${regeneratingCode ? 'animate-spin' : ''}`} />
-                  Regenerate
+                  {isBn ? 'নতুন কোড' : 'Regenerate'}
                 </Button>
               </div>
             </form>
@@ -347,16 +373,22 @@ export default function LicensePage() {
       </Card>
 
       {/* Workspace Branding (Owner Only Editable) */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Workspace Branding</CardTitle>
-          <CardDescription>
-            Customize your property workspace name and logo URL.
+      <Card className="rounded-2xl border-[#E2E8F0] shadow-xs">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-[16px] font-bold text-[#0F172A]">
+            {isBn ? 'ওয়ার্কস্পেস নাম ও লোগো' : 'Workspace Name & Logo'}
+          </CardTitle>
+          <CardDescription className="text-[13px] text-[#64748B]">
+            {isBn
+              ? 'আপনার বাড়ি বা প্রপার্টির নাম এবং লোগো লিংক এখানে পরিবর্তন করতে পারবেন।'
+              : 'Customize your property workspace name and logo URL.'}
             {license.workspace_slug && (
               <>
                 {' '}
-                Your permanent URLs (<span className="font-mono text-[#0F766E]">/w/{license.workspace_slug}/register</span> and{' '}
-                <span className="font-mono text-[#0F766E]">/w/{license.workspace_slug}/login</span>) and printed QR codes never break when you rename your workspace.
+                {isBn ? 'স্থায়ী লিংক:' : 'Permanent URLs:'}{' '}
+                <span className="font-mono text-[#0F766E]">/w/{license.workspace_slug}/register</span>{' '}
+                &amp;{' '}
+                <span className="font-mono text-[#0F766E]">/w/{license.workspace_slug}/login</span>.
               </>
             )}
           </CardDescription>
@@ -364,7 +396,9 @@ export default function LicensePage() {
         <CardContent>
           <form onSubmit={handleBrandingSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
             <div className="space-y-1.5">
-              <Label htmlFor="workspace_name">Workspace Name</Label>
+              <Label htmlFor="workspace_name" className="text-[13px] font-semibold text-[#334155]">
+                {isBn ? 'ওয়ার্কস্পেসের নাম' : 'Workspace Name'}
+              </Label>
               <Input
                 id="workspace_name"
                 value={workspaceName}
@@ -372,16 +406,20 @@ export default function LicensePage() {
                 disabled={!isOwner}
                 required
                 placeholder="e.g. GreenView Apartments"
+                className="border-[#CBD5E1] rounded-xl h-10"
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="logo_url">Logo URL (Optional)</Label>
+              <Label htmlFor="logo_url" className="text-[13px] font-semibold text-[#334155]">
+                {isBn ? 'লোগো লিংক (ঐচ্ছিক)' : 'Logo URL (Optional)'}
+              </Label>
               <Input
                 id="logo_url"
                 value={logoUrl}
                 onChange={(e) => setLogoUrl(e.target.value)}
                 disabled={!isOwner}
                 placeholder="https://example.com/logo.png"
+                className="border-[#CBD5E1] rounded-xl h-10"
               />
             </div>
             {isOwner && (
@@ -389,10 +427,10 @@ export default function LicensePage() {
                 <Button
                   type="submit"
                   disabled={savingBranding}
-                  className="bg-[#0E2620] hover:bg-[#173B32] text-white"
+                  className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-10 px-5 text-[13.5px] font-semibold"
                 >
                   {savingBranding && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  Save Branding
+                  {isBn ? 'সেভ করুন' : 'Save Changes'}
                 </Button>
               </div>
             )}
@@ -401,55 +439,79 @@ export default function LicensePage() {
       </Card>
 
       {/* Maintenance Payment History */}
-      <Card>
-        <CardHeader>
-          <CardTitle className="text-lg">Maintenance Payment History</CardTitle>
-          <CardDescription>
-            Track your submitted renewal requests and Super Admin verification status.
+      <Card className="rounded-2xl border-[#E2E8F0] shadow-xs overflow-hidden">
+        <CardHeader className="pb-3">
+          <CardTitle className="text-[16px] font-bold text-[#0F172A]">
+            {isBn ? 'রিনিউ পেমেন্ট হিস্ট্রি' : 'Renewal Payment History'}
+          </CardTitle>
+          <CardDescription className="text-[13px] text-[#64748B]">
+            {isBn
+              ? 'আপনার জমা দেওয়া রিনিউ পেমেন্ট এবং যাচাইয়ের অবস্থা এখানে দেখুন।'
+              : 'Track your submitted renewal payments and verification status.'}
           </CardDescription>
         </CardHeader>
         <CardContent className="p-0">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow>
-                  <TableHead>Renewal ID</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Plan</TableHead>
-                  <TableHead>Amount</TableHead>
-                  <TableHead>Method & TrxID</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Admin Note</TableHead>
+                <TableRow className="bg-[#F8FAFC] border-y border-[#E2E8F0]">
+                  <TableHead className="text-[12px] font-semibold text-[#475569]">
+                    {isBn ? 'রিনিউ আইডি' : 'Renewal ID'}
+                  </TableHead>
+                  <TableHead className="text-[12px] font-semibold text-[#475569]">
+                    {isBn ? 'তারিখ' : 'Date'}
+                  </TableHead>
+                  <TableHead className="text-[12px] font-semibold text-[#475569]">
+                    {isBn ? 'প্ল্যান' : 'Plan'}
+                  </TableHead>
+                  <TableHead className="text-[12px] font-semibold text-[#475569]">
+                    {isBn ? 'পরিমাণ' : 'Amount'}
+                  </TableHead>
+                  <TableHead className="text-[12px] font-semibold text-[#475569]">
+                    {isBn ? 'মাধ্যম ও TrxID' : 'Method & TrxID'}
+                  </TableHead>
+                  <TableHead className="text-[12px] font-semibold text-[#475569]">
+                    {isBn ? 'অবস্থা' : 'Status'}
+                  </TableHead>
+                  <TableHead className="text-[12px] font-semibold text-[#475569]">
+                    {isBn ? 'নোট' : 'Admin Note'}
+                  </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {payments.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-8 text-muted-foreground">
-                      No maintenance renewal payments recorded yet.
+                    <TableCell colSpan={7} className="text-center py-10 text-[13.5px] text-[#64748B]">
+                      {isBn
+                        ? 'এখনো কোনো রিনিউ পেমেন্ট রেকর্ড করা হয়নি।'
+                        : 'No renewal payments recorded yet.'}
                     </TableCell>
                   </TableRow>
                 ) : (
                   payments.map((p) => (
-                    <TableRow key={p.id}>
-                      <TableCell className="font-mono text-xs font-medium text-[#475569] whitespace-nowrap">
+                    <TableRow key={p.id} className="text-[13.5px] hover:bg-[#F8FAFC]">
+                      <TableCell className="font-mono text-[12.5px] font-medium text-[#64748B] whitespace-nowrap">
                         {formatEntityId('renewal', p.id)}
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell className="text-[13px] text-[#64748B] whitespace-nowrap">
                         {new Date(p.created_at).toLocaleDateString()}
                       </TableCell>
-                      <TableCell className="text-sm font-medium">{formatHumanLabel(p.billing_cycle)}</TableCell>
-                      <TableCell className="font-semibold tabular-nums">{formatMoney(p.amount)}</TableCell>
+                      <TableCell className="font-medium text-[#0F172A]">
+                        {formatHumanLabel(p.billing_cycle)}
+                      </TableCell>
+                      <TableCell className="font-semibold text-[#0F172A] tabular-nums">
+                        {formatMoney(p.amount)}
+                      </TableCell>
                       <TableCell>
-                        <div className="flex items-center gap-1.5">
+                        <div className="flex items-center gap-2">
                           <StatusBadge status="ACTIVE" label={formatPaymentMethod(p.payment_method)} />
-                          <span className="font-mono text-xs">{p.trx_id}</span>
+                          <span className="font-mono text-[12.5px] text-[#334155]">{p.trx_id}</span>
                         </div>
                       </TableCell>
                       <TableCell>
                         <StatusBadge status={p.status} />
                       </TableCell>
-                      <TableCell className="text-xs text-muted-foreground">
+                      <TableCell className="text-[13px] text-[#64748B]">
                         {p.admin_note || '—'}
                       </TableCell>
                     </TableRow>
@@ -556,13 +618,15 @@ export default function LicensePage() {
               />
             </div>
 
-            <DialogFooter className="pt-3 border-t border-[#E5E7EB] gap-2">
-              <Button type="button" variant="outline" onClick={() => setRenewOpen(false)} className="border-[#E5E7EB]">
-                Cancel
+            <DialogFooter className="pt-3 border-t border-[#E2E8F0] gap-2">
+              <Button type="button" variant="outline" onClick={() => setRenewOpen(false)} className="border-[#CBD5E1] rounded-xl">
+                {isBn ? 'বাতিল' : 'Cancel'}
               </Button>
-              <Button type="submit" disabled={renewSubmitting} className="bg-[#0E2620] hover:bg-[#173B32] text-white">
+              <Button type="submit" disabled={renewSubmitting} className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl">
                 {renewSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                Submit {formatMoney(selectedAmount)} Renewal
+                {isBn
+                  ? `${formatMoney(selectedAmount)} রিনিউ জমা দিন`
+                  : `Submit ${formatMoney(selectedAmount)} Renewal`}
               </Button>
             </DialogFooter>
           </form>

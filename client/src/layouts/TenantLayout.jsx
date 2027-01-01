@@ -17,6 +17,7 @@ import {
   CreditCard,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { HomeBaseIcon } from '@/components/common/HomeBaseLogo';
 import { Button } from '@/components/ui/button';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -51,32 +52,44 @@ const PAGE_META = [
   {
     match: (p) => p === '/portal/dashboard',
     title: 'Resident Dashboard',
-    subtitle: 'Your rent status, monthly bills, repair progress and building notices at a glance',
+    titleBn: 'ভাড়াটিয়া ড্যাশবোর্ড',
+    subtitle: 'Your rent, monthly bills, repairs and building notices',
+    subtitleBn: 'আপনার ভাড়া, মাসিক বিল, মেরামত ও ভবনের নোটিশ',
   },
   {
     match: (p) => p === '/portal/lease',
     title: 'My Lease & Meters',
-    subtitle: 'Active rental terms, deposit ledger, utility tariffs and meter reading history',
+    titleBn: 'চুক্তিপত্র ও মিটার',
+    subtitle: 'Rental terms, deposit summary and meter readings',
+    subtitleBn: 'ভাড়ার চুক্তি, জামানত ও মিটার রিডিং হিসাব',
   },
   {
     match: (p) => p === '/portal/invoices',
     title: 'Bills & Receipts',
-    subtitle: 'Review monthly invoices, pay dues via the online sandbox and download PDF receipts',
+    titleBn: 'বিল ও রশিদ',
+    subtitle: 'Monthly bills, online payment and PDF receipts',
+    subtitleBn: 'মাসিক বিল দেখুন, পেমেন্ট করুন ও PDF রশিদ ডাউনলোড করুন',
   },
   {
     match: (p) => p === '/portal/service-desk',
     title: 'Service Desk',
-    subtitle: 'Report apartment repairs with photos, track status live and send private complaints',
+    titleBn: 'সার্ভিস ডেস্ক',
+    subtitle: 'Request repairs, track progress and send complaints',
+    subtitleBn: 'মেরামতের অনুরোধ জানান এবং কাজের অগ্রগতি দেখুন',
   },
   {
     match: (p) => p === '/portal/profile',
     title: 'My Profile',
-    subtitle: 'Manage your profile photo, contact info, emergency contact and password',
+    titleBn: 'আমার প্রোফাইল',
+    subtitle: 'Manage your photo, contact info and password',
+    subtitleBn: 'ছবি, যোগাযোগের তথ্য ও পাসওয়ার্ড আপডেট করুন',
   },
   {
     match: (p) => p === '/portal/onboarding',
-    title: 'Onboarding & Verification',
-    subtitle: 'Complete your identity verification to unlock your resident workspace',
+    title: 'Verification',
+    titleBn: 'অ্যাকাউন্ট যাচাই',
+    subtitle: 'Complete NID verification to unlock your resident portal',
+    subtitleBn: 'পোর্টাল চালু করতে আপনার এনআইডি যাচাই সম্পন্ন করুন',
   },
 ];
 
@@ -91,6 +104,7 @@ function formatTopbarDate(date) {
 
 export default function TenantLayout() {
   const { user, logout } = useAuth();
+  const { lang, setLang, isBn } = useWorkspaceLang();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -169,13 +183,12 @@ export default function TenantLayout() {
     if (!isVerified) {
       return [
         {
-          title: 'ONBOARDING',
+          title: isBn ? 'যাচাইকরণ' : 'ONBOARDING',
           items: [
             {
-              label: 'Verification',
+              label: isBn ? 'অ্যাকাউন্ট যাচাই' : 'Verification',
               path: '/portal/onboarding',
               icon: ShieldCheck,
-              iconColor: 'text-[#2DD4BF]',
             },
           ],
         },
@@ -183,84 +196,79 @@ export default function TenantLayout() {
     }
     return [
       {
-        title: 'MY HOME',
+        title: isBn ? 'আমার বাসা' : 'MY HOME',
         items: [
           {
-            label: 'Dashboard',
+            label: isBn ? 'ড্যাশবোর্ড' : 'Dashboard',
             path: '/portal/dashboard',
             icon: Home,
-            iconColor: 'text-[#2DD4BF]',
           },
           {
-            label: 'My Lease & Meters',
+            label: isBn ? 'চুক্তিপত্র ও মিটার' : 'My Lease & Meters',
             path: '/portal/lease',
             icon: FileText,
-            iconColor: 'text-[#38BDF8]',
           },
         ],
       },
       {
-        title: 'FINANCE',
+        title: isBn ? 'ভাড়া ও বিল' : 'BILLING',
         items: [
           {
-            label: 'Bills & Receipts',
+            label: isBn ? 'বিল ও রশিদ' : 'Bills & Receipts',
             path: '/portal/invoices',
             icon: Receipt,
-            iconColor: 'text-[#34D399]',
             badge: unpaidCount > 0 ? unpaidCount : null,
             badgeTone: 'rose',
           },
         ],
       },
       {
-        title: 'SUPPORT',
+        title: isBn ? 'সাপোর্ট' : 'SUPPORT',
         items: [
           {
-            label: 'Service Desk',
+            label: isBn ? 'সার্ভিস ডেস্ক' : 'Service Desk',
             path: '/portal/service-desk',
             icon: Wrench,
-            iconColor: 'text-[#FBBF24]',
             badge: openRequestsCount > 0 ? openRequestsCount : null,
             badgeTone: 'amber',
           },
         ],
       },
       {
-        title: 'ACCOUNT',
+        title: isBn ? 'অ্যাকাউন্ট' : 'ACCOUNT',
         items: [
           {
-            label: 'My Profile',
+            label: isBn ? 'আমার প্রোফাইল' : 'My Profile',
             path: '/portal/profile',
             icon: User,
-            iconColor: 'text-[#38BDF8]',
           },
         ],
       },
     ];
-  }, [isVerified, unpaidCount, openRequestsCount]);
+  }, [isVerified, isBn, unpaidCount, openRequestsCount]);
 
   const mobileTabs = useMemo(() => {
     if (!isVerified) return [];
     return [
-      { label: 'Home', path: '/portal/dashboard', icon: Home },
-      { label: 'Lease', path: '/portal/lease', icon: FileText },
+      { label: isBn ? 'হোম' : 'Home', path: '/portal/dashboard', icon: Home },
+      { label: isBn ? 'চুক্তি' : 'Lease', path: '/portal/lease', icon: FileText },
       {
-        label: 'Bills',
+        label: isBn ? 'বিল' : 'Bills',
         path: '/portal/invoices',
         icon: Receipt,
         count: unpaidCount > 0 ? unpaidCount : 0,
         tone: 'rose',
       },
       {
-        label: 'Service',
+        label: isBn ? 'সার্ভিস' : 'Service',
         path: '/portal/service-desk',
         icon: Wrench,
         count: openRequestsCount > 0 ? openRequestsCount : 0,
         tone: 'amber',
       },
-      { label: 'Profile', path: '/portal/profile', icon: User },
+      { label: isBn ? 'প্রোফাইল' : 'Profile', path: '/portal/profile', icon: User },
     ];
-  }, [isVerified, unpaidCount, openRequestsCount]);
+  }, [isVerified, isBn, unpaidCount, openRequestsCount]);
 
   const tenantSearchData = useMemo(
     () => ({
@@ -307,26 +315,31 @@ export default function TenantLayout() {
     : '/portal/invoices';
 
   return (
-    <div className="h-screen w-full flex overflow-hidden bg-[#F8FAFC]">
+    <div
+      className={cn(
+        'h-screen w-full flex overflow-hidden bg-[#F8FAFC]',
+        isBn && "font-['Hind_Siliguri','Plus_Jakarta_Sans',sans-serif]"
+      )}
+    >
       {/* Mobile Drawer Backdrop */}
       {mobileDrawerOpen && (
         <div
-          className="fixed inset-0 z-40 bg-[#061410]/60 backdrop-blur-[2px] lg:hidden"
+          className="fixed inset-0 z-40 bg-slate-900/40 backdrop-blur-[2px] lg:hidden"
           onClick={() => setMobileDrawerOpen(false)}
           aria-hidden="true"
         />
       )}
 
-      {/* Left Dark Executive Persistent Sidebar */}
+      {/* Left Clean White SaaS Sidebar */}
       <aside
         className={cn(
-          'fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0 bg-[#081A15] text-white border-r border-white/[0.07] transition-all duration-200',
-          sidebarCollapsed ? 'lg:w-[70px]' : 'lg:w-[240px]',
-          mobileDrawerOpen ? 'translate-x-0 w-[252px]' : '-translate-x-full lg:translate-x-0'
+          'fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0 bg-white text-[#334155] border-r border-[#E2E8F0] transition-all duration-200',
+          sidebarCollapsed ? 'lg:w-[70px]' : 'lg:w-[244px]',
+          mobileDrawerOpen ? 'translate-x-0 w-[256px] shadow-xl' : '-translate-x-full lg:translate-x-0'
         )}
       >
         {/* Brand Header */}
-        <div className="h-[62px] shrink-0 px-4 flex items-center justify-between gap-2 border-b border-white/[0.08]">
+        <div className="h-[62px] shrink-0 px-4 flex items-center justify-between gap-2 border-b border-[#E2E8F0]">
           <Link
             to={isVerified ? '/portal/dashboard' : '/portal/onboarding'}
             className={cn(
@@ -336,10 +349,10 @@ export default function TenantLayout() {
           >
             <HomeBaseIcon size={30} />
             <div className={cn('min-w-0', sidebarCollapsed && 'lg:hidden')}>
-              <div className="text-[15px] font-bold font-display text-white tracking-[-0.02em] leading-tight truncate">
+              <div className="text-[15.5px] font-bold font-display text-[#0F172A] tracking-[-0.02em] leading-tight truncate">
                 HomeBase
               </div>
-              <div className="text-[10.5px] text-[#8FB4A8] leading-tight truncate mt-0.5">
+              <div className="text-[11px] text-[#64748B] leading-tight truncate mt-0.5">
                 {workspaceName}
               </div>
             </div>
@@ -348,7 +361,7 @@ export default function TenantLayout() {
           <button
             type="button"
             onClick={() => setMobileDrawerOpen(false)}
-            className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center text-[#B7D0C7] hover:bg-white/10"
+            className="lg:hidden h-8 w-8 rounded-lg flex items-center justify-center text-[#64748B] hover:bg-[#F8FAFC]"
             aria-label="Close navigation menu"
           >
             <X className="h-4 w-4" />
@@ -360,23 +373,23 @@ export default function TenantLayout() {
           <div className={cn('px-3 pt-3.5', sidebarCollapsed && 'lg:hidden')}>
             <Link
               to="/portal/lease"
-              className="block rounded-xl bg-white/[0.05] border border-white/[0.09] hover:border-[#17CF97]/40 px-3 py-2.5 transition-colors"
+              className="block rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA]/50 px-3 py-2.5 transition-colors"
             >
               <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[10.5px] font-semibold text-[#17CF97]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#17CF97]" />
-                  Active Flat
+                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#0F766E]">
+                  <span className="h-1.5 w-1.5 rounded-full bg-[#10B981]" />
+                  {isBn ? 'বর্তমান ফ্ল্যাট' : 'Active Flat'}
                 </span>
                 {agreementCode && (
-                  <span className="font-mono text-[10px] font-semibold text-[#8FB4A8]">
+                  <span className="font-mono text-[10.5px] font-semibold text-[#64748B]">
                     {agreementCode}
                   </span>
                 )}
               </div>
-              <div className="text-[13px] font-bold text-white truncate mt-1">
-                Flat {lease.unit_no}
+              <div className="text-[13.5px] font-bold text-[#0F172A] truncate mt-1">
+                {isBn ? `ফ্ল্যাট ${lease.unit_no}` : `Flat ${lease.unit_no}`}
               </div>
-              <div className="text-[11px] text-[#8FB4A8] truncate">
+              <div className="text-[12px] text-[#64748B] truncate">
                 {lease.building_name}
               </div>
             </Link>
@@ -389,7 +402,7 @@ export default function TenantLayout() {
             <div key={section.title} className="space-y-1">
               <div
                 className={cn(
-                  'px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-[0.1em] text-[#6B9387]',
+                  'px-2.5 pb-1 text-[11px] font-semibold uppercase tracking-[0.07em] text-[#94A3B8]',
                   sidebarCollapsed && 'lg:hidden'
                 )}
               >
@@ -404,14 +417,17 @@ export default function TenantLayout() {
                     to={item.path}
                     title={sidebarCollapsed ? item.label : undefined}
                     className={cn(
-                      'relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium transition-all duration-150',
+                      'relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition-all duration-150',
                       sidebarCollapsed && 'lg:justify-center lg:px-0',
                       isActive
-                        ? 'bg-[#17CF97]/15 text-white border border-[#17CF97]/25 [&_svg]:text-[#17CF97] font-semibold'
-                        : 'text-[#B2CCC3] border border-transparent [&_svg]:text-[#7A9E93] hover:bg-white/[0.06] hover:text-white hover:[&_svg]:text-[#CBE0D9]'
+                        ? 'bg-[#F0FDFA] text-[#0F766E] font-semibold [&_svg]:text-[#0F766E]'
+                        : 'text-[#334155] [&_svg]:text-[#64748B] hover:bg-[#F8FAFC] hover:text-[#0F172A] hover:[&_svg]:text-[#334155]'
                     )}
                   >
-                    <Icon className="h-4 w-4 shrink-0 transition-colors" />
+                    {isActive && !sidebarCollapsed && (
+                      <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-r-full bg-[#0F766E]" />
+                    )}
+                    <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" />
                     <span
                       className={cn(
                         'truncate flex-1',
@@ -423,10 +439,10 @@ export default function TenantLayout() {
                     {item.badge && (
                       <span
                         className={cn(
-                          'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[10.5px] font-bold tabular-nums',
+                          'inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full text-[11px] font-bold tabular-nums',
                           item.badgeTone === 'rose'
-                            ? 'bg-rose-500 text-white'
-                            : 'bg-amber-400 text-slate-900',
+                            ? 'bg-rose-50 text-rose-600 border border-rose-200'
+                            : 'bg-amber-50 text-amber-700 border border-amber-200',
                           sidebarCollapsed &&
                             'lg:absolute lg:top-1 lg:right-1 lg:min-w-[16px] lg:h-4 lg:px-1 lg:text-[9px]'
                         )}
@@ -441,18 +457,18 @@ export default function TenantLayout() {
           ))}
 
           {user?.role === 'OWNER' && (
-            <div className="pt-2 border-t border-white/[0.08]">
+            <div className="pt-2 border-t border-[#E2E8F0]">
               <Link
                 to="/dashboard"
-                title={sidebarCollapsed ? 'Owner Dashboard' : undefined}
+                title={sidebarCollapsed ? (isBn ? 'ওনার ড্যাশবোর্ড' : 'Owner Dashboard') : undefined}
                 className={cn(
-                  'flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13px] font-medium text-[#CBE0D9] hover:bg-white/[0.06] hover:text-white transition-colors',
+                  'flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium text-[#334155] hover:bg-[#F8FAFC] hover:text-[#0F172A] transition-colors',
                   sidebarCollapsed && 'lg:justify-center lg:px-0'
                 )}
               >
-                <ArrowLeft className="h-4 w-4 text-[#17CF97] shrink-0" />
+                <ArrowLeft className="h-4 w-4 text-[#0F766E] shrink-0" />
                 <span className={cn('truncate', sidebarCollapsed && 'lg:hidden')}>
-                  Owner Dashboard
+                  {isBn ? 'ওনার ড্যাশবোর্ড' : 'Owner Dashboard'}
                 </span>
               </Link>
             </div>
@@ -460,10 +476,10 @@ export default function TenantLayout() {
         </nav>
 
         {/* Sidebar Footer User Card */}
-        <div className="shrink-0 border-t border-white/[0.07] p-3">
+        <div className="shrink-0 border-t border-[#E2E8F0] p-3">
           <div
             className={cn(
-              'rounded-xl bg-white/[0.04] border border-white/[0.08] p-2 flex items-center gap-2.5',
+              'rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-2 flex items-center gap-2.5',
               sidebarCollapsed && 'lg:flex-col lg:gap-2'
             )}
           >
@@ -480,21 +496,23 @@ export default function TenantLayout() {
                   src={getDocumentUrl(avatarUrl)}
                   alt={displayName}
                   onError={() => setAvatarFailed(true)}
-                  className="h-8 w-8 rounded-full object-cover ring-1 ring-[#17CF97]/40 shrink-0"
+                  className="h-8 w-8 rounded-full object-cover ring-1 ring-[#CBD5E1] shrink-0"
                 />
               ) : (
-                <div className="h-8 w-8 rounded-full bg-[#17CF97]/20 border border-[#17CF97]/35 text-[#6EE7B7] font-bold flex items-center justify-center text-xs shrink-0">
+                <div className="h-8 w-8 rounded-full bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] font-bold flex items-center justify-center text-xs shrink-0">
                   {initials}
                 </div>
               )}
               <div className={cn('min-w-0 flex-1', sidebarCollapsed && 'lg:hidden')}>
-                <div className="text-[12.5px] font-semibold text-white truncate leading-tight">
+                <div className="text-[13px] font-semibold text-[#0F172A] truncate leading-tight">
                   {displayName}
                 </div>
-                <div className="text-[10.5px] text-[#8FB4A8] truncate leading-tight mt-0.5 font-mono">
+                <div className="text-[11px] text-[#64748B] truncate leading-tight mt-0.5 font-mono">
                   {user?.role === 'OWNER'
-                    ? 'Owner Preview'
-                    : tenantCode || 'Resident'}
+                    ? isBn
+                      ? 'ওনার প্রিভিউ'
+                      : 'Owner Preview'
+                    : tenantCode || (isBn ? 'ভাড়াটিয়া' : 'Resident')}
                 </div>
               </div>
             </Link>
@@ -502,8 +520,8 @@ export default function TenantLayout() {
             <button
               type="button"
               onClick={handleLogout}
-              title="Sign Out"
-              className="h-8 w-8 rounded-lg border border-white/10 flex items-center justify-center text-rose-400 hover:text-white hover:bg-rose-500/20 hover:border-rose-400/30 transition-colors shrink-0"
+              title={isBn ? 'লগআউট' : 'Sign Out'}
+              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white flex items-center justify-center text-rose-500 hover:text-rose-600 hover:bg-rose-50 hover:border-rose-200 transition-colors shrink-0"
               aria-label="Sign Out"
             >
               <LogOut className="h-3.5 w-3.5" />
@@ -515,23 +533,23 @@ export default function TenantLayout() {
       {/* Main Fluid Content Shell */}
       <div className="flex-1 flex flex-col min-w-0 h-full overflow-hidden">
         {/* Sticky Translucent White Topbar */}
-        <header className="h-[62px] shrink-0 sticky top-0 z-30 bg-white/90 backdrop-blur-md border-b border-slate-200/80 px-4 sm:px-6 flex items-center justify-between gap-3">
+        <header className="h-[62px] shrink-0 sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-[#E2E8F0] px-4 sm:px-6 flex items-center justify-between gap-3">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={handleSidebarToggle}
-              title="Toggle sidebar"
-              className="h-9 w-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-slate-600 shrink-0 transition-colors"
+              title={isBn ? 'মেনু টগল করুন' : 'Toggle sidebar'}
+              className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] shrink-0 transition-colors"
             >
               <Menu className="h-4 w-4" />
             </button>
 
             <div className="min-w-0">
-              <h1 className="text-[15.5px] sm:text-[16px] font-bold font-display text-slate-900 tracking-[-0.015em] leading-tight truncate">
-                {pageMeta.title}
+              <h1 className="text-[16px] sm:text-[17px] font-bold font-display text-[#0F172A] tracking-[-0.015em] leading-tight truncate">
+                {isBn ? pageMeta.titleBn || pageMeta.title : pageMeta.title}
               </h1>
-              <p className="text-[11.5px] text-slate-500 leading-tight truncate hidden sm:block mt-0.5">
-                {pageMeta.subtitle}
+              <p className="text-[12px] text-[#64748B] leading-tight truncate hidden sm:block mt-0.5">
+                {isBn ? pageMeta.subtitleBn || pageMeta.subtitle : pageMeta.subtitle}
               </p>
             </div>
           </div>
@@ -546,19 +564,51 @@ export default function TenantLayout() {
           )}
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden xl:inline-block text-[12px] font-medium text-slate-500 tabular-nums mr-1">
+            <span className="hidden xl:inline-block text-[12.5px] font-medium text-[#64748B] tabular-nums mr-1">
               {formatTopbarDate(new Date())}
             </span>
+
+            {/* EN | বাং Language Toggle Pill */}
+            <div
+              className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
+              role="group"
+              aria-label="Language switch"
+            >
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                className={cn(
+                  'px-2.5 py-1 rounded-lg transition-all',
+                  lang === 'en'
+                    ? 'bg-white text-[#0F172A] shadow-xs'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                )}
+              >
+                EN
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('bn')}
+                className={cn(
+                  'px-2.5 py-1 rounded-lg transition-all font-["Hind_Siliguri",sans-serif]',
+                  lang === 'bn'
+                    ? 'bg-white text-[#0F766E] shadow-xs'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                )}
+              >
+                বাং
+              </button>
+            </div>
 
             {isVerified &&
               totalDue > 0 &&
               location.pathname !== '/portal/invoices' && (
                 <Link
                   to={payDeepLink}
-                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#0B221C] hover:bg-[#13382E] text-white text-[12px] font-semibold shadow-sm transition-colors whitespace-nowrap"
+                  className="hidden sm:inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold shadow-xs transition-colors whitespace-nowrap"
                 >
-                  <CreditCard className="h-3.5 w-3.5 text-[#17CF97]" />
-                  Pay {formatMoney(totalDue)}
+                  <CreditCard className="h-3.5 w-3.5 text-[#5EEAD4]" />
+                  {isBn ? `পরিশোধ ${formatMoney(totalDue)}` : `Pay ${formatMoney(totalDue)}`}
                 </Link>
               )}
 
@@ -567,16 +617,16 @@ export default function TenantLayout() {
                 asChild
                 variant="outline"
                 size="sm"
-                className="hidden sm:inline-flex h-9 items-center gap-1.5 text-xs"
+                className="hidden sm:inline-flex h-9 items-center gap-1.5 text-[12.5px] border-[#CBD5E1] rounded-xl"
               >
                 <Link to="/dashboard">
                   <LayoutDashboard className="h-3.5 w-3.5 text-[#0F766E]" />
-                  <span>Owner View</span>
+                  <span>{isBn ? 'ওনার ভিউ' : 'Owner View'}</span>
                 </Link>
               </Button>
             )}
 
-            <div className="rounded-xl border border-slate-200 bg-white">
+            <div className="rounded-xl border border-[#E2E8F0] bg-white">
               <NotificationsDropdown iconClassName="text-amber-600" />
             </div>
 
@@ -584,8 +634,8 @@ export default function TenantLayout() {
               <DropdownMenuTrigger asChild>
                 <button
                   type="button"
-                  title="Account & Profile"
-                  className="h-9 w-9 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 flex items-center justify-center text-[#0F766E] overflow-hidden transition-colors"
+                  title={isBn ? 'অ্যাকাউন্ট ও প্রোফাইল' : 'Account & Profile'}
+                  className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#0F766E] overflow-hidden transition-colors"
                 >
                   {showAvatarImg ? (
                     <img
@@ -599,38 +649,41 @@ export default function TenantLayout() {
                   )}
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="end" className="w-56 rounded-xl border-slate-200 shadow-lg">
+              <DropdownMenuContent align="end" className="w-56 rounded-xl border-[#E2E8F0] shadow-lg">
                 <DropdownMenuLabel>
-                  <p className="text-sm font-semibold text-slate-900">{displayName}</p>
-                  <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+                  <p className="text-[13.5px] font-semibold text-[#0F172A]">{displayName}</p>
+                  <p className="text-[12px] text-[#64748B] truncate">{user?.email}</p>
                 </DropdownMenuLabel>
                 <DropdownMenuSeparator />
                 {isVerified && (
                   <DropdownMenuItem asChild>
-                    <Link to="/portal/profile" className="gap-2 cursor-pointer text-xs rounded-lg">
-                      <User className="h-4 w-4 text-sky-600" /> My Profile
+                    <Link to="/portal/profile" className="gap-2 cursor-pointer text-[13px] rounded-lg">
+                      <User className="h-4 w-4 text-sky-600" />{' '}
+                      {isBn ? 'আমার প্রোফাইল' : 'My Profile'}
                     </Link>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuItem
                   onClick={() => setPasswordModalOpen(true)}
-                  className="gap-2 cursor-pointer text-xs rounded-lg"
+                  className="gap-2 cursor-pointer text-[13px] rounded-lg"
                 >
-                  <KeyRound className="h-4 w-4 text-amber-600" /> Change Password
+                  <KeyRound className="h-4 w-4 text-amber-600" />{' '}
+                  {isBn ? 'পাসওয়ার্ড পরিবর্তন' : 'Change Password'}
                 </DropdownMenuItem>
                 {user?.role === 'OWNER' && (
                   <DropdownMenuItem asChild>
-                    <Link to="/dashboard" className="gap-2 cursor-pointer text-xs rounded-lg">
-                      <LayoutDashboard className="h-4 w-4 text-[#0F766E]" /> Return to Owner Dashboard
+                    <Link to="/dashboard" className="gap-2 cursor-pointer text-[13px] rounded-lg">
+                      <LayoutDashboard className="h-4 w-4 text-[#0F766E]" />{' '}
+                      {isBn ? 'ওনার ড্যাশবোর্ডে ফিরুন' : 'Return to Owner Dashboard'}
                     </Link>
                   </DropdownMenuItem>
                 )}
                 <DropdownMenuSeparator />
                 <DropdownMenuItem
                   onClick={handleLogout}
-                  className="text-rose-600 gap-2 cursor-pointer text-xs rounded-lg"
+                  className="text-rose-600 gap-2 cursor-pointer text-[13px] rounded-lg"
                 >
-                  <LogOut className="h-4 w-4" /> Sign Out
+                  <LogOut className="h-4 w-4" /> {isBn ? 'লগআউট' : 'Sign Out'}
                 </DropdownMenuItem>
               </DropdownMenuContent>
             </DropdownMenu>
@@ -719,13 +772,13 @@ export default function TenantLayout() {
             </p>
           </div>
 
-          <DialogFooter className="px-6 py-3.5 border-t border-slate-100">
+          <DialogFooter className="px-6 py-3.5 border-t border-[#E2E8F0]">
             <Button
               type="button"
               onClick={() => setSelectedNotice(null)}
-              className="bg-[#0B221C] hover:bg-[#13382E] text-white rounded-xl"
+              className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl"
             >
-              Close
+              {isBn ? 'বন্ধ করুন' : 'Close'}
             </Button>
           </DialogFooter>
         </DialogContent>

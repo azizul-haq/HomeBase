@@ -32,6 +32,7 @@ import {
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { formatDate, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import {
@@ -143,6 +144,7 @@ function isPresetActive(selectedCodes, presetCodes) {
 
 export default function StaffPage() {
   const { user } = useAuth();
+  const { isBn } = useWorkspaceLang();
   const [staffList, setStaffList] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -306,52 +308,68 @@ export default function StaffPage() {
   const disabledCount = staffList.length - activeCount;
 
   const columns = [
-    { key: 'id', label: 'STAFF ID' },
-    { key: 'name', label: 'NAME' },
-    { key: 'email', label: 'EMAIL' },
-    { key: 'role', label: 'ROLE' },
-    { key: 'permissions', label: 'PERMISSIONS' },
-    { key: 'added', label: 'DATE ADDED' },
-    { key: 'status', label: 'STATUS' },
-    { key: 'actions', label: 'ACTIONS', align: 'right' },
+    { key: 'id', label: isBn ? 'স্টাফ আইডি' : 'STAFF ID' },
+    { key: 'name', label: isBn ? 'নাম ও ফোন' : 'NAME' },
+    { key: 'email', label: isBn ? 'ইমেইল' : 'EMAIL' },
+    { key: 'role', label: isBn ? 'পদবি' : 'ROLE' },
+    { key: 'permissions', label: isBn ? 'অ্যাক্সেস' : 'ACCESS' },
+    { key: 'added', label: isBn ? 'যোগদান' : 'ADDED' },
+    { key: 'status', label: isBn ? 'অবস্থা' : 'STATUS' },
+    { key: 'actions', label: isBn ? 'অ্যাকশন' : 'ACTIONS', align: 'right' },
+  ];
+
+  const statusTabs = [
+    { key: 'ALL', label: isBn ? 'সব' : 'All', count: staffList.length },
+    { key: 'ACTIVE', label: isBn ? 'সক্রিয়' : 'Active', count: activeCount },
+    { key: 'INACTIVE', label: isBn ? 'নিষ্ক্রিয়' : 'Inactive', count: disabledCount },
   ];
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* 4 Top KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
         <KpiCard
-          label="STAFF ACCOUNTS"
+          label={isBn ? 'মোট স্টাফ' : 'TEAM MEMBERS'}
           value={staffList.length}
-          subtitle={`${activeCount} active · ${disabledCount} disabled in workspace`}
+          subtitle={
+            isBn
+              ? `${activeCount} সক্রিয় · ${disabledCount} নিষ্ক্রিয়`
+              : `${activeCount} active · ${disabledCount} inactive`
+          }
           icon={Users}
           accent="teal"
         />
         <KpiCard
-          label="RBAC ROLES"
-          value={3}
-          subtitle="Owner, Manager (custom), Tenant"
+          label={isBn ? 'সক্রিয় ম্যানেজার' : 'ACTIVE MANAGERS'}
+          value={activeCount}
+          subtitle={isBn ? 'বর্তমানে লগইন চালু আছে' : 'Can sign in and manage work'}
           icon={ShieldCheck}
+          accent="emerald"
+        />
+        <KpiCard
+          label={isBn ? 'অ্যাক্সেস মডিউল' : 'ACCESS MODULES'}
+          value={TOTAL_PERMISSION_CODES}
+          subtitle={isBn ? 'প্রতিটি ম্যানেজারের জন্য আলাদা পারমিশন' : 'Customizable per manager'}
+          icon={KeyRound}
           accent="blue"
         />
         <KpiCard
-          label="PERMISSION CODES"
-          value={TOTAL_PERMISSION_CODES}
-          subtitle="Granular module-level access control"
-          icon={KeyRound}
-          accent="purple"
-        />
-        <KpiCard
-          label="YOUR ROLE"
-          value={user?.role === 'OWNER' ? 'Owner' : user?.role || 'Staff'}
-          subtitle="Full workspace & billing control"
+          label={isBn ? 'আপনার পদবি' : 'YOUR ACCOUNT'}
+          value={
+            user?.role === 'OWNER'
+              ? isBn
+                ? 'বাড়িওয়ালা'
+                : 'Owner'
+              : user?.role || (isBn ? 'ম্যানেজার' : 'Manager')
+          }
+          subtitle={isBn ? 'সম্পূর্ণ ওয়ার্কস্পেস নিয়ন্ত্রণ' : 'Full workspace & billing access'}
           icon={Shield}
-          accent="emerald"
+          accent="purple"
         />
       </div>
 
       {error && (
-        <div className="p-3.5 rounded-[10px] bg-[#FEF2F2] text-[#D63333] border border-[#FECACA] text-xs flex items-center gap-2">
+        <div className="p-3.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[13px] flex items-center gap-2">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
@@ -360,38 +378,61 @@ export default function StaffPage() {
       {/* Workspace Staff Table */}
       <DataTableShell
         primaryAction={{
-          label: 'New manager',
+          label: isBn ? 'নতুন ম্যানেজার' : 'Add Manager',
           icon: UserPlus,
           onClick: () => setCreateModalOpen(true),
         }}
         secondaryActions={[
           {
-            label: 'Refresh',
+            label: isBn ? 'রিফ্রেশ' : 'Refresh',
             icon: RefreshCw,
             onClick: fetchStaff,
           },
         ]}
         searchValue={search}
         onSearchChange={setSearch}
-        searchPlaceholder="Search by name, email or phone..."
+        searchPlaceholder={
+          isBn ? 'নাম, ইমেইল বা ফোন দিয়ে খুঁজুন...' : 'Search by name, email or phone...'
+        }
         filters={
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
-          >
-            <option value="ALL">All statuses</option>
-            <option value="ACTIVE">Active</option>
-            <option value="INACTIVE">Inactive</option>
-          </select>
+          <div className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-1 gap-0.5">
+            {statusTabs.map((tab) => {
+              const active = statusFilter === tab.key;
+              return (
+                <button
+                  key={tab.key}
+                  type="button"
+                  onClick={() => setStatusFilter(tab.key)}
+                  className={`px-3 py-1.5 rounded-lg text-[12.5px] font-semibold transition-all whitespace-nowrap flex items-center gap-1.5 ${
+                    active
+                      ? 'bg-white text-[#0F172A] shadow-xs border border-[#E2E8F0]'
+                      : 'text-[#64748B] hover:text-[#0F172A] border border-transparent'
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`px-1.5 py-0.2 rounded-full text-[11px] tabular-nums ${
+                      active ? 'bg-[#F0FDFA] text-[#0F766E]' : 'bg-[#E2E8F0]/70 text-[#64748B]'
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
         }
         columns={columns}
         isEmpty={!loading && filteredStaff.length === 0}
         emptyState={
-          <div className="py-6">
-            <p className="font-semibold text-[#0F172A]">No manager accounts yet</p>
-            <p className="text-[11px] text-[#475569] mt-1">
-              Click &quot;New manager&quot; to delegate maintenance, rent collection, or meter entries.
+          <div className="py-8">
+            <p className="text-[14px] font-semibold text-[#0F172A]">
+              {isBn ? 'কোনো ম্যানেজার অ্যাকাউন্ট নেই' : 'No manager accounts yet'}
+            </p>
+            <p className="text-[13px] text-[#64748B] mt-1">
+              {isBn
+                ? 'ভাড়া আদায়, মিটার রিডিং বা মেইনটেন্যান্সের কাজের জন্য নতুন ম্যানেজার যোগ করুন।'
+                : 'Add a manager to help with rent collection, meter readings, or building repairs.'}
             </p>
           </div>
         }
@@ -406,93 +447,121 @@ export default function StaffPage() {
       >
         {loading ? (
           <tr>
-            <td colSpan={8} className="px-5 py-8 text-center text-[#475569]">
-              Loading staff accounts...
+            <td colSpan={8} className="px-5 py-10 text-center text-[13.5px] text-[#64748B]">
+              {isBn ? 'স্টাফ তালিকা লোড হচ্ছে...' : 'Loading team members...'}
             </td>
           </tr>
         ) : (
           filteredStaff.map((staff) => {
             const roleKey = String(staff.role || 'MANAGER').toUpperCase();
+            const permCount = staff.permission_codes?.length || 0;
             return (
-              <tr key={staff.id} className="hover:bg-[#F9FAFB] transition-colors">
-                <td className="px-5 py-3.5 font-mono text-[11.5px] font-medium text-[#475569] tabular-nums whitespace-nowrap">
+              <tr key={staff.id} className="hover:bg-[#F8FAFC] transition-colors text-[13.5px]">
+                <td className="px-5 py-3.5 font-mono text-[12.5px] font-medium text-[#64748B] tabular-nums whitespace-nowrap">
                   {formatEntityId('staff', staff.id)}
                 </td>
                 <td className="px-5 py-3.5">
                   <div className="font-semibold text-[#0F172A]">{staff.name}</div>
                   {staff.phone && (
-                    <div className="text-[11px] text-[#475569] tabular-nums">{staff.phone}</div>
+                    <div className="text-[12px] text-[#64748B] tabular-nums mt-0.5">{staff.phone}</div>
                   )}
                 </td>
                 <td className="px-5 py-3.5 text-[#334155]">{staff.email}</td>
-                <td className="px-5 py-3.5">
+                <td className="px-5 py-3.5 whitespace-nowrap">
                   <StatusBadge
                     status={roleKey === 'OWNER' ? 'OWNER' : 'MANAGER'}
-                    label={roleKey === 'OWNER' ? 'Owner' : 'Manager'}
+                    label={
+                      roleKey === 'OWNER'
+                        ? isBn
+                          ? 'বাড়িওয়ালা'
+                          : 'Owner'
+                        : isBn
+                          ? 'ম্যানেজার'
+                          : 'Manager'
+                    }
                   />
                 </td>
-                <td className="px-5 py-3.5 font-semibold text-[#0F172A] tabular-nums">
-                  {roleKey === 'OWNER'
-                    ? `All ${TOTAL_PERMISSION_CODES} / ${TOTAL_PERMISSION_CODES}`
-                    : `${staff.permission_codes?.length || 0} of ${TOTAL_PERMISSION_CODES} codes`}
+                <td className="px-5 py-3.5 whitespace-nowrap">
+                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-2.5 py-1 text-[12px] font-semibold text-[#334155] tabular-nums">
+                    <KeyRound className="h-3.5 w-3.5 text-[#0F766E]" />
+                    {roleKey === 'OWNER'
+                      ? isBn
+                        ? `সব (${TOTAL_PERMISSION_CODES})`
+                        : `All (${TOTAL_PERMISSION_CODES})`
+                      : isBn
+                        ? `${permCount} / ${TOTAL_PERMISSION_CODES} মডিউল`
+                        : `${permCount} of ${TOTAL_PERMISSION_CODES}`}
+                  </span>
                 </td>
-                <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
+                <td className="px-5 py-3.5 text-[#64748B] tabular-nums whitespace-nowrap">
                   {formatDate(staff.created_at)}
                 </td>
-                <td className="px-5 py-3.5">
+                <td className="px-5 py-3.5 whitespace-nowrap">
                   <StatusBadge
                     status={staff.is_active ? 'ACTIVE' : 'INACTIVE'}
-                    label={staff.is_active ? 'Active' : 'Inactive'}
+                    label={
+                      staff.is_active
+                        ? isBn
+                          ? 'সক্রিয়'
+                          : 'Active'
+                        : isBn
+                          ? 'নিষ্ক্রিয়'
+                          : 'Inactive'
+                    }
                   />
                 </td>
-                <td className="px-5 py-3.5 text-right">
+                <td className="px-5 py-3.5 text-right whitespace-nowrap">
                   <div className="inline-flex items-center justify-end gap-1.5">
                     <button
                       type="button"
                       onClick={() => openEditPermissions(staff)}
-                      title="Edit permissions"
-                      className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                      className="h-8 px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-semibold text-[#0F172A] inline-flex items-center gap-1.5 whitespace-nowrap transition-colors"
                     >
-                      <Pencil className="h-3.5 w-3.5" />
+                      <Pencil className="h-3.5 w-3.5 text-[#0F766E]" />
+                      {isBn ? 'পারমিশন' : 'Access'}
                     </button>
                     <DropdownMenu>
                       <DropdownMenuTrigger asChild>
                         <button
                           type="button"
-                          title="More actions"
-                          className="h-7 w-7 rounded-md border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] inline-flex items-center justify-center text-[#475569] transition-colors"
+                          title={isBn ? 'আরও অ্যাকশন' : 'More actions'}
+                          className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] inline-flex items-center justify-center text-[#64748B] transition-colors"
                         >
-                          <MoreHorizontal className="h-3.5 w-3.5" />
+                          <MoreHorizontal className="h-4 w-4" />
                         </button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end">
+                      <DropdownMenuContent align="end" className="rounded-xl border-[#E2E8F0]">
                         <DropdownMenuItem
                           onClick={() => openEditPermissions(staff)}
-                          className="gap-2 cursor-pointer text-xs"
+                          className="gap-2 cursor-pointer text-[13px]"
                         >
-                          <Shield className="h-3.5 w-3.5" /> Edit Permissions
+                          <Shield className="h-3.5 w-3.5" />{' '}
+                          {isBn ? 'পারমিশন পরিবর্তন' : 'Edit Permissions'}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setStatusDialogTarget(staff)}
-                          className={`gap-2 cursor-pointer text-xs ${
-                            staff.is_active ? 'text-[#D63333]' : 'text-[#059669]'
+                          className={`gap-2 cursor-pointer text-[13px] ${
+                            staff.is_active ? 'text-rose-600' : 'text-emerald-600'
                           }`}
                         >
                           {staff.is_active ? (
                             <>
-                              <UserX className="h-3.5 w-3.5" /> Deactivate Staff
+                              <UserX className="h-3.5 w-3.5" />{' '}
+                              {isBn ? 'নিষ্ক্রিয় করুন' : 'Deactivate Account'}
                             </>
                           ) : (
                             <>
-                              <UserCheck className="h-3.5 w-3.5" /> Activate Staff
+                              <UserCheck className="h-3.5 w-3.5" />{' '}
+                              {isBn ? 'সক্রিয় করুন' : 'Activate Account'}
                             </>
                           )}
                         </DropdownMenuItem>
                         <DropdownMenuItem
                           onClick={() => setDeleteStaffTarget(staff)}
-                          className="gap-2 cursor-pointer text-xs text-[#D63333]"
+                          className="gap-2 cursor-pointer text-[13px] text-rose-600"
                         >
-                          <Trash2 className="h-3.5 w-3.5" /> Delete Staff Member
+                          <Trash2 className="h-3.5 w-3.5" />{' '}
+                          {isBn ? 'অ্যাকাউন্ট মুছুন' : 'Remove Account'}
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>
@@ -673,7 +742,7 @@ export default function StaffPage() {
               <Button
                 type="submit"
                 disabled={saving}
-                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
+                className="bg-[#123B36] hover:bg-[#194E47] text-white gap-2"
               >
                 {saving && <Loader2 className="h-4 w-4 animate-spin" />}
                 Create Manager
@@ -798,7 +867,7 @@ export default function StaffPage() {
             <Button
               onClick={handleSavePermissions}
               disabled={saving}
-              className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-2"
+              className="bg-[#123B36] hover:bg-[#194E47] text-white gap-2"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               Save Privileges

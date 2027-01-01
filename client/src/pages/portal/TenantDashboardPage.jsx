@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Link, useNavigate, useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -124,6 +125,7 @@ function CompactStepper({ status }) {
 
 export default function TenantDashboardPage() {
   const { user } = useAuth();
+  const { isBn } = useWorkspaceLang();
   const navigate = useNavigate();
   const outletContext = useOutletContext() || {};
 
@@ -351,37 +353,37 @@ export default function TenantDashboardPage() {
         </div>
       )}
 
-      {/* 1. Compact Welcome Strip */}
-      <section className="rounded-2xl bg-gradient-to-br from-[#081B16] via-[#0B221C] to-[#12362C] border border-[#1B4338] py-4 px-5 sm:px-6 text-white flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-[0_12px_32px_-10px_rgba(8,27,22,0.38)]">
+      {/* 1. Clean White Resident Header Card */}
+      <section className="rounded-2xl bg-white border border-[#E2E8F0] py-4 px-5 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
         <div className="flex items-center gap-3.5 min-w-0">
           {showAvatarImg ? (
             <img
               src={getDocumentUrl(avatarUrl)}
               alt={displayName}
               onError={() => setAvatarFailed(true)}
-              className="h-11 w-11 rounded-full object-cover ring-2 ring-[#17CF97]/50 shrink-0"
+              className="h-12 w-12 rounded-full object-cover ring-2 ring-[#E2E8F0] shrink-0"
             />
           ) : (
-            <div className="h-11 w-11 rounded-full bg-[#17CF97]/20 border border-[#17CF97]/35 text-[#6EE7B7] font-bold text-[15px] flex items-center justify-center shrink-0">
+            <div className="h-12 w-12 rounded-full bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] font-bold text-[15px] flex items-center justify-center shrink-0">
               {getInitials(displayName)}
             </div>
           )}
           <div className="min-w-0">
             <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[19px] font-bold font-display tracking-[-0.02em] text-white truncate">
-                Welcome back, {displayName}
+              <h2 className="text-[19px] font-bold font-display tracking-[-0.02em] text-[#0F172A] truncate">
+                {isBn ? `স্বাগতম, ${displayName}` : `Welcome back, ${displayName}`}
               </h2>
               {lease && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#17CF97]/15 text-[#6EE7B7] border border-[#17CF97]/30 px-2.5 py-0.5 text-[11px] font-semibold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#17CF97]" />
-                  Active Lease
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11.5px] font-semibold">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  {isBn ? 'সক্রিয় চুক্তি' : 'Active Lease'}
                 </span>
               )}
             </div>
-            <p className="text-[12.5px] text-[#B7D0C7] mt-0.5 truncate">
+            <p className="text-[13px] text-[#64748B] mt-0.5 truncate">
               {lease
-                ? `Flat ${lease.unit_no} · ${lease.building_name}${agreementId ? ` · ${agreementId}` : ''}${tenantId ? ` · ${tenantId}` : ''}`
-                : `${tenantId ? `${tenantId} · ` : ''}No active lease assigned yet`}
+                ? `${isBn ? 'ফ্ল্যাট' : 'Flat'} ${lease.unit_no} · ${lease.building_name}${agreementId ? ` · ${agreementId}` : ''}${tenantId ? ` · ${tenantId}` : ''}`
+                : `${tenantId ? `${tenantId} · ` : ''}${isBn ? 'এখনো কোনো ফ্ল্যাট বরাদ্দ হয়নি' : 'No active lease assigned yet'}`}
             </p>
           </div>
         </div>
@@ -389,24 +391,24 @@ export default function TenantDashboardPage() {
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             to="/portal/service-desk"
-            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white/[0.08] border border-white/15 hover:bg-white/[0.15] text-white text-[13px] font-semibold transition-colors"
+            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] text-[#0F172A] text-[13px] font-semibold transition-colors whitespace-nowrap"
           >
-            <Wrench className="h-4 w-4 text-amber-400" />
-            Request Repair
+            <Wrench className="h-4 w-4 text-amber-600" />
+            {isBn ? 'মেরামত অনুরোধ' : 'Request Repair'}
           </Link>
           {lease && (
             <button
               type="button"
               onClick={handleDownloadAgreement}
               disabled={downloadingAgreement}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white/[0.08] border border-white/15 hover:bg-white/[0.15] text-[#CBE0D9] hover:text-white text-[13px] font-semibold transition-colors disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold transition-colors disabled:opacity-60 whitespace-nowrap"
             >
               {downloadingAgreement ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#17CF97]" />
+                <Loader2 className="h-4 w-4 animate-spin text-[#5EEAD4]" />
               ) : (
-                <Download className="h-4 w-4 text-[#17CF97]" />
+                <Download className="h-4 w-4 text-[#5EEAD4]" />
               )}
-              Agreement PDF
+              {isBn ? 'চুক্তিপত্র PDF' : 'Agreement PDF'}
             </button>
           )}
         </div>
@@ -415,13 +417,13 @@ export default function TenantDashboardPage() {
       {/* 2. Slim Conditional Action Strip (Only when Due > 0 or Lease <= 60 days) */}
       {totalDue > 0 && earliestUnpaid ? (
         <section
-          className={`rounded-xl border px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
+          className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
             isOverdue
               ? 'bg-rose-50 border-rose-200 text-rose-900'
               : 'bg-amber-50 border-amber-200 text-amber-900'
           }`}
         >
-          <div className="flex items-center gap-2.5 min-w-0 text-[13px]">
+          <div className="flex items-center gap-2.5 min-w-0 text-[13.5px]">
             <AlertCircle
               className={`h-4 w-4 shrink-0 ${isOverdue ? 'text-rose-700' : 'text-amber-700'}`}
             />
@@ -433,8 +435,14 @@ export default function TenantDashboardPage() {
                     Math.max(0, Number(earliestUnpaid.total) - Number(earliestUnpaid.paid_amount))
                 )}
               </strong>{' '}
-              {isOverdue ? 'overdue' : 'due'}
-              {nextDueDate ? ` on ${formatDate(nextDueDate)}` : ''}
+              {isOverdue
+                ? isBn
+                  ? 'মেয়াদোত্তীর্ণ বকেয়া'
+                  : 'overdue'
+                : isBn
+                  ? 'বকেয়া'
+                  : 'due'}
+              {nextDueDate ? ` (${formatDate(nextDueDate)})` : ''}
             </span>
           </div>
           <div className="flex items-center gap-2 shrink-0">
@@ -442,16 +450,16 @@ export default function TenantDashboardPage() {
               <button
                 type="button"
                 onClick={() => setBreakdownInvoice(earliestUnpaid)}
-                className="h-8 px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[12px] font-semibold text-[#0F172A] inline-flex items-center gap-1"
+                className="h-8 px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-semibold text-[#0F172A] inline-flex items-center gap-1 whitespace-nowrap"
               >
-                <Eye className="h-3.5 w-3.5" /> Breakdown
+                <Eye className="h-3.5 w-3.5" /> {isBn ? 'বিবরণ' : 'Breakdown'}
               </button>
             )}
             <Link
               to={payDeepLink}
-              className="h-8 px-3.5 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[12px] font-semibold inline-flex items-center gap-1"
+              className="h-8 px-3.5 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
             >
-              Pay Now <ArrowRight className="h-3.5 w-3.5" />
+              {isBn ? 'এখনই পরিশোধ' : 'Pay Now'} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
         </section>
@@ -459,19 +467,23 @@ export default function TenantDashboardPage() {
         lease &&
         daysUntilExpiry !== null &&
         daysUntilExpiry <= 60 && (
-          <section className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-2.5 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-teal-900 text-[13px]">
+          <section className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-teal-900 text-[13.5px]">
             <div className="flex items-center gap-2.5 min-w-0">
               <CalendarClock className="h-4 w-4 text-teal-700 shrink-0" />
               <span className="truncate">
-                Lease <strong>{agreementId}</strong> ends in{' '}
-                <strong>{Math.max(0, daysUntilExpiry)} day(s)</strong> ({formatDate(lease.end_date)}).
+                {isBn ? 'চুক্তি' : 'Lease'} <strong>{agreementId}</strong>{' '}
+                {isBn ? 'শেষ হবে' : 'ends in'}{' '}
+                <strong>
+                  {Math.max(0, daysUntilExpiry)} {isBn ? 'দিনে' : 'day(s)'}
+                </strong>{' '}
+                ({formatDate(lease.end_date)}).
               </span>
             </div>
             <Link
               to="/portal/lease"
-              className="h-8 px-3.5 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[12px] font-semibold inline-flex items-center gap-1 shrink-0"
+              className="h-8 px-3.5 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
             >
-              View Lease <ArrowRight className="h-3.5 w-3.5" />
+              {isBn ? 'চুক্তি দেখুন' : 'View Lease'} <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </section>
         )
@@ -480,43 +492,61 @@ export default function TenantDashboardPage() {
       {/* 4. 4 Clickable Summary KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KpiCard
-          label="CURRENT DUE"
+          label={isBn ? 'বর্তমান বকেয়া' : 'CURRENT DUE'}
           value={formatMoney(totalDue)}
           subtitle={
             totalDue === 0
-              ? 'All caught up'
+              ? isBn
+                ? 'সব বিল পরিশোধিত'
+                : 'All caught up'
               : nextDueDate
-                ? `${isOverdue ? 'Overdue · ' : 'Due '}${formatDate(nextDueDate)}`
-                : `${unpaidInvoicesList.length} unpaid bill(s)`
+                ? `${isOverdue ? (isBn ? 'মেয়াদোত্তীর্ণ · ' : 'Overdue · ') : isBn ? 'শেষ তারিখ ' : 'Due '}${formatDate(nextDueDate)}`
+                : isBn
+                  ? `${unpaidInvoicesList.length}টি বকেয়া বিল`
+                  : `${unpaidInvoicesList.length} unpaid bill(s)`
           }
           icon={CreditCard}
           accent={totalDue > 0 ? 'rose' : 'emerald'}
           onClick={() => navigate('/portal/invoices')}
         />
         <KpiCard
-          label="MONTHLY RENT"
+          label={isBn ? 'মাসিক ভাড়া' : 'MONTHLY RENT'}
           value={formatMoney(lease?.monthly_rent || 0)}
           subtitle={
             lease
-              ? `Due ${formatOrdinal(lease.due_day || 5)}${Number(lease.service_charge) > 0 ? ` · +${formatMoney(lease.service_charge)} svc` : ''}`
-              : 'No active lease'
+              ? `${isBn ? 'তারিখ' : 'Due'} ${formatOrdinal(lease.due_day || 5)}${Number(lease.service_charge) > 0 ? ` · +${formatMoney(lease.service_charge)} ${isBn ? 'সার্ভিস' : 'svc'}` : ''}`
+              : isBn
+                ? 'কোনো সক্রিয় চুক্তি নেই'
+                : 'No active lease'
           }
           icon={Home}
           accent="teal"
           onClick={() => navigate('/portal/lease')}
         />
         <KpiCard
-          label="DEPOSITS HELD"
+          label={isBn ? 'জমানো জামানত' : 'DEPOSITS HELD'}
           value={formatMoney(totalDeposits)}
-          subtitle={`Security ${formatMoney(securityBalance)} · Adv ${formatMoney(advanceBalance)}`}
+          subtitle={
+            isBn
+              ? `সিকিউরিটি ${formatMoney(securityBalance)} · অগ্রিম ${formatMoney(advanceBalance)}`
+              : `Security ${formatMoney(securityBalance)} · Adv ${formatMoney(advanceBalance)}`
+          }
           icon={ShieldCheck}
-          accent="sky"
+          accent="blue"
           onClick={() => navigate('/portal/lease')}
         />
         <KpiCard
-          label="OPEN REPAIRS"
+          label={isBn ? 'চলমান মেরামত' : 'OPEN REPAIRS'}
           value={openRepairsCount}
-          subtitle={openRepairsCount > 0 ? 'View progress & technician' : 'All clear'}
+          subtitle={
+            openRepairsCount > 0
+              ? isBn
+                ? 'অগ্রগতি ও মিস্ত্রি দেখুন'
+                : 'View progress & technician'
+              : isBn
+                ? 'কোনো বকেয়া কাজ নেই'
+                : 'All clear'
+          }
           icon={Wrench}
           accent="amber"
           onClick={() => navigate('/portal/service-desk')}
@@ -526,66 +556,70 @@ export default function TenantDashboardPage() {
       {/* 5. Clean 2-Column Main Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left: Recent Monthly Bills (up to 5 rows) */}
-        <section className="xl:col-span-8 rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-          <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <h2 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Receipt className="h-4 w-4 text-[#059669]" />
-              Recent Monthly Bills
+        <section className="xl:col-span-8 rounded-2xl border border-[#E2E8F0] bg-white shadow-xs overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
+              <Receipt className="h-4 w-4 text-[#0F766E]" />
+              {isBn ? 'সাম্প্রতিক মাসিক বিল' : 'Recent Monthly Bills'}
             </h2>
             <div className="flex flex-wrap items-center gap-2.5">
-              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F3F4F6] p-0.5 text-[11.5px] font-semibold">
+              <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold">
                 <button
                   type="button"
                   onClick={() => setBillFilter('ALL')}
-                  className={`px-2.5 py-1 rounded-md transition-colors ${
+                  className={`px-3 py-1 rounded-lg transition-colors ${
                     billFilter === 'ALL'
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-white text-[#0F172A] shadow-xs'
+                      : 'text-[#64748B] hover:text-[#0F172A]'
                   }`}
                 >
-                  All ({sortedInvoices.length})
+                  {isBn ? 'সব' : 'All'} ({sortedInvoices.length})
                 </button>
                 <button
                   type="button"
                   onClick={() => setBillFilter('UNPAID')}
-                  className={`px-2.5 py-1 rounded-md transition-colors ${
+                  className={`px-3 py-1 rounded-lg transition-colors ${
                     billFilter === 'UNPAID'
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-[#475569] hover:text-[#0F172A]'
+                      ? 'bg-white text-[#0F172A] shadow-xs'
+                      : 'text-[#64748B] hover:text-[#0F172A]'
                   }`}
                 >
-                  Unpaid ({unpaidInvoicesList.length})
+                  {isBn ? 'বকেয়া' : 'Unpaid'} ({unpaidInvoicesList.length})
                 </button>
               </div>
               <Link
                 to="/portal/invoices"
-                className="inline-flex items-center gap-0.5 text-[12.5px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
+                className="inline-flex items-center gap-0.5 text-[13px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
               >
-                All bills &amp; receipts <ChevronRight className="h-4 w-4" />
+                {isBn ? 'সব বিল ও রশিদ' : 'All bills & receipts'} <ChevronRight className="h-4 w-4" />
               </Link>
             </div>
           </div>
 
           {/* Desktop Table */}
           <div className="hidden sm:block overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[13px]">
+            <table className="w-full text-left border-collapse text-[13.5px]">
               <thead>
-                <tr className="bg-[#F7F9FA] border-b border-[#E5E7EB] text-[11px] font-semibold uppercase tracking-[0.05em] text-[#334155]">
-                  <th className="py-2.5 px-5">Invoice</th>
-                  <th className="py-2.5 px-3">Month</th>
-                  <th className="py-2.5 px-3 text-right">Total</th>
-                  <th className="py-2.5 px-3 text-right">Paid</th>
-                  <th className="py-2.5 px-3">Status</th>
-                  <th className="py-2.5 px-5 text-right">Actions</th>
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
+                  <th className="py-3 px-5">{isBn ? 'বিল নম্বর' : 'Invoice'}</th>
+                  <th className="py-3 px-3">{isBn ? 'মাস' : 'Month'}</th>
+                  <th className="py-3 px-3 text-right">{isBn ? 'মোট' : 'Total'}</th>
+                  <th className="py-3 px-3 text-right">{isBn ? 'জমা' : 'Paid'}</th>
+                  <th className="py-3 px-3">{isBn ? 'অবস্থা' : 'Status'}</th>
+                  <th className="py-3 px-5 text-right">{isBn ? 'অ্যাকশন' : 'Actions'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {visibleInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-5 text-center text-[13px] text-[#475569]">
+                    <td colSpan={6} className="py-10 px-5 text-center text-[13.5px] text-[#64748B]">
                       {billFilter === 'UNPAID'
-                        ? 'No unpaid bills — everything is settled.'
-                        : 'No monthly invoices generated yet.'}
+                        ? isBn
+                          ? 'কোনো বকেয়া বিল নেই — সব পরিশোধিত।'
+                          : 'No unpaid bills — everything is settled.'
+                        : isBn
+                          ? 'এখনো কোনো মাসিক বিল তৈরি হয়নি।'
+                          : 'No monthly bills generated yet.'}
                     </td>
                   </tr>
                 ) : (
@@ -595,13 +629,13 @@ export default function TenantDashboardPage() {
                     const due = Math.max(0, tot - pd);
                     const isUnpaid = due > 0 && inv.status !== 'CANCELLED';
                     return (
-                      <tr key={inv.id} className="hover:bg-[#F9FAFB] transition-colors">
+                      <tr key={inv.id} className="hover:bg-[#F8FAFC] transition-colors">
                         <td className="py-3 px-5 whitespace-nowrap">
-                          <div className="font-mono text-[12px] font-bold text-[#0F172A]">
+                          <div className="font-mono text-[12.5px] font-bold text-[#0F172A]">
                             {inv.invoice_no || formatEntityId('invoice', inv.id)}
                           </div>
-                          <div className="text-[11px] text-[#475569]">
-                            Due {formatDate(inv.due_date)}
+                          <div className="text-[12px] text-[#64748B]">
+                            {isBn ? 'শেষ তারিখ' : 'Due'} {formatDate(inv.due_date)}
                           </div>
                         </td>
                         <td className="py-3 px-3 text-[#334155] font-medium whitespace-nowrap">
@@ -610,7 +644,7 @@ export default function TenantDashboardPage() {
                         <td className="py-3 px-3 text-right font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
                           {formatMoney(tot)}
                         </td>
-                        <td className="py-3 px-3 text-right font-medium text-[#059669] tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-3 text-right font-medium text-emerald-600 tabular-nums whitespace-nowrap">
                           {formatMoney(pd)}
                         </td>
                         <td className="py-3 px-3 whitespace-nowrap">
@@ -621,7 +655,7 @@ export default function TenantDashboardPage() {
                             <button
                               type="button"
                               onClick={() => setBreakdownInvoice(inv)}
-                              title="View Bill Breakdown"
+                              title={isBn ? 'বিলের বিবরণ দেখুন' : 'View Bill Breakdown'}
                               className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F0F9FF] inline-flex items-center justify-center text-[#0284C7] transition-colors"
                             >
                               <Eye className="h-3.5 w-3.5" />
@@ -630,8 +664,8 @@ export default function TenantDashboardPage() {
                               type="button"
                               onClick={() => handleDownloadInvoicePdf(inv)}
                               disabled={downloadingInvoiceId === inv.id}
-                              title="Download Invoice PDF"
-                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#ECFDF5] inline-flex items-center justify-center text-[#059669] disabled:opacity-50 transition-colors"
+                              title={isBn ? 'PDF ডাউনলোড করুন' : 'Download Invoice PDF'}
+                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-emerald-50 inline-flex items-center justify-center text-emerald-600 disabled:opacity-50 transition-colors"
                             >
                               {downloadingInvoiceId === inv.id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
@@ -642,9 +676,9 @@ export default function TenantDashboardPage() {
                             {isUnpaid && (
                               <Link
                                 to={`/portal/invoices?pay=${inv.id}`}
-                                className="h-8 px-3 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[11.5px] font-semibold inline-flex items-center transition-colors"
+                                className="h-8 px-3 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12px] font-semibold inline-flex items-center transition-colors whitespace-nowrap"
                               >
-                                Pay
+                                {isBn ? 'পরিশোধ' : 'Pay'}
                               </Link>
                             )}
                           </div>
@@ -738,11 +772,11 @@ export default function TenantDashboardPage() {
         {/* Right: Active Repairs + Building Notices */}
         <div className="xl:col-span-4 space-y-4">
           {/* Active Repairs */}
-          <section className="rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between gap-2">
-              <h2 className="text-[14.5px] font-bold text-[#0F172A] flex items-center gap-2">
-                <Wrench className="h-4 w-4 text-[#D97706]" />
-                Active Repairs
+          <section className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xs overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+              <h2 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
+                <Wrench className="h-4 w-4 text-amber-600" />
+                {isBn ? 'চলমান মেরামত' : 'Active Repairs'}
               </h2>
               <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold tabular-nums">
                 {activeTickets.length}
@@ -751,19 +785,19 @@ export default function TenantDashboardPage() {
 
             {activeTickets.length === 0 ? (
               <div className="px-5 py-4 flex items-center justify-between gap-3">
-                <span className="text-[13px] text-[#475569] inline-flex items-center gap-2">
+                <span className="text-[13px] text-[#64748B] inline-flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  No open repairs
+                  {isBn ? 'কোনো চলমান মেরামত নেই' : 'No open repairs'}
                 </span>
                 <Link
                   to="/portal/service-desk"
-                  className="text-[12px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
+                  className="text-[12.5px] font-semibold text-[#0F766E] hover:underline whitespace-nowrap"
                 >
-                  Request Repair
+                  {isBn ? 'অনুরোধ জানান' : 'Request Repair'}
                 </Link>
               </div>
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-[#E2E8F0]">
                 {activeTickets.map((t) => (
                   <div key={t.id} className="p-4 space-y-2.5">
                     <div className="flex items-start gap-3">
@@ -780,42 +814,44 @@ export default function TenantDashboardPage() {
                       )}
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11px] font-bold text-[#0F172A]">
+                          <span className="font-mono text-[11.5px] font-bold text-[#0F172A]">
                             {formatEntityId('maintenance', t.id)}
                           </span>
                           <StatusBadge status={t.status} label={formatHumanLabel(t.status)} />
                         </div>
-                        <p className="text-[13px] font-bold text-[#0F172A] mt-0.5 line-clamp-1">
+                        <p className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 line-clamp-1">
                           {t.title}
                         </p>
                       </div>
                     </div>
 
-                    <div className="rounded-lg bg-[#F7F9FA] border border-[#E5E7EB] px-3 py-2 space-y-1">
+                    <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 space-y-1">
                       <CompactStepper status={t.status} />
-                      <div className="flex justify-between text-[10px] font-semibold text-[#475569]">
-                        <span>Open</span>
-                        <span>Assigned</span>
-                        <span>Progress</span>
-                        <span>Done</span>
+                      <div className="flex justify-between text-[10.5px] font-semibold text-[#64748B]">
+                        <span>{isBn ? 'জমা' : 'Open'}</span>
+                        <span>{isBn ? 'নির্ধারিত' : 'Assigned'}</span>
+                        <span>{isBn ? 'চলমান' : 'Progress'}</span>
+                        <span>{isBn ? 'সম্পন্ন' : 'Done'}</span>
                       </div>
                     </div>
 
-                    <div className="flex items-center justify-between gap-2 text-[12px]">
+                    <div className="flex items-center justify-between gap-2 text-[12.5px]">
                       {t.mechanic_name ? (
                         <span className="inline-flex items-center gap-1.5 text-[#334155] font-medium truncate">
                           <UserCheck className="h-3.5 w-3.5 text-[#0F766E] shrink-0" />
                           {t.mechanic_name}
                         </span>
                       ) : (
-                        <span className="text-[#475569] italic">Awaiting assignment</span>
+                        <span className="text-[#64748B] italic">
+                          {isBn ? 'মিস্ত্রি নির্ধারণ বাকি' : 'Awaiting assignment'}
+                        </span>
                       )}
                       {t.mechanic_phone && (
                         <a
                           href={`tel:${t.mechanic_phone}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[11px] font-bold text-emerald-800 hover:bg-emerald-100"
+                          className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[11.5px] font-bold text-emerald-800 hover:bg-emerald-100"
                         >
-                          <Phone className="h-3 w-3" /> Call
+                          <Phone className="h-3 w-3" /> {isBn ? 'কল' : 'Call'}
                         </a>
                       )}
                     </div>
@@ -823,41 +859,41 @@ export default function TenantDashboardPage() {
                 ))}
                 <Link
                   to="/portal/service-desk"
-                  className="flex items-center justify-center gap-1 py-2.5 text-[12px] font-semibold text-[#0F766E] hover:bg-[#F7F9FA] transition-colors"
+                  className="flex items-center justify-center gap-1 py-2.5 text-[12.5px] font-semibold text-[#0F766E] hover:bg-[#F8FAFC] transition-colors"
                 >
-                  Open Service Desk <ChevronRight className="h-3.5 w-3.5" />
+                  {isBn ? 'সার্ভিস ডেস্ক দেখুন' : 'Open Service Desk'} <ChevronRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             )}
           </section>
 
           {/* Building Notices */}
-          <section className="rounded-2xl border border-[#E5E7EB] bg-white shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E5E7EB] flex items-center justify-between">
-              <h2 className="text-[14.5px] font-bold text-[#0F172A] flex items-center gap-2">
-                <Bell className="h-4 w-4 text-[#D97706]" />
-                Building Notices
+          <section className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xs overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+              <h2 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
+                <Bell className="h-4 w-4 text-amber-600" />
+                {isBn ? 'ভবনের নোটিশ' : 'Building Notices'}
               </h2>
-              <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-[11px] font-bold tabular-nums">
+              <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] text-[11px] font-bold tabular-nums">
                 {notices.length}
               </span>
             </div>
 
             {notices.length === 0 ? (
-              <p className="px-5 py-6 text-center text-[12.5px] text-[#475569]">
-                No building announcements right now.
+              <p className="px-5 py-6 text-center text-[13px] text-[#64748B]">
+                {isBn ? 'বর্তমানে কোনো নোটিশ নেই।' : 'No building announcements right now.'}
               </p>
             ) : (
-              <div className="divide-y divide-[#E5E7EB]">
+              <div className="divide-y divide-[#E2E8F0]">
                 {notices.slice(0, 4).map((n) => (
                   <button
                     key={n.id}
                     type="button"
                     onClick={() => setSelectedNotice(n)}
-                    className="w-full text-left px-5 py-3 hover:bg-[#F9FAFB] transition-colors flex items-start justify-between gap-3"
+                    className="w-full text-left px-5 py-3 hover:bg-[#F8FAFC] transition-colors flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[11px] text-[#475569]">
+                      <div className="flex items-center gap-1.5 text-[11.5px] text-[#64748B]">
                         <span className="font-mono font-bold text-[#0F172A]">
                           {formatEntityId('notice', n.id)}
                         </span>
@@ -867,11 +903,11 @@ export default function TenantDashboardPage() {
                           <Pin className="h-3 w-3 text-[#0F766E] shrink-0" title="Pinned" />
                         )}
                       </div>
-                      <p className="text-[13px] font-semibold text-[#0F172A] mt-0.5 line-clamp-2">
+                      <p className="text-[13.5px] font-semibold text-[#0F172A] mt-0.5 line-clamp-2">
                         {n.title}
                       </p>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-[#475569] shrink-0 mt-1" />
+                    <ChevronRight className="h-4 w-4 text-[#64748B] shrink-0 mt-1" />
                   </button>
                 ))}
               </div>
@@ -979,7 +1015,7 @@ export default function TenantDashboardPage() {
             </Button>
             {breakdownInvoice &&
               Number(breakdownInvoice.total) - Number(breakdownInvoice.paid_amount) > 0 && (
-                <Button asChild className="bg-[#0E2620] hover:bg-[#173B32] text-white rounded-lg">
+                <Button asChild className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-lg">
                   <Link to={`/portal/invoices?pay=${breakdownInvoice.id}`}>Pay Now</Link>
                 </Button>
               )}
@@ -1022,7 +1058,7 @@ export default function TenantDashboardPage() {
             <Button
               type="button"
               onClick={() => setSelectedNotice(null)}
-              className="bg-[#0E2620] hover:bg-[#173B32] text-white rounded-lg"
+              className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-lg"
             >
               Close
             </Button>
