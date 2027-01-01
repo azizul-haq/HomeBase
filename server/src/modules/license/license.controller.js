@@ -1,6 +1,6 @@
 const licenseService = require('./license.service');
 const { uploadFile } = require('../../utils/storage');
-const { AppError } = require('../../utils/errors');
+const { AppError } = require('../../middleware/error');
 
 async function getMe(req, res, next) {
   try {
