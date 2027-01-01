@@ -166,6 +166,7 @@ export default function OperationsPage() {
   });
   const [respondModalOpen, setRespondModalOpen] = useState(false);
   const [selectedComplaint, setSelectedComplaint] = useState(null);
+  const [viewingComplaint, setViewingComplaint] = useState(null);
   const [responseForm, setResponseForm] = useState({
     status: 'RESOLVED',
     response: '',
@@ -175,6 +176,7 @@ export default function OperationsPage() {
   const [notices, setNotices] = useState([]);
   const [loadingNotices, setLoadingNotices] = useState(false);
   const [noticeModalOpen, setNoticeModalOpen] = useState(false);
+  const [viewingNotice, setViewingNotice] = useState(null);
   const [noticeSubmitting, setNoticeSubmitting] = useState(false);
   const [noticeForm, setNoticeForm] = useState({
     building_id: 'all',
@@ -655,25 +657,12 @@ export default function OperationsPage() {
                         ? 'High'
                         : 'Normal';
 
+                  const isResolved = String(ticket.status || '').toUpperCase() === 'RESOLVED';
+
                   return (
-                    <tr key={ticket.id} className="hover:bg-[#F9FAFB] transition-colors">
-                      <td className="px-5 py-3.5 whitespace-nowrap">
-                        <div
-                          className={`inline-flex flex-col items-start rounded-xl px-2.5 py-1.5 border ${
-                            prioStatus === 'EMERGENCY'
-                              ? 'bg-[#FFF1F2] border-[#FECDD3] text-[#BE123C]'
-                              : prioStatus === 'HIGH'
-                                ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#B45309]'
-                                : 'bg-[#F0F9FF] border-[#BAE6FD] text-[#0369A1]'
-                          }`}
-                        >
-                          <span className="font-mono text-[10.5px] font-bold leading-none">
-                            {ticketCode}
-                          </span>
-                          <span className="text-[9.5px] font-semibold uppercase tracking-wide mt-0.5 leading-none opacity-85">
-                            {prioLabel}
-                          </span>
-                        </div>
+                    <tr key={ticket.id} className="hover:bg-[#F8FAFC] transition-colors text-[13.5px]">
+                      <td className="px-5 py-3.5 font-mono text-[12px] font-semibold text-[#0F766E] tabular-nums whitespace-nowrap">
+                        {ticketCode}
                       </td>
                       <td className="px-5 py-3.5">
                         <div className="flex items-start gap-2.5">
@@ -682,8 +671,8 @@ export default function OperationsPage() {
                               href={getDocumentUrl(ticket.photo_url)}
                               target="_blank"
                               rel="noopener noreferrer"
-                              title="Open tenant-uploaded repair photo"
-                              className="h-9 w-9 rounded-lg overflow-hidden border border-[#E5E7EB] shrink-0 hover:opacity-90 transition-opacity"
+                              title={isBn ? 'মেরামতের ছবি দেখুন' : 'Open repair photo'}
+                              className="h-9 w-9 rounded-lg overflow-hidden border border-[#E2E8F0] shrink-0 hover:opacity-90 transition-opacity"
                             >
                               <img
                                 src={getDocumentUrl(ticket.photo_url)}
@@ -693,42 +682,42 @@ export default function OperationsPage() {
                             </a>
                           )}
                           <div className="min-w-0">
-                            <div className="font-bold text-[#0F172A]">{ticket.title}</div>
-                            <div className="flex flex-wrap items-center gap-2 text-[11.5px] text-[#475569] mt-0.5">
+                            <div className="font-semibold text-[#0F172A] leading-snug">{ticket.title}</div>
+                            <div className="flex flex-wrap items-center gap-2 text-[12px] text-[#64748B] mt-0.5">
                               <span>
                                 {ticket.building_name}{' '}
-                                {ticket.unit_no ? `#${ticket.unit_no}` : '· Common Area'}
+                                {ticket.unit_no ? `· ${isBn ? 'ফ্ল্যাট' : 'Flat'} ${ticket.unit_no}` : `· ${isBn ? 'কমন এরিয়া' : 'Common Area'}`}
                               </span>
                               {ticket.photo_url && (
                                 <a
                                   href={getDocumentUrl(ticket.photo_url)}
                                   target="_blank"
                                   rel="noopener noreferrer"
-                                  className="inline-flex items-center gap-1 text-[10.5px] font-semibold text-[#0F766E] hover:underline"
+                                  className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0F766E] hover:underline"
                                 >
-                                  <ImageIcon className="h-3 w-3" /> View Photo
+                                  <ImageIcon className="h-3 w-3" /> {isBn ? 'ছবি' : 'Photo'}
                                 </a>
                               )}
                             </div>
                           </div>
                         </div>
                       </td>
-                      <td className="px-5 py-3.5 text-[#334155]">{ticket.category}</td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-3.5 text-[#475569] whitespace-nowrap">{ticket.category}</td>
+                      <td className="px-5 py-3.5 whitespace-nowrap">
                         <StatusBadge status={prioStatus} label={prioLabel} />
                       </td>
-                      <td className="px-5 py-3.5 text-[#0F172A]">
+                      <td className="px-5 py-3.5 text-[#0F172A] whitespace-nowrap">
                         {ticket.mechanic_name || (
-                          <span className="text-[#475569]">Unassigned</span>
+                          <span className="text-[#94A3B8]">{isBn ? 'দেওয়া হয়নি' : 'Unassigned'}</span>
                         )}
                       </td>
                       <td className="px-5 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
                         {ticket.cost ? formatMoney(ticket.cost) : '—'}
                       </td>
-                      <td className="px-5 py-3.5">
+                      <td className="px-5 py-3.5 whitespace-nowrap">
                         <StatusBadge status={ticket.status || 'OPEN'} />
                       </td>
-                      <td className="px-5 py-3.5 text-right">
+                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-1.5">
                           {!ticket.mechanic_id && ticket.status !== 'CLOSED' && (
                             <button
@@ -738,9 +727,9 @@ export default function OperationsPage() {
                                 setAssignMechanicId(mechanics[0]?.id ? String(mechanics[0].id) : '');
                                 setAssignModalOpen(true);
                               }}
-                              className="h-7 px-3 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] hover:bg-[#FEF3C7] text-[11px] font-semibold text-[#D97706] transition-colors"
+                              className="h-8 px-2.5 rounded-lg border border-amber-200 bg-amber-50 hover:bg-amber-100 text-[12px] font-semibold text-amber-800 whitespace-nowrap transition-colors"
                             >
-                              Assign
+                              {isBn ? 'মিস্ত্রি দিন' : 'Assign'}
                             </button>
                           )}
                           {ticket.status !== 'CLOSED' && ticket.status !== 'CANCELLED' && (
@@ -763,9 +752,19 @@ export default function OperationsPage() {
                                 });
                                 setStatusModalOpen(true);
                               }}
-                              className="h-7 px-3 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-[11px] font-semibold text-white inline-flex items-center justify-center transition-colors"
+                              className={`h-8 px-3 rounded-lg text-[12.5px] font-semibold whitespace-nowrap inline-flex items-center justify-center transition-colors ${
+                                isResolved
+                                  ? 'border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[#475569] hover:text-[#0F172A]'
+                                  : 'bg-[#123B36] hover:bg-[#194E47] text-white'
+                              }`}
                             >
-                              Update Status
+                              {isResolved
+                                ? isBn
+                                  ? 'বন্ধ করুন'
+                                  : 'Close'
+                                : isBn
+                                  ? 'আপডেট'
+                                  : 'Update'}
                             </button>
                           )}
                         </div>
@@ -1033,52 +1032,69 @@ export default function OperationsPage() {
                     </td>
                   </tr>
                 ) : (
-                  filteredComplaints.map((c) => (
-                    <tr key={c.id} className="hover:bg-[#F9FAFB] transition-colors">
-                      <td className="px-5 py-3.5 font-medium text-[#475569] tabular-nums whitespace-nowrap">
-                        CMP-{String(c.id).padStart(4, '0')}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <div className="font-semibold text-[#0F172A]">{c.tenant_name}</div>
-                        <div className="text-[11px] text-[#475569] tabular-nums">{c.tenant_phone}</div>
-                      </td>
-                      <td className="px-5 py-3.5 max-w-sm">
-                        <div className="font-semibold text-[#0F172A]">{c.subject}</div>
-                        <div className="text-[11px] text-[#475569] line-clamp-1 mt-0.5">
-                          {c.description}
-                        </div>
-                        {c.response && (
-                          <div className="text-[11px] text-[#059669] mt-0.5 line-clamp-1">
-                            Response: {c.response}
+                  filteredComplaints.map((c) => {
+                    const isOpen = c.status !== 'RESOLVED' && c.status !== 'REJECTED';
+                    return (
+                      <tr
+                        key={c.id}
+                        onClick={() => setViewingComplaint(c)}
+                        className="hover:bg-[#F8FAFC] transition-colors cursor-pointer text-[13.5px]"
+                      >
+                        <td className="px-5 py-3.5 font-mono text-[12px] font-semibold text-[#0F766E] tabular-nums whitespace-nowrap">
+                          CMP-{String(c.id).padStart(4, '0')}
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap">
+                          <div className="font-semibold text-[#0F172A]">{c.tenant_name}</div>
+                          <div className="text-[12px] text-[#64748B] tabular-nums">{c.tenant_phone}</div>
+                        </td>
+                        <td className="px-5 py-3.5 max-w-md">
+                          <div className="font-semibold text-[#0F172A]">{c.subject}</div>
+                          <div className="text-[12.5px] text-[#475569] line-clamp-2 mt-0.5 leading-snug">
+                            {c.description}
                           </div>
-                        )}
-                      </td>
-                      <td className="px-5 py-3.5 text-[#475569] tabular-nums whitespace-nowrap">
-                        {formatDate(c.created_at)}
-                      </td>
-                      <td className="px-5 py-3.5">
-                        <StatusBadge status={c.status} />
-                      </td>
-                      <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                        {c.status !== 'RESOLVED' && c.status !== 'REJECTED' ? (
-                          <Button
-                            size="sm"
-                            variant="outline"
-                            className="h-7 px-2.5 text-[11px] gap-1 border-[#E5E7EB] text-[#0F172A] hover:bg-[#F3F4F6]"
-                            onClick={() => {
-                              setSelectedComplaint(c);
-                              setResponseForm({ status: 'RESOLVED', response: '' });
-                              setRespondModalOpen(true);
-                            }}
-                          >
-                            <Send className="h-3 w-3" /> Respond
-                          </Button>
-                        ) : (
-                          <span className="text-[11px] text-[#475569]">Closed</span>
-                        )}
-                      </td>
-                    </tr>
-                  ))
+                          {c.response && (
+                            <div className="text-[12px] text-emerald-700 mt-1 line-clamp-1 font-medium">
+                              {isBn ? 'উত্তর:' : 'Reply:'} {c.response}
+                            </div>
+                          )}
+                        </td>
+                        <td className="px-5 py-3.5 text-[12.5px] text-[#64748B] tabular-nums whitespace-nowrap">
+                          {formatDate(c.created_at)}
+                        </td>
+                        <td className="px-5 py-3.5 whitespace-nowrap">
+                          <StatusBadge status={c.status} />
+                        </td>
+                        <td
+                          className="px-5 py-3.5 text-right whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="inline-flex items-center justify-end gap-1.5">
+                            {isOpen ? (
+                              <button
+                                type="button"
+                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold whitespace-nowrap transition-colors"
+                                onClick={() => {
+                                  setSelectedComplaint(c);
+                                  setResponseForm({ status: 'RESOLVED', response: '' });
+                                  setRespondModalOpen(true);
+                                }}
+                              >
+                                <Send className="h-3.5 w-3.5" /> {isBn ? 'উত্তর দিন' : 'Respond'}
+                              </button>
+                            ) : (
+                              <button
+                                type="button"
+                                className="inline-flex items-center gap-1 h-8 px-3 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-semibold text-[#334155] whitespace-nowrap transition-colors"
+                                onClick={() => setViewingComplaint(c)}
+                              >
+                                {isBn ? 'বিস্তারিত' : 'View'}
+                              </button>
+                            )}
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })
                 )}
               </DataTableShell>
             );
@@ -1087,21 +1103,23 @@ export default function OperationsPage() {
 
         {/* TAB 3: NOTICES */}
         <TabsContent value="notices" className="space-y-4">
-          <div className="bg-white rounded-[10px] border border-[#E5E7EB] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-            <div>
-              <h3 className="text-[14px] font-bold text-[#0F172A]">Notice Board &amp; Announcements</h3>
-              <p className="text-[11px] text-[#475569] mt-0.5">
-                Publish building-wide advisories and pinned updates visible in the Resident Portal
-              </p>
+          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] px-5 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
+                {isBn ? 'নোটিশ বোর্ড' : 'Notice Board'}
+              </h3>
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-[12px] font-bold bg-[#F1F5F9] text-[#475569] tabular-nums">
+                {notices.length}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={fetchNotices}
-                className="gap-1.5 border-[#E5E7EB] text-[#334155]"
+                className="h-9 rounded-xl gap-1.5 border-[#E2E8F0] text-[#334155]"
               >
-                <RefreshCw className="h-3.5 w-3.5" /> Refresh
+                <RefreshCw className="h-3.5 w-3.5" /> {isBn ? 'রিফ্রেশ' : 'Refresh'}
               </Button>
               <Button
                 size="sm"
@@ -1116,62 +1134,69 @@ export default function OperationsPage() {
                   });
                   setNoticeModalOpen(true);
                 }}
-                className="gap-1.5 bg-[#0E2620] hover:bg-[#173B32] text-white"
+                className="h-9 rounded-xl gap-1.5 bg-[#123B36] hover:bg-[#194E47] text-white"
               >
-                <PlusCircle className="h-3.5 w-3.5" /> Post Notice
+                <PlusCircle className="h-3.5 w-3.5" /> {isBn ? 'নতুন নোটিশ' : 'Post Notice'}
               </Button>
             </div>
           </div>
 
-          <div className="grid gap-3.5 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
             {loadingNotices ? (
-              <div className="col-span-full bg-white rounded-[10px] border border-[#E5E7EB] text-center py-10 text-xs text-[#475569]">
-                Loading notices...
+              <div className="col-span-full bg-white rounded-2xl border border-[#E2E8F0] text-center py-10 text-[13.5px] text-[#64748B]">
+                {isBn ? 'নোটিশ লোড হচ্ছে...' : 'Loading notices...'}
               </div>
             ) : notices.length === 0 ? (
-              <div className="col-span-full bg-white rounded-[10px] border border-[#E5E7EB] text-center py-12 text-xs text-[#475569]">
-                No active announcements published.
+              <div className="col-span-full bg-white rounded-2xl border border-[#E2E8F0] text-center py-12 text-[13.5px] text-[#64748B]">
+                {isBn ? 'কোনো নোটিশ প্রকাশ করা হয়নি।' : 'No announcements published yet.'}
               </div>
             ) : (
               notices.map((n) => (
                 <div
                   key={n.id}
-                  className={`bg-white rounded-[10px] border border-[#E5E7EB] p-4 space-y-2.5 ${
+                  onClick={() => setViewingNotice(n)}
+                  className={`bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-[#CBD5E1] hover:shadow-md p-5 flex flex-col justify-between gap-3 cursor-pointer transition-all ${
                     n.is_pinned ? 'border-l-4 border-l-[#0F766E]' : ''
                   }`}
                 >
-                  <div className="flex items-start justify-between gap-2">
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="font-mono text-[10.5px] font-semibold text-[#0F172A]">
-                            {formatEntityId('notice', n.id)}
-                          </span>
-                          {n.is_pinned && (
-                            <StatusBadge status="ACTIVE" label="Pinned" />
-                          )}
-                        </div>
-                        <h4 className="font-bold text-[13.5px] text-[#0F172A] leading-snug">{n.title}</h4>
+                  <div className="space-y-2.5">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="flex items-center gap-1.5 flex-wrap">
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-[#F1F5F9] text-[#334155] text-[11.5px] font-semibold">
+                          {n.building_name ? n.building_name : isBn ? 'সব ভবন' : 'All Buildings'}
+                        </span>
+                        {n.is_pinned && (
+                          <StatusBadge status="ACTIVE" label={isBn ? 'পিন করা' : 'Pinned'} />
+                        )}
                       </div>
-                    <button
-                      type="button"
-                      className="h-7 w-7 rounded-md border border-[#E5E7EB] hover:bg-[#FEF2F2] hover:border-[#FECACA] flex items-center justify-center text-[#475569] hover:text-[#D63333] shrink-0 transition-colors"
-                      onClick={() => handleDeleteNotice(n.id)}
-                      title="Delete notice"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                  <p className="text-[11px] text-[#475569]">
-                    {n.building_name ? n.building_name : 'All Buildings'} · Published {formatDate(n.publish_on)}
-                  </p>
-                  <p className="whitespace-pre-line text-[12px] text-[#334155] leading-relaxed">
-                    {n.body}
-                  </p>
-                  {n.expires_on && (
-                    <p className="text-[10.5px] text-[#475569] flex items-center gap-1 pt-1 border-t border-[#E5E7EB]">
-                      <Clock className="h-3 w-3" /> Expires: {formatDate(n.expires_on)}
+                      <button
+                        type="button"
+                        className="h-7 w-7 rounded-lg border border-[#E2E8F0] hover:bg-rose-50 hover:border-rose-200 flex items-center justify-center text-[#64748B] hover:text-rose-600 shrink-0 transition-colors"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          handleDeleteNotice(n.id);
+                        }}
+                        title={isBn ? 'নোটিশ ডিলিট করুন' : 'Delete notice'}
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                    <h4 className="font-bold font-display text-[15px] text-[#0F172A] leading-snug">
+                      {n.title}
+                    </h4>
+                    <p className="text-[13px] text-[#475569] leading-relaxed line-clamp-3 whitespace-pre-line">
+                      {n.body}
                     </p>
-                  )}
+                  </div>
+                  <div className="pt-2.5 border-t border-[#F1F5F9] flex items-center justify-between text-[12px] text-[#64748B]">
+                    <span>
+                      {formatDate(n.publish_on)}
+                      {n.expires_on ? ` · ${isBn ? 'শেষ:' : 'Ends'} ${formatDate(n.expires_on)}` : ''}
+                    </span>
+                    <span className="font-semibold text-[#0F766E]">
+                      {isBn ? 'পড়ুন →' : 'Read →'}
+                    </span>
+                  </div>
                 </div>
               ))
             )}
@@ -1857,17 +1882,174 @@ export default function OperationsPage() {
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deletingTarget}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deletingTarget}>
+              {isBn ? 'বাতিল' : 'Cancel'}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteTarget}
               disabled={deletingTarget}
-              className="bg-[#D63333] text-white hover:bg-[#B91C1C]"
+              className="bg-rose-600 text-white hover:bg-rose-700"
             >
-              {deletingTarget ? 'Deleting...' : 'Confirm Delete'}
+              {deletingTarget
+                ? isBn
+                  ? 'ডিলিট হচ্ছে...'
+                  : 'Deleting...'
+                : isBn
+                  ? 'ডিলিট নিশ্চিত করুন'
+                  : 'Confirm Delete'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
+
+      {/* Complaint Full Detail Reader Modal */}
+      <Dialog
+        open={Boolean(viewingComplaint)}
+        onOpenChange={(open) => !open && setViewingComplaint(null)}
+      >
+        <DialogContent className="max-w-lg rounded-2xl">
+          <DialogHeader>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="font-mono text-[12px] font-semibold text-[#0F766E] bg-[#F1F5F9] px-2 py-0.5 rounded-md border border-[#E2E8F0]">
+                CMP-{String(viewingComplaint?.id || 0).padStart(4, '0')}
+              </span>
+              {viewingComplaint && <StatusBadge status={viewingComplaint.status} />}
+            </div>
+            <DialogTitle className="text-[18px] font-bold font-display text-[#0F172A] pt-1">
+              {viewingComplaint?.subject}
+            </DialogTitle>
+            <DialogDescription className="text-[13px] text-[#64748B]">
+              {viewingComplaint?.tenant_name}
+              {viewingComplaint?.tenant_phone ? ` · ${viewingComplaint.tenant_phone}` : ''} ·{' '}
+              {formatDate(viewingComplaint?.created_at)}
+            </DialogDescription>
+          </DialogHeader>
+
+          {viewingComplaint && (
+            <div className="space-y-4 mt-1">
+              <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-1.5">
+                <div className="text-[11.5px] font-bold uppercase tracking-wide text-[#64748B]">
+                  {isBn ? 'অভিযোগের বিবরণ' : 'Complaint Details'}
+                </div>
+                <p className="text-[13.5px] text-[#0F172A] leading-relaxed whitespace-pre-line">
+                  {viewingComplaint.description || (isBn ? 'বিস্তারিত বিবরণ নেই।' : 'No additional details provided.')}
+                </p>
+              </div>
+
+              {viewingComplaint.response && (
+                <div className="rounded-xl bg-emerald-50/70 border border-emerald-200 p-4 space-y-1.5">
+                  <div className="text-[11.5px] font-bold uppercase tracking-wide text-emerald-700">
+                    {isBn ? 'কর্তৃপক্ষের উত্তর' : 'Management Response'}
+                  </div>
+                  <p className="text-[13.5px] text-[#0F172A] leading-relaxed whitespace-pre-line">
+                    {viewingComplaint.response}
+                  </p>
+                </div>
+              )}
+
+              <DialogFooter className="gap-2 pt-2">
+                {viewingComplaint.tenant_phone && (
+                  <Button asChild variant="outline" size="sm" className="h-9 rounded-xl gap-1.5">
+                    <a href={`tel:${viewingComplaint.tenant_phone}`}>
+                      <Phone className="h-3.5 w-3.5" /> {isBn ? 'কল করুন' : 'Call Tenant'}
+                    </a>
+                  </Button>
+                )}
+                {viewingComplaint.status !== 'RESOLVED' &&
+                  viewingComplaint.status !== 'REJECTED' && (
+                    <Button
+                      size="sm"
+                      className="h-9 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white gap-1.5"
+                      onClick={() => {
+                        const target = viewingComplaint;
+                        setViewingComplaint(null);
+                        setSelectedComplaint(target);
+                        setResponseForm({ status: 'RESOLVED', response: target.response || '' });
+                        setRespondModalOpen(true);
+                      }}
+                    >
+                      <Send className="h-3.5 w-3.5" /> {isBn ? 'উত্তর দিন' : 'Respond'}
+                    </Button>
+                  )}
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 rounded-xl"
+                  onClick={() => setViewingComplaint(null)}
+                >
+                  {isBn ? 'বন্ধ করুন' : 'Close'}
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
+
+      {/* Notice Full Detail Reader Modal */}
+      <Dialog
+        open={Boolean(viewingNotice)}
+        onOpenChange={(open) => !open && setViewingNotice(null)}
+      >
+        <DialogContent className="max-w-lg rounded-2xl">
+          <DialogHeader>
+            <div className="flex items-center gap-2 flex-wrap">
+              <span className="inline-flex items-center px-2.5 py-0.5 rounded-md bg-[#F1F5F9] text-[#334155] text-[12px] font-semibold">
+                {viewingNotice?.building_name
+                  ? viewingNotice.building_name
+                  : isBn
+                    ? 'সব ভবন'
+                    : 'All Buildings'}
+              </span>
+              {viewingNotice?.is_pinned && (
+                <StatusBadge status="ACTIVE" label={isBn ? 'পিন করা' : 'Pinned'} />
+              )}
+            </div>
+            <DialogTitle className="text-[18px] font-bold font-display text-[#0F172A] pt-1">
+              {viewingNotice?.title}
+            </DialogTitle>
+            <DialogDescription className="text-[12.5px] text-[#64748B]">
+              {isBn ? 'প্রকাশিত:' : 'Published'} {formatDate(viewingNotice?.publish_on)}
+              {viewingNotice?.expires_on
+                ? ` · ${isBn ? 'মেয়াদ:' : 'Ends'} ${formatDate(viewingNotice.expires_on)}`
+                : ''}
+            </DialogDescription>
+          </DialogHeader>
+
+          {viewingNotice && (
+            <div className="space-y-4 mt-1">
+              <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4">
+                <p className="text-[13.5px] text-[#0F172A] leading-relaxed whitespace-pre-line">
+                  {viewingNotice.body}
+                </p>
+              </div>
+              <DialogFooter className="gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="h-9 rounded-xl text-rose-600 border-rose-200 hover:bg-rose-50"
+                  onClick={() => {
+                    const idToDelete = viewingNotice.id;
+                    setViewingNotice(null);
+                    handleDeleteNotice(idToDelete);
+                  }}
+                >
+                  <Trash2 className="h-3.5 w-3.5 mr-1" /> {isBn ? 'ডিলিট' : 'Delete'}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  className="h-9 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white"
+                  onClick={() => setViewingNotice(null)}
+                >
+                  {isBn ? 'বন্ধ করুন' : 'Close'}
+                </Button>
+              </DialogFooter>
+            </div>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
