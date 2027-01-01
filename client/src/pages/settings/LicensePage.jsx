@@ -1,25 +1,19 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { QRCodeSVG } from 'qrcode.react';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { toast } from 'sonner';
 import {
-  BadgeCheck,
-  Calendar,
-  Building2,
-  Sparkles,
   CreditCard,
   Loader2,
-  CheckCircle2,
-  Clock,
-  AlertTriangle,
-  ShieldAlert,
   RefreshCw,
-  QrCode,
+  Copy,
+  Check,
+  Download,
+  Sparkles,
+  ExternalLink,
 } from 'lucide-react';
-import WorkspaceJoinShare from '@/components/common/WorkspaceJoinShare';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
-import { KpiCard } from '@/components/ui/KpiCard';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -60,9 +54,12 @@ export default function LicensePage() {
   const { user } = useAuth();
   const { isBn } = useWorkspaceLang();
   const isOwner = user?.role === 'OWNER';
+  const qrRef = useRef(null);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [activeTab, setActiveTab] = useState('general');
+  const [copiedKey, setCopiedKey] = useState(null);
 
   // Branding form
   const [workspaceName, setWorkspaceName] = useState('');
@@ -105,6 +102,33 @@ export default function LicensePage() {
     fetchLicense();
   }, [fetchLicense]);
 
+  const handleCopy = async (text, key, msg) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      setCopiedKey(key);
+      toast.success(msg);
+      setTimeout(() => setCopiedKey(null), 1600);
+    } catch {
+      toast.error(isBn ? 'কপি করা যায়নি' : 'Could not copy');
+    }
+  };
+
+  const handleDownloadQr = (code) => {
+    const svgEl = qrRef.current?.querySelector('svg');
+    if (!svgEl) return;
+    const source = new XMLSerializer().serializeToString(svgEl);
+    const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `HomeBase-QR-${code || 'workspace'}.svg`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    URL.revokeObjectURL(url);
+    toast.success(isBn ? 'QR কোড ডাউনলোড হয়েছে' : 'QR code downloaded');
+  };
+
   const handleBrandingSubmit = async (e) => {
     e.preventDefault();
     setSavingBranding(true);
@@ -113,10 +137,10 @@ export default function LicensePage() {
         workspace_name: workspaceName,
         logo_url: logoUrl,
       });
-      toast.success(isBn ? 'ওয়ার্কস্পেসের নাম ও লোগো আপডেট হয়েছে' : 'Workspace branding updated');
+      toast.success(isBn ? 'সেটিংস সেভ হয়েছে' : 'Workspace details saved');
       fetchLicense();
     } catch (err) {
-      toast.error(err.message || 'Failed to update branding');
+      toast.error(err.message || 'Failed to update workspace');
     } finally {
       setSavingBranding(false);
     }
@@ -126,13 +150,21 @@ export default function LicensePage() {
     e.preventDefault();
     const cleaned = joinCodeInput.trim().toUpperCase();
     if (!/^[A-Z0-9][A-Z0-9-]{2,18}[A-Z0-9]$/.test(cleaned)) {
-      toast.error('Join Code must be 4–20 chars (uppercase letters, numbers, and hyphens).');
+      toast.error(
+        isBn
+          ? 'জয়েন কোড ৪–২০ অক্ষরের হতে হবে (A-Z, 0-9, -)'
+          : 'Join Code must be 4–20 chars (A–Z, 0–9, hyphens).'
+      );
       return;
     }
     setSavingJoinCode(true);
     try {
       const res = await api.patch('/license/join-code', { join_code: cleaned });
-      toast.success(`Join Code updated to ${res.data?.join_code || cleaned}`);
+      toast.success(
+        isBn
+          ? `জয়েন কোড আপডেট হয়েছে: ${res.data?.join_code || cleaned}`
+          : `Join code updated to ${res.data?.join_code || cleaned}`
+      );
       fetchLicense();
     } catch (err) {
       toast.error(err.message || 'Failed to update Join Code');
@@ -145,7 +177,11 @@ export default function LicensePage() {
     setRegeneratingCode(true);
     try {
       const res = await api.patch('/license/join-code', { regenerate: true });
-      toast.success(`Generated new Join Code: ${res.data?.join_code || ''}`);
+      toast.success(
+        isBn
+          ? `নতুন জয়েন কোড: ${res.data?.join_code || ''}`
+          : `New join code: ${res.data?.join_code || ''}`
+      );
       fetchLicense();
     } catch (err) {
       toast.error(err.message || 'Failed to regenerate Join Code');
@@ -187,8 +223,8 @@ export default function LicensePage() {
       });
       toast.success(
         isBn
-          ? 'রিনিউ অনুরোধ জমা হয়েছে! অ্যাডমিন যাচাই করে সক্রিয় করবেন।'
-          : 'Renewal request submitted! Super Admin will verify your TrxID shortly.'
+          ? 'রিনিউ অনুরোধ জমা হয়েছে! যাচাইয়ের পর মেয়াদ বাড়ানো হবে।'
+          : 'Renewal submitted. We will verify your TrxID shortly.'
       );
       setRenewOpen(false);
       setRenewForm({
@@ -207,256 +243,433 @@ export default function LicensePage() {
 
   if (loading && !data) {
     return (
-      <div className="space-y-5 max-w-5xl mx-auto">
-        <Skeleton className="h-10 w-64 rounded-xl" />
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <Skeleton className="h-32 w-full rounded-2xl" />
-          <Skeleton className="h-32 w-full rounded-2xl" />
-          <Skeleton className="h-32 w-full rounded-2xl" />
+      <div className="space-y-4 max-w-5xl">
+        <Skeleton className="h-32 w-full rounded-2xl" />
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <Skeleton className="lg:col-span-7 h-72 rounded-2xl" />
+          <Skeleton className="lg:col-span-5 h-72 rounded-2xl" />
         </div>
-        <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     );
   }
 
   const usage = data?.usage || { units_used: 0, max_units: null };
   const payments = data?.payments || [];
-
   const usagePct =
     usage.max_units && usage.max_units > 0
       ? Math.min(100, Math.round((usage.units_used / usage.max_units) * 100))
       : 0;
 
+  const signupUrl = license.workspace_slug
+    ? `${window.location.origin}/w/${encodeURIComponent(license.workspace_slug)}/register`
+    : license.join_code
+      ? `${window.location.origin}/register?join=${encodeURIComponent(license.join_code)}`
+      : '';
+  const loginUrl = license.workspace_slug
+    ? `${window.location.origin}/w/${encodeURIComponent(license.workspace_slug)}/login`
+    : license.join_code
+      ? `${window.location.origin}/login?code=${encodeURIComponent(license.join_code)}`
+      : '';
+
+  const daysRemaining =
+    license.days_remaining !== null && license.days_remaining !== undefined
+      ? Number(license.days_remaining)
+      : null;
+
   return (
-    <div className="space-y-5">
-      {/* Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
-          <h1 className="text-[18px] font-bold text-[#0F172A] flex items-center gap-2 flex-wrap">
-            {isBn ? 'লাইসেন্স ও ওয়ার্কস্পেস সেটিংস' : 'Workspace License & Settings'}
+    <div className="space-y-5 max-w-5xl">
+      {/* 1. Unified Subscription Summary Card */}
+      <section className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
+        <div className="px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-2.5 min-w-0">
+            <h2 className="text-[17px] font-bold text-[#0F172A]">
+              {license.plan_name
+                ? `${license.plan_name} ${isBn ? 'প্ল্যান' : 'Plan'}`
+                : isBn
+                  ? 'ওয়ার্কস্পেস লাইসেন্স'
+                  : 'Workspace License'}
+            </h2>
+            <StatusBadge
+              status={license.effective_status || 'ACTIVE'}
+              label={formatHumanLabel(license.effective_status || 'ACTIVE')}
+            />
             {license.id && (
-              <span className="inline-flex items-center rounded-lg bg-[#F8FAFC] px-2.5 py-0.5 font-mono text-[12px] font-semibold text-[#334155] border border-[#E2E8F0]">
+              <span className="font-mono text-[12px] text-[#64748B]">
                 {formatEntityId('license', license.id)}
               </span>
             )}
-            {license.plan_name && (
-              <span className="inline-flex items-center rounded-full bg-[#F0FDFA] px-2.5 py-0.5 text-[12px] font-semibold text-[#0F766E] border border-[#99F6E4]">
-                {license.plan_name} {isBn ? 'প্ল্যান' : 'Plan'}
-              </span>
-            )}
-          </h1>
-          <p className="text-[13px] text-[#64748B] mt-0.5">
-            {isBn
-              ? 'মেয়াদ, ফ্ল্যাট লিমিট, ভাড়াটিয়া জয়েন কোড ও ওয়ার্কস্পেসের নাম পরিচালনা করুন।'
-              : 'Manage your subscription, flat capacity, tenant join code, and workspace name.'}
-          </p>
-        </div>
-        {isOwner && (
-          <Button
-            onClick={() => setRenewOpen(true)}
-            className="gap-2 bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-10 px-4 text-[13.5px] font-semibold whitespace-nowrap shrink-0"
-          >
-            <CreditCard className="h-4 w-4" />
-            {isBn ? 'প্ল্যান রিনিউ করুন' : 'Renew Plan'}
-          </Button>
-        )}
-      </div>
-
-      {/* Status Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-        <KpiCard
-          label={isBn ? 'লাইসেন্স স্ট্যাটাস' : 'LICENSE STATUS'}
-          value={formatHumanLabel(license.effective_status || 'ACTIVE')}
-          subtitle={`${isBn ? 'চক্র' : 'Cycle'}: ${formatHumanLabel(license.billing_cycle || 'YEARLY')} (${formatMoney(license.maintenance_fee)})`}
-          icon={CheckCircle2}
-          accent={license.effective_status === 'ACTIVE' ? 'emerald' : 'amber'}
-        />
-        <KpiCard
-          label={isBn ? 'মেয়াদ শেষের তারিখ' : 'EXPIRY DATE'}
-          value={license.expires_at || '—'}
-          subtitle={
-            license.days_remaining !== null && license.days_remaining !== undefined
-              ? license.days_remaining >= 0
-                ? isBn
-                  ? `${license.days_remaining} দিন বাকি আছে`
-                  : `${license.days_remaining} day(s) remaining`
-                : isBn
-                  ? `মেয়াদ শেষ হয়েছে ${Math.abs(license.days_remaining)} দিন আগে`
-                  : `${Math.abs(license.days_remaining)} day(s) past expiry (Grace: ${license.grace_days ?? 7}d)`
-              : isBn
-                ? 'সক্রিয় ওয়ার্কস্পেস'
-                : 'Active workspace'
-          }
-          icon={Calendar}
-          accent="blue"
-        />
-        <KpiCard
-          label={isBn ? 'ফ্ল্যাট ব্যবহার' : 'FLAT CAPACITY'}
-          value={`${usage.units_used} / ${usage.max_units ?? (isBn ? 'আনলিমিটেড' : 'Unlimited')}`}
-          subtitle={
-            usage.max_units
-              ? isBn
-                ? `${usagePct}% ব্যবহার হয়েছে`
-                : `${usagePct}% capacity used`
-              : isBn
-                ? 'এই প্ল্যানে কোনো লিমিট নেই'
-                : 'No flat limit on your plan'
-          }
-          icon={Building2}
-          accent="teal"
-        />
-      </div>
-
-      {/* Workspace Join Code & QR Sharing */}
-      <Card className="rounded-2xl border-[#E2E8F0] shadow-xs">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-[16px] font-bold text-[#0F172A] flex items-center gap-2">
-            <QrCode className="h-5 w-5 text-[#0F766E]" />
-            {isBn ? 'ভাড়াটিয়া জয়েন কোড ও QR কোড' : 'Tenant Join Code & Onboarding QR'}
-          </CardTitle>
-          <CardDescription className="text-[13px] text-[#64748B]">
-            {isBn
-              ? 'নতুন ভাড়াটিয়ারা এই কোড বা QR স্ক্যান করে সরাসরি আপনার ভবনে অ্যাকাউন্ট খুলতে পারবে।'
-              : 'Share this code or QR with new tenants so they can register directly under your buildings.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="space-y-5">
-          <WorkspaceJoinShare
-            joinCode={license.join_code}
-            workspaceName={license.workspace_name}
-            workspaceSlug={license.workspace_slug}
-          />
+          </div>
 
           {isOwner && (
-            <form
-              onSubmit={handleSaveJoinCode}
-              className="pt-4 border-t border-[#E2E8F0] flex flex-col sm:flex-row sm:items-end gap-3"
+            <Button
+              onClick={() => setRenewOpen(true)}
+              className="gap-2 bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-9 px-4 text-[13px] font-semibold whitespace-nowrap shrink-0"
             >
-              <div className="space-y-1.5 flex-1 max-w-xs">
-                <Label htmlFor="custom_join_code" className="text-[13px] font-semibold text-[#334155]">
-                  {isBn ? 'কাস্টম জয়েন কোড (৪–২০ অক্ষর)' : 'Custom Join Code (4–20 chars)'}
-                </Label>
-                <Input
-                  id="custom_join_code"
-                  value={joinCodeInput}
-                  onChange={(e) =>
-                    setJoinCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))
-                  }
-                  placeholder="HB-AZIZUL"
-                  maxLength={20}
-                  className="font-mono uppercase tracking-wider border-[#CBD5E1] rounded-xl h-10"
+              <CreditCard className="h-3.5 w-3.5" />
+              {isBn ? 'প্ল্যান রিনিউ করুন' : 'Renew Plan'}
+            </Button>
+          )}
+        </div>
+
+        {/* 3-Column Hairline Metadata Strip */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 divide-y sm:divide-y-0 sm:divide-x divide-[#E2E8F0] border-t border-[#E2E8F0] bg-[#F8FAFC]/60">
+          <div className="px-5 py-3.5">
+            <div className="text-[12px] text-[#64748B]">
+              {isBn ? 'বিলিং চক্র' : 'Billing Cycle'}
+            </div>
+            <div className="text-[14.5px] font-semibold text-[#0F172A] mt-0.5 tabular-nums">
+              {formatHumanLabel(license.billing_cycle || 'YEARLY')} ·{' '}
+              {formatMoney(license.maintenance_fee)}
+            </div>
+          </div>
+
+          <div className="px-5 py-3.5">
+            <div className="text-[12px] text-[#64748B]">
+              {isBn ? 'মেয়াদ শেষ' : 'Valid Until'}
+            </div>
+            <div className="text-[14.5px] font-semibold text-[#0F172A] mt-0.5 tabular-nums flex items-center gap-2">
+              <span>{license.expires_at || '—'}</span>
+              {daysRemaining !== null && (
+                <span
+                  className={`text-[12px] font-medium ${
+                    daysRemaining < 0
+                      ? 'text-rose-600'
+                      : daysRemaining <= 15
+                        ? 'text-amber-600'
+                        : 'text-[#64748B]'
+                  }`}
+                >
+                  {daysRemaining >= 0
+                    ? isBn
+                      ? `(${daysRemaining} দিন বাকি)`
+                      : `(${daysRemaining}d left)`
+                    : isBn
+                      ? `(${Math.abs(daysRemaining)} দিন অতিবাহিত)`
+                      : `(${Math.abs(daysRemaining)}d overdue)`}
+                </span>
+              )}
+            </div>
+          </div>
+
+          <div className="px-5 py-3.5">
+            <div className="flex items-center justify-between text-[12px] text-[#64748B]">
+              <span>{isBn ? 'ফ্ল্যাট ব্যবহার' : 'Flats Used'}</span>
+              <span className="font-semibold text-[#0F172A] tabular-nums">
+                {usage.units_used} / {usage.max_units ?? (isBn ? 'আনলিমিটেড' : 'Unlimited')}
+              </span>
+            </div>
+            {usage.max_units ? (
+              <div className="mt-2 h-1.5 w-full rounded-full bg-[#E2E8F0] overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all ${
+                    usagePct >= 90 ? 'bg-amber-500' : 'bg-[#0F766E]'
+                  }`}
+                  style={{ width: `${usagePct}%` }}
                 />
               </div>
-              <div className="flex items-center gap-2">
-                <Button
-                  type="submit"
-                  disabled={savingJoinCode || !joinCodeInput.trim()}
-                  className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-10 px-4 text-[13px] font-semibold whitespace-nowrap"
-                >
-                  {savingJoinCode && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  {isBn ? 'কোড সেভ করুন' : 'Save Code'}
-                </Button>
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={regeneratingCode}
-                  onClick={handleRegenerateJoinCode}
-                  className="gap-1.5 border-[#CBD5E1] rounded-xl h-10 px-4 text-[13px] font-semibold text-[#334155] whitespace-nowrap"
-                >
-                  <RefreshCw className={`h-3.5 w-3.5 ${regeneratingCode ? 'animate-spin' : ''}`} />
-                  {isBn ? 'নতুন কোড' : 'Regenerate'}
-                </Button>
+            ) : (
+              <div className="text-[12px] text-[#64748B] mt-1">
+                {isBn ? 'কোনো লিমিট নেই' : 'No flat limit'}
               </div>
-            </form>
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* 2. Clean Settings Tabs */}
+      <div className="flex items-center gap-1 border-b border-[#E2E8F0]">
+        <button
+          type="button"
+          onClick={() => setActiveTab('general')}
+          className={`px-4 py-2.5 text-[13.5px] font-semibold border-b-2 -mb-px transition-colors ${
+            activeTab === 'general'
+              ? 'border-[#0F766E] text-[#0F172A]'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+          }`}
+        >
+          {isBn ? 'ওয়ার্কস্পেস ও জয়েন কোড' : 'Workspace & Join Code'}
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('history')}
+          className={`px-4 py-2.5 text-[13.5px] font-semibold border-b-2 -mb-px transition-colors inline-flex items-center gap-2 ${
+            activeTab === 'history'
+              ? 'border-[#0F766E] text-[#0F172A]'
+              : 'border-transparent text-[#64748B] hover:text-[#0F172A]'
+          }`}
+        >
+          <span>{isBn ? 'রিনিউ হিস্ট্রি' : 'Renewal History'}</span>
+          {payments.length > 0 && (
+            <span className="px-1.5 py-0.2 rounded-full text-[11px] bg-[#F1F5F9] text-[#475569] tabular-nums">
+              {payments.length}
+            </span>
           )}
-        </CardContent>
-      </Card>
+        </button>
+      </div>
 
-      {/* Workspace Branding (Owner Only Editable) */}
-      <Card className="rounded-2xl border-[#E2E8F0] shadow-xs">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-[16px] font-bold text-[#0F172A]">
-            {isBn ? 'ওয়ার্কস্পেস নাম ও লোগো' : 'Workspace Name & Logo'}
-          </CardTitle>
-          <CardDescription className="text-[13px] text-[#64748B]">
-            {isBn
-              ? 'আপনার বাড়ি বা প্রপার্টির নাম এবং লোগো লিংক এখানে পরিবর্তন করতে পারবেন।'
-              : 'Customize your property workspace name and logo URL.'}
-            {license.workspace_slug && (
+      {/* 3. Tab Content */}
+      {activeTab === 'general' ? (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left Column: Workspace Details + Join Code & Links */}
+          <div className="lg:col-span-7 space-y-5">
+            {/* Workspace Name & Logo */}
+            <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5">
+              <h3 className="text-[15px] font-bold text-[#0F172A]">
+                {isBn ? 'ওয়ার্কস্পেসের তথ্য' : 'Workspace Details'}
+              </h3>
+              <form onSubmit={handleBrandingSubmit} className="mt-4 space-y-4">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div className="space-y-1.5">
+                    <Label htmlFor="workspace_name" className="text-[12.5px] font-medium text-[#334155]">
+                      {isBn ? 'বাড়ি / প্রতিষ্ঠানের নাম' : 'Workspace Name'}
+                    </Label>
+                    <Input
+                      id="workspace_name"
+                      value={workspaceName}
+                      onChange={(e) => setWorkspaceName(e.target.value)}
+                      disabled={!isOwner}
+                      required
+                      placeholder="e.g. GreenView Apartments"
+                      className="border-[#CBD5E1] rounded-xl h-10 text-[13.5px]"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <Label htmlFor="logo_url" className="text-[12.5px] font-medium text-[#334155]">
+                      {isBn ? 'লোগো URL (ঐচ্ছিক)' : 'Logo URL (Optional)'}
+                    </Label>
+                    <Input
+                      id="logo_url"
+                      value={logoUrl}
+                      onChange={(e) => setLogoUrl(e.target.value)}
+                      disabled={!isOwner}
+                      placeholder="https://example.com/logo.png"
+                      className="border-[#CBD5E1] rounded-xl h-10 text-[13.5px]"
+                    />
+                  </div>
+                </div>
+                {isOwner && (
+                  <div className="flex justify-end">
+                    <Button
+                      type="submit"
+                      disabled={savingBranding}
+                      className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-9 px-4 text-[13px] font-semibold"
+                    >
+                      {savingBranding && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
+                      {isBn ? 'সেভ করুন' : 'Save Changes'}
+                    </Button>
+                  </div>
+                )}
+              </form>
+            </section>
+
+            {/* Join Code & Share Links */}
+            <section className="rounded-2xl border border-[#E2E8F0] bg-white p-5 space-y-4">
+              <div className="flex items-center justify-between gap-2">
+                <h3 className="text-[15px] font-bold text-[#0F172A]">
+                  {isBn ? 'ভাড়াটিয়া জয়েন কোড ও লিংক' : 'Tenant Join Code & Links'}
+                </h3>
+                {license.join_code && (
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleCopy(
+                        license.join_code,
+                        'code',
+                        isBn ? `কোড কপি হয়েছে: ${license.join_code}` : `Copied ${license.join_code}`
+                      )
+                    }
+                    className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0F766E] hover:underline"
+                  >
+                    {copiedKey === 'code' ? (
+                      <Check className="h-3.5 w-3.5" />
+                    ) : (
+                      <Copy className="h-3.5 w-3.5" />
+                    )}
+                    {copiedKey === 'code' ? (isBn ? 'কপি হয়েছে' : 'Copied') : license.join_code}
+                  </button>
+                )}
+              </div>
+
+              {isOwner && (
+                <form onSubmit={handleSaveJoinCode} className="flex flex-col sm:flex-row gap-2">
+                  <Input
+                    id="custom_join_code"
+                    value={joinCodeInput}
+                    onChange={(e) =>
+                      setJoinCodeInput(e.target.value.toUpperCase().replace(/[^A-Z0-9-]/g, ''))
+                    }
+                    placeholder="HB-AZIZUL"
+                    maxLength={20}
+                    className="font-mono uppercase tracking-wider border-[#CBD5E1] rounded-xl h-9 text-[13.5px] sm:max-w-[220px]"
+                  />
+                  <div className="flex items-center gap-2">
+                    <Button
+                      type="submit"
+                      disabled={savingJoinCode || !joinCodeInput.trim()}
+                      className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-9 px-3.5 text-[12.5px] font-semibold whitespace-nowrap"
+                    >
+                      {savingJoinCode && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
+                      {isBn ? 'কোড সেভ' : 'Save Code'}
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      disabled={regeneratingCode}
+                      onClick={handleRegenerateJoinCode}
+                      className="gap-1.5 border-[#CBD5E1] rounded-xl h-9 px-3 text-[12.5px] font-medium text-[#334155] whitespace-nowrap"
+                    >
+                      <RefreshCw className={`h-3.5 w-3.5 ${regeneratingCode ? 'animate-spin' : ''}`} />
+                      {isBn ? 'নতুন কোড' : 'Regenerate'}
+                    </Button>
+                  </div>
+                </form>
+              )}
+
+              {signupUrl && (
+                <div className="pt-3 border-t border-[#E2E8F0] space-y-3">
+                  {/* Signup Link */}
+                  <div className="space-y-1">
+                    <div className="text-[12px] font-medium text-[#64748B]">
+                      {isBn ? 'নতুন ভাড়াটিয়া রেজিস্ট্রেশন লিংক' : 'Tenant Signup Link'}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 font-mono text-[12px] text-[#334155] truncate">
+                        {signupUrl}
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          handleCopy(
+                            signupUrl,
+                            'signup',
+                            isBn ? 'রেজিস্ট্রেশন লিংক কপি হয়েছে' : 'Signup link copied'
+                          )
+                        }
+                        className="h-9 px-3 gap-1.5 border-[#CBD5E1] rounded-xl text-[12.5px] text-[#0F172A] shrink-0"
+                      >
+                        {copiedKey === 'signup' ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        {copiedKey === 'signup' ? (isBn ? 'কপি' : 'Copied') : isBn ? 'কপি' : 'Copy'}
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Login Link */}
+                  <div className="space-y-1">
+                    <div className="text-[12px] font-medium text-[#64748B]">
+                      {isBn ? 'লগইন লিংক (ভাড়াটিয়া ও স্টাফ)' : 'Workspace Login Link'}
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 min-w-0 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-3 py-2 font-mono text-[12px] text-[#334155] truncate">
+                        {loginUrl}
+                      </div>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          handleCopy(
+                            loginUrl,
+                            'login',
+                            isBn ? 'লগইন লিংক কপি হয়েছে' : 'Login link copied'
+                          )
+                        }
+                        className="h-9 px-3 gap-1.5 border-[#CBD5E1] rounded-xl text-[12.5px] text-[#0F172A] shrink-0"
+                      >
+                        {copiedKey === 'login' ? (
+                          <Check className="h-3.5 w-3.5 text-emerald-600" />
+                        ) : (
+                          <Copy className="h-3.5 w-3.5" />
+                        )}
+                        {copiedKey === 'login' ? (isBn ? 'কপি' : 'Copied') : isBn ? 'কপি' : 'Copy'}
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </section>
+          </div>
+
+          {/* Right Column: Building Lobby QR Card */}
+          <aside className="lg:col-span-5 rounded-2xl border border-[#E2E8F0] bg-white p-5 flex flex-col items-center text-center">
+            <div className="text-[14.5px] font-bold text-[#0F172A]">
+              {isBn ? 'ভবনের লবি QR কোড' : 'Building Lobby QR'}
+            </div>
+            <p className="text-[12.5px] text-[#64748B] mt-1 max-w-[260px]">
+              {isBn
+                ? 'প্রিন্ট করে ভবনের নিচে লাগিয়ে রাখলে নতুন ভাড়াটিয়ারা স্ক্যান করে আবেদন করতে পারবে।'
+                : 'Print for your building lobby or share via WhatsApp for direct tenant signup.'}
+            </p>
+
+            {signupUrl ? (
               <>
-                {' '}
-                {isBn ? 'স্থায়ী লিংক:' : 'Permanent URLs:'}{' '}
-                <span className="font-mono text-[#0F766E]">/w/{license.workspace_slug}/register</span>{' '}
-                &amp;{' '}
-                <span className="font-mono text-[#0F766E]">/w/{license.workspace_slug}/login</span>.
-              </>
-            )}
-          </CardDescription>
-        </CardHeader>
-        <CardContent>
-          <form onSubmit={handleBrandingSubmit} className="grid grid-cols-1 md:grid-cols-2 gap-4 items-end">
-            <div className="space-y-1.5">
-              <Label htmlFor="workspace_name" className="text-[13px] font-semibold text-[#334155]">
-                {isBn ? 'ওয়ার্কস্পেসের নাম' : 'Workspace Name'}
-              </Label>
-              <Input
-                id="workspace_name"
-                value={workspaceName}
-                onChange={(e) => setWorkspaceName(e.target.value)}
-                disabled={!isOwner}
-                required
-                placeholder="e.g. GreenView Apartments"
-                className="border-[#CBD5E1] rounded-xl h-10"
-              />
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="logo_url" className="text-[13px] font-semibold text-[#334155]">
-                {isBn ? 'লোগো লিংক (ঐচ্ছিক)' : 'Logo URL (Optional)'}
-              </Label>
-              <Input
-                id="logo_url"
-                value={logoUrl}
-                onChange={(e) => setLogoUrl(e.target.value)}
-                disabled={!isOwner}
-                placeholder="https://example.com/logo.png"
-                className="border-[#CBD5E1] rounded-xl h-10"
-              />
-            </div>
-            {isOwner && (
-              <div className="md:col-span-2 flex justify-end">
-                <Button
-                  type="submit"
-                  disabled={savingBranding}
-                  className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-10 px-5 text-[13.5px] font-semibold"
+                <div
+                  ref={qrRef}
+                  className="mt-4 rounded-2xl border border-[#E2E8F0] bg-white p-4"
                 >
-                  {savingBranding && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
-                  {isBn ? 'সেভ করুন' : 'Save Changes'}
-                </Button>
+                  <QRCodeSVG
+                    value={signupUrl}
+                    size={168}
+                    fgColor="#0F172A"
+                    bgColor="#FFFFFF"
+                    level="M"
+                    includeMargin
+                  />
+                </div>
+
+                <div className="mt-3 text-[13px] font-semibold text-[#0F172A]">
+                  {license.workspace_name || 'HomeBase'}
+                </div>
+                {license.join_code && (
+                  <div className="mt-1 font-mono text-[12px] font-semibold text-[#0F766E] bg-[#F0FDFA] border border-[#99F6E4] px-2.5 py-0.5 rounded-md">
+                    {license.join_code}
+                  </div>
+                )}
+
+                <div className="mt-4 w-full flex items-center gap-2">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => handleDownloadQr(license.join_code)}
+                    className="flex-1 h-9 rounded-xl border-[#CBD5E1] text-[12.5px] font-semibold text-[#0F172A] gap-1.5"
+                  >
+                    <Download className="h-3.5 w-3.5" />
+                    {isBn ? 'QR ডাউনলোড' : 'Download QR'}
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="outline"
+                    asChild
+                    className="h-9 px-3 rounded-xl border-[#CBD5E1] text-[12.5px] font-medium text-[#334155] gap-1"
+                  >
+                    <a href={signupUrl} target="_blank" rel="noreferrer">
+                      <ExternalLink className="h-3.5 w-3.5" />
+                      {isBn ? 'দেখুন' : 'Open'}
+                    </a>
+                  </Button>
+                </div>
+              </>
+            ) : (
+              <div className="mt-4 rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] p-6 text-[13px] text-[#64748B] w-full">
+                {isBn ? 'কোনো জয়েন কোড নেই' : 'No join code available'}
               </div>
             )}
-          </form>
-        </CardContent>
-      </Card>
-
-      {/* Maintenance Payment History */}
-      <Card className="rounded-2xl border-[#E2E8F0] shadow-xs overflow-hidden">
-        <CardHeader className="pb-3">
-          <CardTitle className="text-[16px] font-bold text-[#0F172A]">
-            {isBn ? 'রিনিউ পেমেন্ট হিস্ট্রি' : 'Renewal Payment History'}
-          </CardTitle>
-          <CardDescription className="text-[13px] text-[#64748B]">
-            {isBn
-              ? 'আপনার জমা দেওয়া রিনিউ পেমেন্ট এবং যাচাইয়ের অবস্থা এখানে দেখুন।'
-              : 'Track your submitted renewal payments and verification status.'}
-          </CardDescription>
-        </CardHeader>
-        <CardContent className="p-0">
+          </aside>
+        </div>
+      ) : (
+        /* Renewal History Tab */
+        <section className="rounded-2xl border border-[#E2E8F0] bg-white overflow-hidden">
           <div className="overflow-x-auto">
             <Table>
               <TableHeader>
-                <TableRow className="bg-[#F8FAFC] border-y border-[#E2E8F0]">
+                <TableRow className="bg-[#F8FAFC] border-b border-[#E2E8F0]">
                   <TableHead className="text-[12px] font-semibold text-[#475569]">
-                    {isBn ? 'রিনিউ আইডি' : 'Renewal ID'}
+                    {isBn ? 'আইডি' : 'ID'}
                   </TableHead>
                   <TableHead className="text-[12px] font-semibold text-[#475569]">
                     {isBn ? 'তারিখ' : 'Date'}
@@ -474,17 +687,17 @@ export default function LicensePage() {
                     {isBn ? 'অবস্থা' : 'Status'}
                   </TableHead>
                   <TableHead className="text-[12px] font-semibold text-[#475569]">
-                    {isBn ? 'নোট' : 'Admin Note'}
+                    {isBn ? 'নোট' : 'Note'}
                   </TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {payments.length === 0 ? (
                   <TableRow>
-                    <TableCell colSpan={7} className="text-center py-10 text-[13.5px] text-[#64748B]">
+                    <TableCell colSpan={7} className="text-center py-12 text-[13.5px] text-[#64748B]">
                       {isBn
-                        ? 'এখনো কোনো রিনিউ পেমেন্ট রেকর্ড করা হয়নি।'
-                        : 'No renewal payments recorded yet.'}
+                        ? 'এখনো কোনো রিনিউ পেমেন্ট নেই।'
+                        : 'No renewal payments yet.'}
                     </TableCell>
                   </TableRow>
                 ) : (
@@ -520,39 +733,43 @@ export default function LicensePage() {
               </TableBody>
             </Table>
           </div>
-        </CardContent>
-      </Card>
+        </section>
+      )}
 
       {/* Renew Maintenance Modal */}
       <Dialog open={renewOpen} onOpenChange={setRenewOpen}>
-        <DialogContent className="max-w-md p-0 overflow-hidden rounded-[14px]">
-          <DialogHeader className="px-6 py-4 border-b border-[#E5E7EB]">
+        <DialogContent className="max-w-md p-0 overflow-hidden rounded-2xl border-[#E2E8F0]">
+          <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
-              Renew Maintenance License
+              {isBn ? 'লাইসেন্স রিনিউ করুন' : 'Renew License'}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#475569]">
-              Select a renewal plan, send payment via bKash/Nagad/Bank, and submit your Transaction ID.
+            <DialogDescription className="text-[13px] text-[#64748B]">
+              {isBn
+                ? 'প্ল্যান বেছে নিয়ে bKash/Nagad/Bank-এ পেমেন্ট করে TrxID দিন।'
+                : 'Choose a cycle, send payment via bKash/Nagad/Bank, and enter your TrxID.'}
             </DialogDescription>
           </DialogHeader>
           <form onSubmit={handleRenewSubmit} className="px-6 py-4 space-y-4">
-            {/* Plan Selection */}
             <div className="space-y-2">
-              <Label>Select Plan</Label>
+              <Label className="text-[12.5px] font-medium text-[#334155]">
+                {isBn ? 'প্ল্যান নির্বাচন করুন' : 'Select Cycle'}
+              </Label>
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
                   onClick={() => setRenewForm({ ...renewForm, billing_cycle: 'HALF_YEARLY' })}
                   className={`p-3 rounded-xl border text-left transition-all ${
                     renewForm.billing_cycle === 'HALF_YEARLY'
-                      ? 'border-primary bg-primary/10 ring-2 ring-primary/30'
-                      : 'border-border hover:bg-accent/40'
+                      ? 'border-[#0F766E] bg-[#F0FDFA] ring-1 ring-[#0F766E]'
+                      : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'
                   }`}
                 >
-                  <div className="text-xs font-medium text-muted-foreground">Half-Yearly (6 Months)</div>
-                  <div className="text-lg font-bold mt-0.5 tabular-nums">
+                  <div className="text-[12px] font-medium text-[#64748B]">
+                    {isBn ? '৬ মাস' : 'Half-Yearly'}
+                  </div>
+                  <div className="text-[18px] font-bold text-[#0F172A] mt-0.5 tabular-nums">
                     ৳{halfYearlyAmount.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">6 months extension</div>
                 </button>
 
                 <button
@@ -560,33 +777,36 @@ export default function LicensePage() {
                   onClick={() => setRenewForm({ ...renewForm, billing_cycle: 'YEARLY' })}
                   className={`p-3 rounded-xl border text-left transition-all relative ${
                     renewForm.billing_cycle === 'YEARLY'
-                      ? 'border-primary bg-primary/10 ring-2 ring-primary/30'
-                      : 'border-border hover:bg-accent/40'
+                      ? 'border-[#0F766E] bg-[#F0FDFA] ring-1 ring-[#0F766E]'
+                      : 'border-[#E2E8F0] hover:bg-[#F8FAFC]'
                   }`}
                 >
                   {savingsAmount > 0 && (
-                    <Badge className="absolute -top-2 right-2 text-[9px] px-1.5 py-0 bg-emerald-600">
+                    <Badge className="absolute -top-2 right-2 text-[10px] px-1.5 py-0 bg-emerald-600">
                       <Sparkles className="h-2.5 w-2.5 mr-0.5" /> Save ৳
                       {savingsAmount.toLocaleString('en-IN')}
                     </Badge>
                   )}
-                  <div className="text-xs font-medium text-muted-foreground">Yearly (12 Months)</div>
-                  <div className="text-lg font-bold mt-0.5 tabular-nums">
+                  <div className="text-[12px] font-medium text-[#64748B]">
+                    {isBn ? '১২ মাস' : 'Yearly'}
+                  </div>
+                  <div className="text-[18px] font-bold text-[#0F172A] mt-0.5 tabular-nums">
                     ৳{yearlyAmount.toLocaleString('en-IN')}
                   </div>
-                  <div className="text-[11px] text-muted-foreground mt-0.5">12 months extension</div>
                 </button>
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div className="space-y-1.5">
-                <Label>Payment Method</Label>
+                <Label className="text-[12.5px] font-medium text-[#334155]">
+                  {isBn ? 'পেমেন্ট মাধ্যম' : 'Method'}
+                </Label>
                 <Select
                   value={renewForm.payment_method}
                   onValueChange={(val) => setRenewForm({ ...renewForm, payment_method: val })}
                 >
-                  <SelectTrigger>
+                  <SelectTrigger className="rounded-xl border-[#CBD5E1]">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
@@ -598,35 +818,49 @@ export default function LicensePage() {
                 </Select>
               </div>
               <div className="space-y-1.5">
-                <Label>Sender Phone</Label>
+                <Label className="text-[12.5px] font-medium text-[#334155]">
+                  {isBn ? 'প্রেরকের নম্বর' : 'Sender Phone'}
+                </Label>
                 <Input
                   value={renewForm.sender_phone}
                   onChange={(e) => setRenewForm({ ...renewForm, sender_phone: e.target.value })}
                   placeholder="017XXXXXXXX"
+                  className="rounded-xl border-[#CBD5E1]"
                 />
               </div>
             </div>
 
             <div className="space-y-1.5">
-              <Label>Transaction ID (TrxID) *</Label>
+              <Label className="text-[12.5px] font-medium text-[#334155]">
+                Transaction ID (TrxID) *
+              </Label>
               <Input
                 required
                 value={renewForm.trx_id}
                 onChange={(e) => setRenewForm({ ...renewForm, trx_id: e.target.value })}
                 placeholder="e.g. BKA9X23LMN"
-                className="font-mono"
+                className="font-mono rounded-xl border-[#CBD5E1]"
               />
             </div>
 
             <DialogFooter className="pt-3 border-t border-[#E2E8F0] gap-2">
-              <Button type="button" variant="outline" onClick={() => setRenewOpen(false)} className="border-[#CBD5E1] rounded-xl">
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setRenewOpen(false)}
+                className="border-[#CBD5E1] rounded-xl"
+              >
                 {isBn ? 'বাতিল' : 'Cancel'}
               </Button>
-              <Button type="submit" disabled={renewSubmitting} className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl">
+              <Button
+                type="submit"
+                disabled={renewSubmitting}
+                className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl"
+              >
                 {renewSubmitting && <Loader2 className="h-4 w-4 mr-2 animate-spin" />}
                 {isBn
-                  ? `${formatMoney(selectedAmount)} রিনিউ জমা দিন`
-                  : `Submit ${formatMoney(selectedAmount)} Renewal`}
+                  ? `${formatMoney(selectedAmount)} জমা দিন`
+                  : `Submit ${formatMoney(selectedAmount)}`}
               </Button>
             </DialogFooter>
           </form>
