@@ -28,6 +28,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import {
   Table,
   TableBody,
@@ -64,6 +65,7 @@ import {
 
 export default function AgreementDetailPage() {
   const { id } = useParams();
+  const { isBn } = useWorkspaceLang();
   const [agreement, setAgreement] = useState(null);
   const [loading, setLoading] = useState(true);
 
@@ -439,22 +441,28 @@ export default function AgreementDetailPage() {
       : deposits?.summary?.security_deposit?.balance || 0;
 
   return (
-    <div className="space-y-6">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <Button asChild variant="ghost" size="icon">
-            <Link to="/agreements">
-              <ArrowLeft className="h-4 w-4" />
+    <div className="space-y-5">
+      {/* Crisp White Agreement Header Card */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div className="flex items-start sm:items-center gap-3.5 min-w-0">
+          <Button
+            asChild
+            variant="outline"
+            size="icon"
+            className="h-9 w-9 rounded-xl border-[#E2E8F0] shrink-0"
+          >
+            <Link to="/agreements" aria-label={isBn ? 'চুক্তির তালিকায় ফিরুন' : 'Back to agreements'}>
+              <ArrowLeft className="h-4 w-4 text-[#475569]" />
             </Link>
           </Button>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <span className="inline-flex items-center rounded-md bg-[#F3F4F6] px-2 py-0.5 font-mono text-[11px] font-bold text-[#0F172A] border border-[#0F766E]/20">
+              <span className="inline-flex items-center rounded-md bg-[#F1F5F9] px-2 py-0.5 font-mono text-[11.5px] font-semibold text-[#0F766E] border border-[#E2E8F0]">
                 {formatEntityId('agreement', agreement.id)}
               </span>
-              <h2 className="text-2xl font-bold tracking-tight">
-                Lease: {agreement.unit_id ? `${formatEntityId('unit', agreement.unit_id)} · ` : ''}Unit {agreement.unit_no} &bull; {agreement.tenant_id ? `${formatEntityId('tenant', agreement.tenant_id)} · ` : ''}{agreement.tenant_name}
+              <h2 className="text-[19px] sm:text-[20px] font-bold font-display text-[#0F172A] truncate">
+                {isBn ? `ফ্ল্যাট ${agreement.unit_no}` : `Flat ${agreement.unit_no}`} ·{' '}
+                {agreement.tenant_name}
               </h2>
               <Badge
                 variant={
@@ -465,24 +473,40 @@ export default function AgreementDetailPage() {
                     : 'destructive'
                 }
               >
-                {formatHumanLabel(agreement.status)}
+                {agreement.status === 'ACTIVE'
+                  ? isBn
+                    ? 'সচল'
+                    : 'Active'
+                  : agreement.status === 'EXPIRED'
+                    ? isBn
+                      ? 'মেয়াদোত্তীর্ণ'
+                      : 'Expired'
+                    : agreement.status === 'TERMINATED'
+                      ? isBn
+                        ? 'সমাপ্ত'
+                        : 'Ended'
+                      : formatHumanLabel(agreement.status)}
               </Badge>
             </div>
-            <p className="text-xs text-muted-foreground mt-0.5">
-              Agreement ID: #{agreement.id} &bull; Created {formatDate(agreement.created_at)}
+            <p className="text-[12.5px] text-[#64748B] mt-1">
+              {agreement.building_name ? `${agreement.building_name} · ` : ''}
+              {formatDate(agreement.start_date)} → {formatDate(agreement.end_date)} ·{' '}
+              <span className="font-semibold text-[#0F172A] tabular-nums">
+                {formatMoney(agreement.monthly_rent)}/{isBn ? 'মাস' : 'mo'}
+              </span>
             </p>
           </div>
         </div>
 
-        <div className="flex items-center flex-wrap gap-2">
+        <div className="flex items-center flex-wrap gap-2 shrink-0">
           {agreement.status === 'ACTIVE' && (
             <Button
               variant="outline"
               size="sm"
               onClick={handleOpenMoveOutModal}
-              className="gap-1.5 text-destructive hover:bg-destructive/10 border-destructive/30"
+              className="h-9 rounded-xl gap-1.5 text-rose-600 hover:bg-rose-50 hover:text-rose-700 border-rose-200"
             >
-              <LogOut className="h-4 w-4" /> Move-Out Settlement
+              <LogOut className="h-3.5 w-3.5" /> {isBn ? 'মুভ-আউট হিসাব' : 'Move-Out'}
             </Button>
           )}
           {agreement.status === 'TERMINATED' && (
@@ -491,19 +515,25 @@ export default function AgreementDetailPage() {
               size="sm"
               disabled={downloadingSettlementPdf}
               onClick={handleDownloadSettlementPdf}
-              className="gap-1.5 border-[#0F766E]/30 text-[#0F172A] hover:bg-[#F3F4F6]"
+              className="h-9 rounded-xl gap-1.5 border-[#E2E8F0] text-[#0F172A] hover:bg-[#F8FAFC]"
             >
-              <Download className="h-4 w-4" />
-              {downloadingSettlementPdf ? 'Generating...' : 'Download Settlement PDF'}
+              <Download className="h-3.5 w-3.5" />
+              {downloadingSettlementPdf
+                ? isBn
+                  ? 'তৈরি হচ্ছে...'
+                  : 'Generating...'
+                : isBn
+                  ? 'সেটেলমেন্ট PDF'
+                  : 'Settlement PDF'}
             </Button>
           )}
           {(agreement.status === 'ACTIVE' || agreement.status === 'EXPIRED') && (
             <Button
               size="sm"
               onClick={handleOpenRenewModal}
-              className="gap-1.5 bg-primary"
+              className="h-9 rounded-xl gap-1.5 bg-[#123B36] hover:bg-[#194E47] text-white"
             >
-              <RefreshCw className="h-4 w-4" /> Renew Lease
+              <RefreshCw className="h-3.5 w-3.5" /> {isBn ? 'চুক্তি নবায়ন' : 'Renew Lease'}
             </Button>
           )}
           <Button
@@ -511,18 +541,24 @@ export default function AgreementDetailPage() {
             size="sm"
             disabled={downloadingAgreementPdf}
             onClick={handleDownloadAgreementPdf}
-            className="gap-1.5"
+            className="h-9 rounded-xl gap-1.5 border-[#E2E8F0]"
           >
-            <Download className="h-4 w-4" />
-            {downloadingAgreementPdf ? 'Generating...' : 'Download Agreement PDF'}
+            <Download className="h-3.5 w-3.5" />
+            {downloadingAgreementPdf
+              ? isBn
+                ? 'তৈরি হচ্ছে...'
+                : 'Generating...'
+              : isBn
+                ? 'চুক্তি PDF'
+                : 'Agreement PDF'}
           </Button>
           <Button
             variant="outline"
             size="sm"
             onClick={() => window.print()}
-            className="gap-1.5"
+            className="h-9 rounded-xl gap-1.5 border-[#E2E8F0]"
           >
-            <Printer className="h-4 w-4" /> Print Agreement
+            <Printer className="h-3.5 w-3.5" /> {isBn ? 'প্রিন্ট' : 'Print'}
           </Button>
           {canDeleteAgreement && (
             <Button

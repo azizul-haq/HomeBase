@@ -22,6 +22,7 @@ import {
   DialogFooter,
 } from '@/components/ui/dialog';
 import { formatMoney, formatEntityId, getTodayDhaka } from '@/lib/utils';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import {
   UserCheck,
   ArrowLeft,
@@ -41,6 +42,7 @@ import {
 export default function MoveInWizardPage() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
+  const { isBn } = useWorkspaceLang();
 
   const preselectedUnitId = searchParams.get('unit_id') || '';
   const preselectedTenantId = searchParams.get('tenant_id') || '';
@@ -237,60 +239,121 @@ export default function MoveInWizardPage() {
   const availableTenants = tenants.filter((t) => !t.active_agreement_id);
   const assignedTenants = tenants.filter((t) => !!t.active_agreement_id);
 
+  const wizardSteps = [
+    { num: 1, label: isBn ? 'ফ্ল্যাট নির্বাচন' : 'Select Flat', icon: Home },
+    { num: 2, label: isBn ? 'ভাড়াটিয়া' : 'Select Tenant', icon: Users },
+    { num: 3, label: isBn ? 'ভাড়া ও ডিপোজিট' : 'Rent & Deposit', icon: DollarSign },
+    { num: 4, label: isBn ? 'নিশ্চিত করুন' : 'Confirm', icon: CheckCircle2 },
+  ];
+
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
-      {/* Header */}
-      <div className="flex items-center gap-3">
-        <Button asChild variant="ghost" size="icon">
-          <Link to="/agreements">
-            <ArrowLeft className="h-4 w-4" />
-          </Link>
-        </Button>
-        <div>
-          <h2 className="text-[18px] font-bold text-[#0F172A]">Move-In Wizard</h2>
-          <p className="text-[#475569] text-[12px]">
-            Assign a vacant unit, set rent and deposit terms, and activate the tenancy.
-          </p>
+    <div className="max-w-3xl mx-auto space-y-5">
+      {/* Crisp White Header */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div className="flex items-center gap-3">
+          <Button
+            asChild
+            variant="outline"
+            size="icon"
+            className="h-9 w-9 rounded-xl border-[#E2E8F0] shrink-0"
+          >
+            <Link to="/agreements" aria-label={isBn ? 'ফিরে যান' : 'Back'}>
+              <ArrowLeft className="h-4 w-4 text-[#475569]" />
+            </Link>
+          </Button>
+          <div>
+            <h2 className="text-[19px] font-bold font-display text-[#0F172A]">
+              {isBn ? 'নতুন মুভ-ইন সেটআপ' : 'New Move-In'}
+            </h2>
+            <p className="text-[#64748B] text-[12.5px]">
+              {isBn
+                ? 'খালি ফ্ল্যাট নির্বাচন করুন, ভাড়া ও সিকিউরিটি ডিপোজিট ঠিক করে চুক্তি চালু করুন।'
+                : 'Pick a vacant flat, set rent and security deposit, and activate the lease.'}
+            </p>
+          </div>
         </div>
+
+        {step >= 3 && (
+          <div className="rounded-xl bg-[#F0FDFA] border border-[#CCFBF1] px-3.5 py-2 text-right shrink-0">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-[#0F766E]">
+              {isBn ? 'মুভ-ইনে মোট জমা' : 'Total at Move-In'}
+            </div>
+            <div className="text-[16px] font-extrabold font-display text-[#123B36] tabular-nums">
+              {formatMoney(totalDueAtMoveIn)}
+            </div>
+          </div>
+        )}
       </div>
 
       {/* Preselected Context Banner */}
       {selectedTenant && (
-        <div className="flex items-center gap-2 p-3 rounded-lg border border-primary/20 bg-primary/5 text-xs text-primary">
-          <Info className="h-4 w-4 shrink-0" />
+        <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl border border-teal-200 bg-teal-50/70 text-[13px] text-[#123B36]">
+          <Info className="h-4 w-4 text-[#0F766E] shrink-0" />
           <span>
-            Assigning lease for tenant: <strong>{formatEntityId('tenant', selectedTenant.id)} · {selectedTenant.full_name}</strong> ({selectedTenant.phone})
+            {isBn ? 'নির্বাচিত ভাড়াটিয়া:' : 'Selected tenant:'}{' '}
+            <strong>
+              {selectedTenant.full_name} ({formatEntityId('tenant', selectedTenant.id)})
+            </strong>
+            {selectedTenant.phone ? ` · ${selectedTenant.phone}` : ''}
           </span>
         </div>
       )}
 
-      {/* Steps Indicator */}
-      <div className="grid grid-cols-4 gap-2 text-center text-xs font-semibold">
-        {[
-          { num: 1, label: 'Select Unit' },
-          { num: 2, label: 'Select Tenant' },
-          { num: 3, label: 'Terms & Dues' },
-          { num: 4, label: 'Confirm' },
-        ].map((s) => (
-          <div
-            key={s.num}
-            onClick={() => s.num < step && setStep(s.num)}
-            className={`p-2.5 rounded-lg border transition-colors ${
-              step === s.num
-                ? 'bg-[#0E2620] text-white border-[#0F766E] shadow-sm'
-                : step > s.num
-                ? 'bg-[#F9FAFB] text-[#0F172A] border-[#0F766E]/25 cursor-pointer hover:bg-[#F3F4F6]'
-                : 'bg-white text-[#475569] border-[#E5E7EB]'
-            }`}
-          >
-            <div className="text-[10px] uppercase font-mono">Step {s.num}</div>
-            <div className="truncate">{s.label}</div>
-          </div>
-        ))}
+      {/* Connected 4-Step Visual Progress Stepper */}
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 sm:p-5">
+        <div className="grid grid-cols-4 gap-2 relative">
+          {wizardSteps.map((s, idx) => {
+            const isCurrent = step === s.num;
+            const isCompleted = step > s.num;
+            return (
+              <button
+                key={s.num}
+                type="button"
+                disabled={!isCompleted}
+                onClick={() => isCompleted && setStep(s.num)}
+                className={`relative flex flex-col items-center text-center gap-2 group ${
+                  isCompleted ? 'cursor-pointer' : 'cursor-default'
+                }`}
+              >
+                {/* Connector line */}
+                {idx < wizardSteps.length - 1 && (
+                  <span
+                    aria-hidden="true"
+                    className={`hidden sm:block absolute top-4 left-[calc(50%+18px)] right-[calc(-50%+18px)] h-[2px] ${
+                      step > s.num ? 'bg-emerald-500' : 'bg-[#E2E8F0]'
+                    }`}
+                  />
+                )}
+                <span
+                  className={`relative z-10 h-8 w-8 rounded-full flex items-center justify-center text-[13px] font-bold transition-colors ${
+                    isCurrent
+                      ? 'bg-[#123B36] text-white ring-4 ring-[#CCFBF1]'
+                      : isCompleted
+                        ? 'bg-emerald-500 text-white group-hover:bg-emerald-600'
+                        : 'bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0]'
+                  }`}
+                >
+                  {isCompleted ? <CheckCircle2 className="h-4 w-4" /> : s.num}
+                </span>
+                <span
+                  className={`text-[12px] sm:text-[12.5px] font-semibold leading-tight ${
+                    isCurrent
+                      ? 'text-[#0F172A]'
+                      : isCompleted
+                        ? 'text-emerald-700'
+                        : 'text-[#64748B]'
+                  }`}
+                >
+                  {s.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
 
       {error && (
-        <div className="p-4 rounded-md bg-destructive/15 text-destructive border border-destructive/20 text-sm flex items-center gap-2">
+        <div className="p-4 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[13.5px] flex items-center gap-2">
           <AlertCircle className="h-4 w-4 shrink-0" />
           <span>{error}</span>
         </div>
