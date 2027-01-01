@@ -448,10 +448,10 @@ export default function DashboardLayout() {
         />
       )}
 
-      {/* Left Sidebar — Executive Deep Slate Navy (#0F172A) */}
+      {/* Left Sidebar — Deep HomeBase Forest (#0E2620) */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-50 bg-[#0F172A] text-slate-300 border-r border-white/[0.08] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
+          'fixed inset-y-0 left-0 z-50 bg-[#0E2620] text-slate-300 border-r border-white/[0.08] flex flex-col transition-all duration-200 lg:static lg:translate-x-0 h-full shrink-0 hb-no-print',
           sidebarOpen ? 'translate-x-0 pointer-events-auto' : '-translate-x-full pointer-events-none lg:pointer-events-auto',
           sidebarCollapsed ? 'lg:w-[72px] w-[250px]' : 'w-[250px]'
         )}

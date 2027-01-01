@@ -334,10 +334,10 @@ export default function TenantLayout() {
         />
       )}
 
-      {/* Left Executive Deep Slate Navy (#0F172A) Sidebar */}
+      {/* Left Sidebar — Deep HomeBase Forest (#0E2620) */}
       <aside
         className={cn(
-          'fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0 bg-[#0F172A] text-slate-300 border-r border-white/[0.08] transition-all duration-200',
+          'fixed lg:static inset-y-0 left-0 z-50 flex flex-col shrink-0 bg-[#0E2620] text-slate-300 border-r border-white/[0.08] transition-all duration-200',
           sidebarCollapsed ? 'lg:w-[70px]' : 'lg:w-[244px]',
           mobileDrawerOpen ? 'translate-x-0 w-[256px] shadow-xl' : '-translate-x-full lg:translate-x-0'
         )}
