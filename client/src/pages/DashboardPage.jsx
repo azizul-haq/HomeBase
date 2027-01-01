@@ -90,10 +90,12 @@ function formatMonthLong(ym, isBn) {
 function getGreeting(isBn) {
   const hour = new Date().getHours();
   if (isBn) {
+    if (hour < 5) return 'স্বাগতম';
     if (hour < 12) return 'সুপ্রভাত';
     if (hour < 17) return 'শুভ অপরাহ্ণ';
     return 'শুভ সন্ধ্যা';
   }
+  if (hour < 5) return 'Welcome back';
   if (hour < 12) return 'Good morning';
   if (hour < 17) return 'Good afternoon';
   return 'Good evening';
@@ -426,45 +428,39 @@ export default function DashboardPage() {
 
   const quickTasks = [
     {
-      label: isBn ? 'ভাড়া আদায়' : 'Collect Rent',
-      to: '/billing/payments',
-      icon: CreditCard,
-      tone: 'bg-emerald-50 text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white',
-      perm: 'payment.collect',
-    },
-    {
       label: isBn ? 'মাসিক বিল' : 'Monthly Bills',
       to: '/billing/invoices',
       icon: Receipt,
-      tone: 'bg-teal-50 text-teal-700 group-hover:bg-teal-600 group-hover:text-white',
+      perm: 'invoice.manage',
+    },
+    {
+      label: isBn ? 'বকেয়া তালিকা' : 'Due List',
+      to: '/billing/dues',
+      icon: Clock,
       perm: 'invoice.manage',
     },
     {
       label: isBn ? 'মিটার এন্ট্রি' : 'Meter Entry',
       to: '/billing/meter-readings',
       icon: Gauge,
-      tone: 'bg-amber-50 text-amber-700 group-hover:bg-amber-500 group-hover:text-white',
       perm: 'meter.enter',
     },
     {
       label: isBn ? 'নতুন মুভ-ইন' : 'New Move-In',
       to: '/move-in',
       icon: UserPlus,
-      tone: 'bg-blue-50 text-blue-700 group-hover:bg-blue-600 group-hover:text-white',
       perm: 'agreement.manage',
     },
     {
       label: isBn ? 'খরচ যোগ' : 'Add Expense',
       to: '/expenses',
       icon: Wallet,
-      tone: 'bg-violet-50 text-violet-700 group-hover:bg-violet-600 group-hover:text-white',
       perm: 'expense.manage',
     },
     {
       label: isBn ? 'মেরামত' : 'Repairs',
       to: '/operations/maintenance',
       icon: Wrench,
-      tone: 'bg-rose-50 text-rose-700 group-hover:bg-rose-600 group-hover:text-white',
       perm: 'maintenance.manage',
     },
   ].filter((a) => isOwner || hasPermission(a.perm));
@@ -495,7 +491,7 @@ export default function DashboardPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       {/* Welcome & Month Controls */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
@@ -708,13 +704,17 @@ export default function DashboardPage() {
                 </div>
                 <div className="flex items-center justify-between text-[12.5px] gap-2">
                   <span className="text-[#64748B] tabular-nums truncate">
-                    {monthBilled > 0
+                    {monthCollected === 0 && prevMonthCollected > 0
                       ? isBn
-                        ? `বিল ${formatMoney(monthBilled)}`
-                        : `of ${formatMoney(monthBilled)} billed`
-                      : isBn
                         ? `গত মাস: ${formatMoney(prevMonthCollected)}`
-                        : `Prev month: ${formatMoney(prevMonthCollected)}`}
+                        : `Last month: ${formatMoney(prevMonthCollected)}`
+                      : monthBilled > 0
+                        ? isBn
+                          ? `বিল ${formatMoney(monthBilled)}`
+                          : `of ${formatMoney(monthBilled)} billed`
+                        : isBn
+                          ? `গত মাস: ${formatMoney(prevMonthCollected)}`
+                          : `Last month: ${formatMoney(prevMonthCollected)}`}
                   </span>
                   <span className="font-bold text-emerald-700 tabular-nums shrink-0">
                     {monthBilled > 0 ? `${collectionRate}%` : formatMonthShort(overview?.prev_month, isBn)}
@@ -779,9 +779,8 @@ export default function DashboardPage() {
                 <span className="text-[#64748B] tabular-nums">
                   {isBn ? 'খরচ' : 'Expenses'}: {formatMoney(monthExpenses)}
                 </span>
-                <span className="font-semibold text-[#334155] tabular-nums">
-                  {activeTenants}{' '}
-                  {isBn ? 'জন ভাড়াটিয়া' : activeTenants === 1 ? 'tenant' : 'tenants'}
+                <span className="inline-flex items-center gap-0.5 font-semibold text-[#0F766E] group-hover:translate-x-0.5 transition-transform">
+                  {isBn ? 'রিপোর্ট' : 'Reports'} <ChevronRight className="h-3.5 w-3.5" />
                 </span>
               </div>
             </Link>
@@ -789,23 +788,22 @@ export default function DashboardPage() {
         )
       )}
 
-      {/* Quick Tasks Strip — Daily Landlord Shortcuts */}
+      {/* Slim Executive Quick Actions Bar */}
       {quickTasks.length > 0 && (
-        <section className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
+        <section className="flex flex-wrap items-center gap-2">
           {quickTasks.map((task) => {
             const Icon = task.icon;
             return (
               <Link
                 key={task.to}
                 to={task.to}
-                className="group bg-white rounded-xl border border-[#E2E8F0] hover:border-[#CBD5E1] hover:shadow-sm px-3.5 py-2.5 flex items-center gap-2.5 transition-all"
+                className="group bg-white rounded-xl border border-[#E2E8F0] hover:border-[#0F766E]/40 hover:bg-[#F0FDFA]/50 px-3.5 py-2 inline-flex items-center gap-2 transition-all"
               >
-                <span
-                  className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 transition-colors ${task.tone}`}
-                >
-                  <Icon className="h-4 w-4" strokeWidth={2} />
-                </span>
-                <span className="text-[13px] font-semibold text-[#0F172A] whitespace-nowrap">
+                <Icon
+                  className="h-4 w-4 text-[#64748B] group-hover:text-[#0F766E] shrink-0 transition-colors"
+                  strokeWidth={2}
+                />
+                <span className="text-[13px] font-semibold text-[#334155] group-hover:text-[#0F172A] whitespace-nowrap">
                   {task.label}
                 </span>
               </Link>
@@ -817,7 +815,7 @@ export default function DashboardPage() {
       {/* Actionable Landlord Card: Who Hasn't Paid Yet (Top 5 Unpaid Flats) */}
       {canViewReports && (
         <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
-          <div className="px-5 sm:px-6 py-4 border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-3">
+          <div className="px-5 sm:px-6 py-3.5 border-b border-[#F1F5F9] flex flex-wrap items-center justify-between gap-3">
             <div className="flex items-center gap-2.5">
               <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
                 {isBn ? 'কারা এখনো ভাড়া দেয়নি' : "Who Hasn't Paid Yet"}
@@ -866,32 +864,46 @@ export default function DashboardPage() {
               <table className="w-full text-left border-collapse text-[13.5px]">
                 <thead>
                   <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-bold uppercase tracking-[0.04em] text-[#64748B]">
-                    <th className="px-5 sm:px-6 py-3">{isBn ? 'ফ্ল্যাট ও ভবন' : 'Flat & Building'}</th>
-                    <th className="px-4 py-3">{isBn ? 'ভাড়াটিয়া' : 'Tenant'}</th>
-                    <th className="px-4 py-3">{isBn ? 'স্ট্যাটাস' : 'Status'}</th>
-                    <th className="px-4 py-3 text-right">{isBn ? 'বকেয়া টাকা' : 'Due Amount'}</th>
-                    <th className="px-5 sm:px-6 py-3 text-right">{isBn ? 'দ্রুত পদক্ষেপ' : 'Quick Actions'}</th>
+                    <th className="px-5 sm:px-6 py-2.5">{isBn ? 'ফ্ল্যাট ও ভবন' : 'Flat & Building'}</th>
+                    <th className="px-4 py-2.5">{isBn ? 'ভাড়াটিয়া ও বিল' : 'Tenant & Bill'}</th>
+                    <th className="px-4 py-2.5">{isBn ? 'স্ট্যাটাস' : 'Status'}</th>
+                    <th className="px-4 py-2.5 text-right">{isBn ? 'বকেয়া টাকা' : 'Due Amount'}</th>
+                    <th className="px-5 sm:px-6 py-2.5 text-right">{isBn ? 'দ্রুত পদক্ষেপ' : 'Quick Actions'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9]">
                   {topUnpaid.map((inv) => {
                     const waUrl = buildWhatsAppUrl(inv.tenant_phone, inv, isBn);
                     const overdueDays = Number(inv.days_overdue || 0);
+                    const invYm =
+                      inv.billing_month
+                        ? String(inv.billing_month).slice(0, 7)
+                        : null;
+                    const monthLabel = invYm
+                      ? `${formatMonthShort(invYm, isBn)} ${invYm.slice(0, 4)}`
+                      : null;
                     return (
                       <tr key={inv.id} className="hover:bg-[#F8FAFC] transition-colors">
-                        <td className="px-5 sm:px-6 py-3.5 whitespace-nowrap">
+                        <td className="px-5 sm:px-6 py-3 whitespace-nowrap">
                           <div className="font-bold text-[#0F172A]">
                             {isBn ? `ফ্ল্যাট ${inv.unit_no}` : `Flat ${inv.unit_no}`}
                           </div>
                           <div className="text-[12px] text-[#64748B]">{inv.building_name}</div>
                         </td>
-                        <td className="px-4 py-3.5 whitespace-nowrap">
-                          <Link
-                            to={`/tenants/${inv.tenant_id}`}
-                            className="font-semibold text-[#0F172A] hover:text-[#0F766E] hover:underline"
-                          >
-                            {inv.tenant_name}
-                          </Link>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <div className="flex items-center gap-2">
+                            <Link
+                              to={`/tenants/${inv.tenant_id}`}
+                              className="font-semibold text-[#0F172A] hover:text-[#0F766E] hover:underline"
+                            >
+                              {inv.tenant_name}
+                            </Link>
+                            {monthLabel && (
+                              <span className="inline-flex items-center px-1.5 py-0.2 rounded-md bg-[#F1F5F9] text-[11px] font-semibold text-[#475569]">
+                                {monthLabel}
+                              </span>
+                            )}
+                          </div>
                           <div className="text-[12px] text-[#64748B]">
                             <Link
                               to={`/billing/invoices/${inv.id}`}
