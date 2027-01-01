@@ -1,4 +1,6 @@
 const licenseService = require('./license.service');
+const { uploadFile } = require('../../utils/storage');
+const { AppError } = require('../../utils/errors');
 
 async function getMe(req, res, next) {
   try {
@@ -43,6 +45,24 @@ async function updateBranding(req, res, next) {
   }
 }
 
+async function uploadLogo(req, res, next) {
+  try {
+    if (!req.file) {
+      throw new AppError('Please select a logo image to upload', 400);
+    }
+    const uploaded = await uploadFile(req.file, 'logos');
+    res.status(200).json({
+      success: true,
+      message: 'Logo uploaded successfully',
+      data: {
+        logo_url: uploaded.url,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 async function updateJoinCode(req, res, next) {
   try {
     const data = await licenseService.updateJoinCode(req.user.owner_id, req.body);
@@ -72,6 +92,7 @@ async function submitRenewal(req, res, next) {
 module.exports = {
   getMe,
   updateBranding,
+  uploadLogo,
   updateJoinCode,
   submitRenewal,
 };

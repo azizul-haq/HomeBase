@@ -13,6 +13,9 @@ import {
   Download,
   Sparkles,
   ExternalLink,
+  Upload,
+  X,
+  Image as ImageIcon,
 } from 'lucide-react';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { Button } from '@/components/ui/button';
@@ -48,6 +51,7 @@ import {
   formatMoney,
   formatHumanLabel,
   formatPaymentMethod,
+  getDocumentUrl,
 } from '@/lib/utils';
 
 export default function LicensePage() {
@@ -55,6 +59,7 @@ export default function LicensePage() {
   const { isBn } = useWorkspaceLang();
   const isOwner = user?.role === 'OWNER';
   const qrRef = useRef(null);
+  const logoInputRef = useRef(null);
 
   const [data, setData] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -65,6 +70,9 @@ export default function LicensePage() {
   const [workspaceName, setWorkspaceName] = useState('');
   const [logoUrl, setLogoUrl] = useState('');
   const [savingBranding, setSavingBranding] = useState(false);
+  const [uploadingLogo, setUploadingLogo] = useState(false);
+  const [dragOverLogo, setDragOverLogo] = useState(false);
+  const [logoImgFailed, setLogoImgFailed] = useState(false);
 
   // Join code form
   const [joinCodeInput, setJoinCodeInput] = useState('');
@@ -127,6 +135,37 @@ export default function LicensePage() {
     link.remove();
     URL.revokeObjectURL(url);
     toast.success(isBn ? 'QR কোড ডাউনলোড হয়েছে' : 'QR code downloaded');
+  };
+
+  const handleLogoFile = async (file) => {
+    if (!file || !isOwner) return;
+    if (!file.type.startsWith('image/')) {
+      toast.error(isBn ? 'শুধুমাত্র ছবির ফাইল (PNG, JPG, WEBP) আপলোড করুন' : 'Please upload an image file (PNG, JPG, WEBP)');
+      return;
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      toast.error(isBn ? 'ফাইলের সাইজ ২ এমবি-এর কম হতে হবে' : 'Image must be under 2MB');
+      return;
+    }
+    setUploadingLogo(true);
+    try {
+      const formData = new FormData();
+      formData.append('file', file);
+      const res = await api.post('/license/logo', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+      });
+      const uploadedUrl = res.data?.logo_url || '';
+      if (uploadedUrl) {
+        setLogoUrl(uploadedUrl);
+        setLogoImgFailed(false);
+        toast.success(isBn ? 'লোগো আপলোড হয়েছে — সেভ করুন' : 'Logo uploaded — click Save Changes');
+      }
+    } catch (err) {
+      toast.error(err.message || (isBn ? 'লোগো আপলোড ব্যর্থ হয়েছে' : 'Logo upload failed'));
+    } finally {
+      setUploadingLogo(false);
+      if (logoInputRef.current) logoInputRef.current.value = '';
+    }
   };
 
   const handleBrandingSubmit = async (e) => {
@@ -418,40 +457,144 @@ export default function LicensePage() {
                 {isBn ? 'ওয়ার্কস্পেসের তথ্য' : 'Workspace Details'}
               </h3>
               <form onSubmit={handleBrandingSubmit} className="mt-4 space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="workspace_name" className="text-[12.5px] font-medium text-[#334155]">
-                      {isBn ? 'বাড়ি / প্রতিষ্ঠানের নাম' : 'Workspace Name'}
-                    </Label>
-                    <Input
-                      id="workspace_name"
-                      value={workspaceName}
-                      onChange={(e) => setWorkspaceName(e.target.value)}
-                      disabled={!isOwner}
-                      required
-                      placeholder="e.g. GreenView Apartments"
-                      className="border-[#CBD5E1] rounded-xl h-10 text-[13.5px]"
-                    />
-                  </div>
-                  <div className="space-y-1.5">
-                    <Label htmlFor="logo_url" className="text-[12.5px] font-medium text-[#334155]">
-                      {isBn ? 'লোগো URL (ঐচ্ছিক)' : 'Logo URL (Optional)'}
-                    </Label>
-                    <Input
-                      id="logo_url"
-                      value={logoUrl}
-                      onChange={(e) => setLogoUrl(e.target.value)}
-                      disabled={!isOwner}
-                      placeholder="https://example.com/logo.png"
-                      className="border-[#CBD5E1] rounded-xl h-10 text-[13.5px]"
-                    />
-                  </div>
+                <div className="space-y-1.5">
+                  <Label htmlFor="workspace_name" className="text-[12.5px] font-medium text-[#334155]">
+                    {isBn ? 'বাড়ি / প্রতিষ্ঠানের নাম' : 'Workspace Name'}
+                  </Label>
+                  <Input
+                    id="workspace_name"
+                    value={workspaceName}
+                    onChange={(e) => setWorkspaceName(e.target.value)}
+                    disabled={!isOwner}
+                    required
+                    placeholder="e.g. GreenView Apartments"
+                    className="border-[#CBD5E1] rounded-xl h-10 text-[13.5px]"
+                  />
                 </div>
+
+                {/* Workspace Logo: Drag & Drop + Preview + Optional URL */}
+                <div className="space-y-2">
+                  <Label htmlFor="logo_url" className="text-[12.5px] font-medium text-[#334155]">
+                    {isBn ? 'ওয়ার্কস্পেস লোগো (ঐচ্ছিক)' : 'Workspace Logo (Optional)'}
+                  </Label>
+
+                  <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                    {/* Live Logo Preview */}
+                    <div className="relative h-16 w-16 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] flex items-center justify-center shrink-0 overflow-hidden">
+                      {logoUrl && !logoImgFailed ? (
+                        <>
+                          <img
+                            src={getDocumentUrl(logoUrl)}
+                            alt="Workspace logo"
+                            onError={() => setLogoImgFailed(true)}
+                            className="h-full w-full object-contain p-1.5"
+                          />
+                          {isOwner && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setLogoUrl('');
+                                setLogoImgFailed(false);
+                              }}
+                              title={isBn ? 'লোগো সরান' : 'Remove logo'}
+                              className="absolute top-1 right-1 h-5 w-5 rounded-full bg-white/90 border border-[#CBD5E1] text-[#475569] hover:text-rose-600 flex items-center justify-center shadow-xs"
+                            >
+                              <X className="h-3 w-3" />
+                            </button>
+                          )}
+                        </>
+                      ) : (
+                        <ImageIcon className="h-6 w-6 text-[#94A3B8]" />
+                      )}
+                    </div>
+
+                    {/* Drag & Drop Zone */}
+                    {isOwner && (
+                      <div
+                        role="button"
+                        tabIndex={0}
+                        onClick={() => !uploadingLogo && logoInputRef.current?.click()}
+                        onKeyDown={(e) => {
+                          if ((e.key === 'Enter' || e.key === ' ') && !uploadingLogo) {
+                            e.preventDefault();
+                            logoInputRef.current?.click();
+                          }
+                        }}
+                        onDragOver={(e) => {
+                          e.preventDefault();
+                          setDragOverLogo(true);
+                        }}
+                        onDragLeave={() => setDragOverLogo(false)}
+                        onDrop={(e) => {
+                          e.preventDefault();
+                          setDragOverLogo(false);
+                          const file = e.dataTransfer?.files?.[0];
+                          if (file) handleLogoFile(file);
+                        }}
+                        className={`flex-1 rounded-xl border border-dashed px-4 py-3 cursor-pointer transition-colors flex items-center gap-3 ${
+                          dragOverLogo
+                            ? 'border-[#0F766E] bg-[#F0FDFA]'
+                            : 'border-[#CBD5E1] bg-[#F8FAFC]/70 hover:border-[#0F766E] hover:bg-[#F8FAFC]'
+                        }`}
+                      >
+                        <input
+                          ref={logoInputRef}
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,image/gif"
+                          className="hidden"
+                          onChange={(e) => {
+                            const file = e.target.files?.[0];
+                            if (file) handleLogoFile(file);
+                          }}
+                        />
+                        <div className="h-9 w-9 rounded-lg bg-white border border-[#E2E8F0] flex items-center justify-center text-[#0F766E] shrink-0">
+                          {uploadingLogo ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Upload className="h-4 w-4" />
+                          )}
+                        </div>
+                        <div className="min-w-0 text-left">
+                          <div className="text-[13px] font-semibold text-[#0F172A]">
+                            {uploadingLogo
+                              ? isBn
+                                ? 'আপলোড হচ্ছে...'
+                                : 'Uploading logo...'
+                              : isBn
+                                ? 'লোগো ড্র্যাগ করে ছাড়ুন বা ক্লিক করুন'
+                                : 'Drag & drop logo here, or click to upload'}
+                          </div>
+                          <div className="text-[11.5px] text-[#64748B]">
+                            PNG, JPG, WEBP · {isBn ? 'সর্বোচ্চ ২ এমবি' : 'Max 2MB'}
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Optional Direct URL Input */}
+                  <Input
+                    id="logo_url"
+                    value={logoUrl}
+                    onChange={(e) => {
+                      setLogoUrl(e.target.value);
+                      setLogoImgFailed(false);
+                    }}
+                    disabled={!isOwner}
+                    placeholder={
+                      isBn
+                        ? 'অথবা সরাসরি লোগো লিংক পেস্ট করুন (https://...)'
+                        : 'Or paste a direct logo URL (https://example.com/logo.png)'
+                    }
+                    className="border-[#CBD5E1] rounded-xl h-9 text-[12.5px] text-[#475569]"
+                  />
+                </div>
+
                 {isOwner && (
                   <div className="flex justify-end">
                     <Button
                       type="submit"
-                      disabled={savingBranding}
+                      disabled={savingBranding || uploadingLogo}
                       className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl h-9 px-4 text-[13px] font-semibold"
                     >
                       {savingBranding && <Loader2 className="h-3.5 w-3.5 mr-1.5 animate-spin" />}
