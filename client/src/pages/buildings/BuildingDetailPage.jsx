@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { KpiCard } from '@/components/ui/KpiCard';
@@ -25,16 +25,11 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
-import {
-  Accordion,
-  AccordionItem,
-  AccordionTrigger,
-  AccordionContent,
-} from '@/components/ui/accordion';
 import { Skeleton } from '@/components/ui/skeleton';
 import { formatMoney, formatEntityId } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { BD_APARTMENT_IMAGES } from '@/lib/bangladeshImages';
 import {
   ArrowLeft,
@@ -42,12 +37,16 @@ import {
   Layers,
   Home,
   CheckCircle2,
-  AlertCircle,
+  DoorOpen,
   Loader2,
   MapPin,
   Pencil,
   Trash2,
   Wrench,
+  LayoutGrid,
+  List,
+  User,
+  UserPlus,
 } from 'lucide-react';
 
 const DETAIL_IMAGES = [
@@ -56,16 +55,47 @@ const DETAIL_IMAGES = [
   BD_APARTMENT_IMAGES.towerThree,
 ];
 
+function getUnitTileTheme(status) {
+  const s = String(status || '').toUpperCase();
+  if (s === 'OCCUPIED') {
+    return {
+      card: 'border-emerald-200/90 border-l-[3px] border-l-emerald-500 bg-emerald-50/35 hover:bg-emerald-50/60',
+      badge: 'bg-emerald-100/90 text-emerald-800',
+      labelEn: 'Occupied',
+      labelBn: 'ভাড়া আছে',
+    };
+  }
+  if (s === 'MAINTENANCE') {
+    return {
+      card: 'border-amber-200/90 border-l-[3px] border-l-amber-500 bg-amber-50/40 hover:bg-amber-50/70',
+      badge: 'bg-amber-100/90 text-amber-800',
+      labelEn: 'Repair',
+      labelBn: 'মেরামত',
+    };
+  }
+  return {
+    card: 'border-blue-200/90 border-l-[3px] border-l-blue-500 bg-blue-50/40 hover:bg-blue-50/70',
+    badge: 'bg-blue-100/90 text-blue-800',
+    labelEn: 'Vacant',
+    labelBn: 'খালি',
+  };
+}
+
 export default function BuildingDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { user, hasPermission } = useAuth();
-  const canDeleteBuilding = user?.role === 'OWNER' || hasPermission('building.manage');
+  const { isBn } = useWorkspaceLang();
+  const canManageBuilding = user?.role === 'OWNER' || hasPermission('building.manage');
+  const canMoveIn = user?.role === 'OWNER' || hasPermission('agreement.manage');
 
   const [building, setBuilding] = useState(null);
   const [floors, setFloors] = useState([]);
   const [units, setUnits] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  const [statusFilter, setStatusFilter] = useState('ALL');
+  const [viewMode, setViewMode] = useState('map');
 
   const [deleteAlertOpen, setDeleteAlertOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
@@ -120,11 +150,15 @@ export default function BuildingDetailPage() {
         total_floors: Number(editForm.total_floors) || 1,
         is_active: Boolean(editForm.is_active),
       });
-      toast.success('Building details updated');
+      toast.success(isBn ? 'ভবনের তথ্য আপডেট হয়েছে' : 'Building details updated');
       setEditModalOpen(false);
       fetchData();
     } catch (err) {
-      setEditError(err.response?.data?.message || err.message || 'Failed to update building');
+      setEditError(
+        err.response?.data?.message ||
+          err.message ||
+          (isBn ? 'ভবন আপডেট করা যায়নি' : 'Failed to update building')
+      );
     } finally {
       setSavingBuilding(false);
     }
@@ -139,8 +173,8 @@ export default function BuildingDetailPage() {
         api.get(`/units?building_id=${id}&limit=100`),
       ]);
       setBuilding(bRes.data);
-      setFloors(fRes.data || []);
-      setUnits(uRes.data || []);
+      setFloors(Array.isArray(fRes.data) ? fRes.data : []);
+      setUnits(Array.isArray(uRes.data) ? uRes.data : []);
     } catch (err) {
       console.error('Failed to load building details:', err);
     } finally {
@@ -156,9 +190,14 @@ export default function BuildingDetailPage() {
     setDeleting(true);
     try {
       await api.delete(`/buildings/${id}`);
+      toast.success(isBn ? 'ভবন ডিলিট করা হয়েছে' : 'Building deleted');
       navigate('/buildings');
     } catch (err) {
-      toast.error(err.response?.data?.message || err.message || 'Failed to delete building');
+      toast.error(
+        err.response?.data?.message ||
+          err.message ||
+          (isBn ? 'ভবন ডিলিট করা যায়নি' : 'Failed to delete building')
+      );
     } finally {
       setDeleting(false);
     }
@@ -173,19 +212,20 @@ export default function BuildingDetailPage() {
         floor_no: Number(floorNo),
         label: floorLabel || `Floor ${floorNo}`,
       });
+      toast.success(isBn ? 'নতুন তলা যোগ করা হয়েছে' : 'Floor added');
       setFloorModalOpen(false);
       setFloorNo('');
       setFloorLabel('');
       fetchData();
     } catch (err) {
-      setFloorError(err.message || 'Failed to add floor');
+      setFloorError(
+        err.response?.data?.message ||
+          err.message ||
+          (isBn ? 'তলা যোগ করা যায়নি' : 'Failed to add floor')
+      );
     } finally {
       setSavingFloor(false);
     }
-  };
-
-  const handleDeleteFloor = (floor) => {
-    setFloorToDelete(floor);
   };
 
   const confirmDeleteFloor = async () => {
@@ -193,37 +233,62 @@ export default function BuildingDetailPage() {
     setDeletingFloor(true);
     try {
       await api.delete(`/floors/${floorToDelete.id}`);
-      toast.success(`Deleted ${floorToDelete.label || 'Floor ' + floorToDelete.floor_no}`);
+      toast.success(
+        isBn
+          ? `${floorToDelete.label || 'তলা ' + floorToDelete.floor_no} ডিলিট হয়েছে`
+          : `Deleted ${floorToDelete.label || 'Floor ' + floorToDelete.floor_no}`
+      );
       setFloorToDelete(null);
       fetchData();
     } catch (err) {
-      toast.error(err.response?.data?.message || err.message || 'Failed to delete floor');
+      toast.error(
+        err.response?.data?.message ||
+          err.message ||
+          (isBn ? 'তলা ডিলিট করা যায়নি' : 'Failed to delete floor')
+      );
     } finally {
       setDeletingFloor(false);
     }
   };
 
+  const sortedFloors = useMemo(() => {
+    return [...floors].sort((a, b) => Number(b.floor_no) - Number(a.floor_no));
+  }, [floors]);
+
+  const floorMap = useMemo(() => {
+    const map = new Map();
+    floors.forEach((f) => map.set(f.id, f));
+    return map;
+  }, [floors]);
+
+  const filteredUnits = useMemo(() => {
+    if (statusFilter === 'ALL') return units;
+    return units.filter((u) => String(u.status || '').toUpperCase() === statusFilter);
+  }, [units, statusFilter]);
+
   if (loading) {
     return (
       <div className="space-y-4">
         <Skeleton className="h-24 w-full rounded-2xl" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
           {Array.from({ length: 4 }).map((_, i) => (
-            <Skeleton key={i} className="h-24 w-full rounded-2xl" />
+            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
           ))}
         </div>
-        <Skeleton className="h-64 w-full rounded-2xl" />
+        <Skeleton className="h-72 w-full rounded-2xl" />
       </div>
     );
   }
 
   if (!building) {
     return (
-      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] text-center py-12">
-        <h3 className="text-[14px] font-bold text-[#0F172A]">Building not found</h3>
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] text-center py-12">
+        <h3 className="text-[15px] font-bold text-[#0F172A]">
+          {isBn ? 'ভবন পাওয়া যায়নি' : 'Building not found'}
+        </h3>
         <Button asChild variant="outline" className="mt-4 gap-2">
           <Link to="/buildings">
-            <ArrowLeft className="h-4 w-4" /> Back to Buildings
+            <ArrowLeft className="h-4 w-4" /> {isBn ? 'ভবন তালিকায় ফিরুন' : 'Back to Buildings'}
           </Link>
         </Button>
       </div>
@@ -235,19 +300,50 @@ export default function BuildingDetailPage() {
   const maintenanceCount = units.filter((u) => u.status === 'MAINTENANCE').length;
   const heroPhoto = DETAIL_IMAGES[Number(building.id || 0) % DETAIL_IMAGES.length];
 
+  const filterPills = [
+    {
+      key: 'ALL',
+      label: isBn ? 'সব' : 'All',
+      count: units.length,
+      dot: 'bg-slate-400',
+      activeCls: 'bg-[#0F172A] text-white border-[#0F172A]',
+    },
+    {
+      key: 'OCCUPIED',
+      label: isBn ? 'ভাড়া আছে' : 'Occupied',
+      count: occupiedCount,
+      dot: 'bg-emerald-500',
+      activeCls: 'bg-emerald-600 text-white border-emerald-600',
+    },
+    {
+      key: 'VACANT',
+      label: isBn ? 'খালি' : 'Vacant',
+      count: vacantCount,
+      dot: 'bg-blue-500',
+      activeCls: 'bg-blue-600 text-white border-blue-600',
+    },
+    {
+      key: 'MAINTENANCE',
+      label: isBn ? 'মেরামত' : 'Repair',
+      count: maintenanceCount,
+      dot: 'bg-amber-500',
+      activeCls: 'bg-amber-500 text-white border-amber-500',
+    },
+  ];
+
   return (
     <div className="space-y-5">
-      {/* Crisp White Figma Property Header Card */}
-      <section className="bg-white rounded-xl border border-[#E2E8F0] p-4 sm:p-5 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
+      {/* Crisp White Property Header Card */}
+      <section className="bg-white rounded-2xl border border-[#E2E8F0] p-4 sm:p-5 shadow-[0_1px_3px_rgba(15,23,42,0.04)]">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           <div className="flex items-start sm:items-center gap-3.5 min-w-0">
             <Button
               asChild
               variant="outline"
               size="icon"
-              className="h-9 w-9 rounded-lg border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] shrink-0"
+              className="h-9 w-9 rounded-xl border-[#E2E8F0] text-[#475569] hover:text-[#0F172A] shrink-0"
             >
-              <Link to="/buildings" aria-label="Back to buildings">
+              <Link to="/buildings" aria-label={isBn ? 'ভবন তালিকায় ফিরুন' : 'Back to buildings'}>
                 <ArrowLeft className="h-4 w-4" />
               </Link>
             </Button>
@@ -258,50 +354,64 @@ export default function BuildingDetailPage() {
               onError={(e) => {
                 e.currentTarget.style.display = 'none';
               }}
-              className="h-14 w-20 sm:h-16 sm:w-24 rounded-lg object-cover border border-[#E2E8F0] shrink-0 bg-[#F1F5F9]"
+              className="h-14 w-20 sm:h-16 sm:w-24 rounded-xl object-cover border border-[#E2E8F0] shrink-0 bg-[#F1F5F9]"
             />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="inline-flex items-center rounded-md bg-[#F1F5F9] border border-[#E2E8F0] px-2 py-0.5 font-mono text-[11px] font-semibold text-[#0F766E]">
+                <span className="inline-flex items-center rounded-md bg-[#F1F5F9] border border-[#E2E8F0] px-2 py-0.5 font-mono text-[11.5px] font-semibold text-[#0F766E]">
                   {formatEntityId('building', building.id)}
                 </span>
-                <h2 className="text-[18px] sm:text-[20px] font-bold font-display text-[#0F172A] truncate">
+                <h2 className="text-[19px] sm:text-[21px] font-bold font-display text-[#0F172A] truncate">
                   {building.name}
                 </h2>
                 <StatusBadge
                   status={building.is_active ? 'ACTIVE' : 'INACTIVE'}
-                  label={building.is_active ? 'Active' : 'Inactive'}
+                  label={
+                    building.is_active
+                      ? isBn
+                        ? 'সচল'
+                        : 'Active'
+                      : isBn
+                        ? 'নিষ্ক্রিয়'
+                        : 'Inactive'
+                  }
                 />
               </div>
-              <p className="text-[12.5px] text-[#64748B] flex items-center gap-1.5 mt-1">
+              <p className="text-[13px] text-[#64748B] flex items-center gap-1.5 mt-1">
                 <MapPin className="h-3.5 w-3.5 text-[#0F766E] shrink-0" />
                 <span className="truncate">
-                  {building.address && building.district &&
+                  {building.address &&
+                  building.district &&
                   building.address.toLowerCase().includes(building.district.toLowerCase())
                     ? building.address
-                    : [building.address || 'Address not set', building.district].filter(Boolean).join(', ')}
+                    : [
+                        building.address || (isBn ? 'ঠিকানা দেওয়া হয়নি' : 'Address not set'),
+                        building.district,
+                      ]
+                        .filter(Boolean)
+                        .join(', ')}
                 </span>
               </p>
             </div>
           </div>
 
-          {canDeleteBuilding && (
+          {canManageBuilding && (
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               <Button
                 variant="outline"
                 size="sm"
                 onClick={handleOpenEditBuilding}
-                className="gap-1.5"
+                className="h-9 rounded-xl gap-1.5"
               >
-                <Pencil className="h-3.5 w-3.5" /> Edit Building
+                <Pencil className="h-3.5 w-3.5" /> {isBn ? 'এডিট' : 'Edit'}
               </Button>
               <Button
                 variant="outline"
                 size="sm"
                 onClick={() => setDeleteAlertOpen(true)}
-                className="gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300"
+                className="h-9 rounded-xl gap-1.5 border-rose-200 text-rose-600 hover:bg-rose-50 hover:text-rose-700 hover:border-rose-300"
               >
-                <Trash2 className="h-3.5 w-3.5" /> Delete
+                <Trash2 className="h-3.5 w-3.5" /> {isBn ? 'ডিলিট' : 'Delete'}
               </Button>
             </div>
           )}
@@ -309,181 +419,364 @@ export default function BuildingDetailPage() {
       </section>
 
       {/* Building Overview KPIs */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard
-          label="Total Flats"
+          label={isBn ? 'মোট ফ্ল্যাট' : 'Total Flats'}
           value={units.length}
-          subtitle={`${floors.length} of ${building.total_floors} floors added`}
+          subtitle={
+            isBn
+              ? `${building.total_floors} তলার মধ্যে ${floors.length}টি যোগ করা`
+              : `${floors.length} of ${building.total_floors} floors added`
+          }
           icon={Home}
           highlight
         />
         <KpiCard
-          label="Occupied Flats"
+          label={isBn ? 'ভাড়া আছে' : 'Occupied Flats'}
           value={occupiedCount}
-          subtitle="Active rental agreements"
+          subtitle={isBn ? 'সচল ভাড়া চুক্তি' : 'Active leases'}
           icon={CheckCircle2}
           accent="emerald"
         />
         <KpiCard
-          label="Vacant Flats"
+          label={isBn ? 'খালি ফ্ল্যাট' : 'Vacant Flats'}
           value={vacantCount}
-          subtitle="Ready for new tenants"
-          icon={AlertCircle}
-          accent="amber"
+          subtitle={isBn ? 'নতুন ভাড়াটিয়ার জন্য প্রস্তুত' : 'Ready for move-in'}
+          icon={DoorOpen}
+          accent="blue"
         />
         <KpiCard
-          label="Under Repair"
+          label={isBn ? 'মেরামত চলছে' : 'Under Repair'}
           value={maintenanceCount}
-          subtitle="Closed for maintenance"
+          subtitle={isBn ? 'রক্ষণাবেক্ষণের জন্য বন্ধ' : 'Paused for maintenance'}
           icon={Wrench}
-          accent="purple"
+          accent="amber"
         />
       </div>
 
-      {/* Floor Plan Management */}
-      <div className="bg-white rounded-xl border border-[#E2E8F0] shadow-[0_1px_2px_rgba(15,23,42,0.03)] overflow-hidden">
-        <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-          <div>
-            <h3 className="text-[15px] font-bold font-display text-[#0F172A]">Floors &amp; Flats</h3>
-            <p className="text-[12.5px] text-[#64748B] mt-0.5">
-              Open any floor to check flat occupancy, tenant names, and monthly rent.
-            </p>
-          </div>
-          <Button
-            type="button"
-            size="sm"
-            onClick={() => setFloorModalOpen(true)}
-            className="gap-1.5 self-start sm:self-auto"
-          >
-            <Plus className="h-3.5 w-3.5" /> Add Floor
-          </Button>
-        </div>
+      {/* Visual Color-Coded Floor-by-Floor Flat Map */}
+      <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] overflow-hidden">
+        {/* Map Header + Clickable Legend Filters + View Toggle */}
+        <div className="px-5 py-4 border-b border-[#E2E8F0] flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
+              {isBn ? 'ফ্লোর ও ফ্ল্যাট ম্যাপ' : 'Floor-by-Floor Flat Map'}
+            </h3>
 
-        <div className="p-5">
-          {floors.length === 0 ? (
-            <div className="text-center py-10 border border-dashed border-[#CBD5E1] bg-[#F8FAFC] rounded-xl">
-              <Layers className="h-8 w-8 text-[#0F766E] mx-auto mb-2" />
-              <p className="text-[13px] font-semibold text-[#0F172A]">No floors added yet</p>
-              <p className="text-[12px] text-[#64748B] mb-3">
-                Add floors one by one, or use Add Multiple Flats on the Flats &amp; Units page.
-              </p>
-              <Button onClick={() => setFloorModalOpen(true)} variant="outline" size="sm">
-                Add Floor 1
-              </Button>
-            </div>
-          ) : (
-            <Accordion type="multiple" defaultValue={floors.map((f) => `floor-${f.id}`)}>
-              {floors.map((floor) => {
-                const floorUnits = units.filter((u) => u.floor_id === floor.id);
-
+            {/* Clickable Color Legend Filter Pills */}
+            <div className="flex flex-wrap items-center gap-1.5">
+              {filterPills.map((pill) => {
+                const active = statusFilter === pill.key;
                 return (
-                  <AccordionItem key={floor.id} value={`floor-${floor.id}`} className="border-[#E2E8F0]">
-                    <AccordionTrigger className="hover:no-underline py-3">
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-[#F1F5F9] border border-[#E2E8F0] flex items-center justify-center font-bold text-xs text-[#0F172A] tabular-nums">
-                          {floor.floor_no}
-                        </div>
-                        <div className="text-left">
-                          <p className="font-semibold text-[13px] text-[#0F172A]">
-                            <span className="font-mono text-[11px] font-semibold text-[#0F766E] mr-1.5">
-                              {formatEntityId('floor', floor.id)}
-                            </span>
-                            {floor.label || `Floor ${floor.floor_no}`}
-                          </p>
-                          <p className="text-[11.5px] text-[#64748B] tabular-nums">
-                            {floorUnits.length} Flats ·{' '}
-                            {floorUnits.filter((u) => u.status === 'OCCUPIED').length} Occupied
-                          </p>
-                        </div>
-                      </div>
-                    </AccordionTrigger>
-
-                    <AccordionContent>
-                      {floorUnits.length === 0 ? (
-                        <div className="p-4 text-[12px] text-[#64748B] bg-[#F8FAFC] rounded-xl border border-[#E2E8F0] flex flex-wrap justify-between items-center gap-2">
-                          <span>No flats added on this floor yet.</span>
-                          <div className="flex items-center gap-2">
-                            <Button asChild size="sm" variant="outline" className="h-7 text-xs">
-                              <Link to={`/units?building_id=${building.id}&floor_id=${floor.id}`}>
-                                Add Flats
-                              </Link>
-                            </Button>
-                            {canDeleteBuilding && (
-                              <Button
-                                size="sm"
-                                variant="ghost"
-                                className="h-7 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700"
-                                onClick={() => handleDeleteFloor(floor)}
-                              >
-                                <Trash2 className="h-3.5 w-3.5 mr-1" /> Delete Floor
-                              </Button>
-                            )}
-                          </div>
-                        </div>
-                      ) : (
-                        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-2">
-                          {floorUnits.map((unit) => (
-                            <div
-                              key={unit.id}
-                              className="p-3.5 border border-[#E2E8F0] rounded-xl bg-white hover:bg-[#F8FAFC] hover:border-[#CBD5E1] transition-colors space-y-2"
-                            >
-                              <div className="flex justify-between items-start gap-2">
-                                <div>
-                                  <span className="block font-mono text-[10.5px] font-medium text-[#0F766E]">
-                                    {formatEntityId('unit', unit.id)}
-                                  </span>
-                                  <span className="font-bold text-[13.5px] text-[#0F172A]">
-                                    Flat {unit.unit_no}
-                                  </span>
-                                </div>
-                                <StatusBadge status={unit.status} />
-                              </div>
-
-                              <div className="text-[11.5px] text-[#64748B] space-y-0.5">
-                                <p>
-                                  {unit.bedrooms || 2} Bed · {unit.bathrooms || 2} Bath ·{' '}
-                                  {unit.area_sqft || '—'} sqft
-                                </p>
-                                <p className="font-bold text-[12.5px] text-[#0F172A] pt-1 tabular-nums">
-                                  {formatMoney(unit.base_rent)} / mo
-                                </p>
-                              </div>
-
-                              {unit.tenant_name && (
-                                <p className="text-[11.5px] text-[#0F766E] font-semibold truncate pt-1.5 border-t border-[#F1F5F9]">
-                                  Tenant: {unit.tenant_name}
-                                </p>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      )}
-                    </AccordionContent>
-                  </AccordionItem>
+                  <button
+                    key={pill.key}
+                    type="button"
+                    onClick={() => setStatusFilter(pill.key)}
+                    className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded-full text-[12px] font-semibold border transition-colors ${
+                      active
+                        ? pill.activeCls
+                        : 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] hover:bg-[#F1F5F9]'
+                    }`}
+                  >
+                    <span
+                      className={`h-2 w-2 rounded-full ${active ? 'bg-white' : pill.dot}`}
+                    />
+                    <span>{pill.label}</span>
+                    <span className="tabular-nums opacity-85">({pill.count})</span>
+                  </button>
                 );
               })}
-            </Accordion>
-          )}
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F1F5F9] p-0.5">
+              <button
+                type="button"
+                onClick={() => setViewMode('map')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-semibold transition-colors ${
+                  viewMode === 'map'
+                    ? 'bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                }`}
+              >
+                <LayoutGrid className="h-3.5 w-3.5" /> {isBn ? 'ম্যাপ' : 'Map'}
+              </button>
+              <button
+                type="button"
+                onClick={() => setViewMode('list')}
+                className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-[12px] font-semibold transition-colors ${
+                  viewMode === 'list'
+                    ? 'bg-white text-[#0F172A] shadow-sm ring-1 ring-[#E2E8F0]'
+                    : 'text-[#64748B] hover:text-[#0F172A]'
+                }`}
+              >
+                <List className="h-3.5 w-3.5" /> {isBn ? 'তালিকা' : 'List'}
+              </button>
+            </div>
+
+            {canManageBuilding && (
+              <Button
+                type="button"
+                size="sm"
+                onClick={() => setFloorModalOpen(true)}
+                className="h-8 rounded-lg gap-1.5 text-[12.5px]"
+              >
+                <Plus className="h-3.5 w-3.5" /> {isBn ? 'তলা যোগ করুন' : 'Add Floor'}
+              </Button>
+            )}
+          </div>
         </div>
-      </div>
+
+        {/* Body: Floor Map OR Compact List */}
+        {floors.length === 0 ? (
+          <div className="p-6">
+            <div className="text-center py-10 border border-dashed border-[#CBD5E1] bg-[#F8FAFC] rounded-xl">
+              <Layers className="h-8 w-8 text-[#0F766E] mx-auto mb-2" />
+              <p className="text-[14px] font-semibold text-[#0F172A]">
+                {isBn ? 'এখনো কোনো তলা যোগ করা হয়নি' : 'No floors added yet'}
+              </p>
+              <p className="text-[12.5px] text-[#64748B] mb-4 mt-1">
+                {isBn
+                  ? 'একটি করে তলা যোগ করুন অথবা ফ্ল্যাট পেজ থেকে একসাথে সব ফ্ল্যাট তৈরি করুন।'
+                  : 'Add floors here or bulk-create flats from the Flats page.'}
+              </p>
+              {canManageBuilding && (
+                <Button onClick={() => setFloorModalOpen(true)} variant="outline" size="sm">
+                  {isBn ? '১ম তলা যোগ করুন' : 'Add Floor 1'}
+                </Button>
+              )}
+            </div>
+          </div>
+        ) : viewMode === 'map' ? (
+          <div className="divide-y divide-[#E2E8F0]">
+            {sortedFloors.map((floor) => {
+              const allFloorUnits = units.filter((u) => u.floor_id === floor.id);
+              const visibleFloorUnits =
+                statusFilter === 'ALL'
+                  ? allFloorUnits
+                  : allFloorUnits.filter(
+                      (u) => String(u.status || '').toUpperCase() === statusFilter
+                    );
+              const floorOcc = allFloorUnits.filter((u) => u.status === 'OCCUPIED').length;
+
+              if (statusFilter !== 'ALL' && visibleFloorUnits.length === 0) {
+                return null;
+              }
+
+              return (
+                <div
+                  key={floor.id}
+                  className="p-4 sm:p-5 flex flex-col md:flex-row gap-4 hover:bg-[#F8FAFC]/50 transition-colors"
+                >
+                  {/* Left Floor Pillar */}
+                  <div className="md:w-40 shrink-0 flex md:flex-col justify-between md:justify-start gap-2 md:border-r md:border-[#F1F5F9] md:pr-4">
+                    <div className="flex items-center gap-2.5">
+                      <span className="h-9 w-9 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A] font-display font-bold text-[13px] flex items-center justify-center shrink-0 tabular-nums">
+                        {floor.floor_no === 0 ? 'G' : `F${floor.floor_no}`}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-[13.5px] font-bold text-[#0F172A] truncate">
+                          {floor.label || (isBn ? `${floor.floor_no} তলা` : `Floor ${floor.floor_no}`)}
+                        </div>
+                        <div className="text-[12px] text-[#64748B] tabular-nums">
+                          {floorOcc}/{allFloorUnits.length} {isBn ? 'ভাড়া আছে' : 'occupied'}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-2 md:mt-2">
+                      <Link
+                        to={`/units?building_id=${building.id}&floor_id=${floor.id}`}
+                        className="text-[12px] font-semibold text-[#0F766E] hover:underline"
+                      >
+                        + {isBn ? 'ফ্ল্যাট' : 'Flats'}
+                      </Link>
+                      {canManageBuilding && allFloorUnits.length === 0 && (
+                        <button
+                          type="button"
+                          onClick={() => setFloorToDelete(floor)}
+                          className="text-[12px] font-medium text-rose-600 hover:underline inline-flex items-center gap-0.5"
+                        >
+                          <Trash2 className="h-3 w-3" /> {isBn ? 'ডিলিট' : 'Delete'}
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Right Color-Coded Flat Tiles */}
+                  <div className="flex-1 min-w-0">
+                    {visibleFloorUnits.length === 0 ? (
+                      <div className="h-full min-h-[72px] rounded-xl border border-dashed border-[#CBD5E1] bg-[#F8FAFC] px-4 py-3 flex flex-wrap items-center justify-between gap-2 text-[13px] text-[#64748B]">
+                        <span>
+                          {isBn ? 'এই তলায় এখনো কোনো ফ্ল্যাট নেই।' : 'No flats on this floor yet.'}
+                        </span>
+                        <Button asChild size="sm" variant="outline" className="h-8 text-[12px]">
+                          <Link to={`/units?building_id=${building.id}&floor_id=${floor.id}`}>
+                            <Plus className="h-3.5 w-3.5 mr-1" /> {isBn ? 'ফ্ল্যাট যোগ করুন' : 'Add Flats'}
+                          </Link>
+                        </Button>
+                      </div>
+                    ) : (
+                      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                        {visibleFloorUnits.map((unit) => {
+                          const tile = getUnitTileTheme(unit.status);
+                          const isVacant = String(unit.status || '').toUpperCase() === 'VACANT';
+                          return (
+                            <div
+                              key={unit.id}
+                              className={`rounded-xl border p-3.5 flex flex-col justify-between gap-2.5 transition-colors ${tile.card}`}
+                            >
+                              <div className="flex items-start justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="text-[14.5px] font-bold font-display text-[#0F172A] truncate">
+                                    {isBn ? `ফ্ল্যাট ${unit.unit_no}` : `Flat ${unit.unit_no}`}
+                                  </div>
+                                  <div className="text-[12px] text-[#64748B] mt-0.5">
+                                    {unit.bedrooms || 2} {isBn ? 'বেড' : 'Bed'} ·{' '}
+                                    {unit.bathrooms || 2} {isBn ? 'বাথ' : 'Bath'}
+                                    {unit.area_sqft ? ` · ${unit.area_sqft} sqft` : ''}
+                                  </div>
+                                </div>
+                                <span
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold shrink-0 ${tile.badge}`}
+                                >
+                                  {isBn ? tile.labelBn : tile.labelEn}
+                                </span>
+                              </div>
+
+                              <div className="pt-2 border-t border-black/5 flex items-center justify-between gap-2">
+                                <div className="min-w-0">
+                                  <div className="text-[13.5px] font-bold text-[#0F172A] tabular-nums">
+                                    {formatMoney(unit.base_rent)}
+                                    <span className="text-[11px] font-medium text-[#64748B]">
+                                      /{isBn ? 'মাস' : 'mo'}
+                                    </span>
+                                  </div>
+                                  {unit.tenant_name && (
+                                    <div className="text-[12px] font-medium text-emerald-800 flex items-center gap-1 truncate mt-0.5">
+                                      <User className="h-3 w-3 shrink-0" />
+                                      <span className="truncate">{unit.tenant_name}</span>
+                                    </div>
+                                  )}
+                                </div>
+
+                                {isVacant && canMoveIn && (
+                                  <Link
+                                    to={`/move-in?building_id=${building.id}&unit_id=${unit.id}`}
+                                    className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[11.5px] font-semibold shrink-0 transition-colors"
+                                  >
+                                    <UserPlus className="h-3 w-3" />
+                                    {isBn ? 'মুভ-ইন' : 'Move-In'}
+                                  </Link>
+                                )}
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        ) : (
+          /* Compact List View */
+          <div className="overflow-x-auto">
+            <table className="w-full text-left border-collapse text-[13.5px]">
+              <thead>
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-bold uppercase tracking-[0.04em] text-[#64748B]">
+                  <th className="px-5 py-3">{isBn ? 'ফ্ল্যাট' : 'Flat'}</th>
+                  <th className="px-4 py-3">{isBn ? 'তলা' : 'Floor'}</th>
+                  <th className="px-4 py-3">{isBn ? 'বিবরণ' : 'Size'}</th>
+                  <th className="px-4 py-3">{isBn ? 'ভাড়াটিয়া' : 'Tenant'}</th>
+                  <th className="px-4 py-3 text-right">{isBn ? 'মাসিক ভাড়া' : 'Monthly Rent'}</th>
+                  <th className="px-4 py-3">{isBn ? 'স্ট্যাটাস' : 'Status'}</th>
+                  <th className="px-5 py-3 text-right">{isBn ? 'অ্যাকশন' : 'Action'}</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-[#F1F5F9]">
+                {filteredUnits.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-6 py-10 text-center text-[13.5px] text-[#64748B]">
+                      {isBn ? 'এই ফিল্টারে কোনো ফ্ল্যাট নেই।' : 'No flats match this filter.'}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredUnits.map((unit) => {
+                    const fl = floorMap.get(unit.floor_id);
+                    const tile = getUnitTileTheme(unit.status);
+                    const isVacant = String(unit.status || '').toUpperCase() === 'VACANT';
+                    return (
+                      <tr key={unit.id} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="px-5 py-3.5 font-bold text-[#0F172A] whitespace-nowrap">
+                          {isBn ? `ফ্ল্যাট ${unit.unit_no}` : `Flat ${unit.unit_no}`}
+                        </td>
+                        <td className="px-4 py-3.5 text-[#475569] whitespace-nowrap">
+                          {fl?.label || (fl ? `Floor ${fl.floor_no}` : '—')}
+                        </td>
+                        <td className="px-4 py-3.5 text-[#64748B] whitespace-nowrap">
+                          {unit.bedrooms || 2} {isBn ? 'বেড' : 'Bed'} · {unit.bathrooms || 2}{' '}
+                          {isBn ? 'বাথ' : 'Bath'}
+                          {unit.area_sqft ? ` · ${unit.area_sqft} sqft` : ''}
+                        </td>
+                        <td className="px-4 py-3.5 text-[#334155] whitespace-nowrap">
+                          {unit.tenant_name || '—'}
+                        </td>
+                        <td className="px-4 py-3.5 text-right font-bold text-[#0F172A] tabular-nums whitespace-nowrap">
+                          {formatMoney(unit.base_rent)}
+                        </td>
+                        <td className="px-4 py-3.5 whitespace-nowrap">
+                          <span
+                            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-[11.5px] font-semibold ${tile.badge}`}
+                          >
+                            {isBn ? tile.labelBn : tile.labelEn}
+                          </span>
+                        </td>
+                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
+                          {isVacant && canMoveIn ? (
+                            <Link
+                              to={`/move-in?building_id=${building.id}&unit_id=${unit.id}`}
+                              className="inline-flex items-center gap-1 h-7 px-2.5 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12px] font-semibold transition-colors"
+                            >
+                              <UserPlus className="h-3.5 w-3.5" />
+                              {isBn ? 'মুভ-ইন' : 'Move-In'}
+                            </Link>
+                          ) : (
+                            <Link
+                              to={`/units?building_id=${building.id}`}
+                              className="text-[12.5px] font-semibold text-[#0F766E] hover:underline"
+                            >
+                              {isBn ? 'ম্যানেজ' : 'Manage'}
+                            </Link>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {/* Add Floor Modal */}
       <Dialog open={floorModalOpen} onOpenChange={setFloorModalOpen}>
         <DialogContent className="max-w-md p-0 overflow-hidden">
           <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
-              Add floor to {building.name}
+              {isBn ? `${building.name}-এ নতুন তলা যোগ করুন` : `Add floor to ${building.name}`}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
-              Enter the floor number and an optional label (for example, 1st Floor or Ground Floor).
+            <DialogDescription className="text-[12.5px] text-[#64748B]">
+              {isBn
+                ? 'তলার নম্বর এবং নাম লিখুন (যেমন: ১ম তলা বা নিচতলা)।'
+                : 'Enter the floor number and an optional label.'}
             </DialogDescription>
           </DialogHeader>
 
           <form onSubmit={handleCreateFloor} className="px-6 py-4 space-y-4">
-            <div className="text-[11px] font-semibold uppercase tracking-[0.06em] text-[#64748B]">
-              Floor Details
-            </div>
-
             {floorError && (
               <div className="p-3 text-xs bg-rose-50 text-rose-700 border border-rose-200 rounded-lg">
                 {floorError}
@@ -491,15 +784,15 @@ export default function BuildingDetailPage() {
             )}
 
             <div className="space-y-1.5">
-              <Label htmlFor="floor_no" className="text-[12px] font-semibold text-[#0F172A]">
-                Floor Number *
+              <Label htmlFor="floor_no" className="text-[12.5px] font-semibold text-[#0F172A]">
+                {isBn ? 'তলার নম্বর *' : 'Floor Number *'}
               </Label>
               <Input
                 id="floor_no"
                 type="number"
                 min="0"
                 max="200"
-                placeholder="e.g. 1 (Ground is 0)"
+                placeholder={isBn ? 'যেমন: 1 (নিচতলা 0)' : 'e.g. 1 (Ground is 0)'}
                 className="tabular-nums"
                 value={floorNo}
                 onChange={(e) => setFloorNo(e.target.value)}
@@ -508,12 +801,12 @@ export default function BuildingDetailPage() {
             </div>
 
             <div className="space-y-1.5">
-              <Label htmlFor="floor_label" className="text-[12px] font-semibold text-[#0F172A]">
-                Display Label (Optional)
+              <Label htmlFor="floor_label" className="text-[12.5px] font-semibold text-[#0F172A]">
+                {isBn ? 'তলার নাম (ঐচ্ছিক)' : 'Display Label (Optional)'}
               </Label>
               <Input
                 id="floor_label"
-                placeholder="e.g. 1st Floor"
+                placeholder={isBn ? 'যেমন: ১ম তলা' : 'e.g. 1st Floor'}
                 value={floorLabel}
                 onChange={(e) => setFloorLabel(e.target.value)}
               />
@@ -526,15 +819,11 @@ export default function BuildingDetailPage() {
                 onClick={() => setFloorModalOpen(false)}
                 disabled={savingFloor}
               >
-                Cancel
+                {isBn ? 'বাতিল' : 'Cancel'}
               </Button>
-              <Button
-                type="submit"
-                disabled={savingFloor}
-                className="gap-2"
-              >
+              <Button type="submit" disabled={savingFloor} className="gap-2">
                 {savingFloor && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save Floor
+                {isBn ? 'সেভ করুন' : 'Save Floor'}
               </Button>
             </DialogFooter>
           </form>
@@ -546,10 +835,12 @@ export default function BuildingDetailPage() {
         <DialogContent className="max-w-lg p-0 overflow-hidden">
           <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0] bg-[#F8FAFC]">
             <DialogTitle className="text-[16px] font-bold text-[#0F172A]">
-              Edit building details
+              {isBn ? 'ভবনের তথ্য এডিট করুন' : 'Edit building details'}
             </DialogTitle>
-            <DialogDescription className="text-[12px] text-[#64748B]">
-              Update the building name, address, floor count, or active status.
+            <DialogDescription className="text-[12.5px] text-[#64748B]">
+              {isBn
+                ? 'ভবনের নাম, ঠিকানা, তলার সংখ্যা বা স্ট্যাটাস পরিবর্তন করুন।'
+                : 'Update the building name, address, floor count, or active status.'}
             </DialogDescription>
           </DialogHeader>
 
@@ -562,8 +853,8 @@ export default function BuildingDetailPage() {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="edit_b_name" className="text-[12px] font-semibold text-[#0F172A]">
-                  Building Name *
+                <Label htmlFor="edit_b_name" className="text-[12.5px] font-semibold text-[#0F172A]">
+                  {isBn ? 'ভবনের নাম *' : 'Building Name *'}
                 </Label>
                 <Input
                   id="edit_b_name"
@@ -576,8 +867,8 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5 sm:col-span-2">
-                <Label htmlFor="edit_b_addr" className="text-[12px] font-semibold text-[#0F172A]">
-                  Street Address
+                <Label htmlFor="edit_b_addr" className="text-[12.5px] font-semibold text-[#0F172A]">
+                  {isBn ? 'ঠিকানা' : 'Street Address'}
                 </Label>
                 <Input
                   id="edit_b_addr"
@@ -587,8 +878,8 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_b_div" className="text-[12px] font-semibold text-[#0F172A]">
-                  Division
+                <Label htmlFor="edit_b_div" className="text-[12.5px] font-semibold text-[#0F172A]">
+                  {isBn ? 'বিভাগ' : 'Division'}
                 </Label>
                 <Input
                   id="edit_b_div"
@@ -598,8 +889,8 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_b_dist" className="text-[12px] font-semibold text-[#0F172A]">
-                  District
+                <Label htmlFor="edit_b_dist" className="text-[12.5px] font-semibold text-[#0F172A]">
+                  {isBn ? 'জেলা' : 'District'}
                 </Label>
                 <Input
                   id="edit_b_dist"
@@ -609,8 +900,8 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_b_upz" className="text-[12px] font-semibold text-[#0F172A]">
-                  Upazila / Area
+                <Label htmlFor="edit_b_upz" className="text-[12.5px] font-semibold text-[#0F172A]">
+                  {isBn ? 'উপজেলা / এলাকা' : 'Upazila / Area'}
                 </Label>
                 <Input
                   id="edit_b_upz"
@@ -620,8 +911,8 @@ export default function BuildingDetailPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="edit_b_floors" className="text-[12px] font-semibold text-[#0F172A]">
-                  Planned Total Floors *
+                <Label htmlFor="edit_b_floors" className="text-[12.5px] font-semibold text-[#0F172A]">
+                  {isBn ? 'মোট তলা *' : 'Total Floors *'}
                 </Label>
                 <Input
                   id="edit_b_floors"
@@ -638,9 +929,13 @@ export default function BuildingDetailPage() {
 
             <div className="flex items-center justify-between p-3 border border-[#E2E8F0] bg-[#F8FAFC] rounded-xl">
               <div>
-                <p className="text-[12px] font-semibold text-[#0F172A]">Active Building</p>
-                <p className="text-[11px] text-[#64748B]">
-                  Include this building in active rent billing and flat lists
+                <p className="text-[12.5px] font-semibold text-[#0F172A]">
+                  {isBn ? 'সচল ভবন' : 'Active Building'}
+                </p>
+                <p className="text-[11.5px] text-[#64748B]">
+                  {isBn
+                    ? 'বিলিং ও ফ্ল্যাট তালিকায় এই ভবন দেখাবে'
+                    : 'Include this building in active billing and flat lists'}
                 </p>
               </div>
               <Switch
@@ -656,67 +951,103 @@ export default function BuildingDetailPage() {
                 onClick={() => setEditModalOpen(false)}
                 disabled={savingBuilding}
               >
-                Cancel
+                {isBn ? 'বাতিল' : 'Cancel'}
               </Button>
-              <Button
-                type="submit"
-                disabled={savingBuilding}
-                className="gap-2"
-              >
+              <Button type="submit" disabled={savingBuilding} className="gap-2">
                 {savingBuilding && <Loader2 className="h-4 w-4 animate-spin" />}
-                Save Changes
+                {isBn ? 'পরিবর্তন সেভ করুন' : 'Save Changes'}
               </Button>
             </DialogFooter>
           </form>
         </DialogContent>
       </Dialog>
 
+      {/* Delete Building Dialog */}
       <AlertDialog open={deleteAlertOpen} onOpenChange={setDeleteAlertOpen}>
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete building?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {isBn ? 'ভবন ডিলিট করবেন?' : 'Delete building?'}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete{' '}
-              <span className="font-semibold text-foreground">{building.name}</span>?
-              Buildings that still have flats cannot be deleted until those flats are removed.
+              {isBn ? (
+                <>
+                  আপনি কি নিশ্চিত <span className="font-semibold text-foreground">{building.name}</span> ডিলিট করতে চান? ফ্ল্যাট থাকা অবস্থায় ভবন ডিলিট করা যাবে না।
+                </>
+              ) : (
+                <>
+                  Are you sure you want to delete{' '}
+                  <span className="font-semibold text-foreground">{building.name}</span>?
+                  Buildings that still have flats cannot be deleted until those flats are removed.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deleting}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deleting}>{isBn ? 'বাতিল' : 'Cancel'}</AlertDialogCancel>
             <AlertDialogAction
               onClick={handleDeleteBuilding}
               disabled={deleting}
               className="bg-rose-600 text-white hover:bg-rose-700"
             >
-              {deleting ? 'Deleting...' : 'Delete Building'}
+              {deleting
+                ? isBn
+                  ? 'ডিলিট হচ্ছে...'
+                  : 'Deleting...'
+                : isBn
+                  ? 'ডিলিট করুন'
+                  : 'Delete Building'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
       </AlertDialog>
 
+      {/* Delete Floor Dialog */}
       <AlertDialog
         open={!!floorToDelete}
         onOpenChange={(open) => !open && setFloorToDelete(null)}
       >
         <AlertDialogContent>
           <AlertDialogHeader>
-            <AlertDialogTitle>Delete floor?</AlertDialogTitle>
+            <AlertDialogTitle>
+              {isBn ? 'তলা ডিলিট করবেন?' : 'Delete floor?'}
+            </AlertDialogTitle>
             <AlertDialogDescription>
-              Are you sure you want to delete{' '}
-              <span className="font-semibold text-foreground">
-                {floorToDelete?.label || `Floor ${floorToDelete?.floor_no}`}
-              </span>
-              ? Floors that still have flats cannot be deleted until those flats are removed.
+              {isBn ? (
+                <>
+                  আপনি কি নিশ্চিত{' '}
+                  <span className="font-semibold text-foreground">
+                    {floorToDelete?.label || `${floorToDelete?.floor_no} তলা`}
+                  </span>{' '}
+                  ডিলিট করতে চান?
+                </>
+              ) : (
+                <>
+                  Are you sure you want to delete{' '}
+                  <span className="font-semibold text-foreground">
+                    {floorToDelete?.label || `Floor ${floorToDelete?.floor_no}`}
+                  </span>
+                  ? Floors that still have flats cannot be deleted until those flats are removed.
+                </>
+              )}
             </AlertDialogDescription>
           </AlertDialogHeader>
           <AlertDialogFooter>
-            <AlertDialogCancel disabled={deletingFloor}>Cancel</AlertDialogCancel>
+            <AlertDialogCancel disabled={deletingFloor}>
+              {isBn ? 'বাতিল' : 'Cancel'}
+            </AlertDialogCancel>
             <AlertDialogAction
               onClick={confirmDeleteFloor}
               disabled={deletingFloor}
               className="bg-rose-600 text-white hover:bg-rose-700"
             >
-              {deletingFloor ? 'Deleting...' : 'Delete Floor'}
+              {deletingFloor
+                ? isBn
+                  ? 'ডিলিট হচ্ছে...'
+                  : 'Deleting...'
+                : isBn
+                  ? 'তলা ডিলিট করুন'
+                  : 'Delete Floor'}
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
