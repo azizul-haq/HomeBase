@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '@/api/axios';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
+import BillingSubNav from '@/components/billing/BillingSubNav';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -216,28 +217,20 @@ export default function MeterReadingsPage() {
 
   return (
     <div className="space-y-5">
-      {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
-        <div>
-          <h2 className="text-[18px] font-bold font-display text-[#0F172A]">
-            {isBn ? 'মিটার রিডিং এন্ট্রি' : 'Meter Readings Entry'}
-          </h2>
-          <p className="text-[13px] text-[#64748B] mt-0.5">
-            {isBn
-              ? 'বিদ্যুৎ, গ্যাস বা পানির চলতি মাসের রিডিং লিখুন — আগের মাসের রিডিং স্বয়ংক্রিয়ভাবে বসবে।'
-              : 'Enter monthly meter readings — previous month values carry forward automatically.'}
-          </p>
-        </div>
-
-        <Button
-          onClick={handleSaveAll}
-          disabled={saving || gridData.length === 0}
-          className="h-10 rounded-xl gap-2 bg-[#123B36] hover:bg-[#194E47] text-white"
-        >
-          {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
-          {isBn ? 'সব রিডিং সেভ করুন' : 'Save All Readings'}
-        </Button>
-      </div>
+      {/* 4-Tab Rent & Bills Navigation */}
+      <BillingSubNav
+        rightSlot={
+          <Button
+            onClick={handleSaveAll}
+            disabled={saving || gridData.length === 0}
+            size="sm"
+            className="h-9 rounded-xl gap-2 bg-[#123B36] hover:bg-[#194E47] text-white text-[13px]"
+          >
+            {saving ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
+            {isBn ? 'সব রিডিং সেভ করুন' : 'Save All Readings'}
+          </Button>
+        }
+      />
 
       {/* KPI Strip */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import api from '@/api/axios';
 import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
+import BillingSubNav from '@/components/billing/BillingSubNav';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -167,33 +168,18 @@ export default function BillTypesPage() {
 
   return (
     <div className="space-y-5">
-      {/* Sub-Navigation Tabs: Monthly Bills | Bill Types */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 rounded-xl bg-white border border-[#E2E8F0] p-1 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <Link
-            to="/billing/invoices"
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] text-[13px] font-semibold transition-colors"
+      {/* 4-Tab Rent & Bills Navigation */}
+      <BillingSubNav
+        rightSlot={
+          <Button
+            onClick={handleOpenAdd}
+            size="sm"
+            className="h-9 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white gap-1.5 text-[13px]"
           >
-            <Receipt className="h-3.5 w-3.5" />
-            {isBn ? 'মাসিক বিল' : 'Monthly Bills'}
-          </Link>
-          <Link
-            to="/billing/bill-types"
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#123B36] text-white text-[13px] font-semibold"
-          >
-            <Sliders className="h-3.5 w-3.5" />
-            {isBn ? 'বিলের ধরন ও রেট' : 'Bill Types & Rates'}
-          </Link>
-        </div>
-
-        <Button
-          onClick={handleOpenAdd}
-          size="sm"
-          className="h-9 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white gap-1.5 text-[13px]"
-        >
-          <Plus className="h-4 w-4" /> {isBn ? 'নতুন বিলের ধরন' : 'Add Bill Type'}
-        </Button>
-      </div>
+            <Plus className="h-4 w-4" /> {isBn ? 'নতুন বিলের ধরন' : 'Add Bill Type'}
+          </Button>
+        }
+      />
 
       {/* Grid of Categories */}
       {loading ? (

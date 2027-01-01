@@ -4,6 +4,7 @@ import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
+import BillingSubNav from '@/components/billing/BillingSubNav';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -302,6 +303,9 @@ export default function DuesPage() {
 
   return (
     <div className="space-y-5">
+      {/* 4-Tab Rent & Bills Navigation */}
+      <BillingSubNav />
+
       {/* 5-Column Aging Buckets KPI Strip */}
       <div className="grid gap-3.5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-5">
         <KpiCard

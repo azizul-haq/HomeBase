@@ -3,6 +3,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
@@ -72,6 +73,7 @@ import {
 
 export default function OperationsPage() {
   const { user, hasPermission } = useAuth();
+  const { isBn } = useWorkspaceLang();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -468,87 +470,75 @@ export default function OperationsPage() {
   return (
     <div className="space-y-5">
       {activeTab === 'maintenance' && canMaint && (
-        <>
-          <div className="flex flex-wrap items-center justify-end gap-2.5">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('maintenance');
-                setMaintStatusFilter('OPEN');
-              }}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] text-[12.5px] font-semibold text-[#334155] hover:border-[#0F766E]/35"
-            >
-              <Bell className="h-3.5 w-3.5 text-[#0F766E]" />
-              {openMaintCount} Open Tickets
-            </button>
-          </div>
-
-          {/* 4 Top KPI Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-            <KpiCard
-              label="OPEN WORK ORDERS"
-          value={openMaintCount}
-          subtitle={`${maintenance.filter((t) => ['URGENT', 'EMERGENCY'].includes(String(t.priority || '').toUpperCase())).length} emergency · ${inProgressMaintCount} in progress`}
-          icon={Wrench}
-          accent="sky"
-        />
-        <KpiCard
-          label="IN PROGRESS"
-          value={inProgressMaintCount}
-          subtitle="Mechanics currently working on-site"
-          icon={Clock}
-          accent="amber"
-        />
-        <KpiCard
-          label="RESOLVED"
-          value={resolvedMaintCount}
-          subtitle="Completed & closed tickets"
-          icon={CheckCircle2}
-          accent="emerald"
-        />
-            <KpiCard
-              label="MAINTENANCE SPEND"
-              value={formatMoney(maintSpend)}
-              subtitle="Auto-linked to property expenses"
-              icon={Receipt}
-              accent="purple"
-            />
-          </div>
-        </>
+        <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <KpiCard
+            label={isBn ? 'চলমান মেরামত' : 'Open Repairs'}
+            value={openMaintCount}
+            subtitle={
+              isBn
+                ? `${maintenance.filter((t) => ['URGENT', 'EMERGENCY'].includes(String(t.priority || '').toUpperCase())).length}টি জরুরি · ${inProgressMaintCount}টি চলছে`
+                : `${maintenance.filter((t) => ['URGENT', 'EMERGENCY'].includes(String(t.priority || '').toUpperCase())).length} urgent · ${inProgressMaintCount} in progress`
+            }
+            icon={Wrench}
+            accent="blue"
+            highlight
+          />
+          <KpiCard
+            label={isBn ? 'কাজ চলছে' : 'In Progress'}
+            value={inProgressMaintCount}
+            subtitle={isBn ? 'মিস্ত্রি কাজ করছেন' : 'Assigned to technicians'}
+            icon={Clock}
+            accent="amber"
+          />
+          <KpiCard
+            label={isBn ? 'সমাধান হয়েছে' : 'Resolved'}
+            value={resolvedMaintCount}
+            subtitle={isBn ? 'সম্পন্ন কাজ' : 'Completed requests'}
+            icon={CheckCircle2}
+            accent="emerald"
+          />
+          <KpiCard
+            label={isBn ? 'মেরামত খরচ' : 'Repair Spend'}
+            value={formatMoney(maintSpend)}
+            subtitle={isBn ? 'খরচের হিসাবে যুক্ত' : 'Linked to expenses'}
+            icon={Receipt}
+            accent="teal"
+          />
+        </div>
       )}
 
       <Tabs value={activeTab} onValueChange={handleTabChange} className="space-y-4">
-        <TabsList className="bg-white border border-[#E5E7EB] p-1 rounded-[10px] flex flex-wrap sm:inline-flex w-full sm:w-auto gap-1 h-auto">
+        <TabsList className="bg-white border border-[#E2E8F0] p-1 rounded-xl shadow-[0_1px_2px_rgba(15,23,42,0.03)] flex flex-wrap sm:inline-flex w-full sm:w-auto gap-1 h-auto">
           {canMaint && (
             <TabsTrigger
               value="maintenance"
-              className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
+              className="gap-1.5 text-[13px] font-semibold data-[state=active]:bg-[#123B36] data-[state=active]:text-white rounded-lg px-3.5 h-8"
             >
-              <Wrench className="h-3.5 w-3.5" /> Maintenance
+              <Wrench className="h-3.5 w-3.5" /> {isBn ? 'মেরামত' : 'Repairs'}
             </TabsTrigger>
           )}
           {canComplaint && (
             <TabsTrigger
               value="complaints"
-              className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
+              className="gap-1.5 text-[13px] font-semibold data-[state=active]:bg-[#123B36] data-[state=active]:text-white rounded-lg px-3.5 h-8"
             >
-              <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints
+              <MessageSquareWarning className="h-3.5 w-3.5" /> {isBn ? 'অভিযোগ' : 'Complaints'}
             </TabsTrigger>
           )}
           {canNotice && (
             <TabsTrigger
               value="notices"
-              className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
+              className="gap-1.5 text-[13px] font-semibold data-[state=active]:bg-[#123B36] data-[state=active]:text-white rounded-lg px-3.5 h-8"
             >
-              <Bell className="h-3.5 w-3.5" /> Notices
+              <Bell className="h-3.5 w-3.5" /> {isBn ? 'নোটিশ বোর্ড' : 'Notices'}
             </TabsTrigger>
           )}
           {canMechanics && (
             <TabsTrigger
               value="mechanics"
-              className="gap-1.5 text-xs data-[state=active]:bg-[#0E2620] data-[state=active]:text-white rounded-lg"
+              className="gap-1.5 text-[13px] font-semibold data-[state=active]:bg-[#123B36] data-[state=active]:text-white rounded-lg px-3.5 h-8"
             >
-              <Users className="h-3.5 w-3.5" /> Mechanics
+              <Users className="h-3.5 w-3.5" /> {isBn ? 'মিস্ত্রি তালিকা' : 'Mechanics'}
             </TabsTrigger>
           )}
         </TabsList>

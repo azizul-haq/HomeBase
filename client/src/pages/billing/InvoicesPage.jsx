@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
+import BillingSubNav from '@/components/billing/BillingSubNav';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -208,32 +209,9 @@ export default function InvoicesPage() {
 
   return (
     <div className="space-y-5">
-      {/* Sub-Navigation Tabs: Monthly Bills | Bill Types */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="inline-flex items-center gap-1 rounded-xl bg-white border border-[#E2E8F0] p-1 shadow-[0_1px_2px_rgba(15,23,42,0.03)]">
-          <Link
-            to="/billing/invoices"
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg bg-[#123B36] text-white text-[13px] font-semibold"
-          >
-            <Receipt className="h-3.5 w-3.5" />
-            {isBn ? 'মাসিক বিল' : 'Monthly Bills'}
-          </Link>
-          <Link
-            to="/billing/bill-types"
-            className="inline-flex items-center gap-1.5 h-8 px-3.5 rounded-lg text-[#475569] hover:text-[#0F172A] hover:bg-[#F8FAFC] text-[13px] font-semibold transition-colors"
-          >
-            <Sliders className="h-3.5 w-3.5" />
-            {isBn ? 'বিলের ধরন ও রেট' : 'Bill Types & Rates'}
-          </Link>
-        </div>
-
-        <div className="flex items-center gap-2">
-          <Link
-            to="/billing/dues"
-            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] font-semibold text-[#334155] transition-colors"
-          >
-            {isBn ? 'বকেয়া তালিকা' : 'Due List'}
-          </Link>
+      {/* 4-Tab Rent & Bills Navigation */}
+      <BillingSubNav
+        rightSlot={
           <Button
             size="sm"
             onClick={() => setGenerateModalOpen(true)}
@@ -242,8 +220,8 @@ export default function InvoicesPage() {
             <Plus className="h-4 w-4" />
             {isBn ? 'মাসিক বিল তৈরি করুন' : 'Generate Monthly Bills'}
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* 4 Clean KPI Cards */}
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">

@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { DataTableShell } from '@/components/ui/DataTableShell';
 import { StatusBadge } from '@/components/ui/StatusBadge';
@@ -50,6 +51,7 @@ import {
 export default function ExpensesPage() {
   const { user } = useAuth();
   const { selectedBuildingId: scopeBuildingId } = useBuildingScope();
+  const { isBn } = useWorkspaceLang();
   const isOwner = user?.role === 'OWNER';
   const [expenses, setExpenses] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -276,44 +278,49 @@ export default function ExpensesPage() {
   }, [summary, expenses, categories.length]);
 
   const columns = [
-    { key: 'id', label: 'EXPENSE ID' },
-    { key: 'date', label: 'DATE' },
-    { key: 'category', label: 'CATEGORY' },
-    { key: 'property', label: 'PROPERTY' },
-    { key: 'description', label: 'DESCRIPTION & RECIPIENT' },
-    { key: 'amount', label: 'AMOUNT', align: 'right' },
-    { key: 'actions', label: 'ACTIONS', align: 'right' },
+    { key: 'id', label: isBn ? 'আইডি' : 'ID' },
+    { key: 'date', label: isBn ? 'তারিখ' : 'Date' },
+    { key: 'category', label: isBn ? 'ক্যাটাগরি' : 'Category' },
+    { key: 'property', label: isBn ? 'ভবন' : 'Building' },
+    { key: 'description', label: isBn ? 'বিবরণ ও প্রাপক' : 'Description & Paid To' },
+    { key: 'amount', label: isBn ? 'টাকা' : 'Amount', align: 'right' },
+    { key: 'actions', label: isBn ? 'অ্যাকশন' : 'Actions', align: 'right' },
   ];
 
   return (
-    <div className="space-y-4">
-      {/* 4 Top KPI Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3.5">
+    <div className="space-y-5">
+      {/* 4 Clean KPI Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         <KpiCard
-          label="TOTAL EXPENSES"
+          label={isBn ? 'মোট খরচ' : 'Total Expenses'}
           value={formatMoney(kpis.totalAmount)}
-          subtitle={`${kpis.totalCount} recorded entries in view`}
+          subtitle={isBn ? `${kpis.totalCount}টি খরচের এন্ট্রি` : `${kpis.totalCount} entries in view`}
           icon={Wallet}
-          accent="purple"
-        />
-        <KpiCard
-          label="THIS MONTH"
-          value={formatMoney(kpis.thisMonthAmount)}
-          subtitle="Current month operating spend"
-          icon={Calendar}
           accent="teal"
+          highlight
         />
         <KpiCard
-          label="CATEGORIES"
-          value={kpis.categoriesCount}
-          subtitle="Configured expense categories"
-          icon={Layers}
+          label={isBn ? 'এই মাসের খরচ' : 'This Month'}
+          value={formatMoney(kpis.thisMonthAmount)}
+          subtitle={isBn ? 'চলতি মাসের পরিচালনা ব্যয়' : 'Current month spend'}
+          icon={Calendar}
           accent="blue"
         />
         <KpiCard
-          label="LINKED REPAIRS"
+          label={isBn ? 'ক্যাটাগরি' : 'Categories'}
+          value={kpis.categoriesCount}
+          subtitle={isBn ? 'খরচের খাতসমূহ' : 'Expense categories'}
+          icon={Layers}
+          accent="emerald"
+        />
+        <KpiCard
+          label={isBn ? 'মেরামত খরচ' : 'Repair Costs'}
           value={formatMoney(kpis.linkedRepairsAmount)}
-          subtitle={`${kpis.linkedRepairsCount} auto-linked maintenance tickets`}
+          subtitle={
+            isBn
+              ? `${kpis.linkedRepairsCount}টি মেরামত কাজ থেকে`
+              : `From ${kpis.linkedRepairsCount} repair ticket(s)`
+          }
           icon={Wrench}
           accent="amber"
         />
@@ -322,18 +329,18 @@ export default function ExpensesPage() {
       {/* Expenses Table */}
       <DataTableShell
         primaryAction={{
-          label: 'Record expense',
+          label: isBn ? 'খরচ যোগ করুন' : 'Add Expense',
           icon: Plus,
           onClick: handleOpenAddModal,
         }}
         secondaryActions={[
           {
-            label: 'Categories',
+            label: isBn ? 'ক্যাটাগরি' : 'Categories',
             icon: Layers,
             onClick: () => setCatModalOpen(true),
           },
           {
-            label: 'Refresh',
+            label: isBn ? 'রিফ্রেশ' : 'Refresh',
             icon: RefreshCw,
             onClick: fetchExpenses,
           },
@@ -343,7 +350,9 @@ export default function ExpensesPage() {
           setSearch(val);
           setPage(1);
         }}
-        searchPlaceholder="Search description, recipient, property..."
+        searchPlaceholder={
+          isBn ? 'বিবরণ, প্রাপক বা ভবন খুঁজুন...' : 'Search description, paid to, building...'
+        }
         filters={
           <>
             <select
@@ -352,9 +361,9 @@ export default function ExpensesPage() {
                 setSelectedCategory(e.target.value);
                 setPage(1);
               }}
-              className="h-9 rounded-lg border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#334155] focus:outline-none focus:ring-1 focus:ring-[#0F766E] focus:border-[#0E2620]"
+              className="h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[13px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
             >
-              <option value="ALL">All categories</option>
+              <option value="ALL">{isBn ? 'সব ক্যাটাগরি' : 'All categories'}</option>
               {categories.map((c) => (
                 <option key={c.id} value={String(c.id)}>
                   {c.name}

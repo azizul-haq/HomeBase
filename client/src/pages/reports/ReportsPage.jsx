@@ -14,7 +14,9 @@ import {
 import { toast } from 'sonner';
 import { formatMoney, formatEntityId, getTodayDhaka } from '@/lib/utils';
 import { useAuth } from '@/context/AuthContext';
-import { Loader2 } from 'lucide-react';
+import { useBuildingScope } from '@/context/BuildingScopeContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
+import { Loader2, Printer, Download, Eye } from 'lucide-react';
 
 const REPORT_CARDS = [
   {
@@ -124,10 +126,16 @@ function flattenRecord(obj, prefix = '', out = {}) {
 
 export default function ReportsPage() {
   const { user } = useAuth();
+  const { selectedBuildingId: scopeBuildingId } = useBuildingScope();
+  const { isBn } = useWorkspaceLang();
   const [buildings, setBuildings] = useState([]);
   const [fromDate, setFromDate] = useState(() => `${getTodayDhaka().slice(0, 7)}-01`);
   const [toDate, setToDate] = useState(() => getTodayDhaka());
-  const [buildingId, setBuildingId] = useState('');
+  const [buildingId, setBuildingId] = useState(scopeBuildingId !== 'ALL' ? scopeBuildingId : '');
+
+  useEffect(() => {
+    setBuildingId(scopeBuildingId !== 'ALL' ? scopeBuildingId : '');
+  }, [scopeBuildingId]);
 
   const [runningId, setRunningId] = useState(null);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -242,49 +250,70 @@ export default function ReportsPage() {
   };
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
       {/* Top Filter Card */}
-      <div className="bg-white rounded-[10px] border border-[#E5E7EB] p-5 space-y-4">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <h2 className="text-[14px] font-bold text-[#0F172A]">Report library</h2>
-          <span className="text-[11px] text-[#475569]">
-            Pick a report, set a date range or building filter, run preview or export CSV.
-          </span>
+      <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <h2 className="text-[16px] font-bold font-display text-[#0F172A]">
+              {isBn ? 'ফিন্যান্সিয়াল ও ভবন রিপোর্ট' : 'Financial & Property Reports'}
+            </h2>
+            <p className="text-[12.5px] text-[#64748B] mt-0.5">
+              {isBn
+                ? 'তারিখ ও ভবন নির্বাচন করে রিপোর্ট দেখুন, প্রিন্ট করুন অথবা CSV ডাউনলোড করুন।'
+                : 'Select date range and building to preview, print, or export CSV.'}
+            </p>
+          </div>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => window.print()}
+            className="h-9 rounded-xl gap-1.5 border-[#E2E8F0] hb-no-print"
+          >
+            <Printer className="h-3.5 w-3.5" /> {isBn ? 'প্রিন্ট' : 'Print'}
+          </Button>
         </div>
 
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 flex-1 max-w-2xl">
             <div className="space-y-1">
-              <Label className="text-[11px] font-medium text-[#334155]">From</Label>
+              <Label className="text-[12px] font-semibold text-[#334155]">
+                {isBn ? 'শুরুর তারিখ' : 'From'}
+              </Label>
               <Input
                 type="date"
                 value={fromDate}
                 onChange={(e) => setFromDate(e.target.value)}
-                className="h-9 border-[#E5E7EB] text-[12px] tabular-nums focus:border-[#0E2620]"
+                className="h-9 rounded-lg border-[#CBD5E1] text-[13px] tabular-nums"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-[11px] font-medium text-[#334155]">To</Label>
+              <Label className="text-[12px] font-semibold text-[#334155]">
+                {isBn ? 'শেষ তারিখ' : 'To'}
+              </Label>
               <Input
                 type="date"
                 value={toDate}
                 onChange={(e) => setToDate(e.target.value)}
-                className="h-9 border-[#E5E7EB] text-[12px] tabular-nums focus:border-[#0E2620]"
+                className="h-9 rounded-lg border-[#CBD5E1] text-[13px] tabular-nums"
               />
             </div>
 
             <div className="space-y-1">
-              <Label className="text-[11px] font-medium text-[#334155]">Building</Label>
+              <Label className="text-[12px] font-semibold text-[#334155]">
+                {isBn ? 'ভবন' : 'Building'}
+              </Label>
               <select
                 value={buildingId}
                 onChange={(e) => setBuildingId(e.target.value)}
-                className="w-full h-9 rounded-md border border-[#E5E7EB] bg-white px-3 text-[12px] text-[#0F172A] focus:outline-none focus:ring-1 focus:ring-[#0F766E]"
+                className="w-full h-9 rounded-lg border border-[#CBD5E1] bg-white px-3 text-[13px] text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E]"
               >
-                <option value="">All buildings</option>
+                <option value="">{isBn ? 'সব ভবন' : 'All buildings'}</option>
                 {buildings.map((b) => (
                   <option key={b.id} value={b.id}>
-                    {formatEntityId('building', b.id)} · {b.name}
+                    {b.name}
                   </option>
                 ))}
               </select>
@@ -298,9 +327,9 @@ export default function ReportsPage() {
               setToDate('');
               setBuildingId('');
             }}
-            className="h-9 px-3.5 rounded-lg border border-[#E5E7EB] bg-white hover:bg-[#F9FAFB] text-[12px] font-semibold text-[#0F172A] transition-colors self-start md:self-auto"
+            className="h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] font-semibold text-[#334155] transition-colors self-start md:self-auto"
           >
-            Clear filters
+            {isBn ? 'ফিল্টার মুছুন' : 'Clear filters'}
           </button>
         </div>
       </div>
@@ -312,26 +341,26 @@ export default function ReportsPage() {
         ).map((report) => (
           <div
             key={report.id}
-            className="bg-white rounded-[10px] border border-[#E5E7EB] p-5 flex flex-col justify-between gap-4"
+            className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] hover:border-[#CBD5E1] hover:shadow-md p-5 flex flex-col justify-between gap-4 transition-all"
           >
             <div className="space-y-1.5">
-              <div className="text-[11px] font-bold uppercase tracking-[0.7px] text-[#0F172A]">
+              <div className="text-[11px] font-bold uppercase tracking-[0.06em] text-[#0F766E]">
                 {report.category}
               </div>
-              <h3 className="text-[14px] font-bold text-[#0F172A] leading-snug">
+              <h3 className="text-[15.5px] font-bold font-display text-[#0F172A] leading-snug">
                 {report.title}
               </h3>
-              <p className="text-[12px] text-[#475569] leading-relaxed">
+              <p className="text-[13px] text-[#64748B] leading-relaxed">
                 {report.description}
               </p>
             </div>
 
-            <div className="flex items-center gap-2 pt-1">
+            <div className="flex items-center gap-2 pt-2 border-t border-[#F1F5F9]">
               <button
                 type="button"
                 onClick={() => handleRun(report)}
                 disabled={runningId === report.id}
-                className="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[12px] font-semibold px-4 py-1.5 transition-colors disabled:opacity-50"
+                className="inline-flex items-center justify-center gap-1.5 h-9 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold px-4 transition-colors disabled:opacity-50"
               >
                 {runningId === report.id && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 <span>Run</span>
