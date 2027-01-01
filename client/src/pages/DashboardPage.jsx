@@ -770,7 +770,7 @@ export default function DashboardPage() {
                     {formatMoney(noi)}
                   </div>
                 </div>
-                <div className="h-11 w-11 rounded-xl bg-blue-50 border border-blue-100 text-blue-600 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600 flex items-center justify-center shrink-0 transition-colors duration-150">
+                <div className="h-11 w-11 rounded-xl bg-[#F1F5F9] border border-[#E2E8F0] text-[#334155] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E] flex items-center justify-center shrink-0 transition-colors duration-150">
                   <TrendingUp className="h-5 w-5" strokeWidth={2} />
                 </div>
               </div>

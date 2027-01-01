@@ -33,10 +33,13 @@ import {
   BarChart3,
   ChevronsUpDown,
   Check,
+  Sun,
+  Moon,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import { useBuildingScope } from '@/context/BuildingScopeContext';
 import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
+import { useTheme } from '@/context/ThemeContext';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -337,6 +340,7 @@ export default function DashboardLayout() {
   const navigate = useNavigate();
   const { user, logout, hasPermission } = useAuth();
   const { lang, setLang, isBn } = useWorkspaceLang();
+  const { isDark, toggleTheme } = useTheme();
   const {
     buildings,
     selectedBuildingId,
@@ -432,7 +436,7 @@ export default function DashboardLayout() {
   return (
     <div
       className={cn(
-        'h-screen flex overflow-hidden bg-[#F8FAFC]',
+        'hb-workspace-shell h-screen flex overflow-hidden bg-[#F8FAFC]',
         isBn && "font-['Hind_Siliguri','Plus_Jakarta_Sans',sans-serif]"
       )}
     >
@@ -635,8 +639,8 @@ export default function DashboardLayout() {
                         'relative flex items-center gap-3 px-3 py-2 rounded-xl text-[13.5px] transition-colors duration-150',
                         sidebarCollapsed && 'lg:justify-center lg:px-0',
                         isActive
-                          ? 'bg-white/[0.10] text-white font-semibold [&_svg]:text-[#2DD4BF] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-[#14B8A6]'
-                          : 'text-slate-300 font-medium [&_svg]:text-slate-400 hover:bg-white/[0.06] hover:text-white hover:[&_svg]:text-slate-200'
+                          ? 'bg-[#14B8A6] text-[#0F172A] font-bold shadow-xs [&_svg]:text-[#0F172A]'
+                          : 'text-slate-300 font-medium [&_svg]:text-slate-400 hover:bg-white/[0.07] hover:text-white hover:[&_svg]:text-slate-200'
                       )}
                     >
                       <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" strokeWidth={isActive ? 2.1 : 1.85} />
@@ -780,6 +784,29 @@ export default function DashboardLayout() {
                 বাং
               </button>
             </div>
+
+            {/* Dark / Light Mode Toggle */}
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={
+                isDark
+                  ? isBn
+                    ? 'লাইট মোড চালু করুন'
+                    : 'Switch to Light Mode'
+                  : isBn
+                    ? 'ডার্ক মোড চালু করুন'
+                    : 'Switch to Dark Mode'
+              }
+              aria-label="Toggle dark mode"
+              className="h-9 w-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] flex items-center justify-center text-[#475569] hover:text-[#0F172A] transition-colors"
+            >
+              {isDark ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+            </button>
 
             {/* Notifications Dropdown */}
             <div className="rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] transition-colors">

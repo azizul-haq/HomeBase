@@ -3,16 +3,16 @@ import { cn } from '@/lib/utils';
 
 const ACCENT_STYLES = {
   teal: 'bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E]',
-  emerald: 'bg-emerald-50 text-emerald-700 border-emerald-200/70 group-hover:bg-emerald-600 group-hover:text-white group-hover:border-emerald-600',
-  blue: 'bg-blue-50 text-blue-700 border-blue-200/60 group-hover:bg-blue-600 group-hover:text-white group-hover:border-blue-600',
-  sky: 'bg-sky-50 text-sky-700 border-sky-200/60 group-hover:bg-sky-600 group-hover:text-white group-hover:border-sky-600',
-  indigo: 'bg-indigo-50 text-indigo-700 border-indigo-200/60 group-hover:bg-indigo-600 group-hover:text-white group-hover:border-indigo-600',
+  emerald: 'bg-[#F0FDFA] text-[#0F766E] border-[#CCFBF1] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E]',
+  blue: 'bg-[#F1F5F9] text-[#334155] border-[#E2E8F0] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E]',
+  sky: 'bg-[#F1F5F9] text-[#334155] border-[#E2E8F0] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E]',
+  indigo: 'bg-[#F1F5F9] text-[#334155] border-[#E2E8F0] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E]',
+  purple: 'bg-[#F1F5F9] text-[#334155] border-[#E2E8F0] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E]',
+  violet: 'bg-[#F1F5F9] text-[#334155] border-[#E2E8F0] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E]',
+  slate: 'bg-[#F1F5F9] text-[#334155] border-[#E2E8F0] group-hover:bg-[#0F766E] group-hover:text-white group-hover:border-[#0F766E]',
   amber: 'bg-amber-50 text-amber-700 border-amber-200/80 group-hover:bg-amber-500 group-hover:text-white group-hover:border-amber-500',
   rose: 'bg-rose-50 text-rose-700 border-rose-200/60 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600',
   red: 'bg-rose-50 text-rose-700 border-rose-200/60 group-hover:bg-rose-600 group-hover:text-white group-hover:border-rose-600',
-  purple: 'bg-violet-50 text-violet-700 border-violet-200/60 group-hover:bg-violet-600 group-hover:text-white group-hover:border-violet-600',
-  violet: 'bg-violet-50 text-violet-700 border-violet-200/60 group-hover:bg-violet-600 group-hover:text-white group-hover:border-violet-600',
-  slate: 'bg-[#F8FAFC] text-[#475569] border-[#E2E8F0] group-hover:bg-[#0F172A] group-hover:text-white group-hover:border-[#0F172A]',
 };
 
 /**
