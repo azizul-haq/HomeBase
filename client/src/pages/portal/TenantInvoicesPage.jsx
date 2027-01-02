@@ -165,7 +165,7 @@ export default function TenantInvoicesPage() {
       if (invoiceStatusFilter === 'UNPAID' && !isUnpaid) return false;
       if (invoiceStatusFilter === 'PAID' && isUnpaid) return false;
       if (!q) return true;
-      return `${inv.invoice_no || ''} ${formatBillingMonth(inv.billing_month)} ${inv.status || ''}`
+      return `${inv.id || ''} ${inv.invoice_no || ''} ${formatBillingMonth(inv.billing_month)} ${inv.status || ''}`
         .toLowerCase()
         .includes(q);
     });
@@ -175,7 +175,7 @@ export default function TenantInvoicesPage() {
     const q = receiptSearch.trim().toLowerCase();
     if (!q) return payments;
     return payments.filter((p) =>
-      `${p.receipt_no || ''} ${getReceiptMethodLabel(p)} ${p.invoice_no || ''} ${formatDate(p.paid_on)}`
+      `${p.id || ''} ${p.receipt_no || ''} ${p.invoice_no || ''} ${p.reference_no || ''} ${getReceiptMethodLabel(p)} ${formatDate(p.paid_on)}`
         .toLowerCase()
         .includes(q)
     );
@@ -752,6 +752,12 @@ export default function TenantInvoicesPage() {
                 {summary.nextUnpaid ? (
                   <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2.5">
                     <div className="flex items-center justify-between text-[13px]">
+                      <span className="text-[#687282]">{isBn ? 'বিল নম্বর' : 'Invoice ID'}</span>
+                      <span className="font-mono text-[12.5px] font-semibold text-[#0D1828]">
+                        {summary.nextUnpaid.invoice_no}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[13px]">
                       <span className="text-[#687282]">{isBn ? 'বিলের মাস' : 'Billing Month'}</span>
                       <span className="font-semibold text-[#0D1828]">
                         {formatBillingMonth(summary.nextUnpaid.billing_month)}
@@ -830,13 +836,13 @@ export default function TenantInvoicesPage() {
             <h2 className="text-[15px] font-semibold text-[#0D1828]">
               {isBn ? 'পেমেন্ট রশিদসমূহ' : 'Payment Receipts'}
             </h2>
-            <div className="relative sm:w-[220px] shrink-0">
+            <div className="relative sm:w-[240px] shrink-0">
               <Search className="h-3.5 w-3.5 text-[#687282] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
               <input
                 type="text"
                 value={receiptSearch}
                 onChange={(e) => setReceiptSearch(e.target.value)}
-                placeholder={isBn ? 'রশিদ বা মাধ্যম খুঁজুন...' : 'Search receipt or method...'}
+                placeholder={isBn ? 'রশিদ, বিল বা ট্রানজেকশন ID...' : 'Search receipt, invoice, or ref ID...'}
                 className="h-9 w-full rounded-xl border border-[#CBD5E1] bg-white pl-8 pr-3 text-[13px] text-[#0D1828] placeholder:text-[#687282] outline-none focus:border-[#123B36]"
               />
             </div>
@@ -849,6 +855,7 @@ export default function TenantInvoicesPage() {
                 <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
                   <th className="px-5 py-3">{isBn ? 'তারিখ' : 'Date'}</th>
                   <th className="px-4 py-3">{isBn ? 'রশিদ নম্বর' : 'Receipt No'}</th>
+                  <th className="px-4 py-3">{isBn ? 'বিল ও রেফারেন্স ID' : 'Invoice / Ref ID'}</th>
                   <th className="px-4 py-3">{isBn ? 'মাধ্যম' : 'Method'}</th>
                   <th className="px-4 py-3 text-right">{isBn ? 'পরিমাণ' : 'Amount'}</th>
                   <th className="px-5 py-3 text-right">{isBn ? 'রশিদ PDF' : 'Receipt'}</th>
@@ -858,14 +865,14 @@ export default function TenantInvoicesPage() {
                 {loading ? (
                   [...Array(3)].map((_, i) => (
                     <tr key={i}>
-                      <td colSpan={5} className="px-5 py-3.5">
+                      <td colSpan={6} className="px-5 py-3.5">
                         <Skeleton className="h-7 w-full rounded-lg" />
                       </td>
                     </tr>
                   ))
                 ) : filteredPayments.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-[#687282]">
+                    <td colSpan={6} className="px-5 py-10 text-center text-[#687282]">
                       {payments.length === 0
                         ? isBn
                           ? 'এখনো কোনো পেমেন্ট রশিদ তৈরি হয়নি।'
@@ -883,6 +890,16 @@ export default function TenantInvoicesPage() {
                       </td>
                       <td className="px-4 py-3 font-mono text-[12.5px] font-semibold text-[#0D1828] whitespace-nowrap">
                         {p.receipt_no}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <div className="font-mono text-[12.5px] font-medium text-[#334153]">
+                          {p.invoice_no || '—'}
+                        </div>
+                        {p.reference_no && (
+                          <div className="font-mono text-[11.5px] text-[#687282]">
+                            {p.reference_no}
+                          </div>
+                        )}
                       </td>
                       <td className="px-4 py-3 text-[#334153] whitespace-nowrap">
                         {getReceiptMethodLabel(p)}
@@ -938,7 +955,13 @@ export default function TenantInvoicesPage() {
                     </div>
                     <div className="text-[12px] text-[#687282] truncate mt-0.5">
                       {formatDate(p.paid_on)} · {getReceiptMethodLabel(p)}
+                      {p.invoice_no ? ` · ${p.invoice_no}` : ''}
                     </div>
+                    {p.reference_no && (
+                      <div className="font-mono text-[11px] text-[#687282] truncate mt-0.5">
+                        Ref: {p.reference_no}
+                      </div>
+                    )}
                   </div>
                   <div className="flex items-center gap-2.5 shrink-0">
                     <span className="font-bold text-[13.5px] text-[#0D1828] tabular-nums">
