@@ -1,11 +1,12 @@
-import React, { useState, useEffect, useRef, useMemo } from 'react';
+import React, { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
+import { KpiCard } from '@/components/ui/KpiCard';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import {
   Dialog,
   DialogContent,
@@ -28,25 +29,19 @@ import {
   AlertCircle,
   Camera,
   Check,
+  CheckCircle2,
+  Clock,
+  Copy,
   Image as ImageIcon,
   Loader2,
   MessageSquareWarning,
-  Phone,
-  PlusCircle,
+  Plus,
   RefreshCw,
   Search,
-  ShieldCheck,
   Trash2,
   UserCheck,
   Wrench,
 } from 'lucide-react';
-
-const PROGRESS_STAGES = [
-  { key: 'OPEN', label: 'Open' },
-  { key: 'ASSIGNED', label: 'Assigned' },
-  { key: 'IN_PROGRESS', label: 'In Progress' },
-  { key: 'RESOLVED', label: 'Resolved' },
-];
 
 function getStageIndex(status) {
   const s = String(status || 'OPEN').toUpperCase();
@@ -56,46 +51,54 @@ function getStageIndex(status) {
   return 0;
 }
 
-function RepairProgressStepper({ status }) {
+function RepairProgressStepper({ status, isBn }) {
   const upper = String(status || 'OPEN').toUpperCase();
   if (upper === 'CANCELLED') {
     return (
-      <span className="text-[11px] font-medium text-[#475569] italic">Request cancelled</span>
+      <span className="text-[12px] font-medium text-[#687282]">
+        {isBn ? 'অনুরোধ বাতিল করা হয়েছে' : 'Request cancelled'}
+      </span>
     );
   }
+  const stages = [
+    { key: 'OPEN', label: isBn ? 'জমা' : 'Open' },
+    { key: 'ASSIGNED', label: isBn ? 'নির্ধারিত' : 'Assigned' },
+    { key: 'IN_PROGRESS', label: isBn ? 'চলমান' : 'In Progress' },
+    { key: 'RESOLVED', label: isBn ? 'সম্পন্ন' : 'Resolved' },
+  ];
   const activeIdx = getStageIndex(upper);
 
   return (
     <div className="flex items-center gap-1.5 w-full">
-      {PROGRESS_STAGES.map((stage, idx) => {
+      {stages.map((stage, idx) => {
         const done = idx <= activeIdx;
         const isCurrent = idx === activeIdx;
         return (
           <React.Fragment key={stage.key}>
-            <div className="flex items-center gap-1 shrink-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <span
                 className={`h-4 w-4 rounded-full flex items-center justify-center text-[9px] font-bold transition-colors ${
                   done
                     ? isCurrent && upper !== 'RESOLVED' && upper !== 'CLOSED'
-                      ? 'bg-[#0E2620] text-white ring-2 ring-[#0F766E]/25'
+                      ? 'bg-[#123B36] text-white ring-2 ring-[#0F766E]/25'
                       : 'bg-[#10B981] text-white'
-                    : 'bg-[#E5E7EB] text-[#475569]'
+                    : 'bg-[#E2E8F0] text-[#475565]'
                 }`}
               >
                 {done ? <Check className="h-2.5 w-2.5" /> : idx + 1}
               </span>
               <span
-                className={`text-[10.5px] font-medium hidden sm:inline ${
-                  done ? 'text-[#0F172A]' : 'text-[#475569]'
+                className={`text-[11.5px] font-medium hidden sm:inline ${
+                  done ? 'text-[#0D1828]' : 'text-[#687282]'
                 }`}
               >
                 {stage.label}
               </span>
             </div>
-            {idx < PROGRESS_STAGES.length - 1 && (
+            {idx < stages.length - 1 && (
               <div
                 className={`h-0.5 flex-1 rounded-full min-w-[10px] ${
-                  idx < activeIdx ? 'bg-[#10B981]' : 'bg-[#E5E7EB]'
+                  idx < activeIdx ? 'bg-[#10B981]' : 'bg-[#E2E8F0]'
                 }`}
               />
             )}
@@ -107,7 +110,9 @@ function RepairProgressStepper({ status }) {
 }
 
 export default function TenantServiceDeskPage() {
+  const { isBn } = useWorkspaceLang();
   const outletContext = useOutletContext() || {};
+  const [activeTab, setActiveTab] = useState('maintenance');
   const [maintenanceTickets, setMaintenanceTickets] = useState([]);
   const [complaints, setComplaints] = useState([]);
   const [searchTerm, setSearchTerm] = useState('');
@@ -115,6 +120,7 @@ export default function TenantServiceDeskPage() {
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState(null);
+  const [copiedPhone, setCopiedPhone] = useState(null);
 
   // Maintenance dialog state
   const [maintDialogOpen, setMaintDialogOpen] = useState(false);
@@ -134,6 +140,21 @@ export default function TenantServiceDeskPage() {
   const [complaintDesc, setComplaintDesc] = useState('');
   const [submittingComplaint, setSubmittingComplaint] = useState(false);
 
+  const handleCopyPhone = useCallback(
+    (phone) => {
+      if (!phone) return;
+      navigator.clipboard?.writeText(phone).then(
+        () => {
+          setCopiedPhone(phone);
+          toast.success(isBn ? 'ফোন নম্বর কপি হয়েছে' : 'Phone number copied');
+          setTimeout(() => setCopiedPhone((prev) => (prev === phone ? null : prev)), 2000);
+        },
+        () => toast.error(isBn ? 'কপি করা যায়নি' : 'Could not copy phone number')
+      );
+    },
+    [isBn]
+  );
+
   const fetchServiceData = async () => {
     try {
       setLoading(true);
@@ -142,11 +163,18 @@ export default function TenantServiceDeskPage() {
         api.get('/portal/maintenance'),
         api.get('/portal/complaints'),
       ]);
-      setMaintenanceTickets(Array.isArray(mRes.data?.data || mRes.data) ? mRes.data?.data || mRes.data : []);
-      setComplaints(Array.isArray(cRes.data?.data || cRes.data) ? cRes.data?.data || cRes.data : []);
+      setMaintenanceTickets(
+        Array.isArray(mRes.data?.data || mRes.data) ? mRes.data?.data || mRes.data : []
+      );
+      setComplaints(
+        Array.isArray(cRes.data?.data || cRes.data) ? cRes.data?.data || cRes.data : []
+      );
     } catch (err) {
       console.error('Failed to load service desk data:', err);
-      setLoadError(err.message || 'Could not load service requests');
+      setLoadError(
+        err.message ||
+          (isBn ? 'সার্ভিস অনুরোধগুলো লোড করা যায়নি' : 'Could not load service requests')
+      );
     } finally {
       setLoading(false);
     }
@@ -162,11 +190,11 @@ export default function TenantServiceDeskPage() {
     if (!file) return;
 
     if (file.size > 2 * 1024 * 1024) {
-      toast.error('Photo must be 2MB or smaller');
+      toast.error(isBn ? 'ছবির সাইজ ২MB-এর কম হতে হবে' : 'Photo must be 2MB or smaller');
       return;
     }
     if (!['image/jpeg', 'image/png', 'image/webp'].includes(file.type)) {
-      toast.error('Allowed photo formats: JPG, PNG, or WEBP');
+      toast.error(isBn ? 'শুধু JPG, PNG বা WEBP ছবি দিন' : 'Allowed photo formats: JPG, PNG, or WEBP');
       return;
     }
 
@@ -180,9 +208,9 @@ export default function TenantServiceDeskPage() {
       const url = res.data?.url || res.data;
       setMaintPhotoUrl(url);
       setMaintPhotoName(file.name);
-      toast.success('Issue photo attached');
+      toast.success(isBn ? 'ছবি যুক্ত হয়েছে' : 'Issue photo attached');
     } catch (err) {
-      toast.error(err.message || 'Failed to upload issue photo');
+      toast.error(err.message || (isBn ? 'ছবি আপলোড করা যায়নি' : 'Failed to upload issue photo'));
     } finally {
       setUploadingPhoto(false);
     }
@@ -191,7 +219,11 @@ export default function TenantServiceDeskPage() {
   const handleCreateMaintenance = async (e) => {
     e.preventDefault();
     if (maintTitle.trim().length < 3) {
-      toast.error('Please enter a descriptive issue title (min 3 characters)');
+      toast.error(
+        isBn
+          ? 'সমস্যার সংক্ষিপ্ত শিরোনাম লিখুন (কমপক্ষে ৩ অক্ষর)'
+          : 'Please enter a descriptive issue title (min 3 characters)'
+      );
       return;
     }
 
@@ -205,7 +237,7 @@ export default function TenantServiceDeskPage() {
         photo_url: maintPhotoUrl || null,
       });
 
-      toast.success('Maintenance ticket submitted to management');
+      toast.success(isBn ? 'মেরামতের অনুরোধ জমা হয়েছে' : 'Repair request submitted');
       setMaintDialogOpen(false);
       setMaintTitle('');
       setMaintDesc('');
@@ -213,11 +245,12 @@ export default function TenantServiceDeskPage() {
       setMaintPriority('MEDIUM');
       setMaintPhotoUrl('');
       setMaintPhotoName('');
+      setActiveTab('maintenance');
       fetchServiceData();
       outletContext?.refreshPortalSummary?.();
     } catch (err) {
       console.error('Failed to submit maintenance request:', err);
-      toast.error(err.message || 'Failed to submit request');
+      toast.error(err.message || (isBn ? 'অনুরোধ জমা দেওয়া যায়নি' : 'Failed to submit request'));
     } finally {
       setSubmittingMaint(false);
     }
@@ -226,7 +259,11 @@ export default function TenantServiceDeskPage() {
   const handleCreateComplaint = async (e) => {
     e.preventDefault();
     if (complaintSubject.trim().length < 3 || complaintDesc.trim().length < 5) {
-      toast.error('Please provide a clear subject and complaint description');
+      toast.error(
+        isBn
+          ? 'অভিযোগের বিষয় ও বিবরণ স্পষ্টভাবে লিখুন'
+          : 'Please provide a clear subject and complaint description'
+      );
       return;
     }
 
@@ -237,15 +274,16 @@ export default function TenantServiceDeskPage() {
         description: complaintDesc.trim(),
       });
 
-      toast.success('Complaint submitted for property review');
+      toast.success(isBn ? 'অভিযোগ জমা হয়েছে' : 'Complaint submitted');
       setComplaintDialogOpen(false);
       setComplaintSubject('');
       setComplaintDesc('');
+      setActiveTab('complaints');
       fetchServiceData();
       outletContext?.refreshPortalSummary?.();
     } catch (err) {
       console.error('Failed to submit complaint:', err);
-      toast.error(err.message || 'Failed to submit complaint');
+      toast.error(err.message || (isBn ? 'অভিযোগ জমা দেওয়া যায়নি' : 'Failed to submit complaint'));
     } finally {
       setSubmittingComplaint(false);
     }
@@ -255,13 +293,13 @@ export default function TenantServiceDeskPage() {
     switch (priority) {
       case 'URGENT':
       case 'EMERGENCY':
-        return <StatusBadge status="EMERGENCY" label="Emergency" />;
+        return <StatusBadge status="EMERGENCY" label={isBn ? 'জরুরি' : 'Emergency'} />;
       case 'HIGH':
-        return <StatusBadge status="HIGH" label="High" />;
+        return <StatusBadge status="HIGH" label={isBn ? 'উচ্চ' : 'High'} />;
       case 'LOW':
-        return <StatusBadge status="LOW" label="Low" />;
+        return <StatusBadge status="LOW" label={isBn ? 'কম' : 'Low'} />;
       default:
-        return <StatusBadge status="NORMAL" label="Normal" />;
+        return <StatusBadge status="NORMAL" label={isBn ? 'সাধারণ' : 'Normal'} />;
     }
   };
 
@@ -269,14 +307,15 @@ export default function TenantServiceDeskPage() {
     let open = 0;
     let inProgress = 0;
     let resolved = 0;
-    maintenanceTickets.forEach((m) => {
-      const s = String(m.status || '').toUpperCase();
+    const list = activeTab === 'maintenance' ? maintenanceTickets : complaints;
+    list.forEach((item) => {
+      const s = String(item.status || '').toUpperCase();
       if (s === 'RESOLVED' || s === 'CLOSED') resolved += 1;
-      else if (s === 'IN_PROGRESS' || s === 'ASSIGNED') inProgress += 1;
+      else if (s === 'IN_PROGRESS' || s === 'ASSIGNED' || s === 'REVIEWING') inProgress += 1;
       else if (s !== 'CANCELLED') open += 1;
     });
     return { open, inProgress, resolved };
-  }, [maintenanceTickets]);
+  }, [activeTab, maintenanceTickets, complaints]);
 
   const filteredMaintenance = useMemo(() => {
     const q = searchTerm.trim().toLowerCase();
@@ -309,7 +348,7 @@ export default function TenantServiceDeskPage() {
   return (
     <div className="space-y-4">
       {loadError && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#FECACA] bg-[#FEF2F2] px-4 py-3 text-[13px] text-[#B91C1C]">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-rose-200 bg-rose-50 px-4 py-2.5 text-[13px] text-rose-800">
           <div className="flex items-center gap-2 min-w-0">
             <AlertCircle className="h-4 w-4 shrink-0" />
             <span className="truncate">{loadError}</span>
@@ -319,389 +358,406 @@ export default function TenantServiceDeskPage() {
             size="sm"
             variant="outline"
             onClick={fetchServiceData}
-            className="h-8 border-[#FCA5A5] bg-white text-[#B91C1C] hover:bg-[#FEE2E2] gap-1.5"
+            className="h-8 border-rose-300 bg-white text-rose-800 hover:bg-rose-100 gap-1.5"
           >
-            <RefreshCw className="h-3.5 w-3.5" /> Retry
+            <RefreshCw className="h-3.5 w-3.5" /> {isBn ? 'আবার চেষ্টা করুন' : 'Retry'}
           </Button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
-        <div className="xl:col-span-8 space-y-4">
-          <Tabs defaultValue="maintenance" className="space-y-4">
-            {/* Compact Toolbar: Tabs + Search + Filter + Primary Actions */}
-            <div className="flex flex-col gap-3">
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <TabsList className="bg-white border border-[#E5E7EB] p-1 rounded-xl">
-                  <TabsTrigger
-                    value="maintenance"
-                    className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#0E2620] data-[state=active]:text-white"
-                  >
-                    <Wrench className="h-3.5 w-3.5" /> Maintenance ({maintenanceTickets.length})
-                  </TabsTrigger>
-                  <TabsTrigger
-                    value="complaints"
-                    className="gap-1.5 text-xs rounded-lg data-[state=active]:bg-[#0E2620] data-[state=active]:text-white"
-                  >
-                    <MessageSquareWarning className="h-3.5 w-3.5" /> Complaints ({complaints.length})
-                  </TabsTrigger>
-                </TabsList>
+      {/* 1. 3 Summary KPI Cards */}
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <KpiCard
+            label={isBn ? 'নতুন অনুরোধ' : 'OPEN'}
+            value={ticketCounts.open}
+            subtitle={isBn ? 'প্রক্রিয়া শুরু বাকি' : 'Awaiting action'}
+            icon={AlertCircle}
+            accent={ticketCounts.open > 0 ? 'amber' : 'slate'}
+            onClick={() => setStatusFilter(statusFilter === 'OPEN' ? 'ALL' : 'OPEN')}
+          />
+          <KpiCard
+            label={isBn ? 'চলমান' : 'IN PROGRESS'}
+            value={ticketCounts.inProgress}
+            subtitle={isBn ? 'কাজ বা পর্যালোচনা চলছে' : 'Assigned or active'}
+            icon={Clock}
+            accent="teal"
+            onClick={() =>
+              setStatusFilter(statusFilter === 'IN_PROGRESS' ? 'ALL' : 'IN_PROGRESS')
+            }
+          />
+          <KpiCard
+            label={isBn ? 'সমাধান হয়েছে' : 'RESOLVED'}
+            value={ticketCounts.resolved}
+            subtitle={isBn ? 'সম্পন্ন অনুরোধ' : 'Completed requests'}
+            icon={CheckCircle2}
+            accent="slate"
+            onClick={() => setStatusFilter(statusFilter === 'RESOLVED' ? 'ALL' : 'RESOLVED')}
+          />
+        </div>
+      )}
 
-                <div className="flex items-center gap-2 shrink-0">
-                  <Button
-                    size="sm"
-                    onClick={() => setMaintDialogOpen(true)}
-                    className="h-9 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5 text-[12.5px] font-semibold"
-                  >
-                    <PlusCircle className="h-4 w-4" /> Request Repair
-                  </Button>
-                  <Button
-                    variant="outline"
-                    size="sm"
-                    onClick={() => setComplaintDialogOpen(true)}
-                    className="h-9 rounded-lg border-[#CBD5E1] bg-white text-[#334155] hover:bg-[#F3F4F6] gap-1.5 text-[12.5px] font-semibold"
-                  >
-                    <MessageSquareWarning className="h-4 w-4 text-[#0F766E]" /> Lodge Complaint
-                  </Button>
-                </div>
-              </div>
+      {/* 2. Clean Underline Tabs + Single Action Button Set */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[#E2E8F0]">
+        <div className="flex items-center gap-1" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'maintenance'}
+            onClick={() => {
+              setActiveTab('maintenance');
+              setStatusFilter('ALL');
+            }}
+            className={`relative px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'maintenance'
+                ? 'text-[#0D1828]'
+                : 'text-[#687282] hover:text-[#0D1828]'
+            }`}
+          >
+            {isBn ? 'মেরামত অনুরোধ' : 'Repairs'}
+            {activeTab === 'maintenance' && (
+              <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'complaints'}
+            onClick={() => {
+              setActiveTab('complaints');
+              setStatusFilter('ALL');
+            }}
+            className={`relative px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'complaints'
+                ? 'text-[#0D1828]'
+                : 'text-[#687282] hover:text-[#0D1828]'
+            }`}
+          >
+            {isBn ? 'অভিযোগসমূহ' : 'Complaints'}
+            {activeTab === 'complaints' && (
+              <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
+            )}
+          </button>
+        </div>
 
-              <div className="flex flex-col sm:flex-row sm:items-center gap-2.5">
-                <div className="relative flex-1">
-                  <Search className="h-3.5 w-3.5 text-[#475569] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
-                  <input
-                    type="text"
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    placeholder="Search MNT- or keyword..."
-                    className="h-9 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-3 text-[12.5px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#0E2620]"
-                  />
-                </div>
-                <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-white p-0.5 text-[11.5px] font-semibold overflow-x-auto">
-                  {[
-                    { id: 'ALL', label: 'All' },
-                    { id: 'OPEN', label: 'Open' },
-                    { id: 'IN_PROGRESS', label: 'In Progress' },
-                    { id: 'RESOLVED', label: 'Resolved' },
-                  ].map((tab) => (
-                    <button
-                      key={tab.id}
-                      type="button"
-                      onClick={() => setStatusFilter(tab.id)}
-                      className={`px-2.5 py-1.5 rounded-md whitespace-nowrap transition-colors ${
-                        statusFilter === tab.id
-                          ? 'bg-[#0E2620] text-white'
-                          : 'text-[#475569] hover:text-[#0F172A]'
-                      }`}
-                    >
-                      {tab.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+        <div className="flex items-center gap-2 pb-2 sm:pb-1.5 shrink-0">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setComplaintDialogOpen(true)}
+            className="h-9 rounded-xl border-[#CBD5E1] bg-white text-[#0D1828] hover:bg-[#F8FAFC] gap-1.5 text-[13px] font-semibold"
+          >
+            <MessageSquareWarning className="h-3.5 w-3.5 text-[#475565]" />
+            {isBn ? 'অভিযোগ জানান' : 'Submit Complaint'}
+          </Button>
+          <Button
+            size="sm"
+            onClick={() => setMaintDialogOpen(true)}
+            className="h-9 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white gap-1.5 text-[13px] font-semibold"
+          >
+            <Plus className="h-4 w-4 text-[#5EEAD4]" />
+            {isBn ? 'মেরামত অনুরোধ' : 'Request Repair'}
+          </Button>
+        </div>
+      </div>
+
+      {/* 3. Search & Subtle Segmented Filter */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="relative flex-1 max-w-md">
+          <Search className="h-3.5 w-3.5 text-[#687282] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+          <input
+            type="text"
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            placeholder={
+              activeTab === 'maintenance'
+                ? isBn
+                  ? 'টিকিট নম্বর বা সমস্যা খুঁজুন...'
+                  : 'Search ticket ID or issue...'
+                : isBn
+                  ? 'অভিযোগ নম্বর বা বিষয় খুঁজুন...'
+                  : 'Search complaint ID or subject...'
+            }
+            className="h-9 w-full rounded-xl border border-[#CBD5E1] bg-white pl-8 pr-3 text-[13px] text-[#0D1828] placeholder:text-[#687282] outline-none focus:border-[#123B36]"
+          />
+        </div>
+        <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold overflow-x-auto">
+          {[
+            { id: 'ALL', label: isBn ? 'সব' : 'All' },
+            { id: 'OPEN', label: isBn ? 'নতুন' : 'Open' },
+            { id: 'IN_PROGRESS', label: isBn ? 'চলমান' : 'In Progress' },
+            { id: 'RESOLVED', label: isBn ? 'সমাধান' : 'Resolved' },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setStatusFilter(tab.id)}
+              className={`px-3 py-1 rounded-lg whitespace-nowrap transition-colors ${
+                statusFilter === tab.id
+                  ? 'bg-white text-[#0D1828] shadow-xs'
+                  : 'text-[#687282] hover:text-[#0D1828]'
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* 4. Full-Width Content List */}
+      {activeTab === 'maintenance' ? (
+        loading ? (
+          <div className="space-y-3">
+            {[...Array(2)].map((_, i) => (
+              <Skeleton key={i} className="h-36 w-full rounded-2xl" />
+            ))}
+          </div>
+        ) : filteredMaintenance.length === 0 ? (
+          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-10 text-center space-y-3">
+            <Wrench className="h-8 w-8 text-[#687282] mx-auto" />
+            <div>
+              <h3 className="text-[15px] font-semibold text-[#0D1828]">
+                {maintenanceTickets.length === 0
+                  ? isBn
+                    ? 'কোনো মেরামত অনুরোধ নেই'
+                    : 'No repair requests yet'
+                  : isBn
+                    ? 'আপনার ফিল্টারের সাথে কোনো অনুরোধ মেলেনি'
+                    : 'No requests match your filter'}
+              </h3>
+              <p className="text-[13px] text-[#687282] mt-0.5">
+                {maintenanceTickets.length === 0
+                  ? isBn
+                    ? 'ফ্ল্যাটে কোনো মেরামতের প্রয়োজন হলে যেকোনো সময় অনুরোধ জানান।'
+                    : 'Need something fixed in your flat? Submit a repair request anytime.'
+                  : isBn
+                    ? 'অন্য স্ট্যাটাস বেছে নিন অথবা সার্চ পরিষ্কার করুন।'
+                    : 'Try clearing your search or selecting a different status.'}
+              </p>
             </div>
-
-        {/* TAB 1: MAINTENANCE */}
-        <TabsContent value="maintenance" className="space-y-3.5">
-          {loading ? (
-            <div className="space-y-3">
-              {[...Array(2)].map((_, i) => (
-                <Skeleton key={i} className="h-32 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : filteredMaintenance.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-3">
-              <Wrench className="h-8 w-8 text-[#94A3B8] mx-auto" />
-              <div>
-                <h3 className="text-[14px] font-bold text-[#0F172A]">
-                  {maintenanceTickets.length === 0
-                    ? 'No maintenance tickets yet'
-                    : 'No tickets match your filter'}
-                </h3>
-                <p className="text-[12.5px] text-[#475569] mt-0.5">
-                  {maintenanceTickets.length === 0
-                    ? 'Everything looks good in your flat. Need a repair? Open a ticket anytime.'
-                    : 'Try clearing your search or selecting a different status filter.'}
-                </p>
-              </div>
-              {maintenanceTickets.length === 0 ? (
-                <Button
-                  size="sm"
-                  onClick={() => setMaintDialogOpen(true)}
-                  className="bg-[#0E2620] hover:bg-[#173B32] text-white rounded-lg gap-1.5"
-                >
-                  <PlusCircle className="h-3.5 w-3.5" /> Request Repair
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    setSearchTerm('');
-                    setStatusFilter('ALL');
-                  }}
-                >
-                  Reset Filters
-                </Button>
-              )}
-            </div>
-          ) : (
-            <div className="space-y-3.5">
-              {filteredMaintenance.map((m) => (
-                <article
-                  key={m.id}
-                  className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-4"
-                >
-                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                    <div className="flex items-start gap-3.5 min-w-0">
-                      {m.photo_url ? (
-                        <button
-                          type="button"
-                          onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
-                          className="h-14 w-14 rounded-lg overflow-hidden border border-[#E5E7EB] shrink-0 hover:opacity-90 transition-opacity"
-                          title="View attached photo"
-                        >
-                          <img
-                            src={getDocumentUrl(m.photo_url)}
-                            alt={m.title}
-                            className="h-full w-full object-cover"
-                          />
-                        </button>
-                      ) : (
-                        <div className="h-10 w-10 rounded-lg bg-[#F3F4F6] text-[#0F766E] flex items-center justify-center shrink-0">
-                          <Wrench className="h-4.5 w-4.5" />
-                        </div>
-                      )}
-                      <div className="min-w-0">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-mono text-[11px] font-bold text-[#0F172A]">
-                            {formatEntityId('maintenance', m.id)}
-                          </span>
-                          <span className="text-[11px] text-[#94A3B8]">·</span>
-                          <span className="text-[11.5px] text-[#475569]">{m.category}</span>
-                          <span className="text-[11px] text-[#94A3B8]">·</span>
-                          <span className="text-[11.5px] text-[#475569]">
-                            {formatDate(m.created_at)}
-                          </span>
-                        </div>
-                        <h3 className="text-[14.5px] font-bold text-[#0F172A] mt-0.5">
-                          {m.title}
-                        </h3>
-                        {m.description && (
-                          <p className="text-[12.5px] text-[#475569] mt-1 leading-relaxed">
-                            {m.description}
-                          </p>
-                        )}
-                      </div>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 shrink-0">
-                      {getPriorityBadge(m.priority)}
-                      <StatusBadge status={m.status} label={formatHumanLabel(m.status)} />
-                    </div>
-                  </div>
-
-                  {/* 4-Stage Visual Repair Progress Stepper */}
-                  <div className="rounded-lg bg-[#F7F9FA] border border-[#E5E7EB] px-3.5 py-2.5">
-                    <RepairProgressStepper status={m.status} />
-                  </div>
-
-                  {/* Footer: Mechanic & Photo link */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-[12px]">
-                    <div className="flex flex-wrap items-center gap-2 text-[#475569]">
-                      <UserCheck className="h-4 w-4 text-[#0F766E] shrink-0" />
-                      {m.mechanic_name ? (
-                        <>
-                          <span>
-                            Technician:{' '}
-                            <strong className="text-[#0F172A]">{m.mechanic_name}</strong>
-                          </span>
-                          {m.mechanic_phone && (
-                            <a
-                              href={`tel:${m.mechanic_phone}`}
-                              className="inline-flex items-center gap-1 rounded-md bg-[#F3F4F6] text-[#0F172A] px-2 py-0.5 font-mono text-[11px] font-semibold hover:bg-[#D0EBE7] transition-colors"
-                            >
-                              <Phone className="h-3 w-3" /> {m.mechanic_phone}
-                            </a>
-                          )}
-                        </>
-                      ) : (
-                        <span className="italic text-[#475569]">Awaiting mechanic assignment</span>
-                      )}
-                    </div>
-
-                    {m.photo_url && (
+            {maintenanceTickets.length === 0 ? (
+              <Button
+                size="sm"
+                onClick={() => setMaintDialogOpen(true)}
+                className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl gap-1.5"
+              >
+                <Plus className="h-3.5 w-3.5 text-[#5EEAD4]" />
+                {isBn ? 'মেরামত অনুরোধ' : 'Request Repair'}
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  setSearchTerm('');
+                  setStatusFilter('ALL');
+                }}
+              >
+                {isBn ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
+              </Button>
+            )}
+          </div>
+        ) : (
+          <div className="space-y-3.5">
+            {filteredMaintenance.map((m) => (
+              <article
+                key={m.id}
+                className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-5 space-y-4"
+              >
+                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    {m.photo_url ? (
                       <button
                         type="button"
                         onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
-                        className="inline-flex items-center gap-1 text-[11.5px] font-semibold text-[#0F766E] hover:underline"
+                        className="h-14 w-14 rounded-xl overflow-hidden border border-[#E2E8F0] shrink-0 hover:opacity-90 transition-opacity"
+                        title={isBn ? 'সংযুক্ত ছবি দেখুন' : 'View attached photo'}
                       >
-                        <ImageIcon className="h-3.5 w-3.5" /> View Issue Photo
+                        <img
+                          src={getDocumentUrl(m.photo_url)}
+                          alt={m.title}
+                          className="h-full w-full object-cover"
+                        />
                       </button>
+                    ) : (
+                      <div className="h-10 w-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#475565] flex items-center justify-center shrink-0">
+                        <Wrench className="h-4 w-4" />
+                      </div>
+                    )}
+                    <div className="min-w-0">
+                      <h3 className="text-[15px] font-semibold text-[#0D1828]">{m.title}</h3>
+                      <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[12px] text-[#687282]">
+                        <span className="font-mono font-medium text-[#475565]">
+                          {formatEntityId('maintenance', m.id)}
+                        </span>
+                        <span>·</span>
+                        <span>{m.category}</span>
+                        <span>·</span>
+                        <span>{formatDate(m.created_at)}</span>
+                      </div>
+                      {m.description && (
+                        <p className="text-[13.5px] text-[#334153] mt-2 leading-relaxed">
+                          {m.description}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2 shrink-0">
+                    {getPriorityBadge(m.priority)}
+                    <StatusBadge status={m.status} label={formatHumanLabel(m.status)} />
+                  </div>
+                </div>
+
+                {/* 4-Stage Visual Repair Progress Stepper */}
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-2.5">
+                  <RepairProgressStepper status={m.status} isBn={isBn} />
+                </div>
+
+                {/* Footer: Technician & Photo link */}
+                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[13px]">
+                  <div className="flex flex-wrap items-center gap-2.5 text-[#475565]">
+                    <UserCheck className="h-4 w-4 text-[#0F766E] shrink-0" />
+                    {m.mechanic_name ? (
+                      <>
+                        <span>
+                          {isBn ? 'মিস্ত্রি:' : 'Technician:'}{' '}
+                          <strong className="text-[#0D1828] font-semibold">{m.mechanic_name}</strong>
+                        </span>
+                        {m.mechanic_phone && (
+                          <button
+                            type="button"
+                            onClick={() => handleCopyPhone(m.mechanic_phone)}
+                            title={isBn ? 'ফোন নম্বর কপি করুন' : 'Copy phone number'}
+                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] px-2.5 py-1 font-mono text-[12px] font-semibold text-[#334153] transition-colors"
+                          >
+                            <span>{m.mechanic_phone}</span>
+                            {copiedPhone === m.mechanic_phone ? (
+                              <Check className="h-3 w-3 text-emerald-600" />
+                            ) : (
+                              <Copy className="h-3 w-3 text-[#687282]" />
+                            )}
+                          </button>
+                        )}
+                      </>
+                    ) : (
+                      <span className="text-[#687282]">
+                        {isBn ? 'মিস্ত্রি নির্ধারণ বাকি আছে' : 'Awaiting technician assignment'}
+                      </span>
                     )}
                   </div>
-                </article>
-              ))}
-            </div>
-          )}
-        </TabsContent>
 
-        {/* TAB 2: COMPLAINTS */}
-        <TabsContent value="complaints" className="space-y-3.5">
-          {loading ? (
-            <div className="space-y-3">
-              {[...Array(2)].map((_, i) => (
-                <Skeleton key={i} className="h-28 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : filteredComplaints.length === 0 ? (
-            <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-10 text-center space-y-2">
-              <MessageSquareWarning className="h-8 w-8 text-[#94A3B8] mx-auto" />
-              <h3 className="text-[14px] font-bold text-[#0F172A]">
-                {complaints.length === 0 ? 'No complaints logged' : 'No complaints match your filter'}
-              </h3>
-              <p className="text-[12.5px] text-[#475569]">
-                {complaints.length === 0
-                  ? 'Submit private feedback or building complaints directly to management.'
-                  : 'Try clearing your search or selecting a different status filter.'}
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-3.5">
-              {filteredComplaints.map((c) => (
-                <article
-                  key={c.id}
-                  className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-4 sm:p-5 space-y-3"
-                >
-                  <div className="flex items-start justify-between gap-3">
-                    <div className="min-w-0">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-mono text-[11px] font-bold text-[#0F172A]">
-                          {formatEntityId('complaint', c.id)}
-                        </span>
-                        <span className="text-[11px] text-[#94A3B8]">·</span>
-                        <span className="text-[11.5px] text-[#475569]">
-                          {formatDate(c.created_at)}
-                        </span>
-                      </div>
-                      <h3 className="text-[14.5px] font-bold text-[#0F172A] mt-0.5">{c.subject}</h3>
-                    </div>
-                    <StatusBadge status={c.status} label={formatHumanLabel(c.status)} />
-                  </div>
-
-                  <p className="text-[12.5px] text-[#475569] leading-relaxed">{c.description}</p>
-
-                  {c.response && (
-                    <div className="rounded-lg border border-[#0F766E]/25 bg-[#F9FAFB] px-3.5 py-2.5 text-[12px] text-[#0F172A]">
-                      <span className="font-semibold text-[#0F172A] block text-[10.5px] uppercase tracking-[0.4px] mb-0.5">
-                        Management Reply{c.responded_at ? ` · ${formatDate(c.responded_at)}` : ''}
-                      </span>
-                      <p className="leading-relaxed">{c.response}</p>
-                    </div>
+                  {m.photo_url && (
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
+                      className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0F766E] hover:underline"
+                    >
+                      <ImageIcon className="h-3.5 w-3.5" />
+                      {isBn ? 'ছবি দেখুন' : 'View Photo'}
+                    </button>
                   )}
-                </article>
-              ))}
-            </div>
-          )}
-        </TabsContent>
-          </Tabs>
-        </div>
-
-        {/* Right-Rail Sticky Summary & Repair Guide */}
-        <aside className="xl:col-span-4 xl:sticky xl:top-4 space-y-4">
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
-            <h3 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-              <ShieldCheck className="h-4 w-4 text-[#0F766E]" />
-              Ticket Summary
-            </h3>
-
-            <div className="grid grid-cols-3 gap-2.5 text-center">
-              <div className="rounded-xl border border-amber-200 bg-amber-50 p-3">
-                <div className="text-[20px] font-bold text-amber-800 tabular-nums">
-                  {ticketCounts.open}
                 </div>
-                <div className="text-[11px] font-semibold text-amber-800 mt-0.5">Open</div>
-              </div>
-              <div className="rounded-xl border border-sky-200 bg-sky-50 p-3">
-                <div className="text-[20px] font-bold text-sky-800 tabular-nums">
-                  {ticketCounts.inProgress}
-                </div>
-                <div className="text-[11px] font-semibold text-sky-800 mt-0.5">Active</div>
-              </div>
-              <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3">
-                <div className="text-[20px] font-bold text-emerald-800 tabular-nums">
-                  {ticketCounts.resolved}
-                </div>
-                <div className="text-[11px] font-semibold text-emerald-800 mt-0.5">Resolved</div>
-              </div>
-            </div>
-
-            <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB] text-[12.5px] text-[#334155]">
-              <div className="font-bold text-[#0F172A]">Repair &amp; Response Guide</div>
-              <ul className="space-y-2">
-                <li className="flex items-start gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-rose-600 mt-1.5 shrink-0" />
-                  <span>
-                    <strong className="text-[#0F172A]">Emergency:</strong> Active leaks or power outages are prioritized immediately.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#0E2620] mt-1.5 shrink-0" />
-                  <span>
-                    <strong className="text-[#0F172A]">Attach a photo:</strong> Helps management assign the right plumber or electrician faster.
-                  </span>
-                </li>
-                <li className="flex items-start gap-2">
-                  <span className="h-1.5 w-1.5 rounded-full bg-amber-600 mt-1.5 shrink-0" />
-                  <span>
-                    <strong className="text-[#0F172A]">Private complaints:</strong> Only property management sees your submitted complaints and replies.
-                  </span>
-                </li>
-              </ul>
-            </div>
-
-            <div className="grid grid-cols-2 gap-2 pt-1">
-              <Button
-                type="button"
-                size="sm"
-                onClick={() => setMaintDialogOpen(true)}
-                className="h-9 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-xs font-semibold gap-1"
-              >
-                <PlusCircle className="h-3.5 w-3.5" /> New Repair
-              </Button>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                onClick={() => setComplaintDialogOpen(true)}
-                className="h-9 rounded-lg border-[#CBD5E1] text-[#334155] text-xs font-semibold"
-              >
-                Complaint
-              </Button>
-            </div>
+              </article>
+            ))}
           </div>
-        </aside>
-      </div>
+        )
+      ) : loading ? (
+        <div className="space-y-3">
+          {[...Array(2)].map((_, i) => (
+            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
+          ))}
+        </div>
+      ) : filteredComplaints.length === 0 ? (
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-10 text-center space-y-2">
+          <MessageSquareWarning className="h-8 w-8 text-[#687282] mx-auto" />
+          <h3 className="text-[15px] font-semibold text-[#0D1828]">
+            {complaints.length === 0
+              ? isBn
+                ? 'কোনো অভিযোগ নেই'
+                : 'No complaints submitted'
+              : isBn
+                ? 'আপনার ফিল্টারের সাথে কোনো অভিযোগ মেলেনি'
+                : 'No complaints match your filter'}
+          </h3>
+          <p className="text-[13px] text-[#687282]">
+            {complaints.length === 0
+              ? isBn
+                ? 'ভবন ব্যবস্থাপনা কর্তৃপক্ষের কাছে সরাসরি অভিযোগ বা মতামত পাঠাতে পারেন।'
+                : 'Send private feedback or building issues directly to management.'
+              : isBn
+                ? 'অন্য স্ট্যাটাস বেছে নিন অথবা সার্চ পরিষ্কার করুন।'
+                : 'Try clearing your search or selecting a different status.'}
+          </p>
+        </div>
+      ) : (
+        <div className="space-y-3.5">
+          {filteredComplaints.map((c) => (
+            <article
+              key={c.id}
+              className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-5 space-y-3"
+            >
+              <div className="flex items-start justify-between gap-3">
+                <div className="min-w-0">
+                  <h3 className="text-[15px] font-semibold text-[#0D1828]">{c.subject}</h3>
+                  <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[12px] text-[#687282]">
+                    <span className="font-mono font-medium text-[#475565]">
+                      {formatEntityId('complaint', c.id)}
+                    </span>
+                    <span>·</span>
+                    <span>{formatDate(c.created_at)}</span>
+                  </div>
+                </div>
+                <StatusBadge status={c.status} label={formatHumanLabel(c.status)} />
+              </div>
+
+              <p className="text-[13.5px] text-[#334153] leading-relaxed">{c.description}</p>
+
+              {c.response && (
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-[13px] text-[#0D1828]">
+                  <div className="flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[#687282] mb-1">
+                    <span>{isBn ? 'ম্যানেজমেন্টের উত্তর' : 'Management Reply'}</span>
+                    {c.responded_at && <span>{formatDate(c.responded_at)}</span>}
+                  </div>
+                  <p className="text-[#334153] leading-relaxed">{c.response}</p>
+                </div>
+              )}
+            </article>
+          ))}
+        </div>
+      )}
 
       {/* NEW MAINTENANCE REQUEST DIALOG */}
       <Dialog open={maintDialogOpen} onOpenChange={setMaintDialogOpen}>
-        <DialogContent className="max-w-md rounded-2xl border-[#E5E7EB]">
+        <DialogContent className="max-w-md rounded-2xl border-[#E2E8F0]">
           <form onSubmit={handleCreateMaintenance}>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-[#0F172A]">
-                <Wrench className="h-5 w-5 text-[#0F766E]" /> New Maintenance Request
+              <DialogTitle className="text-[16px] font-semibold text-[#0D1828]">
+                {isBn ? 'নতুন মেরামত অনুরোধ' : 'Request a Repair'}
               </DialogTitle>
-              <DialogDescription className="text-[12px]">
-                Describe the repair required in your apartment unit and optionally attach a photo.
+              <DialogDescription className="text-[13px] text-[#687282]">
+                {isBn
+                  ? 'আপনার ফ্ল্যাটের সমস্যার বিবরণ লিখুন এবং চাইলে ছবি যুক্ত করুন।'
+                  : 'Describe what needs fixing in your flat and optionally attach a photo.'}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 py-4 text-xs">
+            <div className="space-y-4 py-4 text-[13px]">
               <div className="space-y-1.5">
-                <Label htmlFor="maint_title">Issue Title *</Label>
+                <Label htmlFor="maint_title">{isBn ? 'সমস্যার শিরোনাম *' : 'Issue Title *'}</Label>
                 <Input
                   id="maint_title"
-                  placeholder="e.g. Master bathroom tap dripping continuously"
+                  placeholder={
+                    isBn
+                      ? 'যেমন: বাথরুমের কল থেকে পানি পড়ছে'
+                      : 'e.g. Bathroom tap leaking'
+                  }
                   value={maintTitle}
                   onChange={(e) => setMaintTitle(e.target.value)}
                   required
@@ -710,7 +766,7 @@ export default function TenantServiceDeskPage() {
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <Label>Category</Label>
+                  <Label>{isBn ? 'ক্যাটাগরি' : 'Category'}</Label>
                   <Select value={maintCategory} onValueChange={setMaintCategory}>
                     <SelectTrigger>
                       <SelectValue placeholder="Category" />
@@ -727,28 +783,32 @@ export default function TenantServiceDeskPage() {
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label>Priority</Label>
+                  <Label>{isBn ? 'অগ্রাধিকার' : 'Priority'}</Label>
                   <Select value={maintPriority} onValueChange={setMaintPriority}>
                     <SelectTrigger>
                       <SelectValue placeholder="Priority" />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="LOW">Low (Cosmetic)</SelectItem>
-                      <SelectItem value="MEDIUM">Normal</SelectItem>
-                      <SelectItem value="HIGH">High (Needs Attention)</SelectItem>
-                      <SelectItem value="URGENT">Emergency (Leak / Outage)</SelectItem>
+                      <SelectItem value="LOW">{isBn ? 'কম' : 'Low'}</SelectItem>
+                      <SelectItem value="MEDIUM">{isBn ? 'সাধারণ' : 'Normal'}</SelectItem>
+                      <SelectItem value="HIGH">{isBn ? 'উচ্চ' : 'High'}</SelectItem>
+                      <SelectItem value="URGENT">{isBn ? 'জরুরি' : 'Emergency'}</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="maint_desc">Detailed Description</Label>
+                <Label htmlFor="maint_desc">{isBn ? 'বিস্তারিত বিবরণ' : 'Details'}</Label>
                 <textarea
                   id="maint_desc"
                   rows={3}
-                  className="w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0F766E]"
-                  placeholder="Help our technician diagnose and fix the issue..."
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0D1828] placeholder:text-[#687282] focus-visible:outline-none focus-visible:border-[#123B36]"
+                  placeholder={
+                    isBn
+                      ? 'সমস্যাটি সম্পর্কে বিস্তারিত লিখুন...'
+                      : 'Add any helpful details for the technician...'
+                  }
                   value={maintDesc}
                   onChange={(e) => setMaintDesc(e.target.value)}
                 />
@@ -757,8 +817,11 @@ export default function TenantServiceDeskPage() {
               {/* Optional Issue Photo Upload */}
               <div className="space-y-1.5">
                 <Label className="flex items-center gap-1.5">
-                  <Camera className="h-3.5 w-3.5 text-[#0F766E]" />
-                  Issue Photo <span className="text-[#475569] font-normal">(optional, max 2MB)</span>
+                  <Camera className="h-3.5 w-3.5 text-[#475565]" />
+                  {isBn ? 'সমস্যার ছবি' : 'Issue Photo'}{' '}
+                  <span className="text-[#687282] font-normal">
+                    {isBn ? '(ঐচ্ছিক, সর্বোচ্চ ২MB)' : '(optional, max 2MB)'}
+                  </span>
                 </Label>
                 <input
                   ref={maintPhotoInputRef}
@@ -768,15 +831,15 @@ export default function TenantServiceDeskPage() {
                   onChange={handleMaintPhotoUpload}
                 />
                 {maintPhotoUrl ? (
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#0F766E]/30 bg-[#F3F4F6]/40 p-2.5">
+                  <div className="flex items-center justify-between gap-3 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-2.5">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <img
                         src={getDocumentUrl(maintPhotoUrl)}
                         alt="Issue preview"
-                        className="h-12 w-12 rounded-lg object-cover border border-[#E5E7EB]"
+                        className="h-12 w-12 rounded-lg object-cover border border-[#E2E8F0]"
                       />
-                      <span className="text-[11.5px] font-medium text-[#0F172A] truncate">
-                        {maintPhotoName || 'Photo attached'}
+                      <span className="text-[12.5px] font-medium text-[#0D1828] truncate">
+                        {maintPhotoName || (isBn ? 'ছবি যুক্ত হয়েছে' : 'Photo attached')}
                       </span>
                     </div>
                     <Button
@@ -787,7 +850,7 @@ export default function TenantServiceDeskPage() {
                         setMaintPhotoUrl('');
                         setMaintPhotoName('');
                       }}
-                      className="h-8 px-2 text-[#DC2626] hover:bg-[#FEF2F2]"
+                      className="h-8 px-2 text-rose-600 hover:bg-rose-50"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                     </Button>
@@ -797,15 +860,17 @@ export default function TenantServiceDeskPage() {
                     type="button"
                     disabled={uploadingPhoto}
                     onClick={() => maintPhotoInputRef.current?.click()}
-                    className="w-full rounded-xl border border-dashed border-[#CBD5E1] hover:border-[#0F766E] hover:bg-[#F7F9FA] px-3 py-3 text-center flex items-center justify-center gap-2 text-[12px] text-[#475569] transition-colors disabled:opacity-60"
+                    className="w-full rounded-xl border border-dashed border-[#CBD5E1] hover:border-[#123B36] hover:bg-[#F8FAFC] px-3 py-3 text-center flex items-center justify-center gap-2 text-[12.5px] text-[#475565] transition-colors disabled:opacity-60"
                   >
                     {uploadingPhoto ? (
                       <>
-                        <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" /> Uploading photo...
+                        <Loader2 className="h-4 w-4 animate-spin text-[#0F766E]" />
+                        {isBn ? 'আপলোড হচ্ছে...' : 'Uploading photo...'}
                       </>
                     ) : (
                       <>
-                        <Camera className="h-4 w-4 text-[#0F766E]" /> Attach JPG, PNG, or WEBP photo
+                        <Camera className="h-4 w-4 text-[#475565]" />
+                        {isBn ? 'JPG, PNG বা WEBP ছবি যুক্ত করুন' : 'Attach JPG, PNG, or WEBP photo'}
                       </>
                     )}
                   </button>
@@ -815,15 +880,21 @@ export default function TenantServiceDeskPage() {
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={() => setMaintDialogOpen(false)}>
-                Cancel
+                {isBn ? 'বাতিল' : 'Cancel'}
               </Button>
               <Button
                 type="submit"
                 disabled={submittingMaint || uploadingPhoto}
-                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5"
+                className="bg-[#123B36] hover:bg-[#194E47] text-white gap-1.5"
               >
                 {submittingMaint && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {submittingMaint ? 'Submitting...' : 'Submit Request'}
+                {submittingMaint
+                  ? isBn
+                    ? 'জমা হচ্ছে...'
+                    : 'Submitting...'
+                  : isBn
+                    ? 'অনুরোধ পাঠান'
+                    : 'Submit Request'}
               </Button>
             </DialogFooter>
           </form>
@@ -832,23 +903,29 @@ export default function TenantServiceDeskPage() {
 
       {/* NEW COMPLAINT DIALOG */}
       <Dialog open={complaintDialogOpen} onOpenChange={setComplaintDialogOpen}>
-        <DialogContent className="max-w-md rounded-2xl border-[#E5E7EB]">
+        <DialogContent className="max-w-md rounded-2xl border-[#E2E8F0]">
           <form onSubmit={handleCreateComplaint}>
             <DialogHeader>
-              <DialogTitle className="flex items-center gap-2 text-[#0F172A]">
-                <MessageSquareWarning className="h-5 w-5 text-[#0F766E]" /> Lodge Resident Complaint
+              <DialogTitle className="text-[16px] font-semibold text-[#0D1828]">
+                {isBn ? 'অভিযোগ জমা দিন' : 'Submit a Complaint'}
               </DialogTitle>
-              <DialogDescription className="text-[12px]">
-                Submit an issue or feedback directly to property management for private resolution.
+              <DialogDescription className="text-[13px] text-[#687282]">
+                {isBn
+                  ? 'আপনার অভিযোগ সরাসরি ভবন কর্তৃপক্ষের কাছে পৌঁছাবে।'
+                  : 'Your complaint is sent privately to property management.'}
               </DialogDescription>
             </DialogHeader>
 
-            <div className="space-y-4 py-4 text-xs">
+            <div className="space-y-4 py-4 text-[13px]">
               <div className="space-y-1.5">
-                <Label htmlFor="complaint_subject">Subject *</Label>
+                <Label htmlFor="complaint_subject">{isBn ? 'বিষয় *' : 'Subject *'}</Label>
                 <Input
                   id="complaint_subject"
-                  placeholder="e.g. Loud noise during late night hours"
+                  placeholder={
+                    isBn
+                      ? 'যেমন: রাতে পাশের ফ্ল্যাটে উচ্চ শব্দ'
+                      : 'e.g. Loud noise during late hours'
+                  }
                   value={complaintSubject}
                   onChange={(e) => setComplaintSubject(e.target.value)}
                   required
@@ -856,12 +933,14 @@ export default function TenantServiceDeskPage() {
               </div>
 
               <div className="space-y-1.5">
-                <Label htmlFor="complaint_desc">Complaint Details *</Label>
+                <Label htmlFor="complaint_desc">{isBn ? 'বিস্তারিত বিবরণ *' : 'Details *'}</Label>
                 <textarea
                   id="complaint_desc"
                   rows={4}
-                  className="w-full rounded-md border border-[#E5E7EB] bg-white px-3 py-2 text-xs shadow-sm placeholder:text-[#64748B] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#0F766E]"
-                  placeholder="Describe the complaint in detail..."
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-white px-3 py-2 text-[13px] text-[#0D1828] placeholder:text-[#687282] focus-visible:outline-none focus-visible:border-[#123B36]"
+                  placeholder={
+                    isBn ? 'অভিযোগের বিস্তারিত লিখুন...' : 'Describe the issue clearly...'
+                  }
                   value={complaintDesc}
                   onChange={(e) => setComplaintDesc(e.target.value)}
                   required
@@ -870,16 +949,26 @@ export default function TenantServiceDeskPage() {
             </div>
 
             <DialogFooter>
-              <Button type="button" variant="outline" onClick={() => setComplaintDialogOpen(false)}>
-                Cancel
+              <Button
+                type="button"
+                variant="outline"
+                onClick={() => setComplaintDialogOpen(false)}
+              >
+                {isBn ? 'বাতিল' : 'Cancel'}
               </Button>
               <Button
                 type="submit"
                 disabled={submittingComplaint}
-                className="bg-[#0E2620] hover:bg-[#173B32] text-white gap-1.5"
+                className="bg-[#123B36] hover:bg-[#194E47] text-white gap-1.5"
               >
                 {submittingComplaint && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-                {submittingComplaint ? 'Submitting...' : 'Lodge Complaint'}
+                {submittingComplaint
+                  ? isBn
+                    ? 'জমা হচ্ছে...'
+                    : 'Submitting...'
+                  : isBn
+                    ? 'অভিযোগ পাঠান'
+                    : 'Submit Complaint'}
               </Button>
             </DialogFooter>
           </form>
@@ -891,14 +980,14 @@ export default function TenantServiceDeskPage() {
         open={Boolean(previewPhotoUrl)}
         onOpenChange={(open) => !open && setPreviewPhotoUrl(null)}
       >
-        <DialogContent className="max-w-xl p-3 rounded-2xl border-[#E5E7EB]">
+        <DialogContent className="max-w-xl p-3 rounded-2xl border-[#E2E8F0]">
           <DialogHeader className="px-2 pt-1 pb-2">
-            <DialogTitle className="text-[14px] font-bold text-[#0F172A]">
-              Attached Maintenance Photo
+            <DialogTitle className="text-[15px] font-semibold text-[#0D1828]">
+              {isBn ? 'সংযুক্ত ছবি' : 'Attached Photo'}
             </DialogTitle>
           </DialogHeader>
           {previewPhotoUrl && (
-            <div className="rounded-xl overflow-hidden bg-[#F3F4F6] flex items-center justify-center max-h-[70vh]">
+            <div className="rounded-xl overflow-hidden bg-[#F8FAFC] flex items-center justify-center max-h-[70vh]">
               <img
                 src={previewPhotoUrl}
                 alt="Maintenance issue attachment"
