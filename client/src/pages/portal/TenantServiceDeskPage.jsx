@@ -32,6 +32,7 @@ import {
   CheckCircle2,
   Clock,
   Copy,
+  Eye,
   Image as ImageIcon,
   Loader2,
   MessageSquareWarning,
@@ -119,6 +120,8 @@ export default function TenantServiceDeskPage() {
   const [statusFilter, setStatusFilter] = useState('ALL');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [selectedTicket, setSelectedTicket] = useState(null);
+  const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [previewPhotoUrl, setPreviewPhotoUrl] = useState(null);
   const [copiedPhone, setCopiedPhone] = useState(null);
 
@@ -510,228 +513,488 @@ export default function TenantServiceDeskPage() {
         </div>
       </div>
 
-      {/* 4. Full-Width Content List */}
+      {/* 4. Compact Full-Width Tables (Zero Endless Scrolling) */}
       {activeTab === 'maintenance' ? (
-        loading ? (
-          <div className="space-y-3">
-            {[...Array(2)].map((_, i) => (
-              <Skeleton key={i} className="h-36 w-full rounded-2xl" />
-            ))}
-          </div>
-        ) : filteredMaintenance.length === 0 ? (
-          <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-10 text-center space-y-3">
-            <Wrench className="h-8 w-8 text-[#687282] mx-auto" />
-            <div>
+        <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+          {loading ? (
+            <div className="p-5 space-y-2.5">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-11 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : filteredMaintenance.length === 0 ? (
+            <div className="p-10 text-center space-y-3">
+              <Wrench className="h-8 w-8 text-[#687282] mx-auto" />
+              <div>
+                <h3 className="text-[15px] font-semibold text-[#0D1828]">
+                  {maintenanceTickets.length === 0
+                    ? isBn
+                      ? 'কোনো মেরামত অনুরোধ নেই'
+                      : 'No repair requests yet'
+                    : isBn
+                      ? 'আপনার ফিল্টারের সাথে কোনো অনুরোধ মেলেনি'
+                      : 'No requests match your filter'}
+                </h3>
+                <p className="text-[13px] text-[#687282] mt-0.5">
+                  {maintenanceTickets.length === 0
+                    ? isBn
+                      ? 'ফ্ল্যাটে কোনো মেরামতের প্রয়োজন হলে যেকোনো সময় অনুরোধ জানান।'
+                      : 'Need something fixed in your flat? Submit a repair request anytime.'
+                    : isBn
+                      ? 'অন্য স্ট্যাটাস বেছে নিন অথবা সার্চ পরিষ্কার করুন।'
+                      : 'Try clearing your search or selecting a different status.'}
+                </p>
+              </div>
+              {maintenanceTickets.length === 0 ? (
+                <Button
+                  size="sm"
+                  onClick={() => setMaintDialogOpen(true)}
+                  className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl gap-1.5"
+                >
+                  <Plus className="h-3.5 w-3.5 text-[#5EEAD4]" />
+                  {isBn ? 'মেরামত অনুরোধ' : 'Request Repair'}
+                </Button>
+              ) : (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    setSearchTerm('');
+                    setStatusFilter('ALL');
+                  }}
+                >
+                  {isBn ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
+                </Button>
+              )}
+            </div>
+          ) : (
+            <>
+              {/* Desktop Compact Repairs Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse text-[13.5px]">
+                  <thead>
+                    <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
+                      <th className="px-5 py-3">{isBn ? 'টিকিট ID' : 'Ticket ID'}</th>
+                      <th className="px-4 py-3">{isBn ? 'সমস্যা' : 'Issue'}</th>
+                      <th className="px-4 py-3">{isBn ? 'ক্যাটাগরি' : 'Category'}</th>
+                      <th className="px-4 py-3">{isBn ? 'অগ্রাধিকার' : 'Priority'}</th>
+                      <th className="px-4 py-3">{isBn ? 'মিস্ত্রি' : 'Technician'}</th>
+                      <th className="px-4 py-3">{isBn ? 'অবস্থা' : 'Status'}</th>
+                      <th className="px-4 py-3">{isBn ? 'তারিখ' : 'Date'}</th>
+                      <th className="px-5 py-3 text-right">{isBn ? 'বিস্তারিত' : 'View'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {filteredMaintenance.map((m) => (
+                      <tr
+                        key={m.id}
+                        onClick={() => setSelectedTicket(m)}
+                        className="hover:bg-[#F8FAFC] transition-colors cursor-pointer"
+                      >
+                        <td className="px-5 py-3 font-mono text-[12.5px] font-semibold text-[#0D1828] whitespace-nowrap">
+                          {formatEntityId('maintenance', m.id)}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-[#0D1828] max-w-[260px]">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="truncate">{m.title}</span>
+                            {m.photo_url && (
+                              <ImageIcon
+                                className="h-3.5 w-3.5 text-[#687282] shrink-0"
+                                title={isBn ? 'ছবি সংযুক্ত আছে' : 'Has photo'}
+                              />
+                            )}
+                          </div>
+                        </td>
+                        <td className="px-4 py-3 text-[#475565] whitespace-nowrap">
+                          {m.category}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {getPriorityBadge(m.priority)}
+                        </td>
+                        <td className="px-4 py-3 text-[#334153] whitespace-nowrap">
+                          {m.mechanic_name || (
+                            <span className="text-[#687282]">
+                              {isBn ? 'নির্ধারণ বাকি' : 'Unassigned'}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <StatusBadge status={m.status} label={formatHumanLabel(m.status)} />
+                        </td>
+                        <td className="px-4 py-3 text-[#687282] whitespace-nowrap">
+                          {formatDate(m.created_at)}
+                        </td>
+                        <td
+                          className="px-5 py-3 text-right whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedTicket(m)}
+                            title={isBn ? 'বিস্তারিত দেখুন' : 'View details'}
+                            className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] inline-flex items-center justify-center text-[#475565] hover:text-[#0D1828] transition-colors"
+                          >
+                            <Eye className="h-3.5 w-3.5" />
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Compact Repair Rows */}
+              <div className="md:hidden divide-y divide-[#E2E8F0]">
+                {filteredMaintenance.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    onClick={() => setSelectedTicket(m)}
+                    className="w-full text-left p-4 hover:bg-[#F8FAFC] transition-colors space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-semibold text-[#0D1828] truncate">
+                          {m.title}
+                        </div>
+                        <div className="text-[12px] text-[#687282] mt-0.5">
+                          <span className="font-mono">{formatEntityId('maintenance', m.id)}</span> ·{' '}
+                          {m.category} · {formatDate(m.created_at)}
+                        </div>
+                      </div>
+                      <StatusBadge status={m.status} label={formatHumanLabel(m.status)} />
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[12px] text-[#475565]">
+                      <span>
+                        {m.mechanic_name
+                          ? `${isBn ? 'মিস্ত্রি:' : 'Tech:'} ${m.mechanic_name}`
+                          : isBn
+                            ? 'মিস্ত্রি নির্ধারণ বাকি'
+                            : 'Unassigned'}
+                      </span>
+                      {getPriorityBadge(m.priority)}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      ) : (
+        <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+          {loading ? (
+            <div className="p-5 space-y-2.5">
+              {[...Array(3)].map((_, i) => (
+                <Skeleton key={i} className="h-11 w-full rounded-xl" />
+              ))}
+            </div>
+          ) : filteredComplaints.length === 0 ? (
+            <div className="p-10 text-center space-y-2">
+              <MessageSquareWarning className="h-8 w-8 text-[#687282] mx-auto" />
               <h3 className="text-[15px] font-semibold text-[#0D1828]">
-                {maintenanceTickets.length === 0
+                {complaints.length === 0
                   ? isBn
-                    ? 'কোনো মেরামত অনুরোধ নেই'
-                    : 'No repair requests yet'
+                    ? 'কোনো অভিযোগ নেই'
+                    : 'No complaints submitted'
                   : isBn
-                    ? 'আপনার ফিল্টারের সাথে কোনো অনুরোধ মেলেনি'
-                    : 'No requests match your filter'}
+                    ? 'আপনার ফিল্টারের সাথে কোনো অভিযোগ মেলেনি'
+                    : 'No complaints match your filter'}
               </h3>
-              <p className="text-[13px] text-[#687282] mt-0.5">
-                {maintenanceTickets.length === 0
+              <p className="text-[13px] text-[#687282]">
+                {complaints.length === 0
                   ? isBn
-                    ? 'ফ্ল্যাটে কোনো মেরামতের প্রয়োজন হলে যেকোনো সময় অনুরোধ জানান।'
-                    : 'Need something fixed in your flat? Submit a repair request anytime.'
+                    ? 'ভবন ব্যবস্থাপনা কর্তৃপক্ষের কাছে সরাসরি অভিযোগ বা মতামত পাঠাতে পারেন।'
+                    : 'Send private feedback or building issues directly to management.'
                   : isBn
                     ? 'অন্য স্ট্যাটাস বেছে নিন অথবা সার্চ পরিষ্কার করুন।'
                     : 'Try clearing your search or selecting a different status.'}
               </p>
             </div>
-            {maintenanceTickets.length === 0 ? (
-              <Button
-                size="sm"
-                onClick={() => setMaintDialogOpen(true)}
-                className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl gap-1.5"
-              >
-                <Plus className="h-3.5 w-3.5 text-[#5EEAD4]" />
-                {isBn ? 'মেরামত অনুরোধ' : 'Request Repair'}
-              </Button>
-            ) : (
-              <Button
-                size="sm"
-                variant="outline"
-                onClick={() => {
-                  setSearchTerm('');
-                  setStatusFilter('ALL');
-                }}
-              >
-                {isBn ? 'ফিল্টার রিসেট করুন' : 'Reset Filters'}
-              </Button>
-            )}
-          </div>
-        ) : (
-          <div className="space-y-3.5">
-            {filteredMaintenance.map((m) => (
-              <article
-                key={m.id}
-                className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-5 space-y-4"
-              >
-                <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
-                  <div className="flex items-start gap-3.5 min-w-0">
-                    {m.photo_url ? (
-                      <button
-                        type="button"
-                        onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
-                        className="h-14 w-14 rounded-xl overflow-hidden border border-[#E2E8F0] shrink-0 hover:opacity-90 transition-opacity"
-                        title={isBn ? 'সংযুক্ত ছবি দেখুন' : 'View attached photo'}
+          ) : (
+            <>
+              {/* Desktop Compact Complaints Table */}
+              <div className="hidden md:block overflow-x-auto">
+                <table className="w-full text-left border-collapse text-[13.5px]">
+                  <thead>
+                    <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
+                      <th className="px-5 py-3">{isBn ? 'অভিযোগ ID' : 'Complaint ID'}</th>
+                      <th className="px-4 py-3">{isBn ? 'বিষয়' : 'Subject'}</th>
+                      <th className="px-4 py-3">{isBn ? 'ম্যানেজমেন্ট উত্তর' : 'Reply'}</th>
+                      <th className="px-4 py-3">{isBn ? 'অবস্থা' : 'Status'}</th>
+                      <th className="px-4 py-3">{isBn ? 'তারিখ' : 'Date'}</th>
+                      <th className="px-5 py-3 text-right">{isBn ? 'বিস্তারিত' : 'View'}</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {filteredComplaints.map((c) => (
+                      <tr
+                        key={c.id}
+                        onClick={() => setSelectedComplaint(c)}
+                        className="hover:bg-[#F8FAFC] transition-colors cursor-pointer"
                       >
-                        <img
-                          src={getDocumentUrl(m.photo_url)}
-                          alt={m.title}
-                          className="h-full w-full object-cover"
-                        />
-                      </button>
-                    ) : (
-                      <div className="h-10 w-10 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-[#475565] flex items-center justify-center shrink-0">
-                        <Wrench className="h-4 w-4" />
-                      </div>
-                    )}
-                    <div className="min-w-0">
-                      <h3 className="text-[15px] font-semibold text-[#0D1828]">{m.title}</h3>
-                      <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[12px] text-[#687282]">
-                        <span className="font-mono font-medium text-[#475565]">
-                          {formatEntityId('maintenance', m.id)}
-                        </span>
-                        <span>·</span>
-                        <span>{m.category}</span>
-                        <span>·</span>
-                        <span>{formatDate(m.created_at)}</span>
-                      </div>
-                      {m.description && (
-                        <p className="text-[13.5px] text-[#334153] mt-2 leading-relaxed">
-                          {m.description}
-                        </p>
-                      )}
-                    </div>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-2 shrink-0">
-                    {getPriorityBadge(m.priority)}
-                    <StatusBadge status={m.status} label={formatHumanLabel(m.status)} />
-                  </div>
-                </div>
-
-                {/* 4-Stage Visual Repair Progress Stepper */}
-                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-2.5">
-                  <RepairProgressStepper status={m.status} isBn={isBn} />
-                </div>
-
-                {/* Footer: Technician & Photo link */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5 text-[13px]">
-                  <div className="flex flex-wrap items-center gap-2.5 text-[#475565]">
-                    <UserCheck className="h-4 w-4 text-[#0F766E] shrink-0" />
-                    {m.mechanic_name ? (
-                      <>
-                        <span>
-                          {isBn ? 'মিস্ত্রি:' : 'Technician:'}{' '}
-                          <strong className="text-[#0D1828] font-semibold">{m.mechanic_name}</strong>
-                        </span>
-                        {m.mechanic_phone && (
+                        <td className="px-5 py-3 font-mono text-[12.5px] font-semibold text-[#0D1828] whitespace-nowrap">
+                          {formatEntityId('complaint', c.id)}
+                        </td>
+                        <td className="px-4 py-3 font-medium text-[#0D1828] max-w-[280px]">
+                          <div className="truncate">{c.subject}</div>
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          {c.response ? (
+                            <span className="inline-flex items-center gap-1 text-[12.5px] font-medium text-[#0F766E]">
+                              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
+                              {isBn ? 'উত্তর দেওয়া হয়েছে' : 'Replied'}
+                            </span>
+                          ) : (
+                            <span className="text-[12.5px] text-[#687282]">
+                              {isBn ? 'অপেক্ষমান' : 'Pending'}
+                            </span>
+                          )}
+                        </td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <StatusBadge status={c.status} label={formatHumanLabel(c.status)} />
+                        </td>
+                        <td className="px-4 py-3 text-[#687282] whitespace-nowrap">
+                          {formatDate(c.created_at)}
+                        </td>
+                        <td
+                          className="px-5 py-3 text-right whitespace-nowrap"
+                          onClick={(e) => e.stopPropagation()}
+                        >
                           <button
                             type="button"
-                            onClick={() => handleCopyPhone(m.mechanic_phone)}
-                            title={isBn ? 'ফোন নম্বর কপি করুন' : 'Copy phone number'}
-                            className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] px-2.5 py-1 font-mono text-[12px] font-semibold text-[#334153] transition-colors"
+                            onClick={() => setSelectedComplaint(c)}
+                            title={isBn ? 'বিস্তারিত দেখুন' : 'View details'}
+                            className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] inline-flex items-center justify-center text-[#475565] hover:text-[#0D1828] transition-colors"
                           >
-                            <span>{m.mechanic_phone}</span>
-                            {copiedPhone === m.mechanic_phone ? (
-                              <Check className="h-3 w-3 text-emerald-600" />
-                            ) : (
-                              <Copy className="h-3 w-3 text-[#687282]" />
-                            )}
+                            <Eye className="h-3.5 w-3.5" />
                           </button>
-                        )}
-                      </>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* Mobile Compact Complaint Rows */}
+              <div className="md:hidden divide-y divide-[#E2E8F0]">
+                {filteredComplaints.map((c) => (
+                  <button
+                    key={c.id}
+                    type="button"
+                    onClick={() => setSelectedComplaint(c)}
+                    className="w-full text-left p-4 hover:bg-[#F8FAFC] transition-colors space-y-1.5"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="text-[14px] font-semibold text-[#0D1828] truncate">
+                          {c.subject}
+                        </div>
+                        <div className="text-[12px] text-[#687282] mt-0.5">
+                          <span className="font-mono">{formatEntityId('complaint', c.id)}</span> ·{' '}
+                          {formatDate(c.created_at)}
+                        </div>
+                      </div>
+                      <StatusBadge status={c.status} label={formatHumanLabel(c.status)} />
+                    </div>
+                    <div className="text-[12px] text-[#687282]">
+                      {c.response
+                        ? isBn
+                          ? 'ম্যানেজমেন্ট উত্তর দিয়েছে'
+                          : 'Management replied'
+                        : isBn
+                          ? 'উত্তরের অপেক্ষায়'
+                          : 'Awaiting reply'}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {/* REPAIR TICKET DETAIL MODAL */}
+      <Dialog
+        open={Boolean(selectedTicket)}
+        onOpenChange={(open) => !open && setSelectedTicket(null)}
+      >
+        <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0] p-0 overflow-hidden">
+          {selectedTicket && (
+            <>
+              <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0]">
+                <div className="flex items-center justify-between gap-2 pr-6">
+                  <span className="font-mono text-[12px] font-semibold text-[#687282]">
+                    {formatEntityId('maintenance', selectedTicket.id)} · {selectedTicket.category} ·{' '}
+                    {formatDate(selectedTicket.created_at)}
+                  </span>
+                </div>
+                <DialogTitle className="text-[16px] font-semibold text-[#0D1828] mt-1">
+                  {selectedTicket.title}
+                </DialogTitle>
+                <div className="flex flex-wrap items-center gap-2 pt-1.5">
+                  {getPriorityBadge(selectedTicket.priority)}
+                  <StatusBadge
+                    status={selectedTicket.status}
+                    label={formatHumanLabel(selectedTicket.status)}
+                  />
+                </div>
+              </DialogHeader>
+
+              <div className="px-6 py-4 space-y-4 max-h-[65vh] overflow-y-auto">
+                {/* 4-Stage Progress Stepper */}
+                <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] px-4 py-3">
+                  <RepairProgressStepper status={selectedTicket.status} isBn={isBn} />
+                </div>
+
+                {/* Description */}
+                {selectedTicket.description && (
+                  <div className="space-y-1">
+                    <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                      {isBn ? 'বিবরণ' : 'Description'}
+                    </div>
+                    <p className="text-[13.5px] text-[#334153] leading-relaxed whitespace-pre-line">
+                      {selectedTicket.description}
+                    </p>
+                  </div>
+                )}
+
+                {/* Technician Info */}
+                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-[13px] text-[#475565]">
+                    <UserCheck className="h-4 w-4 text-[#0F766E] shrink-0" />
+                    {selectedTicket.mechanic_name ? (
+                      <span>
+                        {isBn ? 'মিস্ত্রি:' : 'Technician:'}{' '}
+                        <strong className="text-[#0D1828] font-semibold">
+                          {selectedTicket.mechanic_name}
+                        </strong>
+                      </span>
                     ) : (
                       <span className="text-[#687282]">
                         {isBn ? 'মিস্ত্রি নির্ধারণ বাকি আছে' : 'Awaiting technician assignment'}
                       </span>
                     )}
                   </div>
-
-                  {m.photo_url && (
+                  {selectedTicket.mechanic_phone && (
                     <button
                       type="button"
-                      onClick={() => setPreviewPhotoUrl(getDocumentUrl(m.photo_url))}
-                      className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-[#0F766E] hover:underline"
+                      onClick={() => handleCopyPhone(selectedTicket.mechanic_phone)}
+                      title={isBn ? 'ফোন নম্বর কপি করুন' : 'Copy phone number'}
+                      className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] px-2.5 py-1 font-mono text-[12px] font-semibold text-[#334153] transition-colors"
                     >
-                      <ImageIcon className="h-3.5 w-3.5" />
-                      {isBn ? 'ছবি দেখুন' : 'View Photo'}
+                      <span>{selectedTicket.mechanic_phone}</span>
+                      {copiedPhone === selectedTicket.mechanic_phone ? (
+                        <Check className="h-3 w-3 text-emerald-600" />
+                      ) : (
+                        <Copy className="h-3 w-3 text-[#687282]" />
+                      )}
                     </button>
                   )}
                 </div>
-              </article>
-            ))}
-          </div>
-        )
-      ) : loading ? (
-        <div className="space-y-3">
-          {[...Array(2)].map((_, i) => (
-            <Skeleton key={i} className="h-28 w-full rounded-2xl" />
-          ))}
-        </div>
-      ) : filteredComplaints.length === 0 ? (
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-10 text-center space-y-2">
-          <MessageSquareWarning className="h-8 w-8 text-[#687282] mx-auto" />
-          <h3 className="text-[15px] font-semibold text-[#0D1828]">
-            {complaints.length === 0
-              ? isBn
-                ? 'কোনো অভিযোগ নেই'
-                : 'No complaints submitted'
-              : isBn
-                ? 'আপনার ফিল্টারের সাথে কোনো অভিযোগ মেলেনি'
-                : 'No complaints match your filter'}
-          </h3>
-          <p className="text-[13px] text-[#687282]">
-            {complaints.length === 0
-              ? isBn
-                ? 'ভবন ব্যবস্থাপনা কর্তৃপক্ষের কাছে সরাসরি অভিযোগ বা মতামত পাঠাতে পারেন।'
-                : 'Send private feedback or building issues directly to management.'
-              : isBn
-                ? 'অন্য স্ট্যাটাস বেছে নিন অথবা সার্চ পরিষ্কার করুন।'
-                : 'Try clearing your search or selecting a different status.'}
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-3.5">
-          {filteredComplaints.map((c) => (
-            <article
-              key={c.id}
-              className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs p-5 space-y-3"
-            >
-              <div className="flex items-start justify-between gap-3">
-                <div className="min-w-0">
-                  <h3 className="text-[15px] font-semibold text-[#0D1828]">{c.subject}</h3>
-                  <div className="flex flex-wrap items-center gap-2 mt-0.5 text-[12px] text-[#687282]">
-                    <span className="font-mono font-medium text-[#475565]">
-                      {formatEntityId('complaint', c.id)}
-                    </span>
-                    <span>·</span>
-                    <span>{formatDate(c.created_at)}</span>
+
+                {/* Attached Photo */}
+                {selectedTicket.photo_url && (
+                  <div className="space-y-1.5">
+                    <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                      {isBn ? 'সংযুক্ত ছবি' : 'Attached Photo'}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setPreviewPhotoUrl(getDocumentUrl(selectedTicket.photo_url))}
+                      className="block w-full rounded-xl overflow-hidden border border-[#E2E8F0] bg-[#F8FAFC] hover:opacity-95 transition-opacity"
+                    >
+                      <img
+                        src={getDocumentUrl(selectedTicket.photo_url)}
+                        alt={selectedTicket.title}
+                        className="w-full max-h-[220px] object-cover"
+                      />
+                    </button>
                   </div>
-                </div>
-                <StatusBadge status={c.status} label={formatHumanLabel(c.status)} />
+                )}
               </div>
 
-              <p className="text-[13.5px] text-[#334153] leading-relaxed">{c.description}</p>
+              <DialogFooter className="px-6 py-3.5 border-t border-[#E2E8F0]">
+                <Button
+                  type="button"
+                  onClick={() => setSelectedTicket(null)}
+                  className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl"
+                >
+                  {isBn ? 'বন্ধ করুন' : 'Close'}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
-              {c.response && (
-                <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-[13px] text-[#0D1828]">
-                  <div className="flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[#687282] mb-1">
-                    <span>{isBn ? 'ম্যানেজমেন্টের উত্তর' : 'Management Reply'}</span>
-                    {c.responded_at && <span>{formatDate(c.responded_at)}</span>}
-                  </div>
-                  <p className="text-[#334153] leading-relaxed">{c.response}</p>
+      {/* COMPLAINT DETAIL MODAL */}
+      <Dialog
+        open={Boolean(selectedComplaint)}
+        onOpenChange={(open) => !open && setSelectedComplaint(null)}
+      >
+        <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0] p-0 overflow-hidden">
+          {selectedComplaint && (
+            <>
+              <DialogHeader className="px-6 py-4 border-b border-[#E2E8F0]">
+                <div className="flex items-center justify-between gap-2 pr-6">
+                  <span className="font-mono text-[12px] font-semibold text-[#687282]">
+                    {formatEntityId('complaint', selectedComplaint.id)} ·{' '}
+                    {formatDate(selectedComplaint.created_at)}
+                  </span>
+                  <StatusBadge
+                    status={selectedComplaint.status}
+                    label={formatHumanLabel(selectedComplaint.status)}
+                  />
                 </div>
-              )}
-            </article>
-          ))}
-        </div>
-      )}
+                <DialogTitle className="text-[16px] font-semibold text-[#0D1828] mt-1">
+                  {selectedComplaint.subject}
+                </DialogTitle>
+              </DialogHeader>
+
+              <div className="px-6 py-4 space-y-4 max-h-[65vh] overflow-y-auto">
+                <div className="space-y-1">
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                    {isBn ? 'অভিযোগের বিবরণ' : 'Complaint Details'}
+                  </div>
+                  <p className="text-[13.5px] text-[#334153] leading-relaxed whitespace-pre-line">
+                    {selectedComplaint.description}
+                  </p>
+                </div>
+
+                {selectedComplaint.response ? (
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3.5 space-y-1">
+                    <div className="flex items-center justify-between gap-2 text-[11.5px] font-semibold text-[#687282]">
+                      <span>{isBn ? 'ম্যানেজমেন্টের উত্তর' : 'Management Reply'}</span>
+                      {selectedComplaint.responded_at && (
+                        <span>{formatDate(selectedComplaint.responded_at)}</span>
+                      )}
+                    </div>
+                    <p className="text-[13.5px] text-[#0D1828] leading-relaxed whitespace-pre-line">
+                      {selectedComplaint.response}
+                    </p>
+                  </div>
+                ) : (
+                  <div className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] px-4 py-3 text-[13px] text-[#687282]">
+                    {isBn
+                      ? 'ভবন কর্তৃপক্ষ এখনো উত্তর দেয়নি।'
+                      : 'Management has not replied yet.'}
+                  </div>
+                )}
+              </div>
+
+              <DialogFooter className="px-6 py-3.5 border-t border-[#E2E8F0]">
+                <Button
+                  type="button"
+                  onClick={() => setSelectedComplaint(null)}
+                  className="bg-[#123B36] hover:bg-[#194E47] text-white rounded-xl"
+                >
+                  {isBn ? 'বন্ধ করুন' : 'Close'}
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       {/* NEW MAINTENANCE REQUEST DIALOG */}
       <Dialog open={maintDialogOpen} onOpenChange={setMaintDialogOpen}>
