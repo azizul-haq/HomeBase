@@ -30,7 +30,7 @@ export default function TenantLeasePage() {
   const { isBn } = useWorkspaceLang();
   const [leaseData, setLeaseData] = useState(null);
   const [meterReadings, setMeterReadings] = useState([]);
-  const [activeTab, setActiveTab] = useState('lease');
+  const [activeTab, setActiveTab] = useState('meters');
   const [meterSearch, setMeterSearch] = useState('');
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
@@ -263,9 +263,25 @@ export default function TenantLeasePage() {
             />
           </div>
 
-          {/* 2 Clean Workspace Tabs */}
+          {/* 2 Clean Workspace Tabs — Meter Readings First */}
           <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0]">
             <div className="flex items-center gap-1" role="tablist">
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === 'meters'}
+                onClick={() => setActiveTab('meters')}
+                className={`relative px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+                  activeTab === 'meters'
+                    ? 'text-[#0D1828]'
+                    : 'text-[#687282] hover:text-[#0D1828]'
+                }`}
+              >
+                {isBn ? 'মিটার রিডিং' : 'Meter Readings'}
+                {activeTab === 'meters' && (
+                  <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
+                )}
+              </button>
               <button
                 type="button"
                 role="tab"
@@ -282,82 +298,71 @@ export default function TenantLeasePage() {
                   <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
                 )}
               </button>
-              <button
-                type="button"
-                role="tab"
-                aria-selected={activeTab === 'meters'}
-                onClick={() => setActiveTab('meters')}
-                className={`relative inline-flex items-center gap-2 px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
-                  activeTab === 'meters'
-                    ? 'text-[#0D1828]'
-                    : 'text-[#687282] hover:text-[#0D1828]'
-                }`}
-              >
-                <span>{isBn ? 'মিটার রিডিং' : 'Meter Readings'}</span>
-                <span className="inline-flex items-center justify-center min-w-[20px] h-5 px-1.5 rounded-full bg-[#F1F5F9] text-[#475565] text-[11px] font-bold tabular-nums">
-                  {meterReadings.length}
-                </span>
-                {activeTab === 'meters' && (
-                  <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
-                )}
-              </button>
             </div>
           </div>
 
           {activeTab === 'lease' ? (
             <div className="space-y-4">
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
-                {/* Agreement Terms */}
+                {/* Agreement Terms — Clean Left-Aligned Definition Grid */}
                 <section className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
                   <div className="px-5 py-3.5 border-b border-[#E2E8F0]">
                     <h3 className="text-[15px] font-semibold text-[#0D1828]">
                       {isBn ? 'চুক্তির শর্তাবলি' : 'Agreement Terms'}
                     </h3>
                   </div>
-                  <div className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-3 text-[13.5px]">
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-[#E2E8F0]">
-                      <span className="text-[#687282]">{isBn ? 'ফ্ল্যাট' : 'Flat'}</span>
-                      <span className="font-semibold text-[#0D1828] text-right">
+                  <dl className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5">
+                    <div>
+                      <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                        {isBn ? 'ফ্ল্যাট' : 'Flat'}
+                      </dt>
+                      <dd className="text-[14px] font-semibold text-[#0D1828] mt-1">
                         {isBn ? `ফ্ল্যাট ${lease.unit_no}` : `Flat ${lease.unit_no}`}
-                      </span>
+                      </dd>
                     </div>
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-[#E2E8F0]">
-                      <span className="text-[#687282]">{isBn ? 'ভবন ও তলা' : 'Building & Floor'}</span>
-                      <span className="font-medium text-[#0D1828] text-right">
+                    <div>
+                      <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                        {isBn ? 'ভবন ও তলা' : 'Building & Floor'}
+                      </dt>
+                      <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
                         {lease.building_name} · {lease.floor_label || `Floor ${lease.floor_no}`}
-                      </span>
+                      </dd>
                     </div>
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-[#E2E8F0]">
-                      <span className="text-[#687282]">{isBn ? 'ফ্ল্যাটের বিবরণ' : 'Flat Specs'}</span>
-                      <span className="text-[#0D1828] text-right">
+                    <div>
+                      <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                        {isBn ? 'ফ্ল্যাটের বিবরণ' : 'Flat Specs'}
+                      </dt>
+                      <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
                         {lease.bedrooms || 2} {isBn ? 'বেড' : 'bed'} · {lease.bathrooms || 2}{' '}
                         {isBn ? 'বাথ' : 'bath'}
-                        {lease.area_sqft ? ` · ${lease.area_sqft} sqft` : ''}
-                      </span>
+                        {Number(lease.area_sqft) > 0
+                          ? ` · ${Math.round(Number(lease.area_sqft)).toLocaleString()} sqft`
+                          : ''}
+                      </dd>
                     </div>
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-[#E2E8F0]">
-                      <span className="text-[#687282]">{isBn ? 'চুক্তির মেয়াদ' : 'Lease Period'}</span>
-                      <span className="text-[#0D1828] text-right">
+                    <div>
+                      <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                        {isBn ? 'চুক্তির মেয়াদ' : 'Lease Period'}
+                      </dt>
+                      <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
                         {formatDate(lease.start_date)} – {formatDate(lease.end_date)}
-                      </span>
+                      </dd>
                     </div>
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-[#E2E8F0]">
-                      <span className="text-[#687282]">{isBn ? 'গ্রেস পিরিয়ড' : 'Grace Period'}</span>
-                      <span className="text-[#0D1828] text-right">
+                    <div>
+                      <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                        {isBn ? 'গ্রেস পিরিয়ড' : 'Grace Period'}
+                      </dt>
+                      <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
                         {isBn
                           ? `নির্ধারিত তারিখের পর ${lease.grace_days || 0} দিন`
                           : `${lease.grace_days || 0} days after due day`}
-                      </span>
+                      </dd>
                     </div>
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-[#E2E8F0]">
-                      <span className="text-[#687282]">{isBn ? 'বার্ষিক ভাড়া বৃদ্ধি' : 'Annual Increment'}</span>
-                      <span className="text-[#0D1828] text-right tabular-nums">
-                        {Number(lease.annual_increment_percent || 0)}%
-                      </span>
-                    </div>
-                    <div className="flex justify-between gap-3 py-1.5 border-b border-[#E2E8F0]">
-                      <span className="text-[#687282]">{isBn ? 'বিলম্ব ফি' : 'Late Fee Policy'}</span>
-                      <span className="text-[#0D1828] text-right">
+                    <div>
+                      <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                        {isBn ? 'বিলম্ব ফি' : 'Late Fee Policy'}
+                      </dt>
+                      <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
                         {lease.late_fee_type === 'NONE'
                           ? isBn
                             ? 'কোনো বিলম্ব ফি নেই'
@@ -369,28 +374,35 @@ export default function TenantLeasePage() {
                             : isBn
                               ? `${formatMoney(lease.late_fee_value)} ফিক্সড`
                               : `${formatMoney(lease.late_fee_value)} flat`}
-                      </span>
+                      </dd>
+                    </div>
+                    <div>
+                      <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                        {isBn ? 'বার্ষিক ভাড়া বৃদ্ধি' : 'Annual Increment'}
+                      </dt>
+                      <dd className="text-[14px] font-medium text-[#0D1828] mt-1 tabular-nums">
+                        {Number(lease.annual_increment_percent || 0)}%
+                      </dd>
                     </div>
                     {lease.building_address && (
-                      <div className="flex justify-between gap-3 py-1.5 border-b border-[#E2E8F0]">
-                        <span className="text-[#687282] shrink-0">{isBn ? 'ঠিকানা' : 'Address'}</span>
-                        <span className="text-[#0D1828] text-right truncate">
+                      <div className="sm:col-span-2">
+                        <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                          {isBn ? 'ঠিকানা' : 'Address'}
+                        </dt>
+                        <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
                           {lease.building_address}
-                        </span>
+                        </dd>
                       </div>
                     )}
-                  </div>
+                  </dl>
                 </section>
 
                 {/* Utility Rates */}
                 <section className="lg:col-span-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-                  <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
+                  <div className="px-5 py-3.5 border-b border-[#E2E8F0]">
                     <h3 className="text-[15px] font-semibold text-[#0D1828]">
                       {isBn ? 'ইউটিলিটি রেট' : 'Utility Rates'}
                     </h3>
-                    <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-[#F1F5F9] text-[#334153] border border-[#E2E8F0] text-[11px] font-bold tabular-nums">
-                      {utilityBills.length}
-                    </span>
                   </div>
                   <div className="divide-y divide-[#E2E8F0]">
                     {utilityBills.length === 0 ? (
