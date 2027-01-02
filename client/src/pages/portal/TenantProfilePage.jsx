@@ -31,9 +31,9 @@ import {
   Camera,
   KeyRound,
   Loader2,
+  Pencil,
   Plus,
   RefreshCw,
-  Save,
   Trash2,
   Users,
 } from 'lucide-react';
@@ -56,11 +56,13 @@ export default function TenantProfilePage() {
   const { user, refreshUser } = useAuth();
   const { isBn } = useWorkspaceLang();
 
+  const [activeTab, setActiveTab] = useState('personal');
   const [record, setRecord] = useState(null);
   const [lease, setLease] = useState(null);
   const [familyMembers, setFamilyMembers] = useState([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState('');
+  const [editModalOpen, setEditModalOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [uploadingPhoto, setUploadingPhoto] = useState(false);
   const [photoError, setPhotoError] = useState(false);
@@ -206,6 +208,7 @@ export default function TenantProfilePage() {
         emergency_contact_relation: form.emergency_contact_relation.trim(),
       });
       toast.success(isBn ? 'প্রোফাইল তথ্য সংরক্ষণ হয়েছে' : 'Profile details saved');
+      setEditModalOpen(false);
       await refreshUser();
       await fetchProfile();
     } catch (err) {
@@ -280,12 +283,9 @@ export default function TenantProfilePage() {
 
   if (loading) {
     return (
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-        <Skeleton className="lg:col-span-4 h-[420px] rounded-2xl" />
-        <div className="lg:col-span-8 space-y-5">
-          <Skeleton className="h-[280px] rounded-2xl" />
-          <Skeleton className="h-[220px] rounded-2xl" />
-        </div>
+      <div className="space-y-4">
+        <Skeleton className="h-24 w-full rounded-2xl" />
+        <Skeleton className="h-64 w-full rounded-2xl" />
       </div>
     );
   }
@@ -320,205 +320,434 @@ export default function TenantProfilePage() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left Column: Identity & Account Security */}
-        <aside className="lg:col-span-4 space-y-4">
-          <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-            <div className="p-5 space-y-5">
-              {/* Avatar + Name */}
-              <div className="flex items-center gap-4">
-                <div className="relative shrink-0">
-                  {showPhoto ? (
-                    <img
-                      src={getDocumentUrl(activePhotoUrl)}
-                      alt={displayName}
-                      onError={() => setPhotoError(true)}
-                      className="h-16 w-16 rounded-2xl object-cover border border-[#E2E8F0]"
-                    />
-                  ) : (
-                    <div className="h-16 w-16 rounded-2xl bg-[#123B36] text-white text-lg font-bold flex items-center justify-center">
-                      {initials}
-                    </div>
-                  )}
-
-                  <input
-                    ref={photoInputRef}
-                    type="file"
-                    accept="image/jpeg,image/png,image/webp"
-                    className="hidden"
-                    onChange={handlePhotoUpload}
-                  />
-                  <button
-                    type="button"
-                    disabled={uploadingPhoto}
-                    onClick={() => photoInputRef.current?.click()}
-                    title={isBn ? 'ছবি পরিবর্তন করুন' : 'Change profile photo'}
-                    className="absolute -bottom-1.5 -right-1.5 h-7 w-7 rounded-full bg-[#123B36] hover:bg-[#194E47] text-white border-2 border-white shadow-xs flex items-center justify-center disabled:opacity-60 transition-colors"
-                  >
-                    {uploadingPhoto ? (
-                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                    ) : (
-                      <Camera className="h-3.5 w-3.5" />
-                    )}
-                  </button>
-                </div>
-
-                <div className="min-w-0 flex-1">
-                  <h2 className="text-[17px] font-bold text-[#0D1828] truncate">{displayName}</h2>
-                  <p className="text-[12.5px] text-[#687282] truncate mt-0.5">
-                    {user?.email || record?.email || '—'}
-                  </p>
-                  <div className="mt-2">
-                    <StatusBadge
-                      status={record?.nid_verified ? 'ACTIVE' : 'PENDING'}
-                      label={
-                        record?.nid_verified
-                          ? isBn
-                            ? 'এনআইডি যাচাইকৃত'
-                            : 'NID Verified'
-                          : isBn
-                            ? 'যাচাই অপেক্ষমান'
-                            : 'Pending Verification'
-                      }
-                    />
-                  </div>
-                </div>
+      {/* 1. Slim Full-Width Profile Header Card */}
+      <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4 min-w-0">
+          <div className="relative shrink-0">
+            {showPhoto ? (
+              <img
+                src={getDocumentUrl(activePhotoUrl)}
+                alt={displayName}
+                onError={() => setPhotoError(true)}
+                className="h-14 w-14 rounded-2xl object-cover border border-[#E2E8F0]"
+              />
+            ) : (
+              <div className="h-14 w-14 rounded-2xl bg-[#123B36] text-white text-base font-bold flex items-center justify-center">
+                {initials}
               </div>
+            )}
 
-              {/* Clean Read-Only Identity Details */}
-              <dl className="pt-4 border-t border-[#E2E8F0] space-y-3 text-[13px]">
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#687282]">{isBn ? 'ভাড়াটিয়া ID' : 'Resident ID'}</dt>
-                  <dd className="font-mono font-semibold text-[#0D1828]">
-                    {record?.id ? formatEntityId('tenant', record.id) : '—'}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#687282]">{isBn ? 'এনআইডি নম্বর' : 'NID Number'}</dt>
-                  <dd className="font-mono text-[#0D1828]">{record?.nid_number || '—'}</dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#687282]">{isBn ? 'ফ্ল্যাট' : 'Flat'}</dt>
-                  <dd className="font-medium text-[#0D1828] text-right">
-                    {lease
-                      ? `${isBn ? 'ফ্ল্যাট' : 'Flat'} ${lease.unit_no} · ${lease.building_name}`
-                      : '—'}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-2">
-                  <dt className="text-[#687282]">{isBn ? 'ওঠার তারিখ' : 'Move-in Date'}</dt>
-                  <dd className="text-[#0D1828]">
-                    {lease?.start_date ? formatDate(lease.start_date) : '—'}
-                  </dd>
-                </div>
-              </dl>
+            <input
+              ref={photoInputRef}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="hidden"
+              onChange={handlePhotoUpload}
+            />
+            <button
+              type="button"
+              disabled={uploadingPhoto}
+              onClick={() => photoInputRef.current?.click()}
+              title={isBn ? 'ছবি পরিবর্তন করুন' : 'Change profile photo'}
+              className="absolute -bottom-1 -right-1 h-6 w-6 rounded-full bg-[#123B36] hover:bg-[#194E47] text-white border-2 border-white shadow-xs flex items-center justify-center disabled:opacity-60 transition-colors"
+            >
+              {uploadingPhoto ? (
+                <Loader2 className="h-3 w-3 animate-spin" />
+              ) : (
+                <Camera className="h-3 w-3" />
+              )}
+            </button>
+          </div>
 
-              {/* Account Security */}
-              <div className="pt-4 border-t border-[#E2E8F0] flex items-center justify-between gap-3">
-                <div className="min-w-0">
-                  <div className="text-[13px] font-semibold text-[#0D1828]">
-                    {isBn ? 'পাসওয়ার্ড ও নিরাপত্তা' : 'Account Security'}
-                  </div>
-                  <div className="text-[12px] text-[#687282]">
-                    {isBn ? 'আপনার লগইন পাসওয়ার্ড পরিবর্তন করুন' : 'Update your login password'}
-                  </div>
-                </div>
-                <Button
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setPasswordOpen(true)}
-                  className="h-8 rounded-xl border-[#CBD5E1] bg-white text-[#0D1828] hover:bg-[#F8FAFC] gap-1.5 text-[12.5px] font-semibold shrink-0"
-                >
-                  <KeyRound className="h-3.5 w-3.5 text-[#475565]" />
-                  {isBn ? 'পরিবর্তন' : 'Change'}
-                </Button>
-              </div>
+          <div className="min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h2 className="text-[18px] font-bold text-[#0D1828] truncate">{displayName}</h2>
+              <StatusBadge
+                status={record?.nid_verified ? 'ACTIVE' : 'PENDING'}
+                label={
+                  record?.nid_verified
+                    ? isBn
+                      ? 'এনআইডি যাচাইকৃত'
+                      : 'NID Verified'
+                    : isBn
+                      ? 'যাচাই অপেক্ষমান'
+                      : 'Pending'
+                }
+              />
             </div>
-          </section>
-        </aside>
+            <p className="text-[13px] text-[#687282] truncate mt-0.5">
+              {user?.email || record?.email || '—'}
+              {record?.id ? ` · ${formatEntityId('tenant', record.id)}` : ''}
+            </p>
+          </div>
+        </div>
 
-        {/* Right Column: Directly Editable Contact + Family Members */}
-        <div className="lg:col-span-8 space-y-5">
-          {/* Card 1: Contact & Emergency Details */}
-          <form
-            onSubmit={handleSaveProfile}
-            className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden"
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setPasswordOpen(true)}
+            className="h-9 rounded-xl border-[#CBD5E1] bg-white text-[#0D1828] hover:bg-[#F8FAFC] gap-1.5 text-[13px] font-semibold"
           >
+            <KeyRound className="h-3.5 w-3.5 text-[#475565]" />
+            {isBn ? 'পাসওয়ার্ড' : 'Change Password'}
+          </Button>
+          {user?.role === 'TENANT' && (
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setEditModalOpen(true)}
+              className="h-9 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white gap-1.5 text-[13px] font-semibold"
+            >
+              <Pencil className="h-3.5 w-3.5 text-[#5EEAD4]" />
+              {isBn ? 'প্রোফাইল এডিট' : 'Edit Profile'}
+            </Button>
+          )}
+        </div>
+      </section>
+
+      {/* 2. Clean 2-Tab Navigation */}
+      <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0]">
+        <div className="flex items-center gap-1" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'personal'}
+            onClick={() => setActiveTab('personal')}
+            className={`relative px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'personal'
+                ? 'text-[#0D1828]'
+                : 'text-[#687282] hover:text-[#0D1828]'
+            }`}
+          >
+            {isBn ? 'ব্যক্তিগত তথ্য' : 'Personal Info'}
+            {activeTab === 'personal' && (
+              <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'family'}
+            onClick={() => setActiveTab('family')}
+            className={`relative px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'family'
+                ? 'text-[#0D1828]'
+                : 'text-[#687282] hover:text-[#0D1828]'
+            }`}
+          >
+            {isBn ? 'পরিবারের সদস্য' : 'Family Members'}
+            {activeTab === 'family' && (
+              <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
+            )}
+          </button>
+        </div>
+
+        {activeTab === 'family' && user?.role === 'TENANT' && (
+          <div className="pb-1.5 shrink-0">
+            <Button
+              type="button"
+              size="sm"
+              onClick={() => setFamilyModalOpen(true)}
+              className="h-9 px-3.5 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold gap-1.5"
+            >
+              <Plus className="h-4 w-4 text-[#5EEAD4]" />
+              {isBn ? 'সদস্য যোগ করুন' : 'Add Member'}
+            </Button>
+          </div>
+        )}
+      </div>
+
+      {/* 3. Tab Content */}
+      {activeTab === 'personal' ? (
+        <div className="space-y-4">
+          {/* Clean Read-Only Personal & Residency Info */}
+          <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E2E8F0]">
               <h3 className="text-[15px] font-semibold text-[#0D1828]">
-                {isBn ? 'যোগাযোগ ও ব্যক্তিগত তথ্য' : 'Contact & Personal Details'}
+                {isBn ? 'ব্যক্তিগত ও আবাসন তথ্য' : 'Personal & Residency Details'}
               </h3>
             </div>
+            <dl className="p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-5">
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'মোবাইল নম্বর' : 'Phone Number'}
+                </dt>
+                <dd className="text-[14px] font-medium font-mono text-[#0D1828] mt-1">
+                  {record?.phone || user?.phone || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'পেশা / কর্মস্থল' : 'Occupation'}
+                </dt>
+                <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
+                  {record?.occupation || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'এনআইডি নম্বর' : 'NID Number'}
+                </dt>
+                <dd className="text-[14px] font-medium font-mono text-[#0D1828] mt-1">
+                  {record?.nid_number || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'ফ্ল্যাট' : 'Flat'}
+                </dt>
+                <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
+                  {lease
+                    ? `${isBn ? 'ফ্ল্যাট' : 'Flat'} ${lease.unit_no} · ${lease.building_name}`
+                    : '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'ওঠার তারিখ' : 'Move-in Date'}
+                </dt>
+                <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
+                  {lease?.start_date ? formatDate(lease.start_date) : '—'}
+                </dd>
+              </div>
+              <div className="sm:col-span-2 lg:col-span-3">
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'স্থায়ী ঠিকানা' : 'Permanent Address'}
+                </dt>
+                <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
+                  {record?.permanent_address || '—'}
+                </dd>
+              </div>
+            </dl>
+          </section>
 
-            <div className="p-5 space-y-5">
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Clean Read-Only Emergency Contact */}
+          <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
+              <h3 className="text-[15px] font-semibold text-[#0D1828]">
+                {isBn ? 'জরুরি যোগাযোগ' : 'Emergency Contact'}
+              </h3>
+              {user?.role === 'TENANT' && !record?.emergency_contact_name && (
+                <button
+                  type="button"
+                  onClick={() => setEditModalOpen(true)}
+                  className="text-[13px] font-semibold text-[#0F766E] hover:underline"
+                >
+                  {isBn ? '+ যোগ করুন' : '+ Add contact'}
+                </button>
+              )}
+            </div>
+            <dl className="p-5 grid grid-cols-1 sm:grid-cols-3 gap-x-6 gap-y-4">
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'নাম' : 'Contact Name'}
+                </dt>
+                <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
+                  {record?.emergency_contact_name || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'মোবাইল নম্বর' : 'Phone Number'}
+                </dt>
+                <dd className="text-[14px] font-medium font-mono text-[#0D1828] mt-1">
+                  {record?.emergency_contact_phone || '—'}
+                </dd>
+              </div>
+              <div>
+                <dt className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                  {isBn ? 'সম্পর্ক' : 'Relation'}
+                </dt>
+                <dd className="text-[14px] font-medium text-[#0D1828] mt-1">
+                  {record?.emergency_contact_name
+                    ? record?.emergency_contact_relation || 'Family'
+                    : '—'}
+                </dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      ) : (
+        /* Tab 2: Full-Width Family Members Table */
+        <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+          {familyMembers.length === 0 ? (
+            <div className="p-10 text-center space-y-2.5">
+              <Users className="h-8 w-8 text-[#687282] mx-auto" />
+              <h3 className="text-[15px] font-semibold text-[#0D1828]">
+                {isBn ? 'কোনো পরিবারের সদস্য যুক্ত নেই' : 'No family members listed'}
+              </h3>
+              <p className="text-[13px] text-[#687282]">
+                {isBn
+                  ? 'ফ্ল্যাটে বসবাসকারী সদস্যদের নাম, সম্পর্ক ও পেশা যুক্ত করুন।'
+                  : 'Add household members living in this flat along with their occupation.'}
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full text-left border-collapse text-[13.5px]">
+                  <thead>
+                    <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
+                      <th className="px-5 py-3">{isBn ? 'নাম' : 'Name'}</th>
+                      <th className="px-4 py-3">{isBn ? 'সম্পর্ক' : 'Relation'}</th>
+                      <th className="px-4 py-3">{isBn ? 'পেশা / কী করেন' : 'Occupation'}</th>
+                      <th className="px-4 py-3">{isBn ? 'বয়স' : 'Age'}</th>
+                      <th className="px-4 py-3">{isBn ? 'ফোন' : 'Phone'}</th>
+                      {user?.role === 'TENANT' && (
+                        <th className="px-5 py-3 text-right">{isBn ? 'অ্যাকশন' : 'Action'}</th>
+                      )}
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#E2E8F0]">
+                    {familyMembers.map((m) => (
+                      <tr key={m.id} className="hover:bg-[#F8FAFC] transition-colors">
+                        <td className="px-5 py-3 font-semibold text-[#0D1828] whitespace-nowrap">
+                          {m.name}
+                        </td>
+                        <td className="px-4 py-3 text-[#334153] whitespace-nowrap">
+                          {m.relation || '—'}
+                        </td>
+                        <td className="px-4 py-3 text-[#334153] whitespace-nowrap">
+                          {m.occupation || <span className="text-[#687282]">—</span>}
+                        </td>
+                        <td className="px-4 py-3 text-[#475565] tabular-nums whitespace-nowrap">
+                          {m.age ? (isBn ? `${m.age} বছর` : `${m.age} yrs`) : '—'}
+                        </td>
+                        <td className="px-4 py-3 font-mono text-[12.5px] text-[#475565] whitespace-nowrap">
+                          {m.phone || '—'}
+                        </td>
+                        {user?.role === 'TENANT' && (
+                          <td className="px-5 py-3 text-right whitespace-nowrap">
+                            <button
+                              type="button"
+                              disabled={removingId === m.id}
+                              onClick={() => handleRemoveFamilyMember(m.id)}
+                              title={isBn ? 'সদস্য সরান' : 'Remove member'}
+                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-rose-50 hover:border-rose-200 inline-flex items-center justify-center text-[#687282] hover:text-rose-600 disabled:opacity-50 transition-colors"
+                            >
+                              {removingId === m.id ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                              ) : (
+                                <Trash2 className="h-3.5 w-3.5" />
+                              )}
+                            </button>
+                          </td>
+                        )}
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+
+              <div className="sm:hidden divide-y divide-[#E2E8F0]">
+                {familyMembers.map((m) => (
+                  <div key={m.id} className="p-4 flex items-start justify-between gap-3">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="text-[14px] font-semibold text-[#0D1828] truncate">
+                        {m.name}
+                      </div>
+                      <div className="text-[12.5px] text-[#475565]">
+                        {m.relation}
+                        {m.occupation ? ` · ${m.occupation}` : ''}
+                        {m.age ? ` · ${m.age} ${isBn ? 'বছর' : 'yrs'}` : ''}
+                      </div>
+                      {m.phone && (
+                        <div className="font-mono text-[12px] text-[#687282]">{m.phone}</div>
+                      )}
+                    </div>
+                    {user?.role === 'TENANT' && (
+                      <button
+                        type="button"
+                        disabled={removingId === m.id}
+                        onClick={() => handleRemoveFamilyMember(m.id)}
+                        className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white text-[#687282] hover:text-rose-600 inline-flex items-center justify-center shrink-0"
+                      >
+                        {removingId === m.id ? (
+                          <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                        ) : (
+                          <Trash2 className="h-3.5 w-3.5" />
+                        )}
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </>
+          )}
+        </section>
+      )}
+
+      {/* Edit Profile Modal */}
+      <Dialog open={editModalOpen} onOpenChange={setEditModalOpen}>
+        <DialogContent className="max-w-lg rounded-2xl border-[#E2E8F0]">
+          <form onSubmit={handleSaveProfile}>
+            <DialogHeader>
+              <DialogTitle className="text-[16px] font-semibold text-[#0D1828]">
+                {isBn ? 'প্রোফাইল তথ্য আপডেট করুন' : 'Edit Profile Details'}
+              </DialogTitle>
+              <DialogDescription className="text-[13px] text-[#687282]">
+                {isBn
+                  ? 'আপনার যোগাযোগ, পেশা ও জরুরি যোগাযোগের তথ্য হালনাগাদ করুন।'
+                  : 'Update your phone, occupation, address, and emergency contact.'}
+              </DialogDescription>
+            </DialogHeader>
+
+            <div className="space-y-4 py-4 text-[13px]">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div className="space-y-1.5">
-                  <Label htmlFor="prof_phone" className="text-[12.5px] text-[#334153]">
-                    {isBn ? 'মোবাইল নম্বর *' : 'Phone Number *'}
-                  </Label>
+                  <Label htmlFor="prof_phone">{isBn ? 'মোবাইল নম্বর *' : 'Phone Number *'}</Label>
                   <Input
                     id="prof_phone"
                     value={form.phone}
                     onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))}
                     placeholder="01712345678"
-                    className="h-9 rounded-xl border-[#CBD5E1]"
                     required
                   />
                 </div>
                 <div className="space-y-1.5">
-                  <Label htmlFor="prof_occupation" className="text-[12.5px] text-[#334153]">
-                    {isBn ? 'পেশা / কর্মস্থল' : 'Occupation / Workplace'}
+                  <Label htmlFor="prof_occupation">
+                    {isBn ? 'পেশা / কর্মস্থল' : 'Occupation'}
                   </Label>
                   <Input
                     id="prof_occupation"
                     value={form.occupation}
                     onChange={(e) => setForm((f) => ({ ...f, occupation: e.target.value }))}
                     placeholder={isBn ? 'যেমন: সফটওয়্যার ইঞ্জিনিয়ার' : 'e.g. Software Engineer'}
-                    className="h-9 rounded-xl border-[#CBD5E1]"
-                  />
-                </div>
-                <div className="sm:col-span-2 space-y-1.5">
-                  <Label htmlFor="prof_address" className="text-[12.5px] text-[#334153]">
-                    {isBn ? 'স্থায়ী ঠিকানা' : 'Permanent Address'}
-                  </Label>
-                  <Textarea
-                    id="prof_address"
-                    rows={2}
-                    value={form.permanent_address}
-                    onChange={(e) => setForm((f) => ({ ...f, permanent_address: e.target.value }))}
-                    placeholder={
-                      isBn ? 'বাসা, রোড, এলাকা ও জেলা' : 'House, road, area, and district'
-                    }
-                    className="rounded-xl border-[#CBD5E1]"
                   />
                 </div>
               </div>
 
-              {/* Emergency Contact */}
-              <div className="pt-4 border-t border-[#E2E8F0] space-y-3.5">
-                <div className="text-[12px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+              <div className="space-y-1.5">
+                <Label htmlFor="prof_address">{isBn ? 'স্থায়ী ঠিকানা' : 'Permanent Address'}</Label>
+                <Textarea
+                  id="prof_address"
+                  rows={2}
+                  value={form.permanent_address}
+                  onChange={(e) => setForm((f) => ({ ...f, permanent_address: e.target.value }))}
+                  placeholder={isBn ? 'বাসা, রোড, এলাকা ও জেলা' : 'House, road, area, district'}
+                />
+              </div>
+
+              <div className="pt-2 border-t border-[#E2E8F0] space-y-3">
+                <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
                   {isBn ? 'জরুরি যোগাযোগ' : 'Emergency Contact'}
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                   <div className="space-y-1.5">
-                    <Label htmlFor="ec_name" className="text-[12.5px] text-[#334153]">
-                      {isBn ? 'নাম' : 'Contact Name'}
-                    </Label>
+                    <Label htmlFor="ec_name">{isBn ? 'নাম' : 'Name'}</Label>
                     <Input
                       id="ec_name"
                       value={form.emergency_contact_name}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, emergency_contact_name: e.target.value }))
                       }
-                      placeholder={isBn ? 'যেমন: কামরুল হাসান' : 'e.g. Kamrul Hasan'}
-                      className="h-9 rounded-xl border-[#CBD5E1]"
+                      placeholder={isBn ? 'নাম' : 'Contact name'}
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="ec_phone" className="text-[12.5px] text-[#334153]">
-                      {isBn ? 'মোবাইল নম্বর' : 'Phone Number'}
-                    </Label>
+                    <Label htmlFor="ec_phone">{isBn ? 'মোবাইল' : 'Phone'}</Label>
                     <Input
                       id="ec_phone"
                       value={form.emergency_contact_phone}
@@ -526,184 +755,45 @@ export default function TenantProfilePage() {
                         setForm((f) => ({ ...f, emergency_contact_phone: e.target.value }))
                       }
                       placeholder="017XXXXXXXX"
-                      className="h-9 rounded-xl border-[#CBD5E1]"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label htmlFor="ec_relation" className="text-[12.5px] text-[#334153]">
-                      {isBn ? 'সম্পর্ক' : 'Relation'}
-                    </Label>
+                    <Label htmlFor="ec_relation">{isBn ? 'সম্পর্ক' : 'Relation'}</Label>
                     <Input
                       id="ec_relation"
                       value={form.emergency_contact_relation}
                       onChange={(e) =>
                         setForm((f) => ({ ...f, emergency_contact_relation: e.target.value }))
                       }
-                      placeholder={isBn ? 'যেমন: ভাই / বাবা' : 'e.g. Brother / Father'}
-                      className="h-9 rounded-xl border-[#CBD5E1]"
+                      placeholder={isBn ? 'ভাই / বাবা' : 'Brother / Father'}
                     />
                   </div>
                 </div>
               </div>
             </div>
 
-            <div className="px-5 py-3 bg-[#F8FAFC] border-t border-[#E2E8F0] flex justify-end">
+            <DialogFooter>
+              <Button type="button" variant="outline" onClick={() => setEditModalOpen(false)}>
+                {isBn ? 'বাতিল' : 'Cancel'}
+              </Button>
               <Button
                 type="submit"
                 disabled={saving}
-                className="h-9 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold gap-1.5"
+                className="bg-[#123B36] hover:bg-[#194E47] text-white gap-1.5"
               >
-                {saving ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Save className="h-3.5 w-3.5 text-[#5EEAD4]" />
-                )}
+                {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
                 {saving
                   ? isBn
                     ? 'সংরক্ষণ হচ্ছে...'
                     : 'Saving...'
                   : isBn
-                    ? 'পরিবর্তন সংরক্ষণ করুন'
+                    ? 'সংরক্ষণ করুন'
                     : 'Save Changes'}
               </Button>
-            </div>
+            </DialogFooter>
           </form>
-
-          {/* Card 2: Family Members & Occupations */}
-          <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-3">
-              <div>
-                <h3 className="text-[15px] font-semibold text-[#0D1828]">
-                  {isBn ? 'পরিবারের সদস্যবৃন্দ' : 'Family Members'}
-                </h3>
-                <p className="text-[12px] text-[#687282] mt-0.5">
-                  {isBn
-                    ? 'ফ্ল্যাটে বসবাসকারী পরিবারের সদস্য ও তাঁদের পেশা'
-                    : 'Household members living in this flat and what they do'}
-                </p>
-              </div>
-              {user?.role === 'TENANT' && (
-                <Button
-                  type="button"
-                  size="sm"
-                  onClick={() => setFamilyModalOpen(true)}
-                  className="h-9 px-3.5 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold gap-1.5 shrink-0"
-                >
-                  <Plus className="h-4 w-4 text-[#5EEAD4]" />
-                  {isBn ? 'সদস্য যোগ করুন' : 'Add Member'}
-                </Button>
-              )}
-            </div>
-
-            {familyMembers.length === 0 ? (
-              <div className="p-8 text-center space-y-2">
-                <Users className="h-7 w-7 text-[#687282] mx-auto" />
-                <p className="text-[13.5px] font-medium text-[#0D1828]">
-                  {isBn ? 'কোনো পরিবারের সদস্য যুক্ত করা হয়নি' : 'No family members listed yet'}
-                </p>
-                <p className="text-[12.5px] text-[#687282]">
-                  {isBn
-                    ? 'ভবনের নিরাপত্তার জন্য ফ্ল্যাটে বসবাসকারী সদস্যদের তথ্য যোগ করুন।'
-                    : 'Add household members and their occupation for building records.'}
-                </p>
-              </div>
-            ) : (
-              <>
-                {/* Desktop Compact Table */}
-                <div className="hidden sm:block overflow-x-auto">
-                  <table className="w-full text-left border-collapse text-[13.5px]">
-                    <thead>
-                      <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
-                        <th className="px-5 py-3">{isBn ? 'নাম' : 'Name'}</th>
-                        <th className="px-4 py-3">{isBn ? 'সম্পর্ক' : 'Relation'}</th>
-                        <th className="px-4 py-3">{isBn ? 'পেশা / কী করেন' : 'Occupation'}</th>
-                        <th className="px-4 py-3">{isBn ? 'বয়স' : 'Age'}</th>
-                        <th className="px-4 py-3">{isBn ? 'ফোন' : 'Phone'}</th>
-                        {user?.role === 'TENANT' && (
-                          <th className="px-5 py-3 text-right">{isBn ? 'অ্যাকশন' : 'Action'}</th>
-                        )}
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-[#E2E8F0]">
-                      {familyMembers.map((m) => (
-                        <tr key={m.id} className="hover:bg-[#F8FAFC] transition-colors">
-                          <td className="px-5 py-3 font-semibold text-[#0D1828] whitespace-nowrap">
-                            {m.name}
-                          </td>
-                          <td className="px-4 py-3 text-[#334153] whitespace-nowrap">
-                            {m.relation || '—'}
-                          </td>
-                          <td className="px-4 py-3 text-[#334153] whitespace-nowrap">
-                            {m.occupation || <span className="text-[#687282]">—</span>}
-                          </td>
-                          <td className="px-4 py-3 text-[#475565] tabular-nums whitespace-nowrap">
-                            {m.age ? (isBn ? `${m.age} বছর` : `${m.age} yrs`) : '—'}
-                          </td>
-                          <td className="px-4 py-3 font-mono text-[12.5px] text-[#475565] whitespace-nowrap">
-                            {m.phone || '—'}
-                          </td>
-                          {user?.role === 'TENANT' && (
-                            <td className="px-5 py-3 text-right whitespace-nowrap">
-                              <button
-                                type="button"
-                                disabled={removingId === m.id}
-                                onClick={() => handleRemoveFamilyMember(m.id)}
-                                title={isBn ? 'সদস্য সরান' : 'Remove member'}
-                                className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-rose-50 hover:border-rose-200 inline-flex items-center justify-center text-[#687282] hover:text-rose-600 disabled:opacity-50 transition-colors"
-                              >
-                                {removingId === m.id ? (
-                                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                                ) : (
-                                  <Trash2 className="h-3.5 w-3.5" />
-                                )}
-                              </button>
-                            </td>
-                          )}
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-
-                {/* Mobile Stacked List */}
-                <div className="sm:hidden divide-y divide-[#E2E8F0]">
-                  {familyMembers.map((m) => (
-                    <div key={m.id} className="p-4 flex items-start justify-between gap-3">
-                      <div className="min-w-0 space-y-0.5">
-                        <div className="text-[14px] font-semibold text-[#0D1828] truncate">
-                          {m.name}
-                        </div>
-                        <div className="text-[12.5px] text-[#475565]">
-                          {m.relation}
-                          {m.occupation ? ` · ${m.occupation}` : ''}
-                          {m.age ? ` · ${m.age} ${isBn ? 'বছর' : 'yrs'}` : ''}
-                        </div>
-                        {m.phone && (
-                          <div className="font-mono text-[12px] text-[#687282]">{m.phone}</div>
-                        )}
-                      </div>
-                      {user?.role === 'TENANT' && (
-                        <button
-                          type="button"
-                          disabled={removingId === m.id}
-                          onClick={() => handleRemoveFamilyMember(m.id)}
-                          className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white text-[#687282] hover:text-rose-600 inline-flex items-center justify-center shrink-0"
-                        >
-                          {removingId === m.id ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Trash2 className="h-3.5 w-3.5" />
-                          )}
-                        </button>
-                      )}
-                    </div>
-                  ))}
-                </div>
-              </>
-            )}
-          </section>
-        </div>
-      </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Add Family Member Modal */}
       <Dialog open={familyModalOpen} onOpenChange={setFamilyModalOpen}>
@@ -761,7 +851,7 @@ export default function TenantProfilePage() {
                     max="120"
                     value={memberForm.age}
                     onChange={(e) => setMemberForm((f) => ({ ...f, age: e.target.value }))}
-                    placeholder="e.g. 28"
+                    placeholder="28"
                   />
                 </div>
               </div>
@@ -775,7 +865,7 @@ export default function TenantProfilePage() {
                   placeholder={
                     isBn
                       ? 'যেমন: শিক্ষার্থী / গৃহিণী / ব্যাংকার / ব্যবসায়ী'
-                      : 'e.g. Student, Homemaker, Banker, Business'
+                      : 'e.g. Student, Homemaker, Banker'
                   }
                 />
               </div>
