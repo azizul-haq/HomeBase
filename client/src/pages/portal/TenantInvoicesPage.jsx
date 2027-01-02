@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams, useOutletContext } from 'react-router-dom';
 import api from '@/api/axios';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { KpiCard } from '@/components/ui/KpiCard';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -23,18 +24,8 @@ import {
   formatHumanLabel,
 } from '@/lib/utils';
 import { StatusBadge } from '@/components/ui/StatusBadge';
-import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from 'recharts';
 import { toast } from 'sonner';
 import {
-  Receipt,
   CreditCard,
   Download,
   CheckCircle2,
@@ -43,10 +34,7 @@ import {
   Smartphone,
   Wallet,
   Eye,
-  TrendingUp,
-  Clock,
   Landmark,
-  ShieldCheck,
   Loader2,
   RefreshCw,
   XCircle,
@@ -75,45 +63,11 @@ function getGatewayLabel(gatewayId) {
   return GATEWAYS.find((g) => g.id === gatewayId)?.fullLabel || formatPaymentMethod(gatewayId);
 }
 
-function formatCompactMoney(val) {
-  const num = Number(val) || 0;
-  if (num === 0) return '৳0';
-  if (Math.abs(num) >= 100000) return `৳${(num / 100000).toFixed(1).replace(/\.0$/, '')}L`;
-  if (Math.abs(num) >= 1000) return `৳${(num / 1000).toFixed(0)}k`;
-  return `৳${num}`;
-}
-
-function PaymentAnalyticsTooltip({ active, payload, label }) {
-  if (!active || !payload || payload.length === 0) return null;
-  const total = payload.reduce((s, e) => s + Number(e.value || 0), 0);
-  return (
-    <div className="rounded-xl border border-[#CBD5E1] bg-white px-3.5 py-2.5 shadow-lg text-[12px] space-y-1">
-      <div className="font-bold text-[#0F172A]">{label}</div>
-      {payload.map((entry) => (
-        <div key={entry.dataKey} className="flex items-center justify-between gap-4">
-          <span className="inline-flex items-center gap-1.5 text-[#334155]">
-            <span
-              className="h-2.5 w-2.5 rounded-sm shrink-0"
-              style={{ backgroundColor: entry.color }}
-            />
-            {entry.name}
-          </span>
-          <span className="font-semibold text-[#0F172A] tabular-nums">
-            {formatMoney(entry.value)}
-          </span>
-        </div>
-      ))}
-      <div className="pt-1 border-t border-[#E2E8F0] flex items-center justify-between gap-4 font-bold text-[#0F172A]">
-        <span>Total</span>
-        <span className="tabular-nums">{formatMoney(total)}</span>
-      </div>
-    </div>
-  );
-}
-
 export default function TenantInvoicesPage() {
+  const { isBn } = useWorkspaceLang();
   const [searchParams, setSearchParams] = useSearchParams();
   const outletContext = useOutletContext() || {};
+  const [activeTab, setActiveTab] = useState('bills');
   const [invoices, setInvoices] = useState([]);
   const [payments, setPayments] = useState([]);
   const [invoiceSearch, setInvoiceSearch] = useState('');
@@ -227,27 +181,6 @@ export default function TenantInvoicesPage() {
     );
   }, [payments, receiptSearch]);
 
-  const analyticsBars = useMemo(() => {
-    return [...invoices]
-      .filter((i) => i.status !== 'CANCELLED')
-      .sort((a, b) => new Date(b.billing_month) - new Date(a.billing_month))
-      .slice(0, 6)
-      .reverse()
-      .map((inv) => {
-        const tot = Number(inv.total) || 0;
-        const pd = Number(inv.paid_amount) || 0;
-        const due = Math.max(0, tot - pd);
-        const fullMonth = formatBillingMonth(inv.billing_month);
-        return {
-          id: inv.id,
-          month: fullMonth.split(' ')[0] || fullMonth,
-          fullMonth,
-          paid: pd,
-          pending: due,
-          total: tot,
-        };
-      });
-  }, [invoices]);
 
   const handleDownloadPdf = async (id, invoiceNo) => {
     let url = null;
@@ -463,504 +396,560 @@ export default function TenantInvoicesPage() {
 
       {/* 1. Unified 3 KPI Cards */}
       {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
-          <Skeleton className="h-28 rounded-2xl" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
+          <Skeleton className="h-24 rounded-2xl" />
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
           <KpiCard
-            label="TOTAL BILLED"
+            label={isBn ? 'মোট বিল' : 'TOTAL BILLED'}
             value={formatMoney(summary.totalBilled)}
-            subtitle={`${summary.invoiceCount} invoice(s) recorded`}
+            subtitle={
+              isBn
+                ? `${summary.invoiceCount}টি মাসিক বিল`
+                : `${summary.invoiceCount} monthly bill(s)`
+            }
             icon={Wallet}
             accent="teal"
           />
           <KpiCard
-            label="AMOUNT PAID"
+            label={isBn ? 'মোট পরিশোধ' : 'AMOUNT PAID'}
             value={formatMoney(summary.totalPaid)}
-            subtitle={`${summary.settledPct}% settled`}
+            subtitle={isBn ? `${summary.settledPct}% পরিশোধিত` : `${summary.settledPct}% settled`}
             icon={CheckCircle2}
-            accent="emerald"
+            accent="slate"
           />
           <KpiCard
-            label="PENDING DUE"
+            label={isBn ? 'বর্তমান বকেয়া' : 'PENDING DUE'}
             value={formatMoney(summary.pendingDue)}
             subtitle={
               summary.nextUnpaid
-                ? `Next due ${formatDate(summary.nextUnpaid.due_date)}`
-                : 'All dues cleared'
+                ? isBn
+                  ? `শেষ তারিখ ${formatDate(summary.nextUnpaid.due_date)}`
+                  : `Due ${formatDate(summary.nextUnpaid.due_date)}`
+                : isBn
+                  ? 'সব বিল পরিশোধিত'
+                  : 'All dues cleared'
             }
             icon={AlertCircle}
-            accent={summary.pendingDue > 0 ? 'amber' : 'emerald'}
+            accent={summary.pendingDue > 0 ? 'rose' : 'teal'}
           />
         </div>
       )}
 
-      {/* 2. Asymmetric 8/4 Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        {/* Left: Monthly Invoices & Dues */}
-        <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] overflow-hidden">
-          <div className="px-5 py-4 border-b border-[#E5E7EB] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2 shrink-0">
-              <Receipt className="h-4 w-4 text-[#0F766E]" />
-              Monthly Invoices &amp; Dues
+      {/* 2. Clean 2-Tab Navigation */}
+      <div className="flex items-center justify-between gap-3 border-b border-[#E2E8F0]">
+        <div className="flex items-center gap-1" role="tablist">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'bills'}
+            onClick={() => setActiveTab('bills')}
+            className={`relative px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'bills'
+                ? 'text-[#0D1828]'
+                : 'text-[#687282] hover:text-[#0D1828]'
+            }`}
+          >
+            {isBn ? 'মাসিক বিল' : 'Monthly Bills'}
+            {activeTab === 'bills' && (
+              <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
+            )}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'receipts'}
+            onClick={() => setActiveTab('receipts')}
+            className={`relative px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'receipts'
+                ? 'text-[#0D1828]'
+                : 'text-[#687282] hover:text-[#0D1828]'
+            }`}
+          >
+            {isBn ? 'পেমেন্ট রশিদ' : 'Payment Receipts'}
+            {activeTab === 'receipts' && (
+              <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
+            )}
+          </button>
+        </div>
+      </div>
+
+      {activeTab === 'bills' ? (
+        /* Tab 1: Monthly Bills (8 cols) + Clean Quick Pay Card (4 cols) */
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left: Monthly Bills Table */}
+          <section className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+            <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <h2 className="text-[15px] font-semibold text-[#0D1828] shrink-0">
+                {isBn ? 'মাসিক বিল ও বকেয়া' : 'Monthly Bills'}
+              </h2>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="relative flex-1 sm:flex-none sm:w-[190px]">
+                  <Search className="h-3.5 w-3.5 text-[#687282] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                  <input
+                    type="text"
+                    value={invoiceSearch}
+                    onChange={(e) => setInvoiceSearch(e.target.value)}
+                    placeholder={isBn ? 'মাস বা বিল নম্বর...' : 'Search month or bill...'}
+                    className="h-8 w-full rounded-xl border border-[#CBD5E1] bg-white pl-8 pr-3 text-[12.5px] text-[#0D1828] placeholder:text-[#687282] outline-none focus:border-[#123B36]"
+                  />
+                </div>
+                <div className="inline-flex rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold">
+                  {[
+                    { id: 'ALL', label: isBn ? 'সব' : 'All' },
+                    { id: 'UNPAID', label: isBn ? 'বকেয়া' : 'Unpaid' },
+                    { id: 'PAID', label: isBn ? 'পরিশোধিত' : 'Paid' },
+                  ].map((tab) => (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setInvoiceStatusFilter(tab.id)}
+                      className={`px-2.5 py-1 rounded-lg transition-colors ${
+                        invoiceStatusFilter === tab.id
+                          ? 'bg-white text-[#0D1828] shadow-xs'
+                          : 'text-[#687282] hover:text-[#0D1828]'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Desktop Table — Month First */}
+            <div className="hidden md:block overflow-x-auto">
+              <table className="w-full text-left border-collapse text-[13.5px]">
+                <thead>
+                  <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
+                    <th className="px-5 py-3">{isBn ? 'মাস' : 'Month'}</th>
+                    <th className="px-4 py-3">{isBn ? 'শেষ তারিখ' : 'Due Date'}</th>
+                    <th className="px-4 py-3 text-right">{isBn ? 'পরিমাণ' : 'Amount'}</th>
+                    <th className="px-4 py-3">{isBn ? 'অবস্থা' : 'Status'}</th>
+                    <th className="px-5 py-3 text-right">{isBn ? 'অ্যাকশন' : 'Actions'}</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-[#E2E8F0]">
+                  {loading ? (
+                    [...Array(4)].map((_, i) => (
+                      <tr key={i}>
+                        <td colSpan={5} className="px-5 py-3.5">
+                          <Skeleton className="h-7 w-full rounded-lg" />
+                        </td>
+                      </tr>
+                    ))
+                  ) : filteredInvoices.length === 0 ? (
+                    <tr>
+                      <td colSpan={5} className="px-5 py-10 text-center text-[#687282]">
+                        {invoices.length === 0
+                          ? isBn
+                            ? 'এখনো কোনো মাসিক বিল তৈরি হয়নি।'
+                            : 'No monthly bills generated yet.'
+                          : isBn
+                            ? 'আপনার খোঁজের সাথে কোনো বিল মেলেনি।'
+                            : 'No bills match your search or filter.'}
+                      </td>
+                    </tr>
+                  ) : (
+                    filteredInvoices.map((inv) => {
+                      const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
+                      return (
+                        <tr key={inv.id} className="hover:bg-[#F8FAFC] transition-colors">
+                          <td className="px-5 py-3 whitespace-nowrap">
+                            <div className="font-semibold text-[#0D1828]">
+                              {formatBillingMonth(inv.billing_month)}
+                            </div>
+                            <div className="font-mono text-[11.5px] text-[#687282]">
+                              {inv.invoice_no}
+                            </div>
+                          </td>
+                          <td className="px-4 py-3 text-[#475565] whitespace-nowrap">
+                            {formatDate(inv.due_date)}
+                          </td>
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
+                            <div className="font-semibold text-[#0D1828] tabular-nums">
+                              {formatMoney(inv.total)}
+                            </div>
+                            {due > 0 && Number(inv.paid_amount) > 0 && (
+                              <div className="text-[11.5px] text-amber-600 font-medium tabular-nums">
+                                {isBn ? 'বকেয়া' : 'Due'} {formatMoney(due)}
+                              </div>
+                            )}
+                          </td>
+                          <td className="px-4 py-3 whitespace-nowrap">
+                            <StatusBadge status={inv.status} />
+                          </td>
+                          <td className="px-5 py-3 text-right whitespace-nowrap">
+                            <div className="inline-flex items-center justify-end gap-1.5">
+                              <button
+                                type="button"
+                                onClick={() => setBreakdownInvoice(inv)}
+                                title={isBn ? 'বিলের বিবরণ দেখুন' : 'View breakdown'}
+                                className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] inline-flex items-center justify-center text-[#475565] hover:text-[#0D1828] transition-colors"
+                              >
+                                <Eye className="h-3.5 w-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
+                                disabled={downloadingInvoiceId === inv.id}
+                                title={isBn ? 'PDF ডাউনলোড করুন' : 'Download PDF'}
+                                className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] inline-flex items-center justify-center text-[#475565] hover:text-[#0D1828] disabled:opacity-50 transition-colors"
+                              >
+                                {downloadingInvoiceId === inv.id ? (
+                                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
+                                ) : (
+                                  <Download className="h-3.5 w-3.5" />
+                                )}
+                              </button>
+                              {due > 0 && inv.status !== 'CANCELLED' && (
+                                <button
+                                  type="button"
+                                  onClick={() => handleOpenPayModal(inv)}
+                                  className="h-8 px-3 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12px] font-semibold inline-flex items-center transition-colors"
+                                >
+                                  {isBn ? 'পরিশোধ' : 'Pay'}
+                                </button>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })
+                  )}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Mobile Stacked Cards */}
+            <div className="md:hidden p-4 space-y-3">
+              {loading ? (
+                [...Array(3)].map((_, i) => <Skeleton key={i} className="h-36 w-full rounded-xl" />)
+              ) : filteredInvoices.length === 0 ? (
+                <div className="py-6 text-center text-[13px] text-[#687282]">
+                  {invoices.length === 0
+                    ? isBn
+                      ? 'এখনো কোনো মাসিক বিল তৈরি হয়নি।'
+                      : 'No monthly bills generated yet.'
+                    : isBn
+                      ? 'কোনো বিল মেলেনি।'
+                      : 'No bills match your search or filter.'}
+                </div>
+              ) : (
+                filteredInvoices.map((inv) => {
+                  const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
+                  return (
+                    <div
+                      key={inv.id}
+                      className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-4 space-y-3"
+                    >
+                      <div className="flex items-start justify-between gap-2">
+                        <div>
+                          <div className="text-[14px] font-semibold text-[#0D1828]">
+                            {formatBillingMonth(inv.billing_month)}
+                          </div>
+                          <div className="text-[11.5px] text-[#687282] font-mono">
+                            {inv.invoice_no} · Due {formatDate(inv.due_date)}
+                          </div>
+                        </div>
+                        <StatusBadge status={inv.status} />
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E2E8F0] text-center text-[12px]">
+                        <div>
+                          <div className="text-[10.5px] uppercase text-[#687282]">
+                            {isBn ? 'মোট' : 'Total'}
+                          </div>
+                          <div className="font-semibold text-[#0D1828] tabular-nums">
+                            {formatMoney(inv.total)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10.5px] uppercase text-[#687282]">
+                            {isBn ? 'জমা' : 'Paid'}
+                          </div>
+                          <div className="font-semibold text-emerald-600 tabular-nums">
+                            {formatMoney(inv.paid_amount)}
+                          </div>
+                        </div>
+                        <div>
+                          <div className="text-[10.5px] uppercase text-[#687282]">
+                            {isBn ? 'বকেয়া' : 'Balance'}
+                          </div>
+                          <div className="font-bold text-[#0D1828] tabular-nums">
+                            {formatMoney(due)}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="space-y-2">
+                        {due > 0 && inv.status !== 'CANCELLED' && (
+                          <Button
+                            size="sm"
+                            className="w-full h-9 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-xs font-semibold gap-1.5"
+                            onClick={() => handleOpenPayModal(inv)}
+                          >
+                            <CreditCard className="h-3.5 w-3.5" /> {isBn ? 'এখনই পরিশোধ' : 'Pay Now'}
+                          </Button>
+                        )}
+                        <div className="grid grid-cols-2 gap-2">
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] bg-white"
+                            onClick={() => setBreakdownInvoice(inv)}
+                          >
+                            <Eye className="h-3.5 w-3.5" /> {isBn ? 'বিবরণ' : 'Details'}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            disabled={downloadingInvoiceId === inv.id}
+                            className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] bg-white text-[#0D1828]"
+                            onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
+                          >
+                            {downloadingInvoiceId === inv.id ? (
+                              <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                            ) : (
+                              <Download className="h-3.5 w-3.5" />
+                            )}
+                            PDF
+                          </Button>
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })
+              )}
+            </div>
+
+            <div className="px-5 py-3 bg-[#F8FAFC] border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+              <span className="text-[#687282]">
+                {isBn
+                  ? `মোট ${invoices.length}টির মধ্যে ${filteredInvoices.length}টি দেখানো হচ্ছে`
+                  : `Showing ${filteredInvoices.length} of ${invoices.length} bill(s)`}
+              </span>
+              <span className="text-[#687282]">
+                {isBn ? 'মোট বকেয়া:' : 'Pending Balance:'}{' '}
+                <strong className="text-[#0D1828] tabular-nums">
+                  {formatMoney(summary.pendingDue)}
+                </strong>
+              </span>
+            </div>
+          </section>
+
+          {/* Right: Clean Quick Pay Card */}
+          <aside className="lg:col-span-4">
+            <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+              <div className="px-5 py-3.5 border-b border-[#E2E8F0]">
+                <h3 className="text-[15px] font-semibold text-[#0D1828]">
+                  {isBn ? 'অনলাইন পেমেন্ট' : 'Quick Pay'}
+                </h3>
+              </div>
+
+              <div className="p-5 space-y-4">
+                {summary.nextUnpaid ? (
+                  <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-4 space-y-2.5">
+                    <div className="flex items-center justify-between text-[13px]">
+                      <span className="text-[#687282]">{isBn ? 'বিলের মাস' : 'Billing Month'}</span>
+                      <span className="font-semibold text-[#0D1828]">
+                        {formatBillingMonth(summary.nextUnpaid.billing_month)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[13px]">
+                      <span className="text-[#687282]">{isBn ? 'শেষ তারিখ' : 'Due Date'}</span>
+                      <span className="font-medium text-[#334153]">
+                        {formatDate(summary.nextUnpaid.due_date)}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between text-[14px] pt-2.5 border-t border-[#E2E8F0]">
+                      <span className="font-medium text-[#334153]">
+                        {isBn ? 'বকেয়া পরিমাণ' : 'Amount Due'}
+                      </span>
+                      <span className="font-bold text-rose-600 tabular-nums">
+                        {formatMoney(
+                          Number(summary.nextUnpaid.total) - Number(summary.nextUnpaid.paid_amount)
+                        )}
+                      </span>
+                    </div>
+                    <Button
+                      className="w-full h-10 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold gap-1.5 mt-1"
+                      onClick={() => handleOpenPayModal(summary.nextUnpaid)}
+                    >
+                      <CreditCard className="h-4 w-4 text-[#5EEAD4]" />
+                      {isBn ? 'এখনই পরিশোধ করুন' : 'Pay Now'}
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] p-5 text-center space-y-1.5">
+                    <CheckCircle2 className="h-6 w-6 text-emerald-600 mx-auto" />
+                    <p className="text-[14px] font-semibold text-[#0D1828]">
+                      {isBn ? 'সব বিল পরিশোধিত' : 'All caught up'}
+                    </p>
+                    <p className="text-[12.5px] text-[#687282]">
+                      {isBn
+                        ? 'বর্তমানে আপনার কোনো বকেয়া বিল নেই।'
+                        : 'You have no unpaid bills right now.'}
+                    </p>
+                  </div>
+                )}
+
+                <div className="space-y-2.5">
+                  <div className="text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#687282]">
+                    {isBn ? 'পেমেন্ট মাধ্যম' : 'Pay with'}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2">
+                    {GATEWAYS.map((m) => {
+                      const Icon = m.icon;
+                      return (
+                        <button
+                          key={m.id}
+                          type="button"
+                          disabled={!summary.nextUnpaid}
+                          onClick={() =>
+                            summary.nextUnpaid && handleOpenPayModal(summary.nextUnpaid, m.id)
+                          }
+                          className="rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] hover:border-[#123B36]/40 px-3 py-2.5 flex items-center gap-2 text-[13px] font-semibold text-[#0D1828] transition-colors disabled:opacity-50 disabled:hover:bg-white"
+                        >
+                          <Icon className="h-4 w-4 text-[#475565] shrink-0" />
+                          <span className="truncate">{m.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              </div>
+            </section>
+          </aside>
+        </div>
+      ) : (
+        /* Tab 2: Full-Width Clean Payment Receipts Table */
+        <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
+          <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <h2 className="text-[15px] font-semibold text-[#0D1828]">
+              {isBn ? 'পেমেন্ট রশিদসমূহ' : 'Payment Receipts'}
             </h2>
-            <div className="flex flex-wrap items-center gap-2">
-              <div className="relative flex-1 sm:flex-none sm:w-[190px]">
-                <Search className="h-3.5 w-3.5 text-[#475569] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-                <input
-                  type="text"
-                  value={invoiceSearch}
-                  onChange={(e) => setInvoiceSearch(e.target.value)}
-                  placeholder="Search INV- or month..."
-                  className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#0E2620]"
-                />
-              </div>
-              <div className="inline-flex rounded-lg border border-[#E2E8F0] bg-[#F3F4F6] p-0.5 text-[11.5px] font-semibold">
-                {[
-                  { id: 'ALL', label: 'All' },
-                  { id: 'UNPAID', label: 'Unpaid' },
-                  { id: 'PAID', label: 'Paid' },
-                ].map((tab) => (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setInvoiceStatusFilter(tab.id)}
-                    className={`px-2.5 py-1 rounded-md transition-colors ${
-                      invoiceStatusFilter === tab.id
-                        ? 'bg-white text-[#0F172A] shadow-sm'
-                        : 'text-[#475569] hover:text-[#0F172A]'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
-              </div>
+            <div className="relative sm:w-[220px] shrink-0">
+              <Search className="h-3.5 w-3.5 text-[#687282] absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={receiptSearch}
+                onChange={(e) => setReceiptSearch(e.target.value)}
+                placeholder={isBn ? 'রশিদ বা মাধ্যম খুঁজুন...' : 'Search receipt or method...'}
+                className="h-9 w-full rounded-xl border border-[#CBD5E1] bg-white pl-8 pr-3 text-[13px] text-[#0D1828] placeholder:text-[#687282] outline-none focus:border-[#123B36]"
+              />
             </div>
           </div>
 
-          {/* Desktop Table */}
+          {/* Desktop Receipts Table */}
           <div className="hidden md:block overflow-x-auto">
-            <table className="w-full text-left border-collapse text-[12.5px]">
+            <table className="w-full text-left border-collapse text-[13.5px]">
               <thead>
-                <tr className="bg-[#F3F4F6] border-b border-[#E5E7EB] text-[11px] font-bold uppercase tracking-[0.06em] text-[#334155]">
-                  <th className="px-5 py-3">Invoice</th>
-                  <th className="px-4 py-3">Billing Month</th>
-                  <th className="px-4 py-3 text-right">Amount</th>
-                  <th className="px-4 py-3 text-center">Status</th>
-                  <th className="px-5 py-3 text-right">Action</th>
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
+                  <th className="px-5 py-3">{isBn ? 'তারিখ' : 'Date'}</th>
+                  <th className="px-4 py-3">{isBn ? 'রশিদ নম্বর' : 'Receipt No'}</th>
+                  <th className="px-4 py-3">{isBn ? 'মাধ্যম' : 'Method'}</th>
+                  <th className="px-4 py-3 text-right">{isBn ? 'পরিমাণ' : 'Amount'}</th>
+                  <th className="px-5 py-3 text-right">{isBn ? 'রশিদ PDF' : 'Receipt'}</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E7EB]">
+              <tbody className="divide-y divide-[#E2E8F0]">
                 {loading ? (
-                  [...Array(4)].map((_, i) => (
+                  [...Array(3)].map((_, i) => (
                     <tr key={i}>
                       <td colSpan={5} className="px-5 py-3.5">
                         <Skeleton className="h-7 w-full rounded-lg" />
                       </td>
                     </tr>
                   ))
-                ) : filteredInvoices.length === 0 ? (
+                ) : filteredPayments.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="px-5 py-10 text-center text-[#475569]">
-                      {invoices.length === 0
-                        ? 'No invoices generated for your account yet.'
-                        : 'No invoices match the current search or filter.'}
+                    <td colSpan={5} className="px-5 py-10 text-center text-[#687282]">
+                      {payments.length === 0
+                        ? isBn
+                          ? 'এখনো কোনো পেমেন্ট রশিদ তৈরি হয়নি।'
+                          : 'No payment receipts yet.'
+                        : isBn
+                          ? 'আপনার খোঁজের সাথে কোনো রশিদ মেলেনি।'
+                          : 'No receipts match your search.'}
                     </td>
                   </tr>
                 ) : (
-                  filteredInvoices.map((inv) => {
-                    const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
-                    return (
-                      <tr key={inv.id} className="hover:bg-[#F9FAFB] transition-colors">
-                        <td className="px-5 py-3.5 whitespace-nowrap">
-                          <div className="font-mono text-[12px] font-bold text-[#0F172A]">
-                            {inv.invoice_no}
-                          </div>
-                          <div className="text-[11px] text-[#475569]">
-                            Due {formatDate(inv.due_date)}
-                          </div>
-                        </td>
-                        <td className="px-4 py-3.5 text-[#334155] font-medium whitespace-nowrap">
-                          {formatBillingMonth(inv.billing_month)}
-                        </td>
-                        <td className="px-4 py-3.5 text-right whitespace-nowrap">
-                          <div className="font-bold text-[#0F172A] tabular-nums">
-                            {formatMoney(inv.total)}
-                          </div>
-                          {due > 0 && Number(inv.paid_amount) > 0 && (
-                            <div className="text-[10.5px] text-[#F59E0B] font-medium tabular-nums">
-                              Due {formatMoney(due)}
-                            </div>
+                  filteredPayments.map((p) => (
+                    <tr key={p.id} className="hover:bg-[#F8FAFC] transition-colors">
+                      <td className="px-5 py-3 text-[#475565] whitespace-nowrap">
+                        {formatDate(p.paid_on)}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] font-semibold text-[#0D1828] whitespace-nowrap">
+                        {p.receipt_no}
+                      </td>
+                      <td className="px-4 py-3 text-[#334153] whitespace-nowrap">
+                        {getReceiptMethodLabel(p)}
+                      </td>
+                      <td className="px-4 py-3 text-right font-semibold text-[#0D1828] tabular-nums whitespace-nowrap">
+                        {formatMoney(p.amount)}
+                      </td>
+                      <td className="px-5 py-3 text-right whitespace-nowrap">
+                        <button
+                          type="button"
+                          disabled={downloadingReceiptId === p.id}
+                          onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
+                          className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[12.5px] font-semibold text-[#334153] hover:text-[#0D1828] disabled:opacity-50 transition-colors"
+                        >
+                          {downloadingReceiptId === p.id ? (
+                            <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
+                          ) : (
+                            <Download className="h-3.5 w-3.5" />
                           )}
-                        </td>
-                        <td className="px-4 py-3.5 text-center whitespace-nowrap">
-                          <StatusBadge status={inv.status} />
-                        </td>
-                        <td className="px-5 py-3.5 text-right whitespace-nowrap">
-                          <div className="inline-flex items-center justify-end gap-1.5">
-                            <button
-                              type="button"
-                              onClick={() => setBreakdownInvoice(inv)}
-                              title="View itemized breakdown"
-                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F3F4F6] inline-flex items-center justify-center text-[#475569]"
-                            >
-                              <Eye className="h-3.5 w-3.5" />
-                            </button>
-                            <button
-                              type="button"
-                              onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
-                              disabled={downloadingInvoiceId === inv.id}
-                              title="Download Invoice PDF"
-                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F3F4F6] inline-flex items-center justify-center text-[#0F172A] disabled:opacity-50"
-                            >
-                              {downloadingInvoiceId === inv.id ? (
-                                <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                              ) : (
-                                <Download className="h-3.5 w-3.5" />
-                              )}
-                            </button>
-                            {due > 0 && inv.status !== 'CANCELLED' && (
-                              <button
-                                type="button"
-                                onClick={() => handleOpenPayModal(inv)}
-                                className="h-8 px-3 rounded-lg bg-[#0E2620] hover:bg-[#173B32] text-white text-[11.5px] font-semibold inline-flex items-center"
-                              >
-                                Pay Now
-                              </button>
-                            )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })
+                          PDF
+                        </button>
+                      </td>
+                    </tr>
+                  ))
                 )}
               </tbody>
             </table>
           </div>
 
-          {/* Mobile Stacked Cards */}
+          {/* Mobile Stacked Receipts */}
           <div className="md:hidden p-4 space-y-3">
             {loading ? (
-              [...Array(3)].map((_, i) => <Skeleton key={i} className="h-36 w-full rounded-xl" />)
-            ) : filteredInvoices.length === 0 ? (
-              <div className="py-6 text-center text-xs text-[#475569]">
-                {invoices.length === 0
-                  ? 'No invoices generated for your account yet.'
-                  : 'No invoices match the current search or filter.'}
-              </div>
+              [...Array(3)].map((_, i) => <Skeleton key={i} className="h-16 w-full rounded-xl" />)
+            ) : filteredPayments.length === 0 ? (
+              <p className="text-[13px] text-[#687282] text-center py-6">
+                {payments.length === 0
+                  ? isBn
+                    ? 'এখনো কোনো পেমেন্ট রশিদ নেই।'
+                    : 'No payment receipts yet.'
+                  : isBn
+                    ? 'কোনো রশিদ মেলেনি।'
+                    : 'No receipts match your search.'}
+              </p>
             ) : (
-              filteredInvoices.map((inv) => {
-                const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
-                return (
-                  <div
-                    key={inv.id}
-                    className="rounded-xl border border-[#E5E7EB] bg-[#F9FAFB] p-4 space-y-3"
-                  >
-                    <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <div className="font-mono text-[13px] font-bold text-[#0F172A]">
-                          {inv.invoice_no}
-                        </div>
-                        <div className="text-[11px] text-[#475569]">
-                          {formatBillingMonth(inv.billing_month)} · Due {formatDate(inv.due_date)}
-                        </div>
-                      </div>
-                      <StatusBadge status={inv.status} />
-                    </div>
-                    <div className="grid grid-cols-3 gap-2 pt-2 border-t border-[#E5E7EB] text-center text-[11.5px]">
-                      <div>
-                        <div className="text-[10px] uppercase text-[#334155]">Total</div>
-                        <div className="font-semibold text-[#0F172A] tabular-nums">
-                          {formatMoney(inv.total)}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] uppercase text-[#334155]">Paid</div>
-                        <div className="font-semibold text-[#10B981] tabular-nums">
-                          {formatMoney(inv.paid_amount)}
-                        </div>
-                      </div>
-                      <div>
-                        <div className="text-[10px] uppercase text-[#334155]">Balance</div>
-                        <div className="font-bold text-[#0F172A] tabular-nums">
-                          {formatMoney(due)}
-                        </div>
-                      </div>
-                    </div>
-                    <div className="space-y-2">
-                      {due > 0 && inv.status !== 'CANCELLED' && (
-                        <Button
-                          size="sm"
-                          className="w-full h-9 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-xs font-semibold gap-1.5"
-                          onClick={() => handleOpenPayModal(inv)}
-                        >
-                          <CreditCard className="h-3.5 w-3.5" /> Pay Now (Sandbox)
-                        </Button>
-                      )}
-                      <div className="grid grid-cols-2 gap-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] bg-white"
-                          onClick={() => setBreakdownInvoice(inv)}
-                        >
-                          <Eye className="h-3.5 w-3.5" /> Details
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          disabled={downloadingInvoiceId === inv.id}
-                          className="h-8 rounded-lg text-xs gap-1 border-[#E2E8F0] bg-white text-[#0F172A]"
-                          onClick={() => handleDownloadPdf(inv.id, inv.invoice_no)}
-                        >
-                          {downloadingInvoiceId === inv.id ? (
-                            <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                          ) : (
-                            <Download className="h-3.5 w-3.5" />
-                          )}
-                          PDF
-                        </Button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-
-          <div className="px-5 py-3 bg-[#F3F4F6] border-t border-[#E5E7EB] flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-            <span className="text-[#475569]">
-              Showing <strong className="text-[#0F172A]">{filteredInvoices.length}</strong> of{' '}
-              <strong className="text-[#0F172A]">{invoices.length}</strong> invoice(s)
-            </span>
-            <span className="text-[#475569]">
-              Pending Balance:{' '}
-              <strong className="text-[#0F172A] tabular-nums">
-                {formatMoney(summary.pendingDue)}
-              </strong>
-            </span>
-          </div>
-        </div>
-
-        {/* Right: Merged Quick Pay Sandbox + 2x2 Payment Method Pills */}
-        <div className="lg:col-span-4 space-y-5">
-          <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
-            <div className="flex items-center justify-between gap-2">
-              <h3 className="text-[14.5px] font-bold text-[#0F172A] flex items-center gap-2">
-                <ShieldCheck className="h-4 w-4 text-[#0F766E]" />
-                Quick Pay Sandbox
-              </h3>
-              <Badge className="bg-[#F3F4F6] text-[#0F172A] border border-[#0F766E]/25 hover:bg-[#F3F4F6] text-[10px]">
-                TEST MODE
-              </Badge>
-            </div>
-
-            {summary.nextUnpaid ? (
-              <div className="rounded-xl bg-[#F9FAFB] border border-[#E5E7EB] p-4 space-y-2.5">
-                <div className="flex items-center justify-between text-[12px]">
-                  <span className="text-[#475569]">Earliest Unpaid</span>
-                  <span className="font-mono font-bold text-[#0F172A]">
-                    {summary.nextUnpaid.invoice_no}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[12px]">
-                  <span className="text-[#475569]">Billing Month</span>
-                  <span className="font-medium text-[#0F172A]">
-                    {formatBillingMonth(summary.nextUnpaid.billing_month)}
-                  </span>
-                </div>
-                <div className="flex items-center justify-between text-[13px] pt-2 border-t border-[#E5E7EB]">
-                  <span className="font-medium text-[#334155]">Amount Due</span>
-                  <span className="font-bold text-[#E11D48] tabular-nums">
-                    {formatMoney(
-                      Number(summary.nextUnpaid.total) - Number(summary.nextUnpaid.paid_amount)
-                    )}
-                  </span>
-                </div>
-                <Button
-                  className="w-full h-9 rounded-xl bg-[#0E2620] hover:bg-[#173B32] text-white text-[12.5px] font-semibold gap-1.5 mt-1"
-                  onClick={() => handleOpenPayModal(summary.nextUnpaid)}
-                >
-                  <CreditCard className="h-3.5 w-3.5" /> Pay Now (Sandbox)
-                </Button>
-              </div>
-            ) : (
-              <div className="rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] p-4 text-center space-y-1">
-                <CheckCircle2 className="h-6 w-6 text-[#059669] mx-auto" />
-                <p className="text-[13px] font-bold text-[#065F46]">All caught up!</p>
-                <p className="text-[11.5px] text-[#047857]">
-                  You have no unpaid invoices due right now.
-                </p>
-              </div>
-            )}
-
-            <div className="space-y-2">
-              <div className="text-[11.5px] font-semibold uppercase tracking-wider text-[#334155]">
-                Pay directly with
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {GATEWAYS.map((m) => {
-                  const Icon = m.icon;
-                  return (
-                    <button
-                      key={m.id}
-                      type="button"
-                      disabled={!summary.nextUnpaid}
-                      onClick={() => summary.nextUnpaid && handleOpenPayModal(summary.nextUnpaid, m.id)}
-                      className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-teal-50 hover:border-[#0F766E]/40 px-3 py-2 flex items-center justify-between gap-2 text-[12.5px] font-semibold text-[#0F172A] transition-colors disabled:opacity-60 disabled:hover:bg-[#F8FAFC]"
-                    >
-                      <span className="inline-flex items-center gap-1.5 truncate">
-                        <Icon className="h-3.5 w-3.5 text-[#0F766E] shrink-0" />
-                        {m.label}
-                      </span>
-                      <CheckCircle2 className="h-3.5 w-3.5 text-[#10B981] shrink-0" />
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <p className="text-[11.5px] text-[#475569] leading-relaxed">
-              Sandbox OTP: <span className="font-mono font-bold text-[#0F172A]">123456</span>. Full or partial test payments — no real money is charged.
-            </p>
-          </div>
-        </div>
-      </div>
-
-      {/* 3. Bottom 2-Column Split: Recharts Payment Analytics + Searchable Payment Receipts History */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-        {/* Payment Analytics (Recharts BarChart) */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <h3 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <TrendingUp className="h-4 w-4 text-[#0F766E]" />
-              Payment Analytics
-            </h3>
-            <div className="flex items-center gap-4 text-[12px] font-medium text-[#334155]">
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#0E2620]" /> Paid
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-sm bg-[#F59E0B]" /> Pending
-              </span>
-            </div>
-          </div>
-
-          {loading ? (
-            <Skeleton className="h-[220px] w-full rounded-xl" />
-          ) : analyticsBars.length === 0 ? (
-            <div className="rounded-xl bg-[#F3F4F6] py-12 text-center text-[12.5px] text-[#475569]">
-              Analytics appear once monthly invoices are generated.
-            </div>
-          ) : (
-            <div className="h-[220px] w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart
-                  data={analyticsBars}
-                  margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
-                >
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" vertical={false} />
-                  <XAxis
-                    dataKey="month"
-                    tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
-                    axisLine={{ stroke: '#E2E8F0' }}
-                    tickLine={false}
-                  />
-                  <YAxis
-                    tickFormatter={formatCompactMoney}
-                    tick={{ fill: '#334155', fontSize: 12, fontWeight: 500 }}
-                    axisLine={false}
-                    tickLine={false}
-                    width={52}
-                  />
-                  <Tooltip content={<PaymentAnalyticsTooltip />} cursor={{ fill: '#F1F5F9' }} />
-                  <Bar
-                    dataKey="paid"
-                    name="Paid"
-                    stackId="a"
-                    fill="#0F766E"
-                    maxBarSize={38}
-                    radius={[0, 0, 4, 4]}
-                  />
-                  <Bar
-                    dataKey="pending"
-                    name="Pending"
-                    stackId="a"
-                    fill="#F59E0B"
-                    maxBarSize={38}
-                    radius={[6, 6, 0, 0]}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          )}
-        </div>
-
-        {/* Payment Receipts History */}
-        <div className="bg-white rounded-2xl border border-[#E5E7EB] shadow-[0_4px_20px_-2px_rgba(16,24,40,0.06)] p-5 space-y-3">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <h3 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Clock className="h-4 w-4 text-[#0F766E]" />
-              Payment Receipts History
-            </h3>
-            <div className="relative sm:w-[190px]">
-              <Search className="h-3.5 w-3.5 text-[#475569] absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
-              <input
-                type="text"
-                value={receiptSearch}
-                onChange={(e) => setReceiptSearch(e.target.value)}
-                placeholder="Search REC- or method..."
-                className="h-8 w-full rounded-lg border border-[#CBD5E1] bg-white pl-8 pr-2.5 text-[12px] text-[#0F172A] placeholder:text-slate-500 outline-none focus:border-[#0E2620]"
-              />
-            </div>
-          </div>
-
-          {loading ? (
-            <div className="space-y-2.5">
-              {[...Array(3)].map((_, i) => (
-                <Skeleton key={i} className="h-16 w-full rounded-xl" />
-              ))}
-            </div>
-          ) : filteredPayments.length === 0 ? (
-            <p className="text-[12.5px] text-[#475569] text-center py-8">
-              {payments.length === 0
-                ? 'No completed payment receipts yet.'
-                : 'No receipts match your search.'}
-            </p>
-          ) : (
-            <div className="space-y-2.5 max-h-[240px] overflow-y-auto pr-1">
-              {filteredPayments.map((p) => (
+              filteredPayments.map((p) => (
                 <div
                   key={p.id}
-                  className="rounded-xl bg-[#F3F4F6] p-3.5 flex items-center justify-between gap-3"
+                  className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 flex items-center justify-between gap-3"
                 >
-                  <div className="flex items-center gap-3 min-w-0">
-                    <div className="h-9 w-9 rounded-full bg-[#ECFDF5] text-[#10B981] flex items-center justify-center shrink-0">
-                      <CheckCircle2 className="h-4.5 w-4.5" />
+                  <div className="min-w-0">
+                    <div className="font-mono text-[13px] font-semibold text-[#0D1828] truncate">
+                      {p.receipt_no}
                     </div>
-                    <div className="min-w-0">
-                      <div className="text-[12.5px] font-bold text-[#0F172A] font-mono truncate">
-                        {p.receipt_no}
-                      </div>
-                      <div className="text-[11px] text-[#475569] truncate">
-                        {formatDate(p.paid_on)} · {getReceiptMethodLabel(p)}
-                      </div>
+                    <div className="text-[12px] text-[#687282] truncate mt-0.5">
+                      {formatDate(p.paid_on)} · {getReceiptMethodLabel(p)}
                     </div>
                   </div>
-
                   <div className="flex items-center gap-2.5 shrink-0">
-                    <span className="font-bold text-[13.5px] text-[#0F172A] tabular-nums">
+                    <span className="font-bold text-[13.5px] text-[#0D1828] tabular-nums">
                       {formatMoney(p.amount)}
                     </span>
                     <button
                       type="button"
                       disabled={downloadingReceiptId === p.id}
                       onClick={() => handleDownloadReceiptPdf(p.id, p.receipt_no)}
-                      title="Download Receipt PDF"
-                      className="h-8 w-8 rounded-lg bg-white border border-[#E2E8F0] hover:border-[#0F766E]/40 inline-flex items-center justify-center text-[#0F172A] disabled:opacity-50"
+                      title={isBn ? 'রশিদ PDF ডাউনলোড' : 'Download Receipt PDF'}
+                      className="h-8 w-8 rounded-lg bg-white border border-[#E2E8F0] hover:bg-[#F1F5F9] inline-flex items-center justify-center text-[#475565] disabled:opacity-50"
                     >
                       {downloadingReceiptId === p.id ? (
                         <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -970,11 +959,11 @@ export default function TenantInvoicesPage() {
                     </button>
                   </div>
                 </div>
-              ))}
-            </div>
-          )}
-        </div>
-      </div>
+              ))
+            )}
+          </div>
+        </section>
+      )}
 
       {/* Realistic Payment Sandbox Modal */}
       <Dialog
