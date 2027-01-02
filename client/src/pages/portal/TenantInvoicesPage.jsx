@@ -520,12 +520,13 @@ export default function TenantInvoicesPage() {
               </div>
             </div>
 
-            {/* Desktop Table — Month First */}
+            {/* Desktop Table — Clean Separate Columns */}
             <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left border-collapse text-[13.5px]">
                 <thead>
                   <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
-                    <th className="px-5 py-3">{isBn ? 'মাস' : 'Month'}</th>
+                    <th className="px-5 py-3">{isBn ? 'বিল নম্বর' : 'Invoice ID'}</th>
+                    <th className="px-4 py-3">{isBn ? 'মাস' : 'Month'}</th>
                     <th className="px-4 py-3">{isBn ? 'শেষ তারিখ' : 'Due Date'}</th>
                     <th className="px-4 py-3 text-right">{isBn ? 'পরিমাণ' : 'Amount'}</th>
                     <th className="px-4 py-3">{isBn ? 'অবস্থা' : 'Status'}</th>
@@ -536,14 +537,14 @@ export default function TenantInvoicesPage() {
                   {loading ? (
                     [...Array(4)].map((_, i) => (
                       <tr key={i}>
-                        <td colSpan={5} className="px-5 py-3.5">
+                        <td colSpan={6} className="px-5 py-3.5">
                           <Skeleton className="h-7 w-full rounded-lg" />
                         </td>
                       </tr>
                     ))
                   ) : filteredInvoices.length === 0 ? (
                     <tr>
-                      <td colSpan={5} className="px-5 py-10 text-center text-[#687282]">
+                      <td colSpan={6} className="px-5 py-10 text-center text-[#687282]">
                         {invoices.length === 0
                           ? isBn
                             ? 'এখনো কোনো মাসিক বিল তৈরি হয়নি।'
@@ -558,13 +559,11 @@ export default function TenantInvoicesPage() {
                       const due = Math.max(0, Number(inv.total) - Number(inv.paid_amount));
                       return (
                         <tr key={inv.id} className="hover:bg-[#F8FAFC] transition-colors">
-                          <td className="px-5 py-3 whitespace-nowrap">
-                            <div className="font-semibold text-[#0D1828]">
-                              {formatBillingMonth(inv.billing_month)}
-                            </div>
-                            <div className="font-mono text-[11.5px] text-[#687282]">
-                              {inv.invoice_no}
-                            </div>
+                          <td className="px-5 py-3 font-mono text-[12.5px] font-semibold text-[#0D1828] whitespace-nowrap">
+                            {inv.invoice_no}
+                          </td>
+                          <td className="px-4 py-3 font-medium text-[#0D1828] whitespace-nowrap">
+                            {formatBillingMonth(inv.billing_month)}
                           </td>
                           <td className="px-4 py-3 text-[#475565] whitespace-nowrap">
                             {formatDate(inv.due_date)}
@@ -848,14 +847,15 @@ export default function TenantInvoicesPage() {
             </div>
           </div>
 
-          {/* Desktop Receipts Table */}
+          {/* Desktop Receipts Table — Clean Separate Columns */}
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13.5px]">
               <thead>
                 <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
-                  <th className="px-5 py-3">{isBn ? 'তারিখ' : 'Date'}</th>
-                  <th className="px-4 py-3">{isBn ? 'রশিদ নম্বর' : 'Receipt No'}</th>
-                  <th className="px-4 py-3">{isBn ? 'বিল ও রেফারেন্স ID' : 'Invoice / Ref ID'}</th>
+                  <th className="px-5 py-3">{isBn ? 'রশিদ নম্বর' : 'Receipt No'}</th>
+                  <th className="px-4 py-3">{isBn ? 'বিল নম্বর' : 'Invoice ID'}</th>
+                  <th className="px-4 py-3">{isBn ? 'ট্রানজেকশন ID' : 'Transaction ID'}</th>
+                  <th className="px-4 py-3">{isBn ? 'তারিখ' : 'Date'}</th>
                   <th className="px-4 py-3">{isBn ? 'মাধ্যম' : 'Method'}</th>
                   <th className="px-4 py-3 text-right">{isBn ? 'পরিমাণ' : 'Amount'}</th>
                   <th className="px-5 py-3 text-right">{isBn ? 'রশিদ PDF' : 'Receipt'}</th>
@@ -865,14 +865,14 @@ export default function TenantInvoicesPage() {
                 {loading ? (
                   [...Array(3)].map((_, i) => (
                     <tr key={i}>
-                      <td colSpan={6} className="px-5 py-3.5">
+                      <td colSpan={7} className="px-5 py-3.5">
                         <Skeleton className="h-7 w-full rounded-lg" />
                       </td>
                     </tr>
                   ))
                 ) : filteredPayments.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-5 py-10 text-center text-[#687282]">
+                    <td colSpan={7} className="px-5 py-10 text-center text-[#687282]">
                       {payments.length === 0
                         ? isBn
                           ? 'এখনো কোনো পেমেন্ট রশিদ তৈরি হয়নি।'
@@ -885,21 +885,17 @@ export default function TenantInvoicesPage() {
                 ) : (
                   filteredPayments.map((p) => (
                     <tr key={p.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="px-5 py-3 text-[#475565] whitespace-nowrap">
-                        {formatDate(p.paid_on)}
-                      </td>
-                      <td className="px-4 py-3 font-mono text-[12.5px] font-semibold text-[#0D1828] whitespace-nowrap">
+                      <td className="px-5 py-3 font-mono text-[12.5px] font-semibold text-[#0D1828] whitespace-nowrap">
                         {p.receipt_no}
                       </td>
-                      <td className="px-4 py-3 whitespace-nowrap">
-                        <div className="font-mono text-[12.5px] font-medium text-[#334153]">
-                          {p.invoice_no || '—'}
-                        </div>
-                        {p.reference_no && (
-                          <div className="font-mono text-[11.5px] text-[#687282]">
-                            {p.reference_no}
-                          </div>
-                        )}
+                      <td className="px-4 py-3 font-mono text-[12.5px] text-[#334153] whitespace-nowrap">
+                        {p.invoice_no || '—'}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[12.5px] text-[#687282] whitespace-nowrap">
+                        {p.reference_no || '—'}
+                      </td>
+                      <td className="px-4 py-3 text-[#475565] whitespace-nowrap">
+                        {formatDate(p.paid_on)}
                       </td>
                       <td className="px-4 py-3 text-[#334153] whitespace-nowrap">
                         {getReceiptMethodLabel(p)}
