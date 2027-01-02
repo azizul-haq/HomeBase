@@ -8,6 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
+import { DmpRegistrationPanel } from '@/components/common/DmpRegistrationForm';
 import {
   Dialog,
   DialogContent,
@@ -680,6 +681,13 @@ export default function TenantDetailPage() {
             <Receipt className="h-3.5 w-3.5" />{' '}
             {isBn ? `বিল ও পেমেন্ট (${invoices.length})` : `Bills & Payments (${invoices.length})`}
           </TabsTrigger>
+          <TabsTrigger
+            value="dmp"
+            className="gap-1.5 text-[13px] font-semibold data-[state=active]:bg-[#123B36] data-[state=active]:text-white rounded-lg px-3.5"
+          >
+            <FileText className="h-3.5 w-3.5" />{' '}
+            {isBn ? 'DMP নিবন্ধন ফরম' : 'DMP Form'}
+          </TabsTrigger>
         </TabsList>
 
         {/* TAB 1: OVERVIEW & FAMILY */}
@@ -1142,6 +1150,13 @@ export default function TenantDetailPage() {
               </table>
             </div>
           </div>
+        </TabsContent>
+        <TabsContent value="dmp">
+          <DmpRegistrationPanel
+            tenant={tenant}
+            familyMembers={tenant.family_members || []}
+            canEdit={false}
+          />
         </TabsContent>
       </Tabs>
 

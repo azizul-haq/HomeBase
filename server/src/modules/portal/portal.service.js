@@ -211,12 +211,14 @@ async function updateProfile(userId, data) {
   try {
     const safePayload = {
       phone: data.phone !== undefined ? String(data.phone).trim() : undefined,
+      father_name: data.father_name,
       occupation: data.occupation,
       workplace: data.workplace,
       permanent_address: data.permanent_address,
       emergency_contact_name: data.emergency_contact_name,
       emergency_contact_phone: data.emergency_contact_phone,
       emergency_contact_relation: data.emergency_contact_relation,
+      dmp_registration_data: data.dmp_registration_data,
     };
     return await portalRepo.updateTenantProfile(userId, safePayload);
   } catch (err) {

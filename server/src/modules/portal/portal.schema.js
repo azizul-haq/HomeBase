@@ -49,8 +49,9 @@ const updateProfileSchema = z.object({
       message: 'Phone must be a valid 11-digit BD number (e.g. 01712345678)',
     })
     .optional(),
+  father_name: z.string().trim().max(120).optional(),
   occupation: z.string().trim().max(150).optional(),
-  workplace: z.string().trim().max(150).optional(),
+  workplace: z.string().trim().max(250).optional(),
   permanent_address: z.string().trim().max(500).optional(),
   emergency_contact_name: z.string().trim().max(120).optional(),
   emergency_contact_phone: z
@@ -61,6 +62,7 @@ const updateProfileSchema = z.object({
     })
     .optional(),
   emergency_contact_relation: z.string().trim().max(80).optional(),
+  dmp_registration_data: z.record(z.any()).optional(),
 });
 
 const familyMemberSchema = z.object({

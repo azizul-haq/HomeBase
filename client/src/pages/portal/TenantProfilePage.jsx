@@ -4,6 +4,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import { ChangePasswordModal } from '@/components/common/ChangePasswordModal';
+import { DmpRegistrationPanel } from '@/components/common/DmpRegistrationForm';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -442,6 +443,22 @@ export default function TenantProfilePage() {
               <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
             )}
           </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={activeTab === 'dmp'}
+            onClick={() => setActiveTab('dmp')}
+            className={`relative px-4 py-2.5 text-[13.5px] font-semibold transition-colors whitespace-nowrap ${
+              activeTab === 'dmp'
+                ? 'text-[#0D1828]'
+                : 'text-[#687282] hover:text-[#0D1828]'
+            }`}
+          >
+            {isBn ? 'DMP নিবন্ধন ফরম' : 'DMP Form'}
+            {activeTab === 'dmp' && (
+              <span className="absolute bottom-0 inset-x-0 h-[2px] rounded-full bg-[#123B36]" />
+            )}
+          </button>
         </div>
 
         {activeTab === 'family' && user?.role === 'TENANT' && (
@@ -569,7 +586,7 @@ export default function TenantProfilePage() {
             </dl>
           </section>
         </div>
-      ) : (
+      ) : activeTab === 'family' ? (
         /* Tab 2: Full-Width Family Members Table */
         <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-xs overflow-hidden">
           {familyMembers.length === 0 ? (
@@ -677,6 +694,15 @@ export default function TenantProfilePage() {
             </>
           )}
         </section>
+      ) : (
+        /* Tab 3: Official 17-Point DMP Tenant Registration Form */
+        <DmpRegistrationPanel
+          tenant={record}
+          lease={lease}
+          familyMembers={familyMembers}
+          canEdit={user?.role === 'TENANT'}
+          onSaved={fetchProfile}
+        />
       )}
 
       {/* Edit Profile Modal */}

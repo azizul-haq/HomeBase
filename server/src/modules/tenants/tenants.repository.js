@@ -107,8 +107,11 @@ async function findTenantById(id, ownerId) {
       t.*,
       u_ver.name as verified_by_name,
       u_portal.email as portal_email,
+      u_owner.name as owner_name,
+      u_owner.phone as owner_phone,
       COALESCE(b.id, app_b.id) as building_id,
       COALESCE(b.name, app_b.name) as building_name,
+      COALESCE(b.address, app_b.address) as building_address,
       COALESCE(un.id, app_un.id) as unit_id,
       COALESCE(un.unit_no, app_un.unit_no) as unit_no,
       a.id as active_agreement_id,
@@ -121,6 +124,7 @@ async function findTenantById(id, ownerId) {
     FROM tenants t
     LEFT JOIN users u_ver ON u_ver.id = t.nid_verified_by
     LEFT JOIN users u_portal ON u_portal.id = t.user_id
+    LEFT JOIN users u_owner ON u_owner.id = t.owner_id
     LEFT JOIN agreements a ON a.tenant_id = t.id AND a.status = 'ACTIVE'
     LEFT JOIN units un ON un.id = a.unit_id
     LEFT JOIN buildings b ON b.id = un.building_id

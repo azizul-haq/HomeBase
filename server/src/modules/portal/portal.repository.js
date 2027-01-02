@@ -591,7 +591,22 @@ async function getAvailableUnits(buildingId, normalizedJoinCode) {
   return res.rows;
 }
 
+let dmpColumnEnsured = false;
+
+async function ensureDmpColumn() {
+  if (dmpColumnEnsured) return;
+  try {
+    await query(
+      `ALTER TABLE tenants ADD COLUMN IF NOT EXISTS dmp_registration_data JSONB DEFAULT '{}'::jsonb;`
+    );
+    dmpColumnEnsured = true;
+  } catch (err) {
+    console.warn('Could not ensure tenants.dmp_registration_data column:', err.message);
+  }
+}
+
 async function getTenantOnboardingStatus(userId) {
+  await ensureDmpColumn();
   const sql = `
     SELECT 
       t.*,
@@ -600,11 +615,14 @@ async function getTenantOnboardingStatus(userId) {
       un.unit_no as applied_unit_no,
       un.base_rent as applied_unit_rent,
       ol.join_code as applied_join_code,
-      ol.workspace_name as applied_workspace_name
+      ol.workspace_name as applied_workspace_name,
+      ow.name as owner_name,
+      ow.phone as owner_phone
     FROM tenants t
     LEFT JOIN buildings b ON b.id = t.applied_building_id
     LEFT JOIN units un ON un.id = t.applied_unit_id
     LEFT JOIN owner_licenses ol ON ol.owner_id = COALESCE(t.owner_id, b.owner_id)
+    LEFT JOIN users ow ON ow.id = COALESCE(t.owner_id, b.owner_id)
     WHERE t.user_id = $1
     LIMIT 1;
   `;
@@ -613,11 +631,13 @@ async function getTenantOnboardingStatus(userId) {
 }
 
 async function submitTenantOnboarding(userId, data) {
+  await ensureDmpColumn();
   const {
     full_name,
     phone,
     father_name,
     occupation,
+    workplace,
     permanent_address,
     nid_number,
     nid_image_url,
@@ -628,6 +648,8 @@ async function submitTenantOnboarding(userId, data) {
     emergency_contact_name,
     emergency_contact_phone,
     emergency_contact_relation,
+    dmp_registration_data,
+    family_members,
   } = data;
 
   // Guard: never allow an already ACTIVE or NID-verified tenant to reset back to PENDING
@@ -700,15 +722,21 @@ async function submitTenantOnboarding(userId, data) {
   }
 
   // Upsert into tenants table
+  const dmpJson =
+    dmp_registration_data && typeof dmp_registration_data === 'object'
+      ? JSON.stringify(dmp_registration_data)
+      : '{}';
+
   const sql = `
     INSERT INTO tenants (
-      user_id, owner_id, full_name, phone, father_name, occupation,
+      user_id, owner_id, full_name, phone, father_name, occupation, workplace,
       permanent_address, nid_number, nid_image_url, photo_url,
       applied_building_id, applied_unit_id,
       emergency_contact_name, emergency_contact_phone, emergency_contact_relation,
+      dmp_registration_data,
       status, nid_verified, applied_at, updated_at
     ) VALUES (
-      $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15,
+      $1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, $17::jsonb,
       'PENDING', FALSE, NOW(), NOW()
     )
     ON CONFLICT (user_id) DO UPDATE SET
@@ -717,6 +745,7 @@ async function submitTenantOnboarding(userId, data) {
       phone = EXCLUDED.phone,
       father_name = EXCLUDED.father_name,
       occupation = EXCLUDED.occupation,
+      workplace = COALESCE(EXCLUDED.workplace, tenants.workplace),
       permanent_address = EXCLUDED.permanent_address,
       nid_number = EXCLUDED.nid_number,
       nid_image_url = COALESCE(EXCLUDED.nid_image_url, tenants.nid_image_url),
@@ -726,6 +755,7 @@ async function submitTenantOnboarding(userId, data) {
       emergency_contact_name = EXCLUDED.emergency_contact_name,
       emergency_contact_phone = EXCLUDED.emergency_contact_phone,
       emergency_contact_relation = EXCLUDED.emergency_contact_relation,
+      dmp_registration_data = COALESCE(tenants.dmp_registration_data, '{}'::jsonb) || EXCLUDED.dmp_registration_data,
       status = 'PENDING',
       nid_verified = FALSE,
       rejection_reason = NULL,
@@ -741,6 +771,7 @@ async function submitTenantOnboarding(userId, data) {
     phone,
     father_name || null,
     occupation || null,
+    workplace || null,
     permanent_address || null,
     nid_number || null,
     nid_image_url || null,
@@ -750,9 +781,33 @@ async function submitTenantOnboarding(userId, data) {
     emergency_contact_name || null,
     emergency_contact_phone || null,
     emergency_contact_relation || null,
+    dmpJson,
   ]);
 
   const tenantRow = res.rows[0];
+
+  // Optionally save family members submitted during onboarding
+  if (tenantRow?.id && Array.isArray(family_members) && family_members.length > 0) {
+    await ensureFamilyOccupationColumn();
+    await query(`DELETE FROM tenant_family_members WHERE tenant_id = $1`, [tenantRow.id]);
+    for (const m of family_members) {
+      if (!m?.name || !String(m.name).trim()) continue;
+      const ageNum = m.age !== undefined && m.age !== null && m.age !== '' ? Number(m.age) : null;
+      await query(
+        `INSERT INTO tenant_family_members (tenant_id, name, relation, age, occupation, phone, nid_number)
+         VALUES ($1, $2, $3, $4, $5, $6, $7)`,
+        [
+          tenantRow.id,
+          String(m.name).trim(),
+          String(m.relation || 'Family').trim(),
+          Number.isFinite(ageNum) ? ageNum : null,
+          m.occupation ? String(m.occupation).trim() : null,
+          m.phone ? String(m.phone).trim() : null,
+          m.nid_number ? String(m.nid_number).trim() : null,
+        ]
+      );
+    }
+  }
 
   // Notify building owner that a new tenant KYC application is ready for review
   if (ownerId) {
@@ -787,6 +842,7 @@ async function updateTenantDocument(userId, { nid_image_url, photo_url }) {
 }
 
 async function updateTenantProfile(userId, data) {
+  await ensureDmpColumn();
   const existingRes = await query(
     `SELECT id, status, nid_verified FROM tenants WHERE user_id = $1`,
     [userId]
@@ -795,7 +851,6 @@ async function updateTenantProfile(userId, data) {
     throw { statusCode: 404, message: 'Tenant profile not found' };
   }
 
-  const occupationValue = data.occupation !== undefined ? data.occupation : data.workplace;
   const setClauses = ['updated_at = NOW()'];
   const params = [];
 
@@ -807,11 +862,20 @@ async function updateTenantProfile(userId, data) {
   };
 
   assignField('phone', data.phone);
-  assignField('occupation', occupationValue);
+  assignField('father_name', data.father_name);
+  assignField('occupation', data.occupation);
+  assignField('workplace', data.workplace);
   assignField('permanent_address', data.permanent_address);
   assignField('emergency_contact_name', data.emergency_contact_name);
   assignField('emergency_contact_phone', data.emergency_contact_phone);
   assignField('emergency_contact_relation', data.emergency_contact_relation);
+
+  if (data.dmp_registration_data && typeof data.dmp_registration_data === 'object') {
+    params.push(JSON.stringify(data.dmp_registration_data));
+    setClauses.push(
+      `dmp_registration_data = COALESCE(dmp_registration_data, '{}'::jsonb) || $${params.length}::jsonb`
+    );
+  }
 
   params.push(userId);
   const sql = `
@@ -819,9 +883,10 @@ async function updateTenantProfile(userId, data) {
     SET ${setClauses.join(', ')}
     WHERE user_id = $${params.length}
     RETURNING
-      id, user_id, owner_id, full_name, phone, email, father_name, occupation,
+      id, user_id, owner_id, full_name, phone, email, father_name, occupation, workplace,
       permanent_address, nid_number, nid_verified, status,
       emergency_contact_name, emergency_contact_phone, emergency_contact_relation,
+      dmp_registration_data,
       applied_building_id, applied_unit_id, updated_at
   `;
 
