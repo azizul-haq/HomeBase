@@ -96,14 +96,6 @@ const PAGE_META = [
   },
 ];
 
-function formatTopbarDate(date) {
-  return date.toLocaleDateString('en-US', {
-    weekday: 'short',
-    month: 'short',
-    day: 'numeric',
-    year: 'numeric',
-  });
-}
 
 export default function TenantLayout() {
   const { user, logout } = useAuth();
@@ -187,7 +179,7 @@ export default function TenantLayout() {
     if (!isVerified) {
       return [
         {
-          title: isBn ? 'যাচাইকরণ' : 'ONBOARDING',
+          title: null,
           items: [
             {
               label: isBn ? 'অ্যাকাউন্ট যাচাই' : 'Verification',
@@ -200,7 +192,7 @@ export default function TenantLayout() {
     }
     return [
       {
-        title: isBn ? 'আমার বাসা' : 'MY HOME',
+        title: null,
         items: [
           {
             label: isBn ? 'ড্যাশবোর্ড' : 'Dashboard',
@@ -212,11 +204,6 @@ export default function TenantLayout() {
             path: '/portal/lease',
             icon: FileText,
           },
-        ],
-      },
-      {
-        title: isBn ? 'ভাড়া ও বিল' : 'BILLING',
-        items: [
           {
             label: isBn ? 'বিল ও রশিদ' : 'Bills & Receipts',
             path: '/portal/invoices',
@@ -224,11 +211,6 @@ export default function TenantLayout() {
             badge: unpaidCount > 0 ? unpaidCount : null,
             badgeTone: 'rose',
           },
-        ],
-      },
-      {
-        title: isBn ? 'সাপোর্ট' : 'SUPPORT',
-        items: [
           {
             label: isBn ? 'সার্ভিস ডেস্ক' : 'Service Desk',
             path: '/portal/service-desk',
@@ -236,11 +218,6 @@ export default function TenantLayout() {
             badge: openRequestsCount > 0 ? openRequestsCount : null,
             badgeTone: 'amber',
           },
-        ],
-      },
-      {
-        title: isBn ? 'অ্যাকাউন্ট' : 'ACCOUNT',
-        items: [
           {
             label: isBn ? 'আমার প্রোফাইল' : 'My Profile',
             path: '/portal/profile',
@@ -403,15 +380,17 @@ export default function TenantLayout() {
         {/* Navigation Groups */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 hb-sidebar-scroll">
           {navSections.map((section) => (
-            <div key={section.title} className="space-y-1">
-              <div
-                className={cn(
-                  'px-2.5 pb-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-500',
-                  sidebarCollapsed && 'lg:hidden'
-                )}
-              >
-                {section.title}
-              </div>
+            <div key={section.title || 'main'} className="space-y-1">
+              {section.title && (
+                <div
+                  className={cn(
+                    'px-2.5 pb-1 text-[10.5px] font-bold uppercase tracking-[0.08em] text-slate-500',
+                    sidebarCollapsed && 'lg:hidden'
+                  )}
+                >
+                  {section.title}
+                </div>
+              )}
               {section.items.map((item) => {
                 const Icon = item.icon;
                 const isActive = location.pathname === item.path;
@@ -565,10 +544,6 @@ export default function TenantLayout() {
           )}
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="hidden xl:inline-block text-[12.5px] font-medium text-[#64748B] tabular-nums mr-1">
-              {formatTopbarDate(new Date())}
-            </span>
-
             {/* EN | বাং Language Toggle Pill */}
             <div
               className="inline-flex items-center rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-0.5 text-[12px] font-semibold"
@@ -626,6 +601,7 @@ export default function TenantLayout() {
 
             {isVerified &&
               totalDue > 0 &&
+              location.pathname !== '/portal/dashboard' &&
               location.pathname !== '/portal/invoices' && (
                 <Link
                   to={payDeepLink}

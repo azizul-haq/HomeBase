@@ -28,21 +28,18 @@ import { toast } from 'sonner';
 import {
   AlertCircle,
   ArrowRight,
-  Bell,
   CalendarClock,
   Check,
   CheckCircle2,
   ChevronRight,
+  Copy,
   CreditCard,
   Download,
   Eye,
   Home,
   Loader2,
-  Phone,
-  Pin,
   Receipt,
   RefreshCw,
-  ShieldCheck,
   UserCheck,
   Wrench,
 } from 'lucide-react';
@@ -79,13 +76,6 @@ function formatOrdinal(n) {
   }
 }
 
-function getInitials(name) {
-  if (!name) return 'R';
-  const parts = String(name).trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return 'R';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
-}
 
 function CompactStepper({ status }) {
   const upper = String(status || 'OPEN').toUpperCase();
@@ -139,7 +129,19 @@ export default function TenantDashboardPage() {
   const [breakdownInvoice, setBreakdownInvoice] = useState(null);
   const [downloadingAgreement, setDownloadingAgreement] = useState(false);
   const [downloadingInvoiceId, setDownloadingInvoiceId] = useState(null);
-  const [avatarFailed, setAvatarFailed] = useState(false);
+  const [copiedPhone, setCopiedPhone] = useState(null);
+
+  const handleCopyPhone = useCallback((phone) => {
+    if (!phone) return;
+    navigator.clipboard?.writeText(phone).then(
+      () => {
+        setCopiedPhone(phone);
+        toast.success(isBn ? 'ফোন নম্বর কপি হয়েছে' : 'Phone number copied');
+        setTimeout(() => setCopiedPhone((prev) => (prev === phone ? null : prev)), 2000);
+      },
+      () => toast.error(isBn ? 'কপি করা যায়নি' : 'Could not copy phone number')
+    );
+  }, [isBn]);
 
   const loadDashboard = useCallback(async () => {
     try {
@@ -153,7 +155,6 @@ export default function TenantDashboardPage() {
 
       if (dashRes.status === 'fulfilled') {
         setData(dashRes.value?.data || null);
-        setAvatarFailed(false);
       } else {
         setLoadError(
           dashRes.reason?.message || 'Could not load your resident summary right now.'
@@ -243,6 +244,12 @@ export default function TenantDashboardPage() {
     );
   }, [sortedInvoices]);
 
+  const lastPaidInvoice = useMemo(() => {
+    return (
+      sortedInvoices.find((i) => Number(i.paid_amount) > 0 && i.status !== 'CANCELLED') || null
+    );
+  }, [sortedInvoices]);
+
   const visibleInvoices = useMemo(() => {
     const source = billFilter === 'UNPAID' ? unpaidInvoicesList : sortedInvoices;
     return source.slice(0, 5);
@@ -302,14 +309,9 @@ export default function TenantDashboardPage() {
   const notices = Array.isArray(data?.notices) ? data.notices : [];
 
   const displayName = tenant.full_name || user?.name || 'Resident';
-  const avatarUrl = tenant.photo_url || user?.photo_url || null;
-  const showAvatarImg = Boolean(avatarUrl && !avatarFailed);
   const tenantId = tenant.id ? formatEntityId('tenant', tenant.id) : null;
   const agreementId = lease?.id ? formatEntityId('agreement', lease.id) : null;
 
-  const securityBalance = Number(financials.security_balance || 0);
-  const advanceBalance = Number(financials.advance_balance || 0);
-  const totalDeposits = securityBalance + advanceBalance;
   const totalDue = Number(financials.total_outstanding_dues ?? computedDue);
   const nextDueDate = financials.next_due_date || earliestUnpaid?.due_date || null;
   const daysUntilExpiry =
@@ -353,47 +355,25 @@ export default function TenantDashboardPage() {
         </div>
       )}
 
-      {/* 1. Clean White Resident Header Card */}
-      <section className="rounded-2xl bg-white border border-[#E2E8F0] py-4 px-5 sm:px-6 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-xs">
-        <div className="flex items-center gap-3.5 min-w-0">
-          {showAvatarImg ? (
-            <img
-              src={getDocumentUrl(avatarUrl)}
-              alt={displayName}
-              onError={() => setAvatarFailed(true)}
-              className="h-12 w-12 rounded-full object-cover ring-2 ring-[#E2E8F0] shrink-0"
-            />
-          ) : (
-            <div className="h-12 w-12 rounded-full bg-[#F0FDFA] border border-[#99F6E4] text-[#0F766E] font-bold text-[15px] flex items-center justify-center shrink-0">
-              {getInitials(displayName)}
-            </div>
-          )}
-          <div className="min-w-0">
-            <div className="flex flex-wrap items-center gap-2">
-              <h2 className="text-[19px] font-bold font-display tracking-[-0.02em] text-[#0F172A] truncate">
-                {isBn ? `স্বাগতম, ${displayName}` : `Welcome back, ${displayName}`}
-              </h2>
-              {lease && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 px-2.5 py-0.5 text-[11.5px] font-semibold">
-                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  {isBn ? 'সক্রিয় চুক্তি' : 'Active Lease'}
-                </span>
-              )}
-            </div>
-            <p className="text-[13px] text-[#64748B] mt-0.5 truncate">
-              {lease
-                ? `${isBn ? 'ফ্ল্যাট' : 'Flat'} ${lease.unit_no} · ${lease.building_name}${agreementId ? ` · ${agreementId}` : ''}${tenantId ? ` · ${tenantId}` : ''}`
-                : `${tenantId ? `${tenantId} · ` : ''}${isBn ? 'এখনো কোনো ফ্ল্যাট বরাদ্দ হয়নি' : 'No active lease assigned yet'}`}
-            </p>
-          </div>
+      {/* 1. Clean Resident Greeting & Quick Actions Row (no avatar, no Active Lease pill) */}
+      <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
+        <div className="min-w-0">
+          <h2 className="text-[20px] font-bold font-display tracking-[-0.02em] text-[#0D1828] truncate">
+            {isBn ? `স্বাগতম, ${displayName}` : `Welcome back, ${displayName}`}
+          </h2>
+          <p className="text-[13px] text-[#687282] mt-0.5 truncate">
+            {lease
+              ? `${isBn ? 'ফ্ল্যাট' : 'Flat'} ${lease.unit_no} · ${lease.building_name}${agreementId ? ` · ${agreementId}` : ''}`
+              : `${tenantId ? `${tenantId} · ` : ''}${isBn ? 'এখনো কোনো ফ্ল্যাট বরাদ্দ হয়নি' : 'No active lease assigned yet'}`}
+          </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
             to="/portal/service-desk"
-            className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] text-[#0F172A] text-[13px] font-semibold transition-colors whitespace-nowrap"
+            className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-white border border-[#CBD5E1] hover:bg-[#F8FAFC] text-[#0D1828] text-[13px] font-semibold transition-colors whitespace-nowrap"
           >
-            <Wrench className="h-4 w-4 text-amber-600" />
+            <Wrench className="h-3.5 w-3.5 text-[#475565]" />
             {isBn ? 'মেরামত অনুরোধ' : 'Request Repair'}
           </Link>
           {lease && (
@@ -401,12 +381,12 @@ export default function TenantDashboardPage() {
               type="button"
               onClick={handleDownloadAgreement}
               disabled={downloadingAgreement}
-              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold transition-colors disabled:opacity-60 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold transition-colors disabled:opacity-60 whitespace-nowrap"
             >
               {downloadingAgreement ? (
-                <Loader2 className="h-4 w-4 animate-spin text-[#5EEAD4]" />
+                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#5EEAD4]" />
               ) : (
-                <Download className="h-4 w-4 text-[#5EEAD4]" />
+                <Download className="h-3.5 w-3.5 text-[#5EEAD4]" />
               )}
               {isBn ? 'চুক্তিপত্র PDF' : 'Agreement PDF'}
             </button>
@@ -428,7 +408,7 @@ export default function TenantDashboardPage() {
               className={`h-4 w-4 shrink-0 ${isOverdue ? 'text-rose-700' : 'text-amber-700'}`}
             />
             <span className="truncate">
-              <strong className="font-mono">{earliestUnpaid.invoice_no}</strong> ·{' '}
+              <strong>{formatBillingMonth(earliestUnpaid.billing_month)}</strong> ·{' '}
               <strong className="tabular-nums">
                 {formatMoney(
                   earliestUnpaid.due_amount ??
@@ -450,7 +430,7 @@ export default function TenantDashboardPage() {
               <button
                 type="button"
                 onClick={() => setBreakdownInvoice(earliestUnpaid)}
-                className="h-8 px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-semibold text-[#0F172A] inline-flex items-center gap-1 whitespace-nowrap"
+                className="h-8 px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-semibold text-[#0D1828] inline-flex items-center gap-1 whitespace-nowrap"
               >
                 <Eye className="h-3.5 w-3.5" /> {isBn ? 'বিবরণ' : 'Breakdown'}
               </button>
@@ -489,7 +469,7 @@ export default function TenantDashboardPage() {
         )
       )}
 
-      {/* 4. 4 Clickable Summary KPI Tiles */}
+      {/* 3. 4 Clickable Summary KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KpiCard
           label={isBn ? 'বর্তমান বকেয়া' : 'CURRENT DUE'}
@@ -506,7 +486,7 @@ export default function TenantDashboardPage() {
                   : `${unpaidInvoicesList.length} unpaid bill(s)`
           }
           icon={CreditCard}
-          accent={totalDue > 0 ? 'rose' : 'emerald'}
+          accent={totalDue > 0 ? 'rose' : 'teal'}
           onClick={() => navigate('/portal/invoices')}
         />
         <KpiCard
@@ -524,16 +504,18 @@ export default function TenantDashboardPage() {
           onClick={() => navigate('/portal/lease')}
         />
         <KpiCard
-          label={isBn ? 'জমানো জামানত' : 'DEPOSITS HELD'}
-          value={formatMoney(totalDeposits)}
+          label={isBn ? 'সর্বশেষ পরিশোধ' : 'LAST PAYMENT'}
+          value={formatMoney(lastPaidInvoice?.paid_amount || 0)}
           subtitle={
-            isBn
-              ? `সিকিউরিটি ${formatMoney(securityBalance)} · অগ্রিম ${formatMoney(advanceBalance)}`
-              : `Security ${formatMoney(securityBalance)} · Adv ${formatMoney(advanceBalance)}`
+            lastPaidInvoice
+              ? `${formatBillingMonth(lastPaidInvoice.billing_month)} · ${isBn ? 'পরিশোধিত' : 'Settled'}`
+              : isBn
+                ? 'এখনো কোনো পেমেন্ট নেই'
+                : 'No payments yet'
           }
-          icon={ShieldCheck}
-          accent="blue"
-          onClick={() => navigate('/portal/lease')}
+          icon={Receipt}
+          accent="slate"
+          onClick={() => navigate('/portal/invoices')}
         />
         <KpiCard
           label={isBn ? 'চলমান মেরামত' : 'OPEN REPAIRS'}
@@ -548,18 +530,17 @@ export default function TenantDashboardPage() {
                 : 'All clear'
           }
           icon={Wrench}
-          accent="amber"
+          accent={openRepairsCount > 0 ? 'amber' : 'slate'}
           onClick={() => navigate('/portal/service-desk')}
         />
       </div>
 
-      {/* 5. Clean 2-Column Main Workspace */}
+      {/* 4. Clean 2-Column Main Workspace */}
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-start">
         {/* Left: Recent Monthly Bills (up to 5 rows) */}
         <section className="xl:col-span-8 rounded-2xl border border-[#E2E8F0] bg-white shadow-xs overflow-hidden">
           <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-            <h2 className="text-[15.5px] font-bold text-[#0F172A] flex items-center gap-2">
-              <Receipt className="h-4 w-4 text-[#0F766E]" />
+            <h2 className="text-[15px] font-semibold text-[#0D1828]">
               {isBn ? 'সাম্প্রতিক মাসিক বিল' : 'Recent Monthly Bills'}
             </h2>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -569,8 +550,8 @@ export default function TenantDashboardPage() {
                   onClick={() => setBillFilter('ALL')}
                   className={`px-3 py-1 rounded-lg transition-colors ${
                     billFilter === 'ALL'
-                      ? 'bg-white text-[#0F172A] shadow-xs'
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-white text-[#0D1828] shadow-xs'
+                      : 'text-[#687282] hover:text-[#0D1828]'
                   }`}
                 >
                   {isBn ? 'সব' : 'All'} ({sortedInvoices.length})
@@ -580,8 +561,8 @@ export default function TenantDashboardPage() {
                   onClick={() => setBillFilter('UNPAID')}
                   className={`px-3 py-1 rounded-lg transition-colors ${
                     billFilter === 'UNPAID'
-                      ? 'bg-white text-[#0F172A] shadow-xs'
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-white text-[#0D1828] shadow-xs'
+                      : 'text-[#687282] hover:text-[#0D1828]'
                   }`}
                 >
                   {isBn ? 'বকেয়া' : 'Unpaid'} ({unpaidInvoicesList.length})
@@ -600,9 +581,9 @@ export default function TenantDashboardPage() {
           <div className="hidden sm:block overflow-x-auto">
             <table className="w-full text-left border-collapse text-[13.5px]">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475569]">
-                  <th className="py-3 px-5">{isBn ? 'বিল নম্বর' : 'Invoice'}</th>
-                  <th className="py-3 px-3">{isBn ? 'মাস' : 'Month'}</th>
+                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[11.5px] font-semibold uppercase tracking-[0.04em] text-[#475565]">
+                  <th className="py-3 px-5">{isBn ? 'মাস' : 'Month'}</th>
+                  <th className="py-3 px-3">{isBn ? 'শেষ তারিখ' : 'Due Date'}</th>
                   <th className="py-3 px-3 text-right">{isBn ? 'মোট' : 'Total'}</th>
                   <th className="py-3 px-3 text-right">{isBn ? 'জমা' : 'Paid'}</th>
                   <th className="py-3 px-3">{isBn ? 'অবস্থা' : 'Status'}</th>
@@ -612,7 +593,7 @@ export default function TenantDashboardPage() {
               <tbody className="divide-y divide-[#E2E8F0]">
                 {visibleInvoices.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 px-5 text-center text-[13.5px] text-[#64748B]">
+                    <td colSpan={6} className="py-10 px-5 text-center text-[13.5px] text-[#687282]">
                       {billFilter === 'UNPAID'
                         ? isBn
                           ? 'কোনো বকেয়া বিল নেই — সব পরিশোধিত।'
@@ -631,17 +612,17 @@ export default function TenantDashboardPage() {
                     return (
                       <tr key={inv.id} className="hover:bg-[#F8FAFC] transition-colors">
                         <td className="py-3 px-5 whitespace-nowrap">
-                          <div className="font-mono text-[12.5px] font-bold text-[#0F172A]">
+                          <div className="font-semibold text-[#0D1828]">
+                            {formatBillingMonth(inv.billing_month)}
+                          </div>
+                          <div className="font-mono text-[11.5px] text-[#687282]">
                             {inv.invoice_no || formatEntityId('invoice', inv.id)}
                           </div>
-                          <div className="text-[12px] text-[#64748B]">
-                            {isBn ? 'শেষ তারিখ' : 'Due'} {formatDate(inv.due_date)}
-                          </div>
                         </td>
-                        <td className="py-3 px-3 text-[#334155] font-medium whitespace-nowrap">
-                          {formatBillingMonth(inv.billing_month)}
+                        <td className="py-3 px-3 text-[#475565] whitespace-nowrap">
+                          {formatDate(inv.due_date)}
                         </td>
-                        <td className="py-3 px-3 text-right font-semibold text-[#0F172A] tabular-nums whitespace-nowrap">
+                        <td className="py-3 px-3 text-right font-semibold text-[#0D1828] tabular-nums whitespace-nowrap">
                           {formatMoney(tot)}
                         </td>
                         <td className="py-3 px-3 text-right font-medium text-emerald-600 tabular-nums whitespace-nowrap">
@@ -656,7 +637,7 @@ export default function TenantDashboardPage() {
                               type="button"
                               onClick={() => setBreakdownInvoice(inv)}
                               title={isBn ? 'বিলের বিবরণ দেখুন' : 'View Bill Breakdown'}
-                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F0F9FF] inline-flex items-center justify-center text-[#0284C7] transition-colors"
+                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] inline-flex items-center justify-center text-[#475565] hover:text-[#0D1828] transition-colors"
                             >
                               <Eye className="h-3.5 w-3.5" />
                             </button>
@@ -665,7 +646,7 @@ export default function TenantDashboardPage() {
                               onClick={() => handleDownloadInvoicePdf(inv)}
                               disabled={downloadingInvoiceId === inv.id}
                               title={isBn ? 'PDF ডাউনলোড করুন' : 'Download Invoice PDF'}
-                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-emerald-50 inline-flex items-center justify-center text-emerald-600 disabled:opacity-50 transition-colors"
+                              className="h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] inline-flex items-center justify-center text-[#475565] hover:text-[#0D1828] disabled:opacity-50 transition-colors"
                             >
                               {downloadingInvoiceId === inv.id ? (
                                 <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
@@ -694,7 +675,7 @@ export default function TenantDashboardPage() {
           {/* Mobile Stacked Cards */}
           <div className="sm:hidden p-4 space-y-3">
             {visibleInvoices.length === 0 ? (
-              <p className="py-6 text-center text-[13px] text-[#475569]">
+              <p className="py-6 text-center text-[13px] text-[#475565]">
                 {billFilter === 'UNPAID'
                   ? 'No unpaid bills — everything is settled.'
                   : 'No monthly invoices generated yet.'}
@@ -708,22 +689,22 @@ export default function TenantDashboardPage() {
                 return (
                   <div
                     key={inv.id}
-                    className="rounded-xl border border-[#E5E7EB] bg-[#F7F9FA] p-3.5 space-y-2.5"
+                    className="rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] p-3.5 space-y-2.5"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <div className="font-mono text-[12.5px] font-bold text-[#0F172A]">
-                          {inv.invoice_no || formatEntityId('invoice', inv.id)}
+                        <div className="text-[13.5px] font-bold text-[#0D1828]">
+                          {formatBillingMonth(inv.billing_month)}
                         </div>
-                        <div className="text-[11.5px] text-[#475569]">
-                          {formatBillingMonth(inv.billing_month)} · Due {formatDate(inv.due_date)}
+                        <div className="text-[11.5px] text-[#687282] font-mono">
+                          {inv.invoice_no || formatEntityId('invoice', inv.id)} · Due {formatDate(inv.due_date)}
                         </div>
                       </div>
                       <StatusBadge status={inv.status} />
                     </div>
                     <div className="flex items-center justify-between text-[12.5px] pt-1 border-t border-[#E2E8F0]">
-                      <span className="text-[#475569]">Total / Paid</span>
-                      <span className="tabular-nums font-bold text-[#0F172A]">
+                      <span className="text-[#475565]">Total / Paid</span>
+                      <span className="tabular-nums font-bold text-[#0D1828]">
                         {formatMoney(tot)}{' '}
                         <span className="text-[#059669] font-semibold">/ {formatMoney(pd)}</span>
                       </span>
@@ -744,7 +725,7 @@ export default function TenantDashboardPage() {
                         size="sm"
                         disabled={downloadingInvoiceId === inv.id}
                         onClick={() => handleDownloadInvoicePdf(inv)}
-                        className="flex-1 h-8 rounded-lg bg-white text-xs gap-1 text-[#059669]"
+                        className="flex-1 h-8 rounded-lg bg-white text-xs gap-1"
                       >
                         {downloadingInvoiceId === inv.id ? (
                           <Loader2 className="h-3.5 w-3.5 animate-spin" />
@@ -756,7 +737,7 @@ export default function TenantDashboardPage() {
                       {isUnpaid && (
                         <Link
                           to={`/portal/invoices?pay=${inv.id}`}
-                          className="flex-1 h-8 rounded-lg bg-[#0E2620] text-white text-xs font-semibold inline-flex items-center justify-center"
+                          className="flex-1 h-8 rounded-lg bg-[#123B36] text-white text-xs font-semibold inline-flex items-center justify-center"
                         >
                           Pay
                         </Link>
@@ -774,18 +755,17 @@ export default function TenantDashboardPage() {
           {/* Active Repairs */}
           <section className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xs overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-                <Wrench className="h-4 w-4 text-amber-600" />
+              <h2 className="text-[15px] font-semibold text-[#0D1828]">
                 {isBn ? 'চলমান মেরামত' : 'Active Repairs'}
               </h2>
-              <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[11px] font-bold tabular-nums">
+              <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-[#F1F5F9] text-[#334153] border border-[#E2E8F0] text-[11px] font-bold tabular-nums">
                 {activeTickets.length}
               </span>
             </div>
 
             {activeTickets.length === 0 ? (
               <div className="px-5 py-4 flex items-center justify-between gap-3">
-                <span className="text-[13px] text-[#64748B] inline-flex items-center gap-2">
+                <span className="text-[13px] text-[#687282] inline-flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
                   {isBn ? 'কোনো চলমান মেরামত নেই' : 'No open repairs'}
                 </span>
@@ -800,34 +780,21 @@ export default function TenantDashboardPage() {
               <div className="divide-y divide-[#E2E8F0]">
                 {activeTickets.map((t) => (
                   <div key={t.id} className="p-4 space-y-2.5">
-                    <div className="flex items-start gap-3">
-                      {t.photo_url ? (
-                        <img
-                          src={getDocumentUrl(t.photo_url)}
-                          alt={t.title}
-                          className="h-10 w-10 rounded-lg object-cover border border-[#E2E8F0] shrink-0"
-                        />
-                      ) : (
-                        <div className="h-9 w-9 rounded-lg bg-amber-50 text-amber-700 flex items-center justify-center shrink-0">
-                          <Wrench className="h-4 w-4" />
-                        </div>
-                      )}
+                    <div className="flex items-start justify-between gap-2.5">
                       <div className="min-w-0 flex-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-mono text-[11.5px] font-bold text-[#0F172A]">
-                            {formatEntityId('maintenance', t.id)}
-                          </span>
-                          <StatusBadge status={t.status} label={formatHumanLabel(t.status)} />
-                        </div>
-                        <p className="text-[13.5px] font-bold text-[#0F172A] mt-0.5 line-clamp-1">
+                        <p className="text-[13.5px] font-semibold text-[#0D1828] line-clamp-1">
                           {t.title}
                         </p>
+                        <span className="font-mono text-[11.5px] text-[#687282]">
+                          {formatEntityId('maintenance', t.id)}
+                        </span>
                       </div>
+                      <StatusBadge status={t.status} label={formatHumanLabel(t.status)} />
                     </div>
 
                     <div className="rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] px-3 py-2 space-y-1">
                       <CompactStepper status={t.status} />
-                      <div className="flex justify-between text-[10.5px] font-semibold text-[#64748B]">
+                      <div className="flex justify-between text-[10.5px] font-semibold text-[#687282]">
                         <span>{isBn ? 'জমা' : 'Open'}</span>
                         <span>{isBn ? 'নির্ধারিত' : 'Assigned'}</span>
                         <span>{isBn ? 'চলমান' : 'Progress'}</span>
@@ -837,22 +804,29 @@ export default function TenantDashboardPage() {
 
                     <div className="flex items-center justify-between gap-2 text-[12.5px]">
                       {t.mechanic_name ? (
-                        <span className="inline-flex items-center gap-1.5 text-[#334155] font-medium truncate">
+                        <span className="inline-flex items-center gap-1.5 text-[#334153] font-medium truncate">
                           <UserCheck className="h-3.5 w-3.5 text-[#0F766E] shrink-0" />
                           {t.mechanic_name}
                         </span>
                       ) : (
-                        <span className="text-[#64748B] italic">
+                        <span className="text-[#687282]">
                           {isBn ? 'মিস্ত্রি নির্ধারণ বাকি' : 'Awaiting assignment'}
                         </span>
                       )}
                       {t.mechanic_phone && (
-                        <a
-                          href={`tel:${t.mechanic_phone}`}
-                          className="inline-flex items-center gap-1 rounded-md bg-emerald-50 border border-emerald-200 px-2 py-0.5 font-mono text-[11.5px] font-bold text-emerald-800 hover:bg-emerald-100"
+                        <button
+                          type="button"
+                          onClick={() => handleCopyPhone(t.mechanic_phone)}
+                          title={isBn ? 'ফোন নম্বর কপি করুন' : 'Copy phone number'}
+                          className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] px-2.5 py-1 font-mono text-[11.5px] font-semibold text-[#334153] transition-colors shrink-0"
                         >
-                          <Phone className="h-3 w-3" /> {isBn ? 'কল' : 'Call'}
-                        </a>
+                          <span>{t.mechanic_phone}</span>
+                          {copiedPhone === t.mechanic_phone ? (
+                            <Check className="h-3 w-3 text-emerald-600" />
+                          ) : (
+                            <Copy className="h-3 w-3 text-[#687282]" />
+                          )}
+                        </button>
                       )}
                     </div>
                   </div>
@@ -870,17 +844,16 @@ export default function TenantDashboardPage() {
           {/* Building Notices */}
           <section className="rounded-2xl border border-[#E2E8F0] bg-white shadow-xs overflow-hidden">
             <div className="px-5 py-3.5 border-b border-[#E2E8F0] flex items-center justify-between">
-              <h2 className="text-[15px] font-bold text-[#0F172A] flex items-center gap-2">
-                <Bell className="h-4 w-4 text-amber-600" />
+              <h2 className="text-[15px] font-semibold text-[#0D1828]">
                 {isBn ? 'ভবনের নোটিশ' : 'Building Notices'}
               </h2>
-              <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] text-[11px] font-bold tabular-nums">
+              <span className="inline-flex items-center justify-center min-w-[22px] h-5 px-1.5 rounded-full bg-[#F1F5F9] text-[#334153] border border-[#E2E8F0] text-[11px] font-bold tabular-nums">
                 {notices.length}
               </span>
             </div>
 
             {notices.length === 0 ? (
-              <p className="px-5 py-6 text-center text-[13px] text-[#64748B]">
+              <p className="px-5 py-6 text-center text-[13px] text-[#687282]">
                 {isBn ? 'বর্তমানে কোনো নোটিশ নেই।' : 'No building announcements right now.'}
               </p>
             ) : (
@@ -893,21 +866,19 @@ export default function TenantDashboardPage() {
                     className="w-full text-left px-5 py-3 hover:bg-[#F8FAFC] transition-colors flex items-start justify-between gap-3"
                   >
                     <div className="min-w-0">
-                      <div className="flex items-center gap-1.5 text-[11.5px] text-[#64748B]">
-                        <span className="font-mono font-bold text-[#0F172A]">
-                          {formatEntityId('notice', n.id)}
-                        </span>
-                        <span>·</span>
-                        <span>{formatDate(n.publish_on)}</span>
-                        {n.is_pinned && (
-                          <Pin className="h-3 w-3 text-[#0F766E] shrink-0" title="Pinned" />
-                        )}
-                      </div>
-                      <p className="text-[13.5px] font-semibold text-[#0F172A] mt-0.5 line-clamp-2">
+                      <p className="text-[13.5px] font-semibold text-[#0D1828] line-clamp-2 leading-snug">
                         {n.title}
                       </p>
+                      <div className="flex items-center gap-2 mt-1 text-[12px] text-[#687282]">
+                        <span>{formatDate(n.publish_on)}</span>
+                        {n.is_pinned && (
+                          <span className="inline-flex items-center rounded-md bg-[#F0FDFA] text-[#0F766E] border border-[#99F6E4] px-1.5 py-0.5 text-[10.5px] font-semibold leading-none">
+                            {isBn ? 'পিন করা' : 'Pinned'}
+                          </span>
+                        )}
+                      </div>
                     </div>
-                    <ChevronRight className="h-4 w-4 text-[#64748B] shrink-0 mt-1" />
+                    <ChevronRight className="h-4 w-4 text-[#687282] shrink-0 mt-0.5" />
                   </button>
                 ))}
               </div>
