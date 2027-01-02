@@ -355,16 +355,40 @@ export default function TenantDashboardPage() {
         </div>
       )}
 
-      {/* 1. Clean Resident Greeting & Quick Actions Row (no avatar, no Active Lease pill) */}
+      {/* 1. Clean Resident Greeting & Quick Actions Row (max 2 buttons, no duplicate flat info, no yellow banner) */}
       <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
         <div className="min-w-0">
           <h2 className="text-[20px] font-bold font-display tracking-[-0.02em] text-[#0D1828] truncate">
             {isBn ? `স্বাগতম, ${displayName}` : `Welcome back, ${displayName}`}
           </h2>
           <p className="text-[13px] text-[#687282] mt-0.5 truncate">
-            {lease
-              ? `${isBn ? 'ফ্ল্যাট' : 'Flat'} ${lease.unit_no} · ${lease.building_name}${agreementId ? ` · ${agreementId}` : ''}`
-              : `${tenantId ? `${tenantId} · ` : ''}${isBn ? 'এখনো কোনো ফ্ল্যাট বরাদ্দ হয়নি' : 'No active lease assigned yet'}`}
+            {totalDue > 0 && earliestUnpaid ? (
+              <>
+                {formatBillingMonth(earliestUnpaid.billing_month)}{' '}
+                {isOverdue
+                  ? isBn
+                    ? 'বিলের মেয়াদ উত্তীর্ণ'
+                    : 'bill overdue'
+                  : isBn
+                    ? 'বিল বকেয়া'
+                    : 'bill due'}
+                {nextDueDate
+                  ? isBn
+                    ? ` · শেষ তারিখ ${formatDate(nextDueDate)}`
+                    : ` on ${formatDate(nextDueDate)}`
+                  : ''}
+              </>
+            ) : lease && daysUntilExpiry !== null && daysUntilExpiry <= 60 ? (
+              <>
+                {isBn
+                  ? `চুক্তির মেয়াদ শেষ হবে ${Math.max(0, daysUntilExpiry)} দিনে (${formatDate(lease.end_date)})`
+                  : `Lease ends in ${Math.max(0, daysUntilExpiry)} day(s) (${formatDate(lease.end_date)})`}
+              </>
+            ) : lease ? (
+              isBn ? 'সব মাসিক বিল পরিশোধিত আছে' : 'All monthly bills are settled'
+            ) : (
+              isBn ? 'এখনো কোনো ফ্ল্যাট বরাদ্দ হয়নি' : 'No active lease assigned yet'
+            )}
           </p>
         </div>
 
@@ -376,100 +400,35 @@ export default function TenantDashboardPage() {
             <Wrench className="h-3.5 w-3.5 text-[#475565]" />
             {isBn ? 'মেরামত অনুরোধ' : 'Request Repair'}
           </Link>
-          {lease && (
-            <button
-              type="button"
-              onClick={handleDownloadAgreement}
-              disabled={downloadingAgreement}
-              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold transition-colors disabled:opacity-60 whitespace-nowrap"
+          {totalDue > 0 && earliestUnpaid ? (
+            <Link
+              to={payDeepLink}
+              className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold transition-colors whitespace-nowrap tabular-nums"
             >
-              {downloadingAgreement ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#5EEAD4]" />
-              ) : (
-                <Download className="h-3.5 w-3.5 text-[#5EEAD4]" />
-              )}
-              {isBn ? 'চুক্তিপত্র PDF' : 'Agreement PDF'}
-            </button>
+              {isBn ? `পরিশোধ ${formatMoney(totalDue)}` : `Pay ${formatMoney(totalDue)}`}
+              <ArrowRight className="h-3.5 w-3.5 text-[#5EEAD4]" />
+            </Link>
+          ) : (
+            lease && (
+              <button
+                type="button"
+                onClick={handleDownloadAgreement}
+                disabled={downloadingAgreement}
+                className="inline-flex items-center gap-1.5 h-9 px-3.5 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold transition-colors disabled:opacity-60 whitespace-nowrap"
+              >
+                {downloadingAgreement ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin text-[#5EEAD4]" />
+                ) : (
+                  <Download className="h-3.5 w-3.5 text-[#5EEAD4]" />
+                )}
+                {isBn ? 'চুক্তিপত্র PDF' : 'Agreement PDF'}
+              </button>
+            )
           )}
         </div>
       </section>
 
-      {/* 2. Slim Conditional Action Strip (Only when Due > 0 or Lease <= 60 days) */}
-      {totalDue > 0 && earliestUnpaid ? (
-        <section
-          className={`rounded-xl border px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 ${
-            isOverdue
-              ? 'bg-rose-50 border-rose-200 text-rose-900'
-              : 'bg-amber-50 border-amber-200 text-amber-900'
-          }`}
-        >
-          <div className="flex items-center gap-2.5 min-w-0 text-[13.5px]">
-            <AlertCircle
-              className={`h-4 w-4 shrink-0 ${isOverdue ? 'text-rose-700' : 'text-amber-700'}`}
-            />
-            <span className="truncate">
-              <strong>{formatBillingMonth(earliestUnpaid.billing_month)}</strong> ·{' '}
-              <strong className="tabular-nums">
-                {formatMoney(
-                  earliestUnpaid.due_amount ??
-                    Math.max(0, Number(earliestUnpaid.total) - Number(earliestUnpaid.paid_amount))
-                )}
-              </strong>{' '}
-              {isOverdue
-                ? isBn
-                  ? 'মেয়াদোত্তীর্ণ বকেয়া'
-                  : 'overdue'
-                : isBn
-                  ? 'বকেয়া'
-                  : 'due'}
-              {nextDueDate ? ` (${formatDate(nextDueDate)})` : ''}
-            </span>
-          </div>
-          <div className="flex items-center gap-2 shrink-0">
-            {Array.isArray(earliestUnpaid.items) && (
-              <button
-                type="button"
-                onClick={() => setBreakdownInvoice(earliestUnpaid)}
-                className="h-8 px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[12.5px] font-semibold text-[#0D1828] inline-flex items-center gap-1 whitespace-nowrap"
-              >
-                <Eye className="h-3.5 w-3.5" /> {isBn ? 'বিবরণ' : 'Breakdown'}
-              </button>
-            )}
-            <Link
-              to={payDeepLink}
-              className="h-8 px-3.5 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold inline-flex items-center gap-1 whitespace-nowrap"
-            >
-              {isBn ? 'এখনই পরিশোধ' : 'Pay Now'} <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-        </section>
-      ) : (
-        lease &&
-        daysUntilExpiry !== null &&
-        daysUntilExpiry <= 60 && (
-          <section className="rounded-xl border border-teal-200 bg-teal-50 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-teal-900 text-[13.5px]">
-            <div className="flex items-center gap-2.5 min-w-0">
-              <CalendarClock className="h-4 w-4 text-teal-700 shrink-0" />
-              <span className="truncate">
-                {isBn ? 'চুক্তি' : 'Lease'} <strong>{agreementId}</strong>{' '}
-                {isBn ? 'শেষ হবে' : 'ends in'}{' '}
-                <strong>
-                  {Math.max(0, daysUntilExpiry)} {isBn ? 'দিনে' : 'day(s)'}
-                </strong>{' '}
-                ({formatDate(lease.end_date)}).
-              </span>
-            </div>
-            <Link
-              to="/portal/lease"
-              className="h-8 px-3.5 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold inline-flex items-center gap-1 shrink-0 whitespace-nowrap"
-            >
-              {isBn ? 'চুক্তি দেখুন' : 'View Lease'} <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </section>
-        )
-      )}
-
-      {/* 3. 4 Clickable Summary KPI Tiles */}
+      {/* 2. 4 Clickable Summary KPI Tiles */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
         <KpiCard
           label={isBn ? 'বর্তমান বকেয়া' : 'CURRENT DUE'}
