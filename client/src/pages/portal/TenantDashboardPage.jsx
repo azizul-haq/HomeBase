@@ -355,40 +355,53 @@ export default function TenantDashboardPage() {
         </div>
       )}
 
-      {/* 1. Clean Resident Greeting & Quick Actions Row (max 2 buttons, no duplicate flat info, no yellow banner) */}
+      {/* 1. Clean Resident Greeting & Quick Actions Row */}
       <section className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-1">
         <div className="min-w-0">
           <h2 className="text-[20px] font-bold font-display tracking-[-0.02em] text-[#0D1828] truncate">
             {isBn ? `স্বাগতম, ${displayName}` : `Welcome back, ${displayName}`}
           </h2>
           <p className="text-[13px] text-[#687282] mt-0.5 truncate">
-            {totalDue > 0 && earliestUnpaid ? (
-              <>
-                {formatBillingMonth(earliestUnpaid.billing_month)}{' '}
-                {isOverdue
-                  ? isBn
-                    ? 'বিলের মেয়াদ উত্তীর্ণ'
-                    : 'bill overdue'
-                  : isBn
-                    ? 'বিল বকেয়া'
-                    : 'bill due'}
-                {nextDueDate
-                  ? isBn
-                    ? ` · শেষ তারিখ ${formatDate(nextDueDate)}`
-                    : ` on ${formatDate(nextDueDate)}`
-                  : ''}
-              </>
-            ) : lease && daysUntilExpiry !== null && daysUntilExpiry <= 60 ? (
-              <>
-                {isBn
-                  ? `চুক্তির মেয়াদ শেষ হবে ${Math.max(0, daysUntilExpiry)} দিনে (${formatDate(lease.end_date)})`
-                  : `Lease ends in ${Math.max(0, daysUntilExpiry)} day(s) (${formatDate(lease.end_date)})`}
-              </>
-            ) : lease ? (
-              isBn ? 'সব মাসিক বিল পরিশোধিত আছে' : 'All monthly bills are settled'
-            ) : (
-              isBn ? 'এখনো কোনো ফ্ল্যাট বরাদ্দ হয়নি' : 'No active lease assigned yet'
-            )}
+            {(() => {
+              if (totalDue > 0 && earliestUnpaid) {
+                const billDate = earliestUnpaid.billing_month
+                  ? new Date(earliestUnpaid.billing_month)
+                  : null;
+                const monthName =
+                  billDate && !Number.isNaN(billDate.getTime())
+                    ? billDate.toLocaleDateString(isBn ? 'bn-BD' : 'en-US', { month: 'long' })
+                    : '';
+                const dueDateObj = nextDueDate ? new Date(nextDueDate) : null;
+                const shortDue =
+                  dueDateObj && !Number.isNaN(dueDateObj.getTime())
+                    ? dueDateObj.toLocaleDateString(isBn ? 'bn-BD' : 'en-US', {
+                        month: 'short',
+                        day: 'numeric',
+                      })
+                    : '';
+                if (isOverdue) {
+                  return isBn
+                    ? `${monthName ? `${monthName} মাসের ` : ''}ভাড়া বকেয়া আছে`
+                    : `Your ${monthName ? `${monthName} ` : ''}rent is past due`;
+                }
+                return isBn
+                  ? `${monthName ? `${monthName} মাসের ` : ''}ভাড়া${shortDue ? ` ${shortDue}-এর মধ্যে` : ''} পরিশোধ করুন`
+                  : `Your ${monthName ? `${monthName} ` : ''}rent is due${shortDue ? ` by ${shortDue}` : ''}`;
+              }
+              if (lease && daysUntilExpiry !== null && daysUntilExpiry <= 60) {
+                return isBn
+                  ? `আপনার চুক্তির মেয়াদ ${Math.max(0, daysUntilExpiry)} দিনে শেষ হবে`
+                  : `Your lease ends in ${Math.max(0, daysUntilExpiry)} day(s)`;
+              }
+              if (lease) {
+                return isBn
+                  ? 'এই মাসের সব বিল পরিশোধিত'
+                  : "You're all caught up for this month";
+              }
+              return isBn
+                ? 'এখনো কোনো ফ্ল্যাট বরাদ্দ হয়নি'
+                : 'No flat assigned yet';
+            })()}
           </p>
         </div>
 

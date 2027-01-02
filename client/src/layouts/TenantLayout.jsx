@@ -334,7 +334,9 @@ export default function TenantLayout() {
                 HomeBase
               </div>
               <div className="text-[11px] text-slate-400 leading-tight truncate mt-0.5">
-                {workspaceName}
+                {lease
+                  ? `${isBn ? 'ফ্ল্যাট' : 'Flat'} ${lease.unit_no} · ${lease.building_name}`
+                  : workspaceName}
               </div>
             </div>
           </Link>
@@ -348,34 +350,6 @@ export default function TenantLayout() {
             <X className="h-4 w-4" />
           </button>
         </div>
-
-        {/* Pinned Residence Context Pill */}
-        {lease && (
-          <div className={cn('px-3 pt-3.5', sidebarCollapsed && 'lg:hidden')}>
-            <Link
-              to="/portal/lease"
-              className="block rounded-xl bg-white/[0.05] border border-white/[0.08] hover:border-teal-400/35 hover:bg-white/[0.08] px-3 py-2.5 transition-colors"
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#2DD4BF]">
-                  <span className="h-1.5 w-1.5 rounded-full bg-[#2DD4BF]" />
-                  {isBn ? 'বর্তমান ফ্ল্যাট' : 'Active Flat'}
-                </span>
-                {agreementCode && (
-                  <span className="font-mono text-[10.5px] font-semibold text-slate-400">
-                    {agreementCode}
-                  </span>
-                )}
-              </div>
-              <div className="text-[13.5px] font-bold text-white truncate mt-1">
-                {isBn ? `ফ্ল্যাট ${lease.unit_no}` : `Flat ${lease.unit_no}`}
-              </div>
-              <div className="text-[12px] text-slate-400 truncate">
-                {lease.building_name}
-              </div>
-            </Link>
-          </div>
-        )}
 
         {/* Navigation Groups */}
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5 hb-sidebar-scroll">
