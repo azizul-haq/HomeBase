@@ -2,6 +2,7 @@ import React, { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { useNavigate } from 'react-router-dom';
 import api from '@/api/axios';
 import { useAuth } from '@/context/AuthContext';
+import { useWorkspaceLang } from '@/context/WorkspaceLangContext';
 import { StatusBadge } from '@/components/ui/StatusBadge';
 import {
   cn,
@@ -170,13 +171,20 @@ export function TopbarSearch({
   const canReport = isWorkspace && hasPermission('report.view');
   const canStaff = isWorkspace && isOwner;
 
+  const { isBn } = useWorkspaceLang();
   const placeholder = isSuperAdmin
     ? 'Search by ID, name, email, or code...'
     : isTenant
-      ? 'Search INV, REC, MNT, Notices...'
+      ? isBn
+        ? 'বিল, রশিদ, মেরামত বা নোটিশ খুঁজুন...'
+        : 'Search INV, REC, MNT, Notices...'
       : isMaintenanceOnly
-        ? 'Search MNT, Complaints, Notices...'
-        : 'Search Buildings, Tenants, INV, REC...';
+        ? isBn
+          ? 'মেরামত, অভিযোগ বা নোটিশ খুঁজুন...'
+          : 'Search MNT, Complaints, Notices...'
+        : isBn
+          ? 'ভবন, ভাড়াটিয়া, বিল বা রশিদ খুঁজুন...'
+          : 'Search Buildings, Tenants, INV, REC...';
 
   const loadIndex = useCallback(
     async (force = false) => {

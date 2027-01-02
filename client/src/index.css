@@ -198,6 +198,11 @@
 /* Level 3: Table Headers, Pills, Subtle Surfaces */
 .dark .hb-workspace-shell .bg-\[\#F1F5F9\],
 .dark .hb-workspace-shell .bg-\[\#F3F4F6\],
+.dark .hb-workspace-shell .bg-slate-50,
+.dark .hb-workspace-shell .bg-slate-100,
+.dark .hb-workspace-shell .bg-slate-100\/90,
+.dark .hb-workspace-shell .bg-gray-50,
+.dark .hb-workspace-shell .bg-gray-100,
 .dark .hb-workspace-shell .bg-\[\#F8FAFC\]\/60,
 .dark .hb-workspace-shell .bg-\[\#F8FAFC\]\/70,
 .dark .hb-workspace-shell thead tr {
@@ -207,8 +212,9 @@
 .dark .hb-workspace-shell .hover\:bg-\[\#F8FAFC\]:hover,
 .dark .hb-workspace-shell .hover\:bg-\[\#F1F5F9\]:hover,
 .dark .hb-workspace-shell .hover\:bg-\[\#F9FAFB\]:hover,
+.dark .hb-workspace-shell .hover\:bg-slate-50:hover,
 .dark .hb-workspace-shell tbody tr:hover {
-  background-color: #1E2432 !important;
+  background-color: #212736 !important;
 }
 
 /* Crisp Hairline Borders */
@@ -230,12 +236,17 @@
   border-color: #343C4E !important;
 }
 
-/* Typography Hierarchy */
+/* Typography Hierarchy — Catch ALL dark slate/gray inks so nothing is ever unreadable */
 .dark .hb-workspace-shell .text-\[\#0F172A\],
 .dark .hb-workspace-shell .text-\[\#0D1828\],
+.dark .hb-workspace-shell .text-\[\#1E293B\],
 .dark .hb-workspace-shell .text-slate-900,
+.dark .hb-workspace-shell .text-slate-800,
+.dark .hb-workspace-shell .text-gray-900,
+.dark .hb-workspace-shell .text-gray-800,
 .dark [role="dialog"] .text-\[\#0F172A\],
 .dark [role="dialog"] .text-\[\#0D1828\],
+.dark [role="dialog"] .text-\[\#1E293B\],
 .dark [role="menu"] .text-\[\#0F172A\] {
   color: #F4F5F7 !important;
 }
@@ -243,6 +254,9 @@
 .dark .hb-workspace-shell .text-\[\#334155\],
 .dark .hb-workspace-shell .text-\[\#334153\],
 .dark .hb-workspace-shell .text-slate-700,
+.dark .hb-workspace-shell .text-slate-600,
+.dark .hb-workspace-shell .text-gray-700,
+.dark .hb-workspace-shell .text-gray-600,
 .dark [role="dialog"] .text-\[\#334155\] {
   color: #D1D6E0 !important;
 }
@@ -252,6 +266,7 @@
 .dark .hb-workspace-shell .text-\[\#64748B\],
 .dark .hb-workspace-shell .text-\[\#687282\],
 .dark .hb-workspace-shell .text-slate-500,
+.dark .hb-workspace-shell .text-gray-500,
 .dark [role="dialog"] .text-\[\#475569\],
 .dark [role="dialog"] .text-\[\#64748B\],
 .dark [role="dialog"] .text-\[\#687282\] {
@@ -270,9 +285,11 @@
   border-color: #2E3545 !important;
 }
 
-/* High-Contrast Semantic Badges & Icon Tints in Dark Mode */
+/* High-Contrast Semantic Badges & Icon Tints in Dark Mode (including StatusBadge /90 variants) */
 .dark .hb-workspace-shell .bg-\[\#F0FDFA\],
-.dark .hb-workspace-shell .bg-teal-50 {
+.dark .hb-workspace-shell .bg-teal-50,
+.dark .hb-workspace-shell .bg-teal-50\/90,
+.dark .hb-workspace-shell .bg-teal-100 {
   background-color: rgba(20, 184, 166, 0.16) !important;
   border-color: rgba(45, 212, 191, 0.28) !important;
 }
@@ -284,6 +301,7 @@
 }
 
 .dark .hb-workspace-shell .bg-amber-50,
+.dark .hb-workspace-shell .bg-amber-50\/90,
 .dark .hb-workspace-shell .bg-amber-100 {
   background-color: rgba(245, 158, 11, 0.16) !important;
   border-color: rgba(251, 191, 36, 0.30) !important;
@@ -296,6 +314,7 @@
 }
 
 .dark .hb-workspace-shell .bg-rose-50,
+.dark .hb-workspace-shell .bg-rose-50\/90,
 .dark .hb-workspace-shell .bg-rose-100 {
   background-color: rgba(244, 63, 94, 0.16) !important;
   border-color: rgba(251, 113, 133, 0.32) !important;
@@ -308,6 +327,7 @@
 }
 
 .dark .hb-workspace-shell .bg-emerald-50,
+.dark .hb-workspace-shell .bg-emerald-50\/90,
 .dark .hb-workspace-shell .bg-emerald-100 {
   background-color: rgba(16, 185, 129, 0.16) !important;
   border-color: rgba(52, 211, 153, 0.30) !important;
@@ -320,14 +340,34 @@
 }
 
 .dark .hb-workspace-shell .bg-blue-50,
-.dark .hb-workspace-shell .bg-blue-100 {
+.dark .hb-workspace-shell .bg-blue-50\/90,
+.dark .hb-workspace-shell .bg-blue-100,
+.dark .hb-workspace-shell .bg-sky-50,
+.dark .hb-workspace-shell .bg-sky-50\/90,
+.dark .hb-workspace-shell .bg-sky-100 {
   background-color: rgba(59, 130, 246, 0.16) !important;
   border-color: rgba(96, 165, 250, 0.30) !important;
 }
 
 .dark .hb-workspace-shell .text-blue-700,
-.dark .hb-workspace-shell .text-blue-800 {
+.dark .hb-workspace-shell .text-blue-800,
+.dark .hb-workspace-shell .text-sky-700,
+.dark .hb-workspace-shell .text-sky-800 {
   color: #93C5FD !important;
+}
+
+.dark .hb-workspace-shell .bg-violet-50,
+.dark .hb-workspace-shell .bg-violet-50\/90,
+.dark .hb-workspace-shell .bg-violet-100,
+.dark .hb-workspace-shell .bg-purple-50 {
+  background-color: rgba(139, 92, 246, 0.16) !important;
+  border-color: rgba(167, 139, 250, 0.30) !important;
+}
+
+.dark .hb-workspace-shell .text-violet-700,
+.dark .hb-workspace-shell .text-violet-800,
+.dark .hb-workspace-shell .text-purple-700 {
+  color: #C4B5FD !important;
 }
 
 /* Crisp Primary Brand Buttons in Dark Mode */
