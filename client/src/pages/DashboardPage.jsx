@@ -17,15 +17,6 @@ import {
 } from '@/components/ui/dialog';
 import { formatMoney, formatEntityId } from '@/lib/utils';
 import {
-  ResponsiveContainer,
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-} from 'recharts';
-import {
   Building2,
   RefreshCw,
   ArrowRight,
@@ -44,8 +35,9 @@ import {
   FileText,
   AlertCircle,
   Calendar,
-  Phone,
-  MessageCircle,
+  Bell,
+  Check,
+  Eye,
   CheckCircle2,
   Loader2,
 } from 'lucide-react';
@@ -202,6 +194,55 @@ export default function DashboardPage() {
   const [collectRef, setCollectRef] = useState('');
   const [collectNote, setCollectNote] = useState('');
   const [collecting, setCollecting] = useState(false);
+
+  // Automatic & 1-click Tenant Rent Reminder state
+  const [remindingId, setRemindingId] = useState(null);
+  const [remindedIds, setRemindedIds] = useState({});
+  const [runningAllReminders, setRunningAllReminders] = useState(false);
+
+  const handleSendReminder = async (inv) => {
+    try {
+      setRemindingId(inv.id);
+      await api.post(`/invoices/${inv.id}/remind`);
+      setRemindedIds((prev) => ({ ...prev, [inv.id]: true }));
+      toast.success(
+        isBn
+          ? `${inv.tenant_name}-কে রিমাইন্ডার পাঠানো হয়েছে।`
+          : `Reminder sent to ${inv.tenant_name}.`
+      );
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          (isBn ? 'রিমাইন্ডার পাঠানো যায়নি।' : 'Could not send reminder.')
+      );
+    } finally {
+      setRemindingId(null);
+    }
+  };
+
+  const handleRunAutoReminders = async () => {
+    try {
+      setRunningAllReminders(true);
+      const res = await api.post('/invoices/reminders/run');
+      const sent = Number(res?.data?.reminders_sent || 0);
+      toast.success(
+        sent > 0
+          ? isBn
+            ? `${sent} জন ভাড়াটিয়াকে অটো রিমাইন্ডার পাঠানো হয়েছে।`
+            : `Sent ${sent} rent reminder(s) to tenants.`
+          : isBn
+            ? 'সব বকেয়া ভাড়াটিয়াকে ইতিমধ্যেই রিমাইন্ডার পাঠানো হয়েছে।'
+            : 'All due tenants were already reminded recently.'
+      );
+    } catch (err) {
+      toast.error(
+        err?.response?.data?.message ||
+          (isBn ? 'অটো রিমাইন্ডার পাঠানো যায়নি।' : 'Failed to run rent reminders.')
+      );
+    } finally {
+      setRunningAllReminders(false);
+    }
+  };
 
   const fetchOverview = useCallback(
     async (isRefresh = false) => {
@@ -492,29 +533,8 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-5">
-      {/* Welcome & Month Controls */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h2 className="text-[22px] sm:text-[24px] font-bold font-display text-[#0F172A] tracking-[-0.02em] leading-snug">
-            {getGreeting(isBn)}, {firstName}
-          </h2>
-          <div className="flex flex-wrap items-center gap-2 mt-1 text-[13px] text-[#475569]">
-            {!loading && statusSummaryParts.length > 0 ? (
-              <span className="font-medium text-[#334155]">
-                {statusSummaryParts.join(' · ')}
-              </span>
-            ) : !loading && canViewReports ? (
-              <span className="font-medium text-emerald-700">
-                {isBn ? 'সব বিল ও ফ্ল্যাট হালনাগাদ আছে' : 'All bills and flats are up to date'}
-              </span>
-            ) : null}
-            {!loading && <span className="text-[#CBD5E1]">•</span>}
-            <span className="text-[12.5px] text-[#64748B] tabular-nums">
-              {isBn ? 'আপডেট' : 'Updated'} {formatLoadedTime(loadedAt)}
-            </span>
-          </div>
-        </div>
-
+      {/* Compact 1-Line Control Bar (No AI Greeting / No Redundant Timestamp) */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Month Selector */}
           {canViewReports && availableMonths.length > 0 && (
@@ -524,7 +544,7 @@ export default function DashboardPage() {
                 aria-label={isBn ? 'মাস নির্বাচন করুন' : 'Select month'}
                 value={activeMonthYm}
                 onChange={(e) => setSelectedMonth(e.target.value)}
-                className="appearance-none h-10 pl-9 pr-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13.5px] font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] cursor-pointer"
+                className="appearance-none h-9 pl-9 pr-9 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13.5px] font-semibold text-[#0F172A] shadow-[0_1px_2px_rgba(15,23,42,0.03)] focus:outline-none focus:ring-2 focus:ring-[#0F766E]/20 focus:border-[#0F766E] cursor-pointer"
               >
                 {availableMonths.map((ym) => (
                   <option key={ym} value={ym}>
@@ -535,23 +555,25 @@ export default function DashboardPage() {
               <ChevronDown className="h-4 w-4 text-[#64748B] absolute right-3 pointer-events-none" />
             </div>
           )}
+        </div>
 
+        <div className="flex flex-wrap items-center gap-2">
           <button
             type="button"
             onClick={() => fetchOverview(true)}
             disabled={refreshing}
-            className="inline-flex items-center gap-2 h-10 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13.5px] font-semibold text-[#334155] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors disabled:opacity-50"
+            className="inline-flex items-center gap-2 h-9 px-3.5 rounded-xl border border-[#E2E8F0] bg-white hover:bg-[#F8FAFC] text-[13px] font-semibold text-[#334155] shadow-[0_1px_2px_rgba(15,23,42,0.03)] transition-colors disabled:opacity-50"
           >
-            <RefreshCw className={`h-4 w-4 text-[#64748B] ${refreshing ? 'animate-spin' : ''}`} />
+            <RefreshCw className={`h-3.5 w-3.5 text-[#64748B] ${refreshing ? 'animate-spin' : ''}`} />
             {isBn ? 'রিফ্রেশ' : 'Refresh'}
           </button>
 
           {canCollectPayment && (
             <Link
               to="/billing/payments"
-              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13.5px] font-semibold shadow-sm whitespace-nowrap transition-colors"
+              className="inline-flex items-center gap-2 h-9 px-4 rounded-xl bg-[#123B36] hover:bg-[#194E47] text-white text-[13px] font-semibold shadow-sm whitespace-nowrap transition-colors"
             >
-              <CreditCard className="h-4 w-4" />
+              <CreditCard className="h-3.5 w-3.5" />
               {isBn ? 'ভাড়া আদায়' : 'Collect Rent'}
             </Link>
           )}
@@ -826,14 +848,31 @@ export default function DashboardPage() {
               )}
             </div>
 
-            {canViewDues && (
-              <Link
-                to="/billing/dues"
-                className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0F766E] hover:text-[#123B36] hover:underline"
-              >
-                {isBn ? 'সব বকেয়া দেখুন' : 'Full due list'} <ChevronRight className="h-4 w-4" />
-              </Link>
-            )}
+            <div className="flex items-center gap-3">
+              {unpaidCount > 0 && (canViewDues || canCollectPayment) && (
+                <button
+                  type="button"
+                  onClick={handleRunAutoReminders}
+                  disabled={runningAllReminders}
+                  className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#E2E8F0] bg-[#F8FAFC] hover:bg-[#F1F5F9] text-[12.5px] font-semibold text-[#334155] transition-colors disabled:opacity-50 whitespace-nowrap"
+                >
+                  {runningAllReminders ? (
+                    <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
+                  ) : (
+                    <Bell className="h-3.5 w-3.5 text-[#0F766E]" />
+                  )}
+                  {isBn ? 'সবাইকে রিমাইন্ডার' : 'Remind All'}
+                </button>
+              )}
+              {canViewDues && (
+                <Link
+                  to="/billing/dues"
+                  className="inline-flex items-center gap-1 text-[13px] font-semibold text-[#0F766E] hover:text-[#123B36] hover:underline whitespace-nowrap"
+                >
+                  {isBn ? 'সব বকেয়া দেখুন' : 'Full due list'} <ChevronRight className="h-4 w-4" />
+                </Link>
+              )}
+            </div>
           </div>
 
           {loading ? (
@@ -867,12 +906,11 @@ export default function DashboardPage() {
                     <th className="px-4 py-2.5">{isBn ? 'ভাড়াটিয়া ও বিল' : 'Tenant & Bill'}</th>
                     <th className="px-4 py-2.5">{isBn ? 'স্ট্যাটাস' : 'Status'}</th>
                     <th className="px-4 py-2.5 text-right">{isBn ? 'বকেয়া টাকা' : 'Due Amount'}</th>
-                    <th className="px-5 sm:px-6 py-2.5 text-right">{isBn ? 'দ্রুত পদক্ষেপ' : 'Quick Actions'}</th>
+                    <th className="px-5 sm:px-6 py-2.5 text-right">{isBn ? 'অ্যাকশন' : 'Actions'}</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#F1F5F9]">
                   {topUnpaid.map((inv) => {
-                    const waUrl = buildWhatsAppUrl(inv.tenant_phone, inv, isBn);
                     const overdueDays = Number(inv.days_overdue || 0);
                     const invYm =
                       inv.billing_month
@@ -881,6 +919,8 @@ export default function DashboardPage() {
                     const monthLabel = invYm
                       ? `${formatMonthShort(invYm, isBn)} ${invYm.slice(0, 4)}`
                       : null;
+                    const isReminding = remindingId === inv.id;
+                    const isReminded = Boolean(remindedIds[inv.id]);
                     return (
                       <tr key={inv.id} className="hover:bg-[#F8FAFC] transition-colors">
                         <td className="px-5 sm:px-6 py-3 whitespace-nowrap">
@@ -942,36 +982,39 @@ export default function DashboardPage() {
                         </td>
                         <td className="px-5 sm:px-6 py-3.5 text-right whitespace-nowrap">
                           <div className="inline-flex items-center justify-end gap-1.5">
-                            {canCollectPayment && (
-                              <button
-                                type="button"
-                                onClick={() => openCollectModal(inv)}
-                                className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg bg-[#123B36] hover:bg-[#194E47] text-white text-[12.5px] font-semibold transition-colors"
-                              >
-                                <CreditCard className="h-3.5 w-3.5" />
-                                {isBn ? 'আদায়' : 'Collect'}
-                              </button>
-                            )}
-                            {inv.tenant_phone && (
-                              <a
-                                href={`tel:${inv.tenant_phone}`}
-                                title={isBn ? 'কল করুন' : 'Call tenant'}
-                                className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[#475569] hover:text-[#0F172A] transition-colors"
-                              >
-                                <Phone className="h-3.5 w-3.5" />
-                              </a>
-                            )}
-                            {waUrl && (
-                              <a
-                                href={waUrl}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                title={isBn ? 'হোয়াটসঅ্যাপ রিমাইন্ডার পাঠান' : 'Send WhatsApp reminder'}
-                                className="inline-flex items-center justify-center h-8 w-8 rounded-lg border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 transition-colors"
-                              >
-                                <MessageCircle className="h-3.5 w-3.5" />
-                              </a>
-                            )}
+                            <button
+                              type="button"
+                              onClick={() => handleSendReminder(inv)}
+                              disabled={isReminding}
+                              title={isBn ? 'ভাড়াটিয়াকে নোটিফিকেশন ও ইমেইল রিমাইন্ডার পাঠান' : 'Send portal & email reminder to tenant'}
+                              className={`inline-flex items-center gap-1.5 h-8 px-2.5 rounded-lg border text-[12.5px] font-semibold transition-colors whitespace-nowrap ${
+                                isReminded
+                                  ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+                                  : 'border-[#E2E8F0] bg-white hover:bg-[#F1F5F9] text-[#334155]'
+                              }`}
+                            >
+                              {isReminding ? (
+                                <Loader2 className="h-3.5 w-3.5 animate-spin text-[#0F766E]" />
+                              ) : isReminded ? (
+                                <Check className="h-3.5 w-3.5" />
+                              ) : (
+                                <Bell className="h-3.5 w-3.5 text-[#0F766E]" />
+                              )}
+                              {isReminded
+                                ? isBn
+                                  ? 'পাঠানো হয়েছে'
+                                  : 'Sent'
+                                : isBn
+                                  ? 'রিমাইন্ডার'
+                                  : 'Remind'}
+                            </button>
+                            <Link
+                              to={`/billing/invoices/${inv.id}`}
+                              className="inline-flex items-center gap-1.5 h-8 px-3 rounded-lg border border-[#CBD5E1] bg-white hover:bg-[#F8FAFC] text-[#0F172A] text-[12.5px] font-semibold transition-colors whitespace-nowrap"
+                            >
+                              <Eye className="h-3.5 w-3.5 text-[#64748B]" />
+                              {isBn ? 'বিল দেখুন' : 'View Bill'}
+                            </Link>
                           </div>
                         </td>
                       </tr>
@@ -984,194 +1027,42 @@ export default function DashboardPage() {
         </section>
       )}
 
-      {/* Main Analytics Split: Monthly Rent Collection + Needs Attention */}
-      {canViewReports && (
-        <section className="grid grid-cols-1 lg:grid-cols-12 gap-5">
-          {/* Left: Monthly Rent Collection Chart */}
-          <div className="lg:col-span-8 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 sm:p-6 flex flex-col justify-between">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-3 mb-5">
-                <div className="flex items-center gap-2.5">
-                  <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
-                    {isBn ? 'মাসিক ভাড়া আদায়' : 'Monthly Rent Collection'}
-                  </h3>
-                  {chartRangeLabel && (
-                    <span className="text-[12px] font-medium text-[#64748B] bg-[#F8FAFC] border border-[#E2E8F0] rounded-full px-2.5 py-0.5">
-                      {chartRangeLabel}
+      {/* Compact Needs Attention Strip (No Chart / No Due Breakdown clutter) */}
+      {canViewReports && attentionItems.length > 0 && (
+        <section className="bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-4 sm:p-5">
+          <h3 className="text-[15px] font-bold font-display text-[#0F172A] mb-3">
+            {isBn ? 'জরুরি কাজ' : 'Needs Attention'}
+          </h3>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-2.5">
+            {attentionItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Link
+                  key={item.key}
+                  to={item.to}
+                  className="p-2.5 rounded-xl border border-[#F1F5F9] hover:border-[#E2E8F0] bg-[#F8FAFC]/60 hover:bg-[#F8FAFC] flex items-center justify-between gap-2.5 group transition-colors"
+                >
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span
+                      className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${item.iconTone}`}
+                    >
+                      <Icon className="h-4 w-4" />
                     </span>
-                  )}
-                </div>
-                <div className="flex items-center gap-4 text-[13px] font-medium text-[#334155]">
-                  <span className="inline-flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#0D9488]" />
-                    {isBn ? 'আদায়' : 'Collected'}
-                  </span>
-                  <span className="inline-flex items-center gap-2">
-                    <span className="h-2.5 w-2.5 rounded-full bg-[#F59E0B]" />
-                    {isBn ? 'বকেয়া' : 'Unpaid'}
-                  </span>
-                </div>
-              </div>
-
-              <div className="h-[250px] w-full">
-                {loading ? (
-                  <Skeleton className="h-full w-full rounded-xl" />
-                ) : !hasChartData ? (
-                  <div className="h-full flex flex-col items-center justify-center rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-center px-4">
-                    <p className="text-[14px] font-semibold text-[#0F172A]">
-                      {isBn ? 'এখনো কোনো বিলের ইতিহাস নেই' : 'No billing history yet'}
-                    </p>
-                    <p className="text-[13px] text-[#64748B] mt-1">
-                      {isBn
-                        ? 'মাসিক বিল তৈরি করলে এখানে ভাড়া আদায়ের হিসাব দেখাবে।'
-                        : 'Once you create monthly bills, rent collection will show up here.'}
-                    </p>
+                    <span className="text-[13px] font-medium text-[#1E293B] truncate">
+                      {item.label}
+                    </span>
                   </div>
-                ) : (
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={revenueTrendData}
-                      margin={{ top: 8, right: 8, left: -8, bottom: 0 }}
+                  <div className="flex items-center gap-1 shrink-0">
+                    <span
+                      className={`min-w-[24px] h-6 px-2 rounded-full text-[12px] font-bold flex items-center justify-center tabular-nums ${item.pill}`}
                     >
-                      <CartesianGrid stroke="#E2E8F0" strokeDasharray="3 3" vertical={false} />
-                      <XAxis
-                        dataKey="label"
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fontSize: 13, fontWeight: 600, fill: '#475569' }}
-                      />
-                      <YAxis
-                        axisLine={false}
-                        tickLine={false}
-                        tick={{ fontSize: 12.5, fontWeight: 500, fill: '#64748B' }}
-                        tickFormatter={formatCompactMoney}
-                      />
-                      <Tooltip content={<CollectionTooltip />} cursor={{ fill: '#F8FAFC' }} />
-                      <Bar
-                        dataKey="collected"
-                        stackId="rent"
-                        name={isBn ? 'আদায়' : 'Collected'}
-                        fill="#0D9488"
-                        radius={[4, 4, 0, 0]}
-                        maxBarSize={36}
-                      />
-                      <Bar
-                        dataKey="unpaid"
-                        stackId="rent"
-                        name={isBn ? 'বকেয়া' : 'Unpaid'}
-                        fill="#F59E0B"
-                        radius={[6, 6, 0, 0]}
-                        maxBarSize={36}
-                      />
-                    </BarChart>
-                  </ResponsiveContainer>
-                )}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-3 gap-4 pt-5 mt-5 border-t border-[#F1F5F9]">
-              <div>
-                <div className="text-[12.5px] font-medium text-[#64748B]">
-                  {isBn ? '৬ মাসে আদায়' : '6-Month Collected'}
-                </div>
-                <div className="text-[18px] sm:text-[20px] font-bold font-display text-[#0F172A] tabular-nums mt-0.5">
-                  {formatMoney(chartTotalCollected || monthCollected)}
-                </div>
-              </div>
-              <div>
-                <div className="text-[12.5px] font-medium text-[#64748B]">
-                  {isBn ? 'এই মাসের বিল' : 'Billed This Month'}
-                </div>
-                <div className="text-[18px] sm:text-[20px] font-bold font-display text-[#0F172A] tabular-nums mt-0.5">
-                  {formatMoney(monthBilled)}
-                </div>
-              </div>
-              <div>
-                <div className="text-[12.5px] font-medium text-[#64748B]">
-                  {isBn ? 'আদায়ের হার' : 'Collection Rate'}
-                </div>
-                <div className="text-[18px] sm:text-[20px] font-bold font-display text-[#0D9488] tabular-nums mt-0.5">
-                  {collectionRate}%
-                </div>
-              </div>
-            </div>
-          </div>
-
-          {/* Right: Needs Attention + Due Breakdown */}
-          <div className="lg:col-span-4 bg-white rounded-2xl border border-[#E2E8F0] shadow-[0_1px_3px_rgba(15,23,42,0.04)] p-5 sm:p-6 flex flex-col justify-between gap-6">
-            <div>
-              <div className="flex items-center justify-between mb-3">
-                <h3 className="text-[16px] font-bold font-display text-[#0F172A]">
-                  {isBn ? 'জরুরি কাজ' : 'Needs Attention'}
-                </h3>
-              </div>
-              <div className="space-y-2">
-                {attentionItems.map((item) => {
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.key}
-                      to={item.to}
-                      className="p-2.5 rounded-xl border border-[#F1F5F9] hover:border-[#E2E8F0] bg-[#F8FAFC]/60 hover:bg-[#F8FAFC] flex items-center justify-between gap-3 group transition-colors"
-                    >
-                      <div className="flex items-center gap-3 min-w-0">
-                        <span
-                          className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 ${item.iconTone}`}
-                        >
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <span className="text-[13.5px] font-medium text-[#1E293B] truncate">
-                          {item.label}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <span
-                          className={`min-w-[26px] h-6 px-2 rounded-full text-[12px] font-bold flex items-center justify-center tabular-nums ${item.pill}`}
-                        >
-                          {item.count}
-                        </span>
-                        <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#0F172A] transition-colors" />
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="pt-5 border-t border-[#F1F5F9] space-y-3">
-              <div className="flex items-center justify-between">
-                <h4 className="text-[13.5px] font-bold text-[#0F172A]">
-                  {isBn ? 'বকেয়ার বিভাজন' : 'Due Breakdown'}
-                </h4>
-                {agingTotal > 0 && (
-                  <span className="text-[12.5px] font-bold text-[#D97706] tabular-nums">
-                    {formatMoney(agingTotal)}
-                  </span>
-                )}
-              </div>
-              <div className="space-y-2.5">
-                {agingBuckets.map((b) => {
-                  const pct = agingTotal > 0 ? Math.round((b.amount / agingTotal) * 100) : 0;
-                  return (
-                    <div
-                      key={b.label}
-                      className="grid grid-cols-[84px_1fr_82px] items-center gap-2.5 text-[12.5px]"
-                    >
-                      <span className="font-medium text-[#475569]">{b.label}</span>
-                      <div className="h-2 rounded-full bg-[#F1F5F9] overflow-hidden">
-                        <div
-                          className={`h-full rounded-full ${b.barColor}`}
-                          style={{ width: `${pct}%` }}
-                        />
-                      </div>
-                      <span className="text-right font-semibold text-[#0F172A] tabular-nums">
-                        {formatMoney(b.amount)}
-                      </span>
-                    </div>
-                  );
-                })}
-              </div>
-            </div>
+                      {item.count}
+                    </span>
+                    <ChevronRight className="h-4 w-4 text-[#94A3B8] group-hover:text-[#0F172A] transition-colors" />
+                  </div>
+                </Link>
+              );
+            })}
           </div>
         </section>
       )}

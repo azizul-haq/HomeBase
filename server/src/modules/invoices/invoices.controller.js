@@ -144,6 +144,38 @@ async function waiveLateFee(req, res, next) {
   }
 }
 
+async function sendInvoiceReminder(req, res, next) {
+  try {
+    const result = await invoicesService.sendInvoiceReminder(
+      req.params.id,
+      req.user.owner_id
+    );
+    res.status(200).json({
+      success: true,
+      message: `Rent reminder sent to ${result.tenant_name}`,
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function runRentReminders(req, res, next) {
+  try {
+    const result = await invoicesService.sendAutomatedRentReminders(req.user.owner_id);
+    res.status(200).json({
+      success: true,
+      message:
+        result.reminders_sent > 0
+          ? `Sent ${result.reminders_sent} rent reminder(s) to tenants`
+          : 'All due tenants were already reminded recently',
+      data: result,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   listInvoices,
   precheckInvoices,
@@ -154,4 +186,6 @@ module.exports = {
   getAgingDues,
   runLateFeeJob,
   waiveLateFee,
+  sendInvoiceReminder,
+  runRentReminders,
 };

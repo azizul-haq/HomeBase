@@ -47,4 +47,17 @@ router.post(
   invoicesController.cancelInvoice
 );
 
+// Rent due reminders (in-app tenant portal notification + email)
+router.post(
+  '/reminders/run',
+  rbac(['invoice.manage', 'payment.collect']),
+  invoicesController.runRentReminders
+);
+
+router.post(
+  '/:id/remind',
+  rbac(['invoice.manage', 'payment.collect']),
+  invoicesController.sendInvoiceReminder
+);
+
 module.exports = router;

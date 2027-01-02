@@ -20,7 +20,7 @@ async function runMonthlyInvoices() {
 }
 
 async function runLateFees() {
-  console.log('[CRON] Running daily late fee assessment job...');
+  console.log('[CRON] Running daily late fee assessment & rent reminder job...');
   try {
     const ownersRes = await query(`SELECT id FROM users WHERE role = 'OWNER' AND is_active = TRUE`);
     for (const owner of ownersRes.rows) {
@@ -29,9 +29,23 @@ async function runLateFees() {
         console.log(`[CRON] Owner ${owner.id} assessed late fees on ${res.assessed_count} invoice(s)`);
       }
     }
-    return { success: true, message: 'Late fee assessment complete.' };
+    const reminderRes = await invoicesService.sendAutomatedRentReminders(null);
+    console.log(`[CRON] Automated rent reminders: checked=${reminderRes.checked}, sent=${reminderRes.reminders_sent}, emails=${reminderRes.emails_sent}`);
+    return { success: true, message: 'Late fee assessment & automated rent reminders complete.', reminders: reminderRes };
   } catch (err) {
     console.error('[CRON] Error during late fee assessment job:', err.message);
+    throw err;
+  }
+}
+
+async function runRentReminders() {
+  console.log('[CRON] Running automated tenant rent reminder job...');
+  try {
+    const res = await invoicesService.sendAutomatedRentReminders(null);
+    console.log(`[CRON] Rent reminders complete. Checked: ${res.checked}, Sent: ${res.reminders_sent}, Emails: ${res.emails_sent}`);
+    return { success: true, message: 'Automated rent reminders complete.', details: res };
+  } catch (err) {
+    console.error('[CRON] Error during automated rent reminders:', err.message);
     throw err;
   }
 }
@@ -54,9 +68,10 @@ function initCronJobs() {
   console.log('? Note: node-cron initialization has been replaced by Vercel Cron endpoints.');
 }
 
-module.exports = { 
+module.exports = {
   initCronJobs,
   runMonthlyInvoices,
   runLateFees,
-  runLeaseExpiries
+  runRentReminders,
+  runLeaseExpiries,
 };

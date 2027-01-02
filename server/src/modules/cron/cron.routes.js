@@ -1,6 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const { runMonthlyInvoices, runLateFees, runLeaseExpiries } = require('../../utils/cronJobs');
+const { runMonthlyInvoices, runLateFees, runRentReminders, runLeaseExpiries } = require('../../utils/cronJobs');
 
 // Middleware to verify Vercel Cron Secret
 function verifyCronSecret(req, res, next) {
@@ -32,10 +32,20 @@ router.get('/monthly-invoices', async (req, res) => {
   }
 });
 
-// Endpoint for Daily Late Fee Assessment
+// Endpoint for Daily Late Fee Assessment & Automated Rent Reminders
 router.get('/late-fees', async (req, res) => {
   try {
     const result = await runLateFees();
+    res.json(result);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+// Endpoint for Standalone Daily Tenant Rent Reminders
+router.get('/rent-reminders', async (req, res) => {
+  try {
+    const result = await runRentReminders();
     res.json(result);
   } catch (error) {
     res.status(500).json({ error: error.message });
