@@ -981,6 +981,72 @@ async function getTenantMeterReadings(userId) {
   return res.rows;
 }
 
+let familyOccupationColumnEnsured = false;
+
+async function ensureFamilyOccupationColumn() {
+  if (familyOccupationColumnEnsured) return;
+  try {
+    await query(
+      `ALTER TABLE tenant_family_members ADD COLUMN IF NOT EXISTS occupation VARCHAR(120);`
+    );
+    familyOccupationColumnEnsured = true;
+  } catch (err) {
+    // Non-fatal if DB user lacks DDL privileges; queries fall back gracefully
+    console.warn('Could not ensure tenant_family_members.occupation column:', err.message);
+  }
+}
+
+async function getTenantFamilyMembers(userId) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) return [];
+  await ensureFamilyOccupationColumn();
+  const res = await query(
+    `SELECT * FROM tenant_family_members WHERE tenant_id = $1 ORDER BY id ASC`,
+    [tenant.id]
+  );
+  return res.rows;
+}
+
+async function addTenantFamilyMember(userId, data) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) {
+    throw { statusCode: 404, message: 'Tenant profile not found' };
+  }
+  await ensureFamilyOccupationColumn();
+  const cleanAge =
+    data.age !== undefined && data.age !== null && data.age !== '' ? Number(data.age) : null;
+  const res = await query(
+    `INSERT INTO tenant_family_members (tenant_id, name, relation, age, occupation, phone, nid_number)
+     VALUES ($1, $2, $3, $4, $5, $6, $7)
+     RETURNING *;`,
+    [
+      tenant.id,
+      data.name.trim(),
+      data.relation.trim(),
+      Number.isFinite(cleanAge) ? cleanAge : null,
+      data.occupation ? data.occupation.trim() : null,
+      data.phone ? data.phone.trim() : null,
+      data.nid_number ? data.nid_number.trim() : null,
+    ]
+  );
+  return res.rows[0];
+}
+
+async function removeTenantFamilyMember(userId, familyId) {
+  const tenant = await getTenantProfileByUserId(userId);
+  if (!tenant) {
+    throw { statusCode: 404, message: 'Tenant profile not found' };
+  }
+  const res = await query(
+    `DELETE FROM tenant_family_members WHERE id = $1 AND tenant_id = $2 RETURNING *;`,
+    [familyId, tenant.id]
+  );
+  if (res.rows.length === 0) {
+    throw { statusCode: 404, message: 'Family member not found' };
+  }
+  return res.rows[0];
+}
+
 module.exports = {
   getTenantProfileByUserId,
   getTenantDashboard,
@@ -996,8 +1062,12 @@ module.exports = {
   getAvailableBuildingsByJoinCode,
   getAvailableUnits,
   getTenantOnboardingStatus,
+  submitOnboarding: submitTenantOnboarding,
   submitTenantOnboarding,
   updateTenantProfile,
   updateTenantDocument,
+  getTenantFamilyMembers,
+  addTenantFamilyMember,
+  removeTenantFamilyMember,
 };
 

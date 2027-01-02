@@ -63,9 +63,26 @@ const updateProfileSchema = z.object({
   emergency_contact_relation: z.string().trim().max(80).optional(),
 });
 
+const familyMemberSchema = z.object({
+  name: z.string().trim().min(2, 'Member name is required').max(120),
+  relation: z.string().trim().min(2, 'Relation is required').max(60),
+  age: z.union([z.coerce.number().int().min(0).max(120), z.literal(''), z.null()]).optional(),
+  occupation: z.string().trim().max(120).optional().default(''),
+  phone: z
+    .string()
+    .trim()
+    .refine((v) => v === '' || BD_PHONE_REGEX.test(v), {
+      message: 'Phone must be a valid 11-digit BD number (e.g. 01712345678)',
+    })
+    .optional()
+    .default(''),
+  nid_number: z.string().trim().max(40).optional().default(''),
+});
+
 module.exports = {
   payMockSchema,
   createMaintenanceSchema,
   createComplaintSchema,
   updateProfileSchema,
+  familyMemberSchema,
 };

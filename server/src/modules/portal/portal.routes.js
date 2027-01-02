@@ -11,6 +11,7 @@ const {
   createMaintenanceSchema,
   createComplaintSchema,
   updateProfileSchema,
+  familyMemberSchema,
 } = require('./portal.schema');
 
 const joinCodeRateLimiter = rateLimit({
@@ -44,6 +45,9 @@ router.get('/onboarding-status', authorize('TENANT', 'OWNER'), portalController.
 router.post('/upload', authorize('TENANT'), upload.single('file'), portalController.uploadDocument);
 router.post('/submit-onboarding', authorize('TENANT'), portalController.submitOnboarding);
 router.patch('/profile', authorize('TENANT'), validate(updateProfileSchema), portalController.updateProfile);
+router.get('/family', authorize('TENANT', 'OWNER'), portalController.getFamilyMembers);
+router.post('/family', authorize('TENANT'), validate(familyMemberSchema), portalController.addFamilyMember);
+router.delete('/family/:familyId', authorize('TENANT'), portalController.removeFamilyMember);
 
 // Active Tenancy Portal Features
 router.get('/dashboard', authorize('TENANT', 'OWNER'), portalController.getDashboard);

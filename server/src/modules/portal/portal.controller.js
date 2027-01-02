@@ -181,6 +181,40 @@ async function uploadDocument(req, res, next) {
   }
 }
 
+async function getFamilyMembers(req, res, next) {
+  try {
+    const data = await portalService.getFamilyMembers(req.user.id);
+    res.status(200).json({ success: true, data });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function addFamilyMember(req, res, next) {
+  try {
+    const data = await portalService.addFamilyMember(req.user.id, req.body);
+    res.status(201).json({
+      success: true,
+      message: 'Family member added successfully',
+      data,
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
+async function removeFamilyMember(req, res, next) {
+  try {
+    await portalService.removeFamilyMember(req.user.id, req.params.familyId);
+    res.status(200).json({
+      success: true,
+      message: 'Family member removed successfully',
+    });
+  } catch (err) {
+    next(err);
+  }
+}
+
 module.exports = {
   getDashboard,
   getInvoices,
@@ -198,5 +232,8 @@ module.exports = {
   submitOnboarding,
   updateProfile,
   uploadDocument,
+  getFamilyMembers,
+  addFamilyMember,
+  removeFamilyMember,
 };
 

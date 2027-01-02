@@ -225,6 +225,28 @@ async function updateProfile(userId, data) {
   }
 }
 
+async function getFamilyMembers(userId) {
+  return portalRepo.getTenantFamilyMembers(userId);
+}
+
+async function addFamilyMember(userId, data) {
+  try {
+    return await portalRepo.addTenantFamilyMember(userId, data);
+  } catch (err) {
+    if (err.statusCode) throw new AppError(err.message, err.statusCode);
+    throw err;
+  }
+}
+
+async function removeFamilyMember(userId, familyId) {
+  try {
+    return await portalRepo.removeTenantFamilyMember(userId, familyId);
+  } catch (err) {
+    if (err.statusCode) throw new AppError(err.message, err.statusCode);
+    throw err;
+  }
+}
+
 module.exports = {
   getDashboard,
   getInvoices,
@@ -242,5 +264,8 @@ module.exports = {
   submitOnboarding,
   updateProfile,
   uploadDocument,
+  getFamilyMembers,
+  addFamilyMember,
+  removeFamilyMember,
 };
 
