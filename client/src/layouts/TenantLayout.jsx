@@ -424,8 +424,8 @@ export default function TenantLayout() {
                       'relative flex items-center gap-2.5 px-2.5 py-2 rounded-xl text-[13.5px] font-medium transition-all duration-150',
                       sidebarCollapsed && 'lg:justify-center lg:px-0',
                       isActive
-                        ? 'bg-[#14B8A6] text-[#09090B] font-semibold shadow-xs [&_svg]:text-[#09090B]'
-                        : 'text-[#FAFAFA]/85 font-normal [&_svg]:text-slate-400 hover:bg-white/[0.07] hover:text-[#FAFAFA] hover:[&_svg]:text-[#FAFAFA]'
+                        ? 'bg-[#1B493E] text-white font-semibold [&_svg]:text-[#5EEAD4] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-[#5EEAD4]'
+                        : 'text-[#FAFAFA]/80 font-normal [&_svg]:text-slate-400 hover:bg-white/[0.07] hover:text-white hover:[&_svg]:text-[#FAFAFA]'
                     )}
                   >
                     <Icon className="h-[17px] w-[17px] shrink-0 transition-colors" />
